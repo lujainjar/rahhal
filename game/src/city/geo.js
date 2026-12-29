@@ -1,0 +1,415 @@
+// The map itself, without any drawing: streets, building outlines and the height of the ground.
+// Used by the page (walking, bumping into walls) and by the worker (building the 3D pieces).
+// Metres everywhere. x = east, z = south, y = up. The middle (0,0) is on Rainbow Street.
+import { SITES, dropped } from './sites.js';
+const HC = 32; // size of the squares used to find nearby things quickly
+const hk = (i, j) => (i + 4096) * 8192 + (j + 4096);
+export const smooth = (a, b, v) => {
+  v = Math.max(0, Math.min(1, (v - a) / (b - a)));
+  return v * v * (3 - 2 * v);
+};
+export const hash = (a, b = 0, c = 0) => {
+  let h = Math.imul((a * 73856093) ^ (b * 19349663) ^ (c * 83492791), 0x5bd1e995);
+  h ^= h >>> 13;
+  h = Math.imul(h, 0x5bd1e995);
+  return ((h ^ (h >>> 15)) >>> 0) / 4294967296;
+};
+// pavement width for each kind of road (0 = none)
+export const PAVE = { motorway: 0, trunk: 2, primary: 3, secondary: 2.8, tertiary: 2.3, residential: 1.6, living_street: 1.4, unclassified: 1.6 };
+
+export const nodeKey = (x, z) => Math.round(x * 10) * 1e6 + Math.round(z * 10);
+
+// terraces: LV metres of hill for each; the ground on them keeps a quarter of its slope
+export const LV = 1.8;
+export const terrace = (h, n) => (LV * n - h) * 0.75;
+export class Geo {
+  constructor(base) {
+    this.base = base;
+    this.regions = new Map();
+    this.rh = new Map(); // road pieces by square
+    this.bh = new Map(); // buildings by square
+    this.nodes = new Map(); // which streets meet at a point
+  }
+  async open() {
+    const [m, g] = await Promise.all([
+      fetch(this.base + 'city/city.json').then((r) => r.json()),
+      fetch(this.base + 'city/ground.bin').then((r) => r.arrayBuffer()),
+    ]);
+    this.meta = m;
+    const d = new Int16Array(g),
+      H = (this.H = new Float32Array(d.length));
+    for (let j = 0, k = 0; j < m.nz; j++) for (let i = 0, s = 0; i < m.nx; i++, k++) H[k] = (s += d[k]) / 10;
+    this.have = new Set(m.files.map((f) => f.join()));
+    return this;
+  }
+  region(i, j) {
+    const key = i + ',' + j;
+    let p = this.regions.get(key);
+    if (!p) this.regions.set(key, (p = this.have.has(key) ? this.load(i, j) : Promise.resolve(null)));
+    return p;
+  }
+  // everything needed to answer questions about this box
+  need(x0, z0, x1, z1) {
+    const R = this.meta.region,
+      l = [];
+    for (let i = Math.floor(x0 / R); i <= Math.floor(x1 / R); i++)
+      for (let j = Math.floor(z0 / R); j <= Math.floor(z1 / R); j++) l.push(this.region(i, j));
+    return Promise.all(l);
+  }
+  async load(ri, rj) {
+    // four neighbouring regions share one file
+    const pk = `${Math.floor(ri / 2)}_${Math.floor(rj / 2)}`,
+      pack = ((this.packs ??= new Map()).get(pk) ?? this.packs.set(pk, fetch(`${this.base}city/p_${pk}.json`).then((r) => r.json())).get(pk));
+    const r = (await pack)[`${ri},${rj}`],
+      ox = ri * this.meta.region,
+      oz = rj * this.meta.region,
+      dec = (a) => {
+        const p = new Float64Array(a.length);
+        let x = 0,
+          z = 0;
+        for (let i = 0; i < a.length; i += 2) {
+          p[i] = (x += a[i]) / 10 + ox;
+          p[i + 1] = (z += a[i + 1]) / 10 + oz;
+        }
+        return p;
+      };
+    const C = this.meta.classes,
+      out = { roads: [], buildings: [], areas: [], trees: r.trees.map((t) => [t[0] / 10 + ox, t[1] / 10 + oz]), walls: [] };
+    r.roads.forEach(([c, w, n, f, p], id) => {
+      const o = { c: C[c], w: w / 10, n, bridge: f & 1, one: f & 2, p: dec(p), pave: 0, id: 0 };
+      o.pave = f & 1 ? 0 : (PAVE[o.c] ?? 0);
+      o.drive = !/footway|path|steps|track|cycleway/.test(o.c);
+      o.id = Math.round(o.p[0] * 10) * 31 + Math.round(o.p[1] * 10) * 17 + o.p.length;
+      // the same street sits in two files when it crosses their border: keep one
+      o.key = `${o.p[0].toFixed(1)},${o.p[1].toFixed(1)},${o.p[2].toFixed(1)},${o.p[3].toFixed(1)},${o.p.length}`;
+      if (!(this.seen ??= new Set()).has(o.key)) {
+        this.seen.add(o.key);
+        this.addRoad(o);
+      }
+      out.roads.push(o);
+    });
+    r.buildings.forEach(([s, f, b, h, p]) => {
+      const o = { style: s, floors: f, shop: b & 1, rank: b >> 1, h: h / 10, p: dec(p) };
+      let x0 = 1e9,
+        x1 = -1e9,
+        z0 = 1e9,
+        z1 = -1e9;
+      for (let i = 0; i < o.p.length; i += 2) {
+        x0 = Math.min(x0, o.p[i]);
+        x1 = Math.max(x1, o.p[i]);
+        z0 = Math.min(z0, o.p[i + 1]);
+        z1 = Math.max(z1, o.p[i + 1]);
+      }
+      Object.assign(o, { x0, x1, z0, z1, cx: (x0 + x1) / 2, cz: (z0 + z1) / 2 });
+      if (dropped(o)) return;
+      o.id = (Math.round(o.cx * 10) * 7919 + Math.round(o.cz * 10) * 104729) | 0;
+      for (let i = Math.floor((x0 - 1) / HC); i <= Math.floor((x1 + 1) / HC); i++)
+        for (let j = Math.floor((z0 - 1) / HC); j <= Math.floor((z1 + 1) / HC); j++) {
+          const k = hk(i, j),
+            l = this.bh.get(k);
+          l ? l.push(o) : this.bh.set(k, [o]);
+        }
+      out.buildings.push(o);
+    });
+    r.areas.forEach(([c, p]) => out.areas.push({ c, p: dec(p) }));
+    r.walls.forEach(([c, p]) => out.walls.push({ c, p: dec(p) }));
+    return out;
+  }
+  addRoad(o) {
+    const p = o.p,
+      m = o.w / 2 + 14;
+    for (let i = 0; i < p.length; i += 2) {
+      const k = nodeKey(p[i], p[i + 1]),
+        l = this.nodes.get(k);
+      l ? l.push([o, i / 2]) : this.nodes.set(k, [[o, i / 2]]);
+    }
+    let run = 0;
+    for (let i = 0; i + 3 < p.length; i += 2) {
+      const s = { r: o, ax: p[i], az: p[i + 1], bx: p[i + 2], bz: p[i + 3], s0: run };
+      run += Math.hypot(s.bx - s.ax, s.bz - s.az);
+      const x0 = Math.min(s.ax, s.bx) - m,
+        x1 = Math.max(s.ax, s.bx) + m,
+        z0 = Math.min(s.az, s.bz) - m,
+        z1 = Math.max(s.az, s.bz) + m;
+      const dx = s.bx - s.ax,
+        dz = s.bz - s.az,
+        L = Math.hypot(dx, dz) || 1;
+      for (let a = Math.floor(x0 / HC); a <= Math.floor(x1 / HC); a++)
+        for (let b = Math.floor(z0 / HC); b <= Math.floor(z1 / HC); b++) {
+          // long slanted pieces: skip squares they only pass by
+          const cx = (a + 0.5) * HC - s.ax,
+            cz = (b + 0.5) * HC - s.az;
+          if (Math.abs(cx * dz - cz * dx) / L > m + HC * 0.71) continue;
+          const k = hk(a, b),
+            l = this.rh.get(k);
+          l ? l.push(s) : this.rh.set(k, [s]);
+        }
+    }
+  }
+  // the hill, reshaped where a famous place needs it
+  hill(x, z) {
+    let h = this.bare(x, z);
+    for (const s of SITES) if (s.ground && Math.abs(x - s.x) < 160 && Math.abs(z - s.z) < 160) h = s.ground(x, z, h, { hill: (a, b) => this.bare(a, b) });
+    return h;
+  }
+  bare(x, z) {
+    const { x0, z0, region, step, nx, nz, base } = this.meta,
+      u = (x - x0 * region) / step,
+      v = (z - z0 * region) / step,
+      i = Math.max(1, Math.min(nx - 2, Math.round(u))),
+      j = Math.max(1, Math.min(nz - 2, Math.round(v))),
+      a = Math.max(-0.5, Math.min(0.5, u - i)),
+      b = Math.max(-0.5, Math.min(0.5, v - j)),
+      H = this.H,
+      wa = [0.5 * (0.5 - a) ** 2, 0.75 - a * a, 0.5 * (0.5 + a) ** 2],
+      wb = [0.5 * (0.5 - b) ** 2, 0.75 - b * b, 0.5 * (0.5 + b) ** 2];
+    let s = 0;
+    for (let q = 0; q < 3; q++) for (let p = 0; p < 3; p++) s += H[(j + q - 1) * nx + i + p - 1] * wa[p] * wb[q];
+    return s + base;
+  }
+  // nearest roads: e = metres outside the road edge (negative: on the road)
+  roadsAt(x, z) {
+    const l = this.rh.get(hk(Math.floor(x / HC), Math.floor(z / HC)));
+    if (!l) return [];
+    const best = new Map();
+    for (const s of l) {
+      const dx = s.bx - s.ax,
+        dz = s.bz - s.az,
+        t = Math.max(0, Math.min(1, ((x - s.ax) * dx + (z - s.az) * dz) / (dx * dx + dz * dz || 1))),
+        qx = s.ax + dx * t,
+        qz = s.az + dz * t,
+        e = Math.hypot(x - qx, z - qz) - s.r.w / 2,
+        o = best.get(s.r);
+      if (e < 14 && (!o || e < o.e)) best.set(s.r, { r: s.r, e, x: qx, z: qz, s });
+    }
+    return [...best.values()];
+  }
+  // height of the ground: level across every road, the hill elsewhere
+  ground(x, z, near = this.roadsAt(x, z)) {
+    const h = this.hill(x, z);
+    let s = 0,
+      w = 0,
+      m = 99;
+    for (const q of near) {
+      if (q.r.bridge || q.r.c === 'steps') continue;
+      const k = 1 / (Math.max(q.e + 2, 0) + 1.8) ** 3;
+      s += this.hill(q.x, q.z) * k;
+      w += k;
+      m = Math.min(m, q.e - q.r.pave);
+    }
+    if (!w) return this.ter(x, z, h, h, near);
+    const t = smooth(0.3, 9, m);
+    return this.ter(x, z, (s / w) * (1 - t) + h * t, h, near);
+  }
+  // Terraces. On a steep hill, away from the streets, the ground goes up in steps of LV metres with a stone wall at each.
+  // Nobody builds along a perfect line, so the lines wander a little: tf is the hill with that added.
+  tf(x, z) { return this.bare(x, z) + 0.75 * Math.sin(x * 0.075 + 2 * Math.sin(z * 0.043)) * Math.cos(z * 0.068 + 1.7 * Math.sin(x * 0.039)); }
+  // How strongly (0: natural slope, 1: full terrace):
+  steep(x, z, near) {
+    let m = 99;
+    for (const q of near) if (!q.r.bridge) m = Math.min(m, q.e - q.r.pave);
+    if (m < 2.5) return 0;
+    const a = (this.bare(x + 5, z) - this.bare(x - 5, z)) / 10, b = (this.bare(x, z + 5) - this.bare(x, z - 5)) / 10;
+    let w = smooth(0.15, 0.23, Math.hypot(a, b)) * smooth(2.5, 6, m);
+    // and some of the hill is left as it is
+    if (w) w *= smooth(-0.42, -0.12, Math.sin(x * 0.031 + 1.9 * Math.sin(z * 0.023 + 1)) * Math.cos(z * 0.037 + 1.6 * Math.sin(x * 0.019)));
+    if (w) for (const s of SITES) { const d = Math.hypot(x - s.x, z - s.z) - s.r; if (d < 45) w *= smooth(8, 45, d); }
+    return w;
+  }
+  ter(x, z, y, h, near) {
+    const w = this.steep(x, z, near);
+    if (!w) return y;
+    h = this.tf(x, z);
+    return y + w * terrace(h, Math.round(h / LV));
+  }
+  // is there a terrace wall within r metres?
+  ledge(x, z, r) {
+    const near = this.roadsAt(x, z);
+    if (this.steep(x, z, near) < 0.05) return false;
+    const n = Math.round(this.tf(x, z) / LV);
+    for (let k = 0; k < 8; k++) if (Math.round(this.tf(x + Math.cos(k * 0.785) * r, z + Math.sin(k * 0.785) * r) / LV) !== n) return true;
+    return false;
+  }
+  // stairs from one terrace to the next: at most one in every square of 17 m
+  stair(i, j) {
+    const n = this.regions.size;
+    if (this.stN !== n) { this.stN = n; this.st = new Map(); }
+    const key = i * 100003 + j;
+    let o = this.st.get(key);
+    if (o !== undefined) return o;
+    o = null;
+    let x = (i + 0.2 + hash(i, j, 301) * 0.6) * 17, z = (j + 0.2 + hash(i, j, 302) * 0.6) * 17;
+    const x0 = x, z0 = z, lv = (Math.floor(this.tf(x, z) / LV) + 0.5) * LV;
+    let gx = 0, gz = 0, g = 0;
+    for (let k = 0; k < 5; k++) {
+      gx = (this.tf(x + 2, z) - this.tf(x - 2, z)) / 4; gz = (this.tf(x, z + 2) - this.tf(x, z - 2)) / 4; g = Math.hypot(gx, gz);
+      if (g < 0.12) break;
+      const d = (lv - this.tf(x, z)) / (g * g);
+      x += gx * d; z += gz * d;
+    }
+    if (g >= 0.12 && Math.hypot(x - x0, z - z0) < 9) {
+      const dx = -gx / g, dz = -gz / g, at = (u) => this.ground(x + dx * u, z + dz * u), up = at(-0.12), run = 2.6, lo = Math.min(at(run), at(run + 0.4)), h = up - lo;
+      if (h > 0.8 && h < 2.6 && this.steep(x, z, this.roadsAt(x, z)) > 0.6 && !this.ledge(x + dx * (run / 2 + 0.5), z + dz * (run / 2 + 0.5), 0.8) && this.wallDist(x + dx * 1.4, z + dz * 1.4, 3) > 2.4 && this.wallDist(x - dx, z - dz, 1.5) > 1.2 && this.street(x + dx * 3, z + dz * 3).p > 0.6) o = { x, z, dx, dz, run, lo, up, w: 0.75 };
+    }
+    this.st.set(key, o);
+    return o;
+  }
+  onStair(x, z) {
+    const a = Math.floor(x / 17), b = Math.floor(z / 17);
+    for (let i = a - 1; i <= a + 1; i++) for (let j = b - 1; j <= b + 1; j++) {
+      const s = this.stair(i, j);
+      if (!s) continue;
+      const u = (x - s.x) * s.dx + (z - s.z) * s.dz, v = Math.abs((x - s.x) * s.dz - (z - s.z) * s.dx);
+      if (v < s.w && u > -0.3 && u < s.run) return s.up + (s.lo - s.up) * Math.max(0, u) / s.run;
+    }
+    return null;
+  }
+  // height of a bridge, s metres along it
+  deck(o, s, L) {
+    const p = o.p, n = p.length,
+      a = this.ground(p[0], p[1]),
+      b = this.ground(p[n - 2], p[n - 1]),
+      t = Math.max(0, Math.min(1, s / L));
+    return a + (b - a) * t + Math.min(5.5, L * 0.06) * Math.sin(Math.PI * t) ** 0.8 + 0.1;
+  }
+  // What this place is. d: metres outside the street edge (below 0: on the street), p: the same for the
+  // outer edge of the pavement. Corners are rounded, as real kerbs are.
+  street(x, z, near = this.roadsAt(x, z), out = {}) {
+    let d = 99, p = 99, b = null;
+    const l = [];
+    for (const q of near) {
+      if (!q.r.drive || q.r.bridge) continue;
+      const P = q.r.p, n = P.length;
+      q.end = Math.min(Math.hypot(q.x - P[0], q.z - P[1]), Math.hypot(q.x - P[n - 2], q.z - P[n - 1]));
+      const len = Math.hypot(q.s.bx - q.s.ax, q.s.bz - q.s.az) || 1;
+      q.tx = (q.s.bx - q.s.ax) / len; q.tz = (q.s.bz - q.s.az) / len;
+      l.push(q);
+      if (q.e < d) { d = q.e; b = q; }
+      p = Math.min(p, q.e - q.r.pave);
+    }
+    if (d > -1.5) for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) {
+      const a = l[i], c = l[j];
+      if (a.e > 8 || c.e > 8) continue;
+      const k = 5.5 * Math.min(1, Math.abs(a.tx * c.tz - a.tz * c.tx) * 1.3) * smooth(0.5, 3.5, a.end) * smooth(0.5, 3.5, c.end);
+      if (k < 0.2) continue;
+      const m = (u, v) => { const h = Math.max(0, k - Math.abs(u - v)) / k; return Math.min(u, v) - (h * h * k) / 4; };
+      d = Math.min(d, m(a.e, c.e));
+      p = Math.min(p, m(a.e - a.r.pave, c.e - c.r.pave));
+    }
+    out.d = d; out.p = Math.min(p, d);
+    out.s = b ? b.s.s0 + Math.hypot(b.x - b.s.ax, b.z - b.s.az) : 0;
+    let rb = 9;
+    for (const q of l) if ((q.r.rb ??= this.meta.names[q.r.n]?.[1] === 'Rainbow Street')) rb = Math.min(rb, q.e);
+    out.cob = Math.max(0, Math.min(1, 0.5 - rb / 3));
+    out.paint = b && /trunk|primary|secondary/.test(b.r.c) ? 1 : 0;
+    return out;
+  }
+  // where feet stand
+  foot(x, z) {
+    for (const s of SITES)
+      if (s.foot && Math.abs(x - s.x) < 80 && Math.abs(z - s.z) < 80) {
+        this.hill(x, z);
+        const y = s.foot(x, z, this);
+        if (y !== null) return y;
+      }
+    const n = this.roadsAt(x, z),
+      g = this.ground(x, z, n);
+    const q = this.street(x, z, n);
+    if (q.p > 0.6) { const s = this.onStair(x, z); if (s !== null) return s; }
+    return g + (q.d < 0 ? 0.02 : 0.15 * Math.max(0, Math.min(1, q.p < 0 ? 1 : (q.d - q.p) / 0.8)));
+  }
+  // an invisible house: keeps people from walking through a famous place
+  block(p) {
+    const xs = p.filter((_, i) => !(i % 2)), zs = p.filter((_, i) => i % 2),
+      o = { p, x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) };
+    for (let i = Math.floor((o.x0 - 1) / HC); i <= Math.floor((o.x1 + 1) / HC); i++)
+      for (let j = Math.floor((o.z0 - 1) / HC); j <= Math.floor((o.z1 + 1) / HC); j++) {
+        const k = hk(i, j), l = this.bh.get(k);
+        l ? l.push(o) : this.bh.set(k, [o]);
+      }
+  }
+  // How a house stands on its slope. y: the floor level at its front, by the street. top: the roof edge.
+  // lo and hi: lowest and highest ground round it. The uphill side is cut into the hill, the downhill side gets a stone base and lower floors.
+  floorOf(b) {
+    if (b.y !== undefined) return b;
+    const p = b.p, n = p.length, mids = [];
+    let lo = 1e9, hi = -1e9, best = 50, y = null, wall = 0;
+    for (let a = 0; a < n; a += 2) {
+      const q = (a + 2) % n, L = Math.hypot(p[q] - p[a], p[q + 1] - p[a + 1]), x = (p[a] + p[q]) / 2, z = (p[a + 1] + p[q + 1]) / 2, near = this.roadsAt(x, z), g = this.ground(x, z, near), c = this.ground(p[a], p[a + 1]);
+      lo = Math.min(lo, g, c); hi = Math.max(hi, g, c);
+      for (let u = 3; u < L; u += 3) { const e = this.ground(p[a] + (p[q] - p[a]) * u / L, p[a + 1] + (p[q + 1] - p[a + 1]) * u / L); lo = Math.min(lo, e); hi = Math.max(hi, e); }
+      if (L > 2.4) mids.push([g, a]);
+      for (const e of near) if (e.r.drive && !e.r.bridge && L > 2.4 && e.e < best) { best = e.e; y = g; wall = a; }
+    }
+    if (y === null) { const m = (lo + hi) / 2; [y, wall] = mids.sort((s, t) => Math.abs(s[0] - m) - Math.abs(t[0] - m))[0] ?? [m, 0]; } // no street: the side at middle height
+    y += 0.16;
+    const tall = b.h && b.h > 4 ? b.h : b.floors * 3.4 + (b.floors > 1 ? 0.9 : 0.6);
+    return Object.assign(b, { y, lo, hi, door: wall, best, top: Math.max(y + tall, hi + (b.floors > 1 ? 3.2 : 2.2)) });
+  }
+  buildingsAt(x, z) {
+    return this.bh.get(hk(Math.floor(x / HC), Math.floor(z / HC))) ?? [];
+  }
+  inside(x, z, skip) {
+    for (const b of this.buildingsAt(x, z))
+      if (b !== skip && x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1 && inPoly(b.p, x, z)) return b;
+    return null;
+  }
+  // metres to the nearest house wall, up to `max` (0 inside a house)
+  wallDist(x, z, max, skip) {
+    let d = max;
+    const done = new Set();
+    for (let i = Math.floor((x - max) / HC); i <= Math.floor((x + max) / HC); i++)
+      for (let j = Math.floor((z - max) / HC); j <= Math.floor((z + max) / HC); j++)
+        for (const b of this.bh.get(hk(i, j)) ?? []) {
+          if (b === skip || done.has(b) || x < b.x0 - d || x > b.x1 + d || z < b.z0 - d || z > b.z1 + d) continue;
+          done.add(b);
+          const p = b.p, n = p.length;
+          if (inPoly(p, x, z)) return 0;
+          for (let a = 0; a < n; a += 2) {
+            const q = (a + 2) % n, dx = p[q] - p[a], dz = p[q + 1] - p[a + 1], t = Math.max(0, Math.min(1, ((x - p[a]) * dx + (z - p[a + 1]) * dz) / (dx * dx + dz * dz || 1)));
+            d = Math.min(d, Math.hypot(x - p[a] - dx * t, z - p[a + 1] - dz * t));
+          }
+        }
+    return d;
+  }
+  // keep a person (circle) out of the houses
+  push(x, z, r) {
+    for (let k = 0; k < 3; k++)
+      for (const b of this.buildingsAt(x, z)) {
+        if (x < b.x0 - r || x > b.x1 + r || z < b.z0 - r || z > b.z1 + r) continue;
+        const p = b.p,
+          n = p.length;
+        let d = 1e9,
+          qx = 0,
+          qz = 0;
+        for (let i = 0; i < n; i += 2) {
+          const j = (i + 2) % n,
+            dx = p[j] - p[i],
+            dz = p[j + 1] - p[i + 1],
+            t = Math.max(0, Math.min(1, ((x - p[i]) * dx + (z - p[i + 1]) * dz) / (dx * dx + dz * dz || 1))),
+            cx = p[i] + dx * t,
+            cz = p[i + 1] + dz * t,
+            e = Math.hypot(x - cx, z - cz);
+          if (e < d) {
+            d = e;
+            qx = cx;
+            qz = cz;
+          }
+        }
+        const s = inPoly(p, x, z) ? -1 : 1;
+        if (s < 0 || d < r) {
+          const l = d || 1,
+            m = s < 0 ? r + d : r - d;
+          x += ((x - qx) / l) * s * m;
+          z += ((z - qz) / l) * s * m;
+        }
+      }
+    return [x, z];
+  }
+}
+export function inPoly(p, x, z) {
+  let c = false;
+  for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2)
+    if (p[i + 1] > z !== p[j + 1] > z && x < ((p[j] - p[i]) * (z - p[i + 1])) / (p[j + 1] - p[i + 1]) + p[i]) c = !c;
+  return c;
+}

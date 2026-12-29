@@ -1,0 +1,73 @@
+{
+  "bakery": {
+    "name": "Rima's Bakery",
+    "ar": "مخبز ريما",
+    "at": 130,
+    "side": -1,
+    "wall": "#d9b48a",
+    "goods": "#b9772f",
+    "owner": "rima-baker",
+    "guest": "leen-student",
+    "review": [
+      5,
+      "I came for one ma'amoul. I left with a tray and a new aunt."
+    ]
+  },
+  "coffee": {
+    "name": "VLK Coffee",
+    "ar": "ڤي إل كيه للقهوة",
+    "at": 35,
+    "side": 1,
+    "wall": "#6b4a35",
+    "goods": "#e8dcc4",
+    "owner": "yazan-coffee-seller",
+    "guest": "omar-student",
+    "review": [
+      4,
+      "He forgot my name. He did not forget my sugar."
+    ],
+    "brandSign": "VLK"
+  },
+  "veg": {
+    "name": "Abu Mahmoud's Vegetables",
+    "ar": "خضار أبو محمود",
+    "at": 80,
+    "side": 1,
+    "wall": "#7d8c5c",
+    "goods": "#c8402c",
+    "owner": "abu-mahmoud-vegetables",
+    "guest": "abu-samer-bus-driver",
+    "review": [
+      5,
+      "Asked for one kilo. Tasted half a kilo first."
+    ]
+  },
+  "market": {
+    "name": "Faris Mini Market",
+    "ar": "ميني ماركت فارس",
+    "at": 160,
+    "side": 1,
+    "wall": "#c9d2d6",
+    "goods": "#3d6fa5",
+    "owner": "faris-cashier",
+    "guest": "hamzeh",
+    "review": [
+      3,
+      "No change, so he gave me gum. I own a lot of gum now."
+    ]
+  },
+  "jackets": {
+    "name": "Dana's Stall",
+    "ar": "بسطة دانا",
+    "at": 185,
+    "side": -1,
+    "wall": "#8a4b52",
+    "goods": "#2f2a44",
+    "owner": "dana",
+    "guest": "salem",
+    "review": [
+      5,
+      "My jacket has more history than I do."
+    ]
+  }
+}

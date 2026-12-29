@@ -1,0 +1,199 @@
+// Things that repeat all over the city. Each kind is one shape drawn many times (instancing).
+import * as T from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { carShape } from './carshape.js';
+
+const C = (g, hex) => {
+  const c = new T.Color(hex),
+    q = g.index ? g.toNonIndexed() : g,
+    n = q.attributes.position.count,
+    a = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3);
+  q.setAttribute('color', new T.BufferAttribute(a, 3));
+  q.deleteAttribute('uv');
+  return q;
+};
+const box = (x, y, z, px, py, pz, c, rx = 0) => C(new T.BoxGeometry(x, y, z).rotateX(rx).translate(px, py, pz), c),
+  cyl = (a, b, h, n, px, py, pz, c, rz = 0) => C(new T.CylinderGeometry(a, b, h, n).rotateZ(rz).translate(px, py, pz), c);
+
+function leafTexture() {
+  const k = document.createElement('canvas');
+  k.width = k.height = 256;
+  const g = k.getContext('2d');
+  let s = 5;
+  const r = () => ((s = (s * 16807) % 2147483647), s / 2147483647);
+  for (let i = 0; i < 330; i++) {
+    const a = r() * 6.28, d = Math.sqrt(r()) * 112, x = 128 + Math.cos(a) * d, y = 128 + Math.sin(a) * d, l = 48 + r() * 92;
+    g.save();
+    g.translate(x, y);
+    g.rotate(r() * 6.28);
+    g.fillStyle = `rgb(${l * 1.0},${l * 1.12},${l * 0.62})`;
+    g.beginPath();
+    g.ellipse(0, 0, 9 + r() * 7, 3 + r() * 2.4, 0, 0, 7);
+    g.fill();
+    g.restore();
+  }
+  const t = new T.CanvasTexture(k);
+  t.colorSpace = T.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}
+function cards(n, place, size, seed) {
+  const p = [], nn = [], uv = [], c = [];
+  let s = seed;
+  const r = () => ((s = (s * 16807) % 2147483647), s / 2147483647);
+  const q = new T.Quaternion(), e = new T.Euler(), v = new T.Vector3();
+  for (let i = 0; i < n; i++) {
+    const [x, y, z, nx, ny, nz, shade] = place(r, i / n), w = size * (0.75 + r() * 0.5);
+    e.set((r() - 0.5) * 2.4, r() * 6.28, (r() - 0.5) * 2.4);
+    q.setFromEuler(e);
+    for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) {
+      v.set(a * w, b * w, 0).applyQuaternion(q);
+      p.push(x + v.x, y + v.y, z + v.z);
+      nn.push(nx, ny, nz);
+      uv.push(a / 2 + 0.5, b / 2 + 0.5);
+      c.push(shade, shade, shade);
+    }
+  }
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
+  g.setAttribute('normal', new T.Float32BufferAttribute(nn, 3));
+  g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+  g.setAttribute('color', new T.Float32BufferAttribute(c, 3));
+  return g;
+}
+
+export function makeProps(low) {
+  const paint = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.15 }),
+    carM = low
+      ? new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.3, metalness: 0.3 })
+      : new T.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.4, metalness: 0.3, clearcoat: 1, clearcoatRoughness: 0.08 }),
+    leaf = new T.MeshStandardMaterial({ map: leafTexture(), vertexColors: true, alphaTest: 0.42, side: T.DoubleSide, roughness: 0.9 });
+  // only the paint takes the car's colour; glass is smooth, rubber is dull, lamps shine
+  const glow = { value: 0 }, carGlow = { value: 0 };
+  // lamp glass is the only thing painted in this yellow, and it shines at night
+  paint.onBeforeCompile = (s) => {
+    s.uniforms.night = glow;
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float night;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif(vColor.r>.8&&vColor.g>.65&&vColor.b<.72&&vColor.b>.35)totalEmissiveRadiance+=vec3(1.,.7,.36)*night*5.;');
+  };
+  carM.onBeforeCompile = (s) => {
+    s.uniforms.night = carGlow;
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float part;varying float vPart;').replace('#include <color_vertex>', '#include <color_vertex>\nvPart=part;\n#ifdef USE_COLOR\nif(part<.5||part>1.5)vColor.rgb=color.rgb;\n#endif');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vPart;uniform float night;').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=vPart<.5?.85:vPart>1.5&&vPart<2.5?.05:vPart>2.5&&vPart<3.5?.18:roughness;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vPart<.5?0.:vPart>1.5&&vPart<2.5?.55:metalness;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif(vPart>2.5&&vPart<3.5)totalEmissiveRadiance+=diffuseColor.rgb*(.16+night*(diffuseColor.b>.7?2.2:diffuseColor.r>.2&&diffuseColor.g<.1?2.6:0.));').replace('#include <opaque_fragment>', 'if(vPart>1.5&&vPart<2.5){float gl=dot(outgoingLight,vec3(.3,.55,.15));outgoingLight=mix(vec3(gl),outgoingLight,.22)*.62;}\n#include <opaque_fragment>');
+  };
+  // keep far leaves green and full: undo the black that small pictures get from empty pixels
+  const LEAF = '#include <map_fragment>\n{float la=diffuseColor.a;diffuseColor.rgb/=max(la,.15);vec2 tx=fwidth(vMapUv)*256.;diffuseColor.a=la*(1.+.3*max(0.,log2(max(max(tx.x,tx.y),1.))));}';
+  leaf.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', LEAF);
+    // light leaves as one round crown instead of many flat cards
+    s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;float faceDirection=1.;');
+  };
+  const lumps = Array.from({ length: 13 }, (_, i) => { const u = 1 - ((i + 0.5) / 13) * 1.62, a = i * 2.4, h = Math.sqrt(Math.max(0, 1 - u * u)), k = 0.86 + 0.24 * Math.sin(i * 5.3); return [Math.cos(a) * h * 1.62 * k, 4.55 + u * 1.3, Math.sin(a) * h * 1.62 * k, 0.8 + 0.22 * Math.sin(i * 3.1)]; });
+  const round = cards(low ? 130 : 300, (r, t) => {
+    const [lx, ly, lz, R] = lumps[Math.floor(t * 12.999)], a = r() * 6.28, u = r() * 2 - 1, d = Math.cbrt(0.25 + 0.75 * r()), h = Math.sqrt(1 - u * u), x = Math.cos(a) * h, z = Math.sin(a) * h;
+    // each clump is bright on top and dark below, and the inside of the tree is dark
+    return [lx + x * d * R, ly + u * d * R * 0.72, lz + z * d * R, x * 0.75 + lx * 0.22, u * 0.8 + 0.3 + (ly - 4.5) * 0.15, z * 0.75 + lz * 0.22, (0.34 + 0.62 * (u * 0.5 + 0.5) * d) * (0.8 + 0.25 * r()) * (0.82 + (ly - 3.2) * 0.1)];
+  }, 0.46, 11),
+    cyp = cards(low ? 60 : 130, (r, t) => {
+      const y = 0.9 + t * 10.4, a = r() * 6.28, rad = 0.85 * Math.sin(Math.min(1, (t + 0.08) * 2.2) * 1.57) * (1 - t) ** 0.6, d = 0.6 + 0.4 * r();
+      return [Math.cos(a) * rad * d, y, Math.sin(a) * rad * d, Math.cos(a), 0.3, Math.sin(a), (0.42 + 0.3 * d) * 0.8];
+    }, 0.62, 29);
+  // a wild bush, and a few broken stones as they lie on empty land
+  const bush = cards(low ? 14 : 34, (r) => {
+    const a = r() * 6.28, u = r(), d = Math.sqrt(0.2 + 0.8 * r()), h = Math.sqrt(1 - u * u * 0.8);
+    return [Math.cos(a) * h * d * 0.62, 0.12 + u * d * 0.75, Math.sin(a) * h * d * 0.62, Math.cos(a) * 0.7, 0.7, Math.sin(a) * 0.7, (0.3 + 0.6 * u) * 0.9];
+  }, 0.34, 47);
+  const rock = mergeGeometries([[0, 0, 0.42, 1], [0.5, 0.25, 0.22, 2], [-0.35, 0.45, 0.17, 3], [0.2, -0.5, 0.13, 4]].map(([x, z, s, k]) => {
+    const g = new T.IcosahedronGeometry(s, low ? 0 : 1), p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) { const f = 0.78 + 0.32 * Math.abs(Math.sin(Math.round(p.getX(i) * 40) * 1.7 + Math.round(p.getY(i) * 40) * 2.9 + Math.round(p.getZ(i) * 40) * 4.1 + k)); p.setXYZ(i, p.getX(i) * f, p.getY(i) * f * 0.7, p.getZ(i) * f); }
+    g.computeVertexNormals();
+    return C(g.translate(x, s * 0.3, z), k % 2 ? '#a89a83' : '#93876f');
+  }));
+  // a minaret 27 m high (1 = width scale), and a dome of radius 1 on its drum. White takes the colour of the mosque
+  const minaret = (() => {
+    const n = low ? 6 : 8, P = [], c1 = '#d9ceb6', c2 = '#c9b48f', dk = '#2a2c2c';
+    let y = 0; const seg = (h, a, b, c, m = n) => { P.push(cyl(b, a, h, m, 0, y + h / 2, 0, c)); y += h; };
+    seg(11.5, 1.05, 1.0, c1); seg(0.4, 1.18, 1.18, c2); for (let k = 0; k < 4; k++) seg(1.55, 0.92, 0.9, k % 2 ? c2 : c1);
+    if (!low) for (let k = 0; k < 4; k++) { const a = k * 1.5708 + 0.3927; P.push(box(0.36, 1.5, 0.05, Math.sin(a) * 0.86, y - 1.6, Math.cos(a) * 0.86, dk)); }
+    seg(0.7, 0.9, 1.55, c1, 12); P.push(cyl(1.6, 1.6, 0.9, 12, 0, y + 0.45, 0, c2)); seg(3.2, 0.68, 0.66, c1); seg(0.35, 0.95, 0.95, c2, 12); seg(1.2, 0.5, 0.5, c1);
+    P.push(C(new T.SphereGeometry(0.62, 12, 8, 0, 6.2832, 0, 1.7).scale(1, 1.5, 1).translate(0, y, 0), '#7f9184')); P.push(cyl(0.02, 0.05, 1.5, 5, 0, y + 1.5, 0, '#c9a03c'));
+    return mergeGeometries(P);
+  })(), mdome = mergeGeometries([cyl(1.0, 1.04, 0.36, low ? 14 : 24, 0, 0.18, 0, '#ddd2bb'), ...(low ? [] : Array.from({ length: 12 }, (_, k) => { const a = (k / 12) * 6.2832; return box(0.14, 0.2, 0.03, Math.sin(a) * 1.02, 0.19, Math.cos(a) * 1.02, '#1d2224', 0).applyMatrix4(new T.Matrix4()); })),
+    C(new T.SphereGeometry(1, low ? 16 : 32, low ? 8 : 16, 0, 6.2832, 0, 1.5708).scale(1, 0.86, 1).translate(0, 0.36, 0), '#ffffff'), cyl(0.008, 0.03, 0.3, 5, 0, 1.36, 0, '#c9a03c')]),
+    domeM = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.25 });
+  // bark and old wood: long cracks, knots and stains, drawn from the place on the trunk
+  const barkM = new T.MeshStandardMaterial({ vertexColors: true, roughness: 1 });
+  barkM.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vB;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvB=position;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+varying vec3 vB;
+float bh(vec2 p){vec3 q=fract(p.xyx*vec3(.1031,.103,.0973));q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float bn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(bh(i),bh(i+vec2(1,0)),f.x),mix(bh(i+vec2(0,1)),bh(i+1.),f.x),f.y);}`).replace('#include <color_fragment>', `#include <color_fragment>
+{vec2 q=vec2(atan(vB.x,vB.z)*3.2,vB.y);float c=bn(q*vec2(3.4,2.6)+bn(q*2.)*1.5),k=bn(q*vec2(9.,7.)),w=bn(q*vec2(.7,.9)+9.);
+diffuseColor.rgb*=(.45+.75*smoothstep(.22,.6,c))*(.8+.4*k)*(.75+.5*w);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.33)))*1.25,.45);}`);
+  };
+  const stoneM = new T.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true });
+  const trunk = (h, r, c) => C(new T.CylinderGeometry(r * 0.6, r, h, 7).translate(0, h / 2, 0), c);
+  // palm: a ringed trunk, a skirt of dry leaves and long hanging fronds
+  const palm = (() => {
+    const parts = [], H = 8.6;
+    for (let i = 0; i < 7; i++) parts.push(cyl(0.17 + (i === 6 ? 0.05 : 0), 0.2 + (i ? 0 : 0.1), H / 7, 9, Math.sin(i * 0.5) * 0.05, (H / 7) * (i + 0.5), 0, i % 2 ? '#8d7a62' : '#7a6853'));
+    parts.push(C(new T.ConeGeometry(0.55, 1.5, 9, 1, true).translate(0, H - 0.75, 0), '#6e5a3a'));
+    return mergeGeometries(parts);
+  })(), frond = (() => {
+    const p = [], n = [], uv = [], c = [], N = low ? 14 : 24;
+    for (let k = 0; k < N; k++) {
+      const a = k * 2.4, up = 1.15 - (k / N) * 1.5, L = 2.5 + ((k * 7) % 5) * 0.12, S = 5, pt = [];
+      for (let i = 0; i <= S; i++) { const t = i / S; pt.push([t * L * Math.cos(up * (1 - t * 0.6)) * 0.95, 8.7 + Math.sin(up) * L * t - 1.7 * t * t]); }
+      const ca = Math.cos(a), sa = Math.sin(a), sh = 0.62 + 0.38 * (1 - k / N);
+      for (let i = 0; i < S; i++) for (const [q, s] of [[i, -1], [i, 1], [i + 1, 1], [i, -1], [i + 1, 1], [i + 1, -1]]) {
+        const w = 0.42 * s, dr = -0.12;
+        p.push(pt[q][0] * ca - w * sa, pt[q][1] + dr, pt[q][0] * sa + w * ca);
+        n.push(ca * 0.5, 0.8, sa * 0.5); uv.push(q / S, s * 0.5 + 0.5); c.push(sh, sh, sh * 0.9);
+      }
+    }
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(n, 3));
+    g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new T.Float32BufferAttribute(c, 3));
+    return g;
+  })();
+  const frondTex = (() => {
+    const k = document.createElement('canvas'); k.width = 256; k.height = 128; const g = k.getContext('2d');
+    g.lineCap = 'round';
+    for (let i = 0; i < 64; i++) for (const s of [-1, 1]) {
+      const x = 6 + i * 3.8, l = 56 * Math.sin(Math.min(1, 0.25 + i / 26) * 1.57) * (1 - Math.max(0, i - 44) / 26);
+      g.strokeStyle = `rgb(${62 + (i * 13) % 26},${88 + (i * 17) % 30},${38 + (i * 7) % 16})`; g.lineWidth = 2.6;
+      g.beginPath(); g.moveTo(x, 64); g.lineTo(x + l * 0.42, 64 + s * l); g.stroke();
+    }
+    g.strokeStyle = '#8a8a52'; g.lineWidth = 5; g.beginPath(); g.moveTo(0, 64); g.lineTo(250, 64); g.stroke();
+    const t = new T.CanvasTexture(k); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t;
+  })();
+  const frondM = new T.MeshStandardMaterial({ map: frondTex, vertexColors: true, alphaTest: 0.4, side: T.DoubleSide, roughness: 0.75 });
+  frondM.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', LEAF); };
+  // a blue sign with a white arrow, and a no-entry sign, both on grey poles
+  const blue = mergeGeometries([cyl(0.035, 0.035, 2.9, 7, 0, 1.45, 0, '#8b8f91'), box(0.62, 0.82, 0.03, 0, 2.62, 0, '#e9ecee'), box(0.56, 0.76, 0.036, 0, 2.62, 0, '#1450a0'), box(0.08, 0.4, 0.042, 0, 2.54, 0, '#f4f6f7'), ...[-1, 1].map((s) => C(new T.BoxGeometry(0.08, 0.26, 0.042).rotateZ(s * 0.75).translate(s * 0.075, 2.74, 0), '#f4f6f7'))]);
+  const noentry = mergeGeometries([cyl(0.035, 0.035, 2.7, 7, 0, 1.35, 0, '#8b8f91'), C(new T.CylinderGeometry(0.34, 0.34, 0.03, 24).rotateX(Math.PI / 2).translate(0, 2.45, 0), '#b3131a'), box(0.46, 0.1, 0.036, 0, 2.45, 0, '#f4f4f2')]);
+  const K = {
+    lamp: { parts: [[mergeGeometries([cyl(0.05, 0.08, 3.6, 8, 0, 1.8, 0, '#17181a'), cyl(0.13, 0.17, 0.3, 8, 0, 0.15, 0, '#17181a'), cyl(0.1, 0.15, 0.3, 10, 0, 3.72, 0, '#f6e3b5'), cyl(0.05, 0.42, 0.13, 14, 0, 3.94, 0, '#17181a')]), paint]], far: 260 },
+    // a wooden pole with wires, a box and a street light on an arm over the road
+    pole: { parts: [[mergeGeometries([cyl(0.09, 0.15, 8.6, 8, 0, 4.3, 0, '#7d6f60'), box(1.5, 0.09, 0.09, 0, 8.0, 0, '#6d6156'), box(1.1, 0.09, 0.09, 0, 7.4, 0, '#6d6156')]), barkM], [mergeGeometries([box(0.36, 0.55, 0.26, 0.2, 3.1, 0, '#8d8e8a'), cyl(0.035, 0.045, 1.9, 6, -0.9, 6.55, 0, '#76797b', Math.PI / 2 - 0.25), box(0.62, 0.11, 0.24, -2.0, 6.8, 0, '#6b6e70'), box(0.4, 0.03, 0.18, -2.0, 6.735, 0, '#eeeadb')]), paint]], far: 420 },
+    tree: { parts: [[mergeGeometries([trunk(3.4, 0.17, '#7a6852'), ...[[0.5, 0.3], [-0.55, 1.9], [0.45, 3.6], [-0.5, 5.1]].map(([t, a]) => C(new T.CylinderGeometry(0.03, 0.08, 2.4, 5).translate(0, 1.2, 0).rotateZ(Math.abs(t)).rotateY(a).translate(0, 2.4, 0), '#6f5d49'))]), barkM], [round, leaf]], far: 700 },
+    minaret: { parts: [[minaret, paint]], far: 3600 },
+    mdome: { parts: [[mdome, domeM]], far: 3600 },
+    bush: { parts: [[bush, leaf]], far: 130 },
+    rock: { parts: [[rock, stoneM]], far: 90 },
+    cypress: { parts: [[trunk(1.6, 0.13, '#6b5a48'), barkM], [cyp, leaf]], far: 700 },
+    tank: { parts: [[low ? mergeGeometries([C(new T.CylinderGeometry(0.56, 0.56, 1.15, 7, 1, true).translate(0, 1.15, 0), '#ffffff'), C(new T.ConeGeometry(0.56, 0.16, 7, 1, true).translate(0, 1.8, 0), '#ffffff'), C(new T.CylinderGeometry(0.5, 0.5, 0.56, 4, 1, true).rotateY(0.785).translate(0, 0.28, 0), '#4a433d')]) : mergeGeometries([cyl(0.56, 0.56, 1.15, low ? 7 : 11, 0, 1.15, 0, '#ffffff'), cyl(0.2, 0.56, 0.14, low ? 7 : 11, 0, 1.79, 0, '#ffffff'), box(1.05, 0.07, 1.05, 0, 0.54, 0, '#6b5f55'), ...[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => box(0.05, 0.54, 0.05, a * 0.45, 0.27, b * 0.45, '#5d554d'))]), paint]], far: 520 },
+    dish: { parts: [[mergeGeometries([cyl(0.03, 0.03, 0.8, 6, 0, 0.4, 0, '#777777'), C(new T.SphereGeometry(0.75, low ? 7 : 11, 3, 0, 6.2832, 0, 0.55).rotateX(-Math.PI / 2 - 0.65).translate(0, 1.12, -0.42), '#c9c9c4'), box(0.03, 0.03, 0.6, 0, 1.12, 0.12, '#666666', 0.5)]), new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, side: T.DoubleSide })]], far: 260 },
+    solar: { parts: [[mergeGeometries([box(2, 0.07, 1.9, 0, 0.75, 0.2, '#0d1c33', 0.75), box(2.08, 0.05, 1.98, 0, 0.71, 0.17, '#9a9d9f', 0.75), cyl(0.27, 0.27, 1.9, 12, 0, 1.55, -0.65, '#d7d9d8', Math.PI / 2)]), new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.25, metalness: 0.35 })]], far: 320 },
+    palm: { parts: [[palm, barkM], [frond, frondM]], far: 700 },
+    blue: { parts: [[blue, paint]], far: 180 },
+    noentry: { parts: [[noentry, paint]], far: 180 },
+    car0: { parts: [[carShape('saloon'), carM]], far: 75, lod: [carShape('saloon', { low: true }), 330] },
+    car1: { parts: [[carShape('hatch'), carM]], far: 75, lod: [carShape('hatch', { low: true }), 330] },
+    car2: { parts: [[carShape('van'), carM]], far: 75, lod: [carShape('van', { low: true }), 330] },
+    taxi: { parts: [[carShape('saloon', { taxi: true }), carM]], far: 75, lod: [carShape('saloon', { low: true, taxi: true }), 330] },
+  };
+  return { K, paint, carM, lampU: [glow, carGlow] };
+}
+export const CARS = ['#e9eaea', '#d8dadb', '#c3c6c8', '#8d9296', '#54595e', '#23262a', '#f1f1ee', '#7c1f22', '#27406b', '#b9ad97', '#e6e7e6', '#9fa4a6'];

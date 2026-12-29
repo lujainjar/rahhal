@@ -1,0 +1,296 @@
+// Keeps the right pieces of Amman loaded: full detail close by, plain houses further out.
+import { glowMat, greenMat } from './time.js';
+import * as T from 'three';
+import { Geo } from './geo.js';
+import { facadeMaterial, surfaceMaterials } from './facade.js';
+import { makeProps, CARS } from './props.js';
+import { makeImpostors } from './impostor.js';
+import { makeOcclusion } from './occlusion.js';
+
+// upright iron bars with two rails, drawn once and repeated
+function railing() {
+  const k = document.createElement('canvas'); k.width = 64; k.height = 128; const g = k.getContext('2d');
+  g.fillStyle = '#fff'; for (const x of [12, 44]) { g.fillRect(x, 6, 8, 122); g.beginPath(); g.moveTo(x - 3, 12); g.lineTo(x + 4, 0); g.lineTo(x + 11, 12); g.fill(); } g.fillRect(0, 22, 64, 7); g.fillRect(0, 112, 64, 8);
+  const t = new T.CanvasTexture(k); t.wrapS = T.RepeatWrapping; t.repeat.set(3.6, 1); t.anisotropy = 8;
+  return new T.MeshStandardMaterial({ color: '#1a1b1d', alphaMap: t, alphaTest: 0.35, side: T.DoubleSide, roughness: 0.6 });
+}
+// cut one mesh into 3 x 3 parts that share their points, so parts behind you, far away or behind houses cost nothing
+const third = (v, S) => Math.max(0, Math.min(2, Math.floor((v / S) * 3)));
+function tiles(ge, S, box) {
+  const I = ge.index.array, A = ge.attributes.position, P = A.array, n = A.itemSize, big = P.length / n > 65535, bin = Array.from({ length: 9 }, () => []),
+    at = box ? (i, c) => box[c] + (P[i * n + c] / 65535) * box[c + 3] : (i, c) => P[i * n + c];
+  for (let q = 0; q < I.length; q += 3) bin[third(at(I[q], 0), S) + 3 * third(at(I[q], 2), S)].push(I[q], I[q + 1], I[q + 2]);
+  return bin.map((l, k) => {
+    if (!l.length) return null;
+    const g = new T.BufferGeometry(), B = new T.Box3(), v = new T.Vector3();
+    for (const k in ge.attributes) g.setAttribute(k, ge.attributes[k]);
+    g.setIndex(new T.BufferAttribute(big ? new Uint32Array(l) : new Uint16Array(l), 1));
+    for (const i of l) B.expandByPoint(v.set(at(i, 0), at(i, 1), at(i, 2)));
+    g.userData = { box: B, tile: k };
+    if (box) { const m = new T.Matrix4().makeTranslation(box[0], box[1], box[2]).scale(v.set(box[3], box[4], box[5])).invert(); g.boundingBox = B.clone().applyMatrix4(m); } else g.boundingBox = B;
+    g.boundingSphere = g.boundingBox.getBoundingSphere(new T.Sphere());
+    return g;
+  }).filter(Boolean);
+}
+export async function makeCity({ scene, renderer, cam, base, tex, low, near = low ? 330 : 620, far = low ? 1300 : 3600 }) {
+  const geo = await new Geo(base).open(),
+    S = geo.meta.cell,
+    mats = { wall: facadeMaterial(tex, low), ...surfaceMaterials(tex), extra: extraMat(), rail: railing(), wire: new T.LineBasicMaterial({ color: '#17181a', transparent: true, opacity: 0.8 }) },
+    { K, lampU } = makeProps(low),
+    cells = new Map(),
+    root = new T.Group(),
+    stats = { made: 0, ms: 0, busy: 0 };
+  scene.add(root);
+  const flat = makeImpostors({ K, low }), occ = makeOcclusion({ renderer, cam }), TREE = low ? 70 : 150;
+  flat.bake(renderer);
+  const w = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
+  w.postMessage({ open: new URL(base, location.href).href });
+  const geom = (o, keys) => {
+    const g = new T.BufferGeometry();
+    for (const [k, n] of keys) { // numbers from the worker come in several sizes, see Buf.out there
+      const a = o[k], small = a instanceof Int8Array || a instanceof Uint8Array || (k === 'position' && a instanceof Uint16Array);
+      g.setAttribute(k, small ? new T.BufferAttribute(a, 4, true) : a instanceof Uint16Array ? new T.Float16BufferAttribute(a, n) : new T.BufferAttribute(a, n));
+    }
+    g.setIndex(new T.BufferAttribute(o.index, 1));
+    if (g.index.count) g.computeBoundingSphere();
+    return g;
+  };
+  const M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), V = new T.Vector3(), P = new T.Vector3(), col = new T.Color();
+  // object pool: when a square of the city is left behind, its lists of trees, cars and tanks go back on a shelf and are filled again
+  const shelf = new Map();
+  function take(ge, mt, n) {
+    const cap = 2 ** Math.ceil(Math.log2(Math.max(n, 8))), key = ge.uuid + cap, l = shelf.get(key), m = l?.pop() ?? new T.InstancedMesh(ge, mt, cap);
+    m.userData = { key }; m.count = n; m.visible = true; m.boundingSphere = m.boundingBox = null; m.instanceMatrix.needsUpdate = true;
+    api.pool[l && m.parent === null && m.used ? 'again' : 'made']++; m.used = true;
+    return m;
+  }
+  function give(m) { const l = shelf.get(m.userData.key) ?? shelf.set(m.userData.key, []).get(m.userData.key); if (l.length < 12) l.push(m); else m.dispose(); }
+  function instances(g, kind, all, set) {
+    const by = {}, few = !g.userData.detail || /blue|noentry|solar|lamp|pole|mdome|minaret/.test(kind); // thin or few things stay in one draw call
+    for (const q of all) (by[few ? 9 : third(q[0], S) + 3 * third(q[2], S)] ??= []).push(q);
+    for (const k in by) block(g, kind, by[k], set, +k);
+  }
+  function block(g, kind, list, set, tile) {
+    const n = list.length;
+    const add = (geo_, mat, a, b, sh) => {
+      const m = take(geo_, mat, n);
+      list.forEach((q, i) => {
+        set(q);
+        m.setMatrixAt(i, M);
+        if (q.color) m.setColorAt(i, col.set(q.color));
+      });
+      if (m.instanceColor) m.instanceColor.needsUpdate = true;
+      m.castShadow = sh;
+      m.receiveShadow = true;
+      m.computeBoundingSphere();
+      Object.assign(m.userData, { a, b, bs: m.boundingSphere, tile, tall: true });
+      g.add(m);
+    };
+    if (K[kind].lod) add(K[kind].lod[0], K[kind].parts[0][1], 0, K[kind].lod[1], true);
+    else if (flat.geo[kind]) {
+      // close: the real tree. Further: one flat picture for each tree
+      if (g.userData.detail) for (const [ge, mt] of K[kind].parts) add(ge, mt, 0, TREE, true);
+      add(flat.geo[kind], flat.mat, g.userData.detail ? TREE : 0, low ? 900 : 2200, false);
+    } else for (const [ge, mt] of K[kind].parts) add(ge, mt, 0, K[kind].far, kind !== 'dish');
+  }
+  w.onmessage = ({ data: o }) => {
+    stats.busy = 0;
+    const key = o.i + ',' + o.j, c = cells.get(key);
+    if (o.error) console.error('city piece failed', key, o.error);
+    if (!c || o.error) return;
+    stats.made++;
+    stats.ms += o.ms;
+    const g = new T.Group();
+    g.position.set(o.i * S, 0, o.j * S);
+    g.userData.detail = o.detail;
+    const mesh = (ge, mt, cast) => {
+      if (!ge.index.count) return;
+      const m = new T.Mesh(ge, mt);
+      m.castShadow = !!cast;
+      m.receiveShadow = true;
+      g.add(m);
+      return m;
+    };
+    const gg = geom(o.ground, [['position', 3], ['kind', 4], ['ao', 1]]);
+    gg.computeVertexNormals();
+    mesh(gg, mats.ground);
+    { const rg = geom(o.road, [['position', 3], ['r', 4]]); rg.computeVertexNormals(); mesh(rg, mats.road); }
+    mesh(geom(o.paint, [['position', 3], ['r', 4]]), mats.paint);
+    mesh(geom(o.pave, [['position', 3], ['r', 4], ['ao', 1]]), mats.pave);
+    // walls, roofs and balconies: cut in 9 parts close by, one part further out
+    for (const [k, keys, mt] of [['wall', [['position', 3], ['normal', 3], ['fa', 4], ['fb', 4]], mats.wall], ['roof', [['position', 3], ['r', 4]], mats.roof], ['extra', [['position', 3], ['normal', 3], ['color', 3]], mats.extra]]) {
+      if (!o[k].index.length) continue;
+      const ge = geom(o[k], keys), box = o[k].box, cut = o.detail && !(low && k === 'roof'), list = cut ? tiles(ge, S, box) : [ge];
+      for (const t of list) {
+        const m = mesh(t, mt, 1);
+        if (box) { m.position.set(box[0], box[1], box[2]); m.scale.set(box[3], box[4], box[5]); }
+        m.userData = { a: 0, b: k === 'extra' && low ? 400 : 1e5, bs: t.userData.box ? t.userData.box.getBoundingSphere(new T.Sphere()) : null, box: t.userData.box ?? (box && new T.Box3(V.set(box[0], box[1], box[2]).clone(), V.set(box[0] + box[3], box[1] + box[4], box[2] + box[5]).clone())), tile: cut ? t.userData.tile : 9, tall: true };
+      }
+    }
+    { const r = geom(o.rail, [['position', 3], ['uv', 2]]); if (r.index.count) { r.computeVertexNormals(); for (const t of o.detail && !low ? tiles(r, S) : [r]) { const m = mesh(t, mats.rail, 1); m.receiveShadow = false; if (o.detail && !low) m.userData = { a: 0, b: 1e5, bs: t.boundingSphere, box: t.boundingBox, tile: t.userData.tile, tall: true }; } } }
+    if (o.wires.length) { const w = new T.BufferGeometry(); w.setAttribute('position', new T.BufferAttribute(o.wires, 3)); w.setAttribute('normal', new T.BufferAttribute(new Float32Array(o.wires.length), 3)); g.add(new T.LineSegments(w, mats.wire)); }
+    for (const m of g.children) if (!m.isInstancedMesh && !m.geometry.attributes.normal) m.geometry.setAttribute('normal', new T.BufferAttribute(new Float32Array(m.geometry.attributes.position.count * 3).map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
+    const each = (a, n, f) => { const l = []; for (let i = 0; i < a.length; i += n) l.push(f(a.subarray(i, i + n))); return l; };
+    const plain = (q) => M.compose(P.set(q[0], q[1], q[2]), Q.setFromEuler(E.set(0, q[3], 0)), V.set(q[4], q[5] ?? q[4], q[4]));
+    for (const k of ['bush', 'rock', 'lamp', 'pole', 'tree', 'cypress', 'palm', 'blue', 'noentry', 'dish', 'solar'])
+      instances(g, k, each(o.inst[k], o.detail && /tree|cypress|palm/.test(k) ? 6 : 5, (a) => { const q = [...a]; if (k === 'bush') q.color = ['#c9b987', '#b9c08a', '#d8c99a', '#9fae78'][Math.floor(a[3] * 10) % 4]; if (k === 'tree' || k === 'cypress') q.color = ['#ffffff', '#e4f0d0', '#cfe0b8', '#f3ecc8'][Math.floor(a[3] * 40) % 4]; return q; }), plain);
+    instances(g, 'tank', each(o.inst.tank, 6, (a) => { const q = [...a]; q.color = a[5] ? '#f1f1ec' : '#26282b'; return q; }), (q) => M.compose(P.set(q[0], q[1], q[2]), Q.setFromEuler(E.set(0, q[3], 0)), V.setScalar(q[4])));
+    { // the light of every street lamp, seen from far away at night
+      const l = [];
+      for (let i = 0, a = o.inst.lamp; i < a.length; i += 5) l.push(a[i], a[i + 1] + 3.72, a[i + 2]);
+      for (let i = 0, a = o.inst.pole; i < a.length; i += 5) l.push(a[i] - 2 * Math.cos(a[i + 3]), a[i + 1] + 6.7, a[i + 2] + 2 * Math.sin(a[i + 3]));
+      c.lamps = l.map((v, k) => v + (k % 3 === 0 ? o.i * S : k % 3 === 2 ? o.j * S : 0));
+      if (l.length) { const w = new T.BufferGeometry(); w.setAttribute('position', new T.Float32BufferAttribute(l, 3)); const m = new T.Points(w, glowMat); m.renderOrder = 5; g.add(m); }
+    }
+    { // mosques: colour of the dome from its own number; green light round the balcony at night
+      const DC = ['#7fa394', '#e9e6dc', '#b9bfbd', '#4f8a6b', '#d9d2bd', '#8fa9b8'], l = [];
+      instances(g, 'mdome', each(o.inst.mdome, 5, (a) => { const q = [...a]; q.color = DC[a[3] % 6]; return q; }), (q) => M.compose(P.set(q[0], q[1], q[2]), Q.identity(), V.setScalar(q[4])));
+      instances(g, 'minaret', each(o.inst.minaret, 5, (a) => [...a]), (q) => M.compose(P.set(q[0], q[1], q[2]), Q.setFromEuler(E.set(0, q[3], 0)), V.set(q[4], 0.82 + (q[3] % 7) * 0.06, q[4])));
+      for (let i = 0, a = o.inst.minaret; i < a.length; i += 5) { const h = 0.82 + (a[i + 3] % 7) * 0.06; for (const [d, e] of [[1.75, 19.9], [0, 25.4]]) for (let k = 0; k < (d ? 4 : 1); k++) l.push(a[i] + Math.sin(k * 1.571) * d * a[i + 4], a[i + 1] + e * h, a[i + 2] + Math.cos(k * 1.571) * d * a[i + 4]); }
+      if (l.length) { const w = new T.BufferGeometry(); w.setAttribute('position', new T.Float32BufferAttribute(l, 3)); const m = new T.Points(w, greenMat); m.renderOrder = 5; g.add(m); }
+    }
+    const cars = { car0: [], car1: [], car2: [], taxi: [] };
+    for (const q of [...each(o.inst.car, 6, (a) => [...a]), ...each(o.inst.lotcar, 6, (a) => [...a])]) {
+      const u = q[4], k = u % 11 === 0 ? 'taxi' : u % 5 === 0 ? 'car2' : u % 3 === 0 ? 'car1' : 'car0';
+      q.color = k === 'taxi' ? '#f2c418' : CARS[Math.floor(u / 7) % CARS.length];
+      cars[k].push(q);
+    }
+    c.cars = Object.entries(cars).flatMap(([k, l]) => l.map((q) => ({ k, x: q[0] + o.i * S, y: q[1], z: q[2] + o.j * S, yaw: q[3], tilt: -q[5], color: q.color })));
+    for (const k in cars) instances(g, k, cars[k], (q) => M.compose(P.set(q[0], q[1], q[2]), Q.setFromEuler(E.set(-q[5] * (Math.cos(q[3]) < 2 ? 1 : 1), q[3], 0, 'YXZ')), V.setScalar(1)));
+    g.traverse((m) => { m.matrixAutoUpdate = false; m.updateMatrix(); });
+    drop(c);
+    solids(c, o);
+    c.g = g;
+    // one box for each part, so the graphics card can tell if any of it is seen (occlusion.js)
+    c.parts = [];
+    for (const m of g.children) if (m.userData.tall) {
+      const t = m.userData.tile, p = (c.parts[t] ??= { box: new T.Box3(), it: null });
+      if (m.userData.box) p.box.union(m.userData.box); else if (m.userData.bs) p.box.union(m.userData.bs.getBoundingBox(new T.Box3()));
+    }
+    for (const p of c.parts) if (p) p.it = occ.add(p.box.translate(g.position));
+    if (!o.detail && c.parts[9]) for (const m of g.children) if (m.userData.tile === undefined) m.userData.tile = 9; // far away the ground hides with the houses
+    c.is = o.detail ? 2 : 1;
+    root.add(g);
+    root.updateMatrixWorld(true);
+    api.changed = true;
+  };
+  // the few cars next to you: full shape drawn over the simple one
+  const HERO = low ? 6 : 16, hero = Object.fromEntries(['car0', 'car1', 'car2', 'taxi'].map((k) => {
+    const m = new T.InstancedMesh(K[k].parts[0][0], K[k].parts[0][1], HERO);
+    m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.count = 0; scene.add(m);
+    return [k, m];
+  }));
+  let heroAt = [1e9, 0];
+  function heroes(x, z) {
+    if (Math.hypot(x - heroAt[0], z - heroAt[1]) < 2 && !api.changed) return;
+    heroAt = [x, z];
+    const l = [];
+    for (const c of cells.values()) if (c.is === 2 && c.cars && c.d < 60) for (const q of c.cars) { const d = Math.hypot(q.x - x, q.z - z); if (d < 55) l.push([d, q]); }
+    l.sort((a, b) => a[0] - b[0]);
+    for (const k in hero) hero[k].count = 0;
+    for (const [, q] of l.slice(0, HERO)) {
+      const m = hero[q.k], i = m.count++;
+      m.setMatrixAt(i, M.compose(P.set(q.x, q.y, q.z), Q.setFromEuler(E.set(q.tilt, q.yaw, 0, 'YXZ')), V.setScalar(1.012)));
+      m.setColorAt(i, col.set(q.color));
+    }
+    for (const k in hero) { hero[k].instanceMatrix.needsUpdate = true; if (hero[k].instanceColor) hero[k].instanceColor.needsUpdate = true; }
+  }
+  // what people bump into: trunks, poles, signs and parked cars, kept in squares of 4 m
+  const bins = new Map(), bk = (i, j) => i * 65536 + j;
+  function solids(c, o) {
+    if (!o.detail) return;
+    const put = (q, m) => { for (let i = Math.floor((q.x - m) / 4); i <= Math.floor((q.x + m) / 4); i++) for (let j = Math.floor((q.z - m) / 4); j <= Math.floor((q.z + m) / 4); j++) { const k = bk(i, j), l = bins.get(k); l ? l.push(q) : bins.set(k, [q]); c.bins.add(k); } };
+    c.bins = new Set();
+    for (const [k, n, r] of [['tree', 6, 0.18], ['cypress', 6, 0.45], ['palm', 6, 0.24], ['lamp', 5, 0.14], ['pole', 5, 0.16], ['blue', 5, 0.06], ['noentry', 5, 0.06]]) for (let i = 0, a = o.inst[k]; i < a.length; i += n) put({ c, x: a[i] + o.i * S, z: a[i + 2] + o.j * S, r }, r + 0.6);
+    for (const q of c.cars) put({ c, x: q.x, z: q.z, s: Math.sin(q.yaw), k: Math.cos(q.yaw) }, 2.9);
+  }
+  const drop = (c) => {
+    if (c.bins) { for (const k of c.bins) { const l = bins.get(k).filter((q) => q.c !== c); l.length ? bins.set(k, l) : bins.delete(k); } c.bins = null; }
+    if (!c.g) return;
+    root.remove(c.g);
+    for (const p of c.parts ?? []) if (p) occ.remove(p.it);
+    c.parts = null;
+    for (const m of [...c.g.children]) if (m.isInstancedMesh) { c.g.remove(m); give(m); }
+    c.g.traverse((m) => { if (m.isInstancedMesh) m.dispose(); else if (m.isMesh || m.isLine || m.isPoints) m.geometry.dispose(); });
+    c.g = null;
+  };
+  const api = {
+    occ, pool: { made: 0, again: 0 },
+    geo, K, mats, root, stats, cells, changed: false,
+    far, bins,
+    lamps: lampU,
+    lampsNear(x, z, r) {
+      const l = [];
+      for (const c of cells.values()) if (c.is === 2 && c.lamps && c.d < r) for (let i = 0, a = c.lamps; i < a.length; i += 3) { const d = Math.hypot(a[i] - x, a[i + 2] - z); if (d < r) l.push([a[i], a[i + 1], a[i + 2], d]); }
+      return l.sort((a, b) => a[3] - b[3]);
+    },
+    // keep a person out of houses, trunks, poles and parked cars; slides to the side, so nobody gets stuck
+    push(x, z, r) {
+      [x, z] = geo.push(x, z, r);
+      for (const q of bins.get(bk(Math.floor(x / 4), Math.floor(z / 4))) ?? []) {
+        const dx = x - q.x, dz = z - q.z;
+        if (q.r) { const d = Math.hypot(dx, dz) || 0.01, m = q.r + r - d; if (m > 0) { x += (dx / d - (dz / d) * 0.45) * m; z += (dz / d + (dx / d) * 0.45) * m; } } else {
+          const a = dx * q.k - dz * q.s, b = dx * q.s + dz * q.k, w = 0.9 + r - Math.abs(a), l = 2.2 + r - Math.abs(b);
+          if (w > 0 && l > 0) { if (w < l) { const m = Math.sign(a || 1) * w; x += q.k * m; z -= q.s * m; } else { const m = Math.sign(b || 1) * l; x += q.s * m; z += q.k * m; } }
+        }
+      }
+      return [x, z];
+    },
+    // just before the picture is drawn: what is close enough and not behind something
+    cull() {
+      occ.read();
+      for (const c of cells.values()) if (c.g) for (const m of c.g.children) m.visible = m.userData.near !== false && !(m.userData.tile !== undefined && c.parts?.[m.userData.tile]?.it.off);
+    },
+    update(x, z, cam, rough, shade = 180) {
+      heroes(x, z);
+      const r = Math.ceil(far / S), ci = Math.floor(x / S), cj = Math.floor(z / S);
+      let best = null, bd = 1e9, left = 0;
+      for (let i = ci - r; i <= ci + r; i++)
+        for (let j = cj - r; j <= cj + r; j++) {
+          const dx = Math.max(i * S - x, 0, x - (i + 1) * S), dz = Math.max(j * S - z, 0, z - (j + 1) * S), d = Math.hypot(dx, dz);
+          if (d > far) continue;
+          const key = i + ',' + j;
+          let c = cells.get(key);
+          if (!c) cells.set(key, (c = { i, j, is: 0, g: null }));
+          const want = rough ? (c.is || 1) : d < near * 0.6 ? 2 : c.is === 2 && d < near * 0.9 ? 2 : 1;
+          c.d = d;
+          if (c.is !== want && !(c.asked === want)) {
+            left++;
+            // what is close and in view comes first; far pieces wait until the near ones are there
+            const p = d + (want === 1 && c.is === 0 ? 150 : 0);
+            if (p < bd) { bd = p; best = [c, want]; }
+          }
+        }
+      api.left = left;
+      if (!stats.busy && best) {
+        stats.busy = 1;
+        best[0].asked = best[1];
+        w.postMessage({ i: best[0].i, j: best[0].j, detail: best[1] === 2 });
+      }
+      for (const [k, c] of cells) {
+        const d = Math.hypot(Math.max(c.i * S - x, 0, x - (c.i + 1) * S), Math.max(c.j * S - z, 0, z - (c.j + 1) * S));
+        if (d > far + S) { drop(c); cells.delete(k); continue; }
+        if (!c.g) continue;
+        const gx = c.i * S - x, gz = c.j * S - z;
+        // never hide what stands inside the shadow box: its shadow can be seen when the house is not
+        for (const p of c.parts) if (p) p.it.never = p.it.box.distanceToPoint(P.set(x, p.it.box.min.y, z)) < shade;
+        for (const m of c.g.children) {
+          const u = m.userData, b = u.bs;
+          let v = true;
+          if (b) { const d = Math.hypot(gx + b.center.x, gz + b.center.z) - b.radius; v = (!u.a || d >= u.a) && d < u.b * (low && !u.a && u.b !== TREE && c.is === 2 && u.b < 700 ? 0.55 : 1); }
+          u.near = v;
+        }
+      }
+    },
+  };
+  return api;
+}
+
+// painted metal, stone and wood; the dark blue-grey parts are glass and mirror the sky
+function extraMat() {
+  const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 });
+  m.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', 'float gl=step(vColor.r+.015,vColor.b)*step(vColor.b,.125); float roughnessFactor=mix(roughness,.08,gl);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=gl*.5;');
+  };
+  return m;
+}

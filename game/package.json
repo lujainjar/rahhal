@@ -1,0 +1,26 @@
+{
+  "name": "live-like-a-local",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "pages": "node tools/build-pages.mjs",
+    "start": "node server/index.js"
+  },
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "0.19.3",
+    "compression": "1.8.2",
+    "express": "5.3.0",
+    "n8ao": "1.10.1",
+    "postprocessing": "6.37.8",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "vite": "8.4.6"
+  }
+}

@@ -1,0 +1,200 @@
+// The ground of one 400 m square, close up: street, kerb, pavement and land cut out of ONE surface.
+// Because it is one surface, land can never show through the street and there are no cracks.
+// The edge of the street is a line at distance 0 (geo.street), rounded at every corner.
+import { hash, inPoly, LV, terrace } from './geo.js';
+import { siteAt } from './sites.js';
+
+const G = 2, B = 4; // small squares of 2 m, checked in blocks of 4
+export const KERB = 0.15;
+
+export function streetSurface({ geo, X, Z, S, areas, road, pave, land, ledge }) {
+  const N = S / G, V = new Map(), out = {};
+  const vert = (i, j) => {
+    const k = i * 4096 + j;
+    let v = V.get(k);
+    if (v) return v;
+    const x = X + i * G, z = Z + j * G, n = geo.roadsAt(x, z), q = geo.street(x, z, n, out);
+    let near = 99;
+    for (const b of geo.buildingsAt(x, z)) near = Math.min(near, Math.hypot(Math.max(b.x0 - x, 0, x - b.x1), Math.max(b.z0 - z, 0, z - b.z1)));
+    let a = 0;
+    for (const p of areas) if (inPoly(p.p, x, z)) a = p.c;
+    const pc = Math.hypot(x - 40.6, z + 639.7); if (pc < 24) a = pc < 9.2 ? 1 : 6; // Paris Circle: lawn inside the wall, paved round it
+    const h = geo.tf(x, z), w = geo.steep(x, z, n);
+    v = { x, z, y: geo.ground(x, z, n) - w * terrace(h, Math.round(h / LV)), h, w, f: 0, d: q.d, p: q.p, cob: q.cob, s: q.s, paint: q.paint, a, near };
+    V.set(k, v);
+    return v;
+  };
+  const mix = (a, b, t) => {
+    const o = {};
+    for (const k in a) o[k] = a[k] + (b[k] - a[k]) * t;
+    o.a = t < 0.5 ? a.a : b.a;
+    o.paint = t < 0.5 ? a.paint : b.paint;
+    // the length along the street jumps where two streets meet
+    if (Math.abs(a.s - b.s) > 6) o.s = t < 0.5 ? a.s : b.s;
+    return o;
+  };
+  // cut a shape in two where f is zero; cut points come back in `edge`
+  function split(poly, f, edge) {
+    const neg = [], pos = [];
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[i], b = poly[(i + 1) % poly.length], fa = a[f], fb = b[f];
+      (fa < 0 ? neg : pos).push(a);
+      if (fa < 0 !== fb < 0) {
+        const m = a.x < b.x || (a.x === b.x && a.z < b.z) ? mix(a, b, fa / (fa - fb)) : mix(b, a, fb / (fb - fa));
+        m[f] = 0;
+        neg.push(m); pos.push(m);
+        edge.push([m, fa < 0 ? 1 : 0]);
+      }
+    }
+    return [neg, pos];
+  }
+  const lift = (v) => (KERB - 0.02) * Math.max(0, Math.min(1, (v.d - v.p) / 0.8)); // land beside a pavement is level with it
+  const putRoad = (v) => { road.a.position.v.push(v.x - X, v.y, v.z - Z); road.a.r.v.push(v.d, v.cob, 0, 0); return road.n++; };
+  // baked light: how much sky a point on the ground sees. Close to walls it is less. Worked out once, kept with the point
+  const seen = new Map(), sky = (v) => { let a = seen.get(v); if (a === undefined) seen.set(v, (a = 1 - 0.5 * (1 - geo.wallDist(v.x, v.z, 5) / 5) ** 1.6)); return a; };
+  const putPave = (v, y, k) => { pave.a.ao.v.push(sky(v)); pave.a.position.v.push(v.x - X, y, v.z - Z); pave.a.r.v.push(k === 1 ? 0 : v.d, v.s, k, v.paint); return pave.n++; };
+  const putLand = (v) => {
+    land.a.ao.v.push(sky(v));
+    land.a.position.v.push(v.x - X, v.y + lift(v), v.z - Z);
+    const c = v.a, yard = Math.max(0, Math.min(1, (13 - v.near) / 5));
+    land.a.kind.v.push(c === 1 ? 1 : c === 2 || c === 3 ? 0.62 : 0, c === 6 ? 2.2 : c === 4 ? 1 : c === 0 ? yard : 0, c === 5 ? 1 : 0, c === 7 ? 1 : 0);
+    return land.n++;
+  };
+  const cache = [new Map(), new Map(), new Map()];
+  const fan = (b, poly, put, k) => {
+    if (poly.length < 3) return;
+    const id = poly.map((v) => { let q = cache[k].get(v); if (q === undefined) cache[k].set(v, (q = put(v))); return q; });
+    for (let i = 1; i + 1 < id.length; i++) b.i.push(id[0], id[i], id[i + 1]);
+  };
+  // land: cut where one terrace ends and the next begins, with a stone wall in between
+  const putOn = new Map(), high = (v, n) => v.y + v.w * terrace(v.h, n);
+  const flat = (poly, n) => { if (poly.length < 3) return; let c = putOn.get(n); if (!c) putOn.set(n, (c = new Map())); const id = poly.map((v) => { if (!v.w) return plain(v); let q = c.get(v); if (q === undefined) { const y = v.y; v.y = high(v, n); c.set(v, (q = putLand(v))); v.y = y; } return q; }); for (let i = 1; i + 1 < id.length; i++) land.i.push(id[0], id[i], id[i + 1]); };
+  const plain = (v) => { let q = cache[2].get(v); if (q === undefined) cache[2].set(v, (q = putLand(v))); return q; };
+  const ground = (poly) => {
+    if (poly.length < 3) return;
+    if (!poly.some((v) => v.w > 0)) return fan(land, poly, putLand, 2);
+    let lo = 1e9, hi = -1e9;
+    for (const v of poly) { lo = Math.min(lo, v.h); hi = Math.max(hi, v.h); }
+    const a = Math.round(lo / LV), b = Math.round(hi / LV);
+    let rest = poly;
+    for (let n = a; n < b; n++) {
+      for (const v of rest) v.f = v.h - (n + 0.5) * LV;
+      const e = [], [down, up] = split(rest, 'f', e);
+      flat(down, n);
+      if (e.length === 2 && e[0][0].w + e[1][0].w > 0.1) ledge(e[0][0], e[1][0], (v) => high(v, n), (v) => high(v, n + 1));
+      rest = up;
+      if (rest.length < 3) return;
+    }
+    flat(rest, b);
+  };
+  const face = (a, b, ya, yb, k, h) => {
+    // an upright strip under the line a-b
+    const o = pave.n;
+    putPave(a, ya - h, k); putPave(b, yb - h, k); putPave(b, yb, k); putPave(a, ya, k);
+    pave.i.push(o, o + 1, o + 2, o, o + 2, o + 3);
+  };
+  function tri(a, b, c) {
+    if (a.d >= 0 && b.d >= 0 && c.d >= 0 && a.p >= 0 && b.p >= 0 && c.p >= 0) return ground([a, b, c]);
+    if (a.d < 0 && b.d < 0 && c.d < 0) return fan(road, [a, b, c], putRoad, 0);
+    const e1 = [], e2 = [], [st, rest] = split([a, b, c], 'd', e1);
+    fan(road, st, putRoad, 0);
+    if (rest.length < 3) return;
+    const [pv, ld] = split(rest, 'p', e2);
+    fan(pave, pv, (v) => putPave(v, v.y + KERB, 0), 1);
+    ground(ld);
+    if (e1.length === 2 && e1[0][0].p < 0.05 && e1[1][0].p < 0.05) face(e1[0][0], e1[1][0], e1[0][0].y + KERB, e1[1][0].y + KERB, 1, KERB + 0.02);
+    if (e2.length === 2) face(e2[0][0], e2[1][0], e2[0][0].y + KERB, e2[1][0].y + KERB, 2, KERB + 0.05);
+  }
+  const M = N / B, fine = new Uint8Array(M * M);
+  for (let j = 0; j < M; j++)
+    for (let i = 0; i < M; i++) {
+      const x = X + (i + 0.5) * B * G, z = Z + (j + 0.5) * B * G;
+      let m = 99;
+      for (const q of geo.roadsAt(x, z)) if (q.r.drive && !q.r.bridge) m = Math.min(m, q.e - q.r.pave);
+      fine[j * M + i] = m < B * G * 0.71 + 2 || siteAt(x, z, 12) ? 1 : 0;
+    }
+  const isFine = (i, j) => i < 0 || j < 0 || i >= M || j >= M || fine[j * M + i];
+  for (let j = 0; j < M; j++)
+    for (let i = 0; i < M; i++) {
+      const a = i * B, b = j * B;
+      if (fine[j * M + i]) {
+        for (let q = 0; q < B; q++) for (let p = 0; p < B; p++) {
+          const A = vert(a + p, b + q), C = vert(a + p, b + q + 1), D = vert(a + p + 1, b + q), F = vert(a + p + 1, b + q + 1);
+          tri(A, C, D); tri(D, C, F);
+        }
+      } else {
+        // open land: one fan, with the small steps only on the sides that touch small squares
+        const ring = [];
+        const sideOf = (f, n) => { for (let t = 0; t < B; t += n ? 1 : B) ring.push(f(t)); };
+        sideOf((t) => vert(a, b + t), isFine(i - 1, j));
+        sideOf((t) => vert(a + t, b + B), isFine(i, j + 1));
+        sideOf((t) => vert(a + B, b + B - t), isFine(i + 1, j));
+        sideOf((t) => vert(a + B - t, b), isFine(i, j - 1));
+        const m = vert(a + B / 2, b + B / 2);
+        for (let k = 0; k < ring.length; k++) ground([m, ring[k], ring[(k + 1) % ring.length]]);
+      }
+    }
+}
+
+// painted lines: lane lines, edge lines, zebra crossings and speed bumps, laid just above the street
+export function streetLines({ geo, X, Z, inCell, P, o, rank, paint }) {
+  const hw = o.w / 2, n = P.length, q0 = {};
+  const at = (q, c, up = 0.03) => {
+    const x = q.x + q.nx * c, z = q.z + q.nz * c;
+    return [x, geo.ground(x, z) + up, z];
+  };
+  // clear = no other street in the way. kinds: 0 line, 1 dashed, 2 zebra, 3 speed bump
+  const clear = (q) => {
+    let m = 99;
+    for (const k of geo.roadsAt(q.x, q.z)) if (k.r !== o && k.r.drive && !k.r.bridge) {
+      const end = Math.min(Math.hypot(q.x - P[0].x, q.z - P[0].z), Math.hypot(q.x - P[n - 1].x, q.z - P[n - 1].z));
+      // the same street going on under another number is not a crossing
+      const l = Math.hypot(k.s.bx - k.s.ax, k.s.bz - k.s.az) || 1, cross = Math.abs(((k.s.bx - k.s.ax) * q.nx + (k.s.bz - k.s.az) * q.nz) / l);
+      if (cross < 0.35 && end < 12 && k.r.w > o.w - 3) continue;
+      m = Math.min(m, k.e);
+    }
+    return m;
+  };
+  const free = P.map(clear);
+  const strip = (k, c, w, kind) => {
+    const A = P[k], B = P[k + 1], id = paint.n;
+    for (const [q, d] of [[A, c - w], [A, c + w], [B, c + w], [B, c - w]]) {
+      const v = at(q, d);
+      paint.a.position.v.push(v[0] - X, v[1], v[2] - Z);
+      paint.a.r.v.push(d - c, q.s, kind, w);
+      paint.n++;
+    }
+    paint.i.push(id, id + 2, id + 1, id, id + 3, id + 2);
+  };
+  const lanes = Math.max(1, Math.round(o.w / 3.4));
+  for (let k = 0; k + 1 < n; k++) {
+    if (!inCell((P[k].x + P[k + 1].x) / 2, (P[k].z + P[k + 1].z) / 2)) continue;
+    const f = Math.min(free[k], free[k + 1]);
+    if (rank >= 2 && f > hw * 0.4 + 2.2) {
+      if (!o.one) strip(k, 0, 0.07, rank > 2 ? 0 : 1);
+      if (o.one || lanes >= 4) for (let l = 1; l < lanes; l++) { const c = -hw + (o.w * l) / lanes; if (o.one || Math.abs(c) > 0.6) strip(k, c, 0.06, 1); }
+      if (rank >= 4) for (const s of [-1, 1]) strip(k, s * (hw - 0.35), 0.06, 0);
+    }
+  }
+  // a crossing for people a little before each junction, and bumps on small streets
+  const cross = (q, half, kind) => {
+    if (!inCell(q.x, q.z)) return;
+    const st = 0.9, id = paint.n, m = Math.max(2, Math.round((o.w - 0.6) / st));
+    for (const e of [-1, 1]) for (let c = 0; c <= m; c++) {
+      const u = -hw + 0.3 + ((o.w - 0.6) * c) / m, x = q.x + q.nx * u + -q.nz * half * e, z = q.z + q.nz * u + q.nx * half * e;
+      paint.a.position.v.push(x - X, geo.ground(x, z) + 0.035, z - Z);
+      paint.a.r.v.push(u, e * half, kind, 0);
+      paint.n++;
+    }
+    for (let c = 0; c < m; c++) {
+      const a = id + c, b = id + m + 1 + c;
+      paint.i.push(a, a + 1, b + 1, a, b + 1, b);
+    }
+  };
+  const mid = (k, t) => ({ x: P[k].x + (P[k + 1].x - P[k].x) * t, z: P[k].z + (P[k + 1].z - P[k].z) * t, nx: P[k].nx, nz: P[k].nz });
+  if (rank >= 2 && rank < 6) for (let k = 1; k + 2 < n; k++) {
+    if (free[k] > 4.5 && free[k + 1] > 4.5 && (free[k - 1] < 3 || free[k + 2] < 3) && hash(o.id, k, 3) < 0.75) { cross(mid(k, 0.5), 1.5, 2); k += 6; }
+  }
+  if (rank === 1) for (let k = 3; k + 4 < n; k++) if (Math.floor(P[k].s / 70) !== Math.floor(P[k + 1].s / 70) && free[k] > 9 && hash(o.id, k, 9) < 0.6) cross(mid(k, 0.5), 0.45, 3);
+  void q0;
+}

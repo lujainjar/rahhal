@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Live like a local</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@500;800&family=Mulish:wght@500;700&display=swap">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#1d1712;color:#fff6e6;font:500 16px/1.45 Mulish,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;display:block;touch-action:none}
+#load{position:fixed;inset:0;display:grid;place-content:center;gap:16px;text-align:center;padding:24px;background:#1d1712;transition:opacity .8s;z-index:3}
+#load h1{margin:0;font:700 clamp(40px,8vw,72px)/1.1 "Aref Ruqaa",serif;color:#f1d9a5}#load p{margin:0}
+#track{height:6px;width:min(320px,70vw);margin:auto;background:#4a3b2c;border-radius:3px;overflow:hidden}#bar{height:100%;width:0;background:#e2a63c;transition:width .2s}
+.ready #load{opacity:0;pointer-events:none}
+#keys,#msg{position:fixed;left:16px;text-shadow:0 1px 4px #000,0 0 12px #0008;margin:0}#keys{bottom:36px;font-size:15px}#msg{top:16px;font-weight:700}
+nav{position:fixed;right:14px;bottom:40px;display:flex;gap:8px}
+button{font:700 15px Mulish,system-ui,sans-serif;min-height:46px;padding:0 16px;border:0;border-radius:10px;background:#2a1f16d9;color:#fff6e6;cursor:pointer}button:hover{background:#4a3524}button:focus-visible{outline:3px solid #e2a63c}
+#pad{position:fixed;left:20px;bottom:44px;width:120px;height:120px;border-radius:50%;background:#2a1f1680;touch-action:none;display:none}#pad i{position:absolute;left:37px;top:37px;width:46px;height:46px;border-radius:50%;background:#fff6e6cc}
+footer{position:fixed;left:0;right:0;bottom:0;padding:4px 16px;font-size:13px;background:#1d1712b3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}footer a{color:inherit}
+@media(pointer:coarse){#pad{display:block}#keys{display:none}}
+@media(max-width:700px){#keys{display:none}footer{white-space:normal;font-size:12px;line-height:1.35}nav{bottom:76px}#pad{bottom:84px}}
+</style>
+</head><body>
+<div id="load"><h1>شارع الرينبو</h1><p id="note">Loading Rainbow Street</p><div id="track"><div id="bar"></div></div></div>
+<p id="msg" role="status"></p><p id="keys">Arrow keys or WASD to walk, Shift to run, Space to jump, drag to look, scroll to zoom</p>
+<div id="pad"><i></i></div><nav><button id="next">Next spot</button><button id="jump">Jump</button></nav>
+<footer>Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, Overture Maps, Microsoft. Terrain: SRTM, USGS. Scanned materials and props: Poly Haven. Shops, fronts and the far hills are made up. People are built on Microsoft Rocketbox bodies.</footer>
+<script>addEventListener('error',e=>fail(e.message));addEventListener('unhandledrejection',e=>fail(e.reason&&e.reason.message));function fail(m){if(!document.body.classList.contains('ready'))document.getElementById('note').textContent='This could not start: '+m}</script>
+<script type="module" src="/src/main.js"></script>
+</body></html>
