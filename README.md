@@ -28,8 +28,8 @@ The list at the top right jumps to famous places. If it is slow, add `?low` to t
 You need [Git](https://git-scm.com/downloads) and [Node.js 22 or newer](https://nodejs.org).
 
 ```
-git clone https://github.com/Khawajajr/rainbow-street-test.git
-cd rainbow-street-test/game
+git clone https://github.com/lujainjar/rahhal.git
+cd game
 npm install
 npm run dev
 ```
