@@ -2,7 +2,6 @@
 
 A 3D walk through almost all of Amman, 22 km by 21 km: walk, run, fly, or zoom out until you see the whole Earth. It is a work in progress for a game, not the finished game.
 
-**Play it:** https://khawajajr.github.io/rainbow-street-test/
 
 ![A street in Weibdeh](screenshot-street.jpg)
 
