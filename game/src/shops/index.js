@@ -32,7 +32,7 @@ const GR = new T.Vector3(), V = new T.Vector3(), W = new T.Vector3(), M = new T.
 const DAY = { day: ['#fff1dc', 1.0], gold: ['#ffc78a', 1.05], night: ['#6f86c0', 0.07] };
 
 export function makeShops(w, { quest = () => false } = {}) {
-  const { scene, geo, pos, city } = w, low = matchMedia('(pointer:coarse)').matches || new URLSearchParams(location.search).has('low'),
+  const { scene, geo, pos, city } = w, low = w.low,
     rooms = (geo.rooms = w.rooms = new Rooms(geo)), live = new Map(), heard = [], say = (...a) => { for (const f of heard) f(...a); },
     stone = city.mats.wall.userData.U.bD.value.clone(); stone.repeat.set(0.385, 0.385); stone.needsUpdate = true;
   // the light on the player: that of the room they are in

@@ -12,7 +12,7 @@ export function makeMirror({ renderer, scene, city, U, size = 256 }) {
   function draw(i) {
     const was = renderer.getRenderTarget(), sh = renderer.shadowMap.needsUpdate, t = rt[back];
     for (const o of scene.children) if (o.visible && o !== city.root && !o.isLight) { o.visible = false; hidden.push(o); } // nobody walks or drives in a mirror that stands still
-    for (const c of city.cells.values()) if (c.g) for (const m of c.g.children) m.visible = m.userData.near !== false && c.d < 200;
+    for (const c of city.cells.values()) if (c.g) for (const m of c.g.children) m.visible = m.userData.near !== false && c.d < 200 && !m.userData.small;
     const poolWas = city.simple(true);
     renderer.shadowMap.needsUpdate = false; t.texture.generateMipmaps = i === 5;
     cam.position.copy(next); cam.updateMatrixWorld(true);

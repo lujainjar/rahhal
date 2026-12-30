@@ -20,6 +20,9 @@ import { makeLightPosts } from './lightposts.js';
 import { makeBusUI } from './busui.js';
 import { makeSound } from './sound.js';
 import { makeMirror } from './mirror.js';
+import { hud as onScreen } from '../ui/hud.js';
+import { lightPicture } from './lightpicture.js';
+import { low, phone, makeQuality } from './quality.js';
 import { groundAt } from './underfoot.js';
 import { makeTags } from './tags.js';
 import { hero } from '../ui/hero.js';
@@ -27,12 +30,12 @@ import { design } from '../ui/designer.js';
 import { body } from '../characters/body.js';
 import places from '../../content/places.json';
 
-const $ = (i) => document.getElementById(i), q = new URLSearchParams(location.search), low = q.has('low') || matchMedia('(pointer:coarse)').matches,
+const $ = (i) => document.getElementById(i), q = new URLSearchParams(location.search), 
   base = import.meta.env.VITE_DATA ?? import.meta.env.BASE_URL, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const renderer = new T.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.autoUpdate = false;
-renderer.shadowMap.type = T.PCFSoftShadowMap;
+renderer.shadowMap.type = low ? T.PCFShadowMap : T.PCFSoftShadowMap;
 renderer.toneMapping = T.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.92;
 document.body.prepend(renderer.domElement);
@@ -45,6 +48,8 @@ const TL = new T.TextureLoader(), tex = (f, srgb) => {
   if (srgb) t.colorSpace = T.SRGBColorSpace;
   return t;
 };
+// the crowd, the finer cars: not needed for the first picture, so they wait until it is there
+let begin; const begun = new Promise((r) => (begin = r));
 const loadHero = (h) => new GLTFLoader().loadAsync(`${base}people/${h.model}.glb`).then((g) => Object.assign(g, { of: h }));
 const sunDir = new T.Vector3(-0.6, 0.62, 0.5).normalize();
 await Promise.all([document.fonts.load('800 80px Tajawal', 'مخبز')]).catch(() => {});
@@ -80,7 +85,7 @@ scene.add(sun, sun.target, hemi);
 await city.geo.need(-1500, -1350, -1250, -1100).then(() => city.geo.need(560, -720, 1200, 120));
 makeLandmarks({ scene, geo: city.geo, tex, extra: city.mats.extra });
 const abdali = makeAbdali({ scene, city, tex, low, renderer });
-const life = makeLife({ scene, city, low, loadModel: (w) => new GLTFLoader().loadAsync(`${base}people/${w}.glb`) });
+const life = makeLife({ scene, city, low, loadModel: (w) => begun.then(() => new GLTFLoader().loadAsync(`${base}people/${w}.glb`)) });
 
 const lights = makeLightPosts({ scene, geo: city.geo, low });
 const buses = await makeBuses({ scene, city, life, low, base });
@@ -292,7 +297,7 @@ function step(dt) {
   const box = clamp(alt * 1.5, SR, low ? 500 : 1500), fw = flying ? 0 : 0.55 * (1 - ease(20, 200, alt)), sx = at_.x + Math.sin(yaw) * box * fw, sz = at_.z + Math.cos(yaw) * box * fw, grew = Math.abs(box / boxed - 1) > 0.08;
   if (grew) { boxed = box; Object.assign(sun.shadow.camera, { left: -box, right: box, top: box, bottom: -box, far: 220 + box * 2 }); sun.shadow.camera.updateProjectionMatrix(); sun.shadow.normalBias = 0.06 * Math.max(1, box / SR); }
   const calm = alt < 60;
-  if (alt < 6000 && (city.changed || grew || (calm && tick++ % (low ? 3 : oldLook ? 1 : 2) === 0) || Math.hypot(sx - sun.target.position.x, sz - sun.target.position.z) > Math.max(4, box * 0.05))) {
+  if (alt < 6000 && (city.changed || grew || (calm && tick++ % (oldLook ? 1 : quality.step.shade) === 0) || Math.hypot(sx - sun.target.position.x, sz - sun.target.position.z) > Math.max(4, box * 0.05))) {
     sun.target.position.set(sx, geo.hill(sx, sz), sz);
     sun.position.copy(sun.target.position).addScaledVector(sunDir, 110 + boxed);
     renderer.shadowMap.needsUpdate = true;
@@ -313,10 +318,9 @@ function rise() {
   ao.configuration.aoRadius = clamp(alt / 45, 1.8, 14);
 }
 /* ---------- picture ---------- */
-const comp = new EffectComposer(renderer, new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType })), ao = new N8AOPass(scene, cam, 4, 4);
+const lite = low ? lightPicture({ renderer, scene, cam }) : null, comp = lite ?? new EffectComposer(renderer, new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType })), ao = lite ?? new N8AOPass(scene, cam, 4, 4);
 Object.assign(ao.configuration, { aoRadius: 1.8, distanceFalloff: 1, intensity: 2.4, halfRes: true, gammaCorrection: false });
-ao.setQualityMode(low ? 'Performance' : 'Medium');
-comp.addPass(ao);
+if (!lite) { ao.setQualityMode('Medium'); comp.addPass(ao); }
 // from above, the far city turns into the satellite picture
 const swap = new ShaderPass({
   uniforms: { night: { value: 0 }, gy: { value: 850 }, eye: { value: new T.Vector3() }, lights: { value: null }, tDiffuse: { value: null }, sky: { value: null }, depth: { value: null }, inv: { value: new T.Matrix4() }, at: { value: new T.Vector3() }, far: { value: new T.Vector2() }, part: { value: 0 }, all: { value: 0 } },
@@ -325,7 +329,7 @@ const swap = new ShaderPass({
 float hs(vec2 p){return fract(sin(dot(p,vec2(12.98,78.2)))*43758.5);}
 void main(){vec4 s=texture2D(sky,v);if(night>0.){vec4 q=inv*vec4(v*2.-1.,1.,1.);vec3 d=normalize(q.xyz/q.w-eye);vec3 L=vec3(0.);if(d.y<-.02){vec2 w=eye.xz+d.xz*(gy-eye.y)/d.y,t=vec2((w.x+14000.)/26000.,1.-(w.y+12000.)/24000.);if(t.x>0.&&t.x<1.&&t.y>0.&&t.y<1.){vec3 c=texture2D(lights,t).rgb;float g=hs(floor(w/14.));L=vec3(1.,.56,.2)*c.r*1.5+vec3(1.,.74,.42)*c.g*(.3+1.3*step(.72,g));vec2 e=min(t,1.-t)*vec2(26.,24.);L*=smoothstep(2.,5.5,min(e.x,e.y)+1.6*sin(w.x*.0009)*sin(w.y*.0011));}}s.rgb=mix(s.rgb,s.rgb*vec3(.055,.075,.15)+L,night);}float k=all;if(k<1.){float d=texture2D(depth,v).r;vec4 p=inv*vec4(vec3(v,d)*2.-1.,1.);p/=p.w;float e=d>=.99999?1.:smoothstep(far.x,far.y,length(p.xz-at.xz));k=max(k,e*part);}gl_FragColor=vec4(k<1.?mix(texture2D(tDiffuse,v).rgb,s.rgb,k):s.rgb,1.);}`,
 });
-comp.addPass(swap);
+if (!lite) comp.addPass(swap);
 function paint(t) {
   const on = mix > 0 || all > 0, u = swap.uniforms;
   swap.enabled = on; ao.enabled = all < 1;
@@ -339,7 +343,7 @@ function paint(t) {
   sunRays(); if (rays && all > 0) rays.enabled = false;
   tags.update(cam, alt);
   city.mats.wall.userData.U.footY.value = air2 ? geo.foot(fp.x, fp.z) : pos.y;
-  if (mirror && alt < 60 && !busy_()) { if (lit !== time.name) { lit = time.name; mirror.again(); } const o = air2 ? fp : pos; mirror.step(o.x, (air2 ? geo.foot(o.x, o.z) : pos.y) + 2.4, o.z, Math.min(0.1, Math.max(0, t - seen_))); } seen_ = t;
+  if (mirror && (quality.step.mirror || lit !== time.name) && alt < 60 && !busy_()) { if (lit !== time.name) { lit = time.name; mirror.again(); } const o = air2 ? fp : pos; mirror.step(o.x, (air2 ? geo.foot(o.x, o.z) : pos.y) + 2.4, o.z, Math.min(0.1, Math.max(0, t - seen_))); } seen_ = t;
   city.occ.on = !NOCC && alt < 45 && all === 0;
   city.cull();
   comp.render();
@@ -364,9 +368,9 @@ const GRADE = oldLook ? '#define SAT 1.17\n#define VIG .4\nvec3 look(vec3 q,floa
   : '#define SAT 1.24\n#define VIG .3\nvec3 look(vec3 q,float l){float k=max(l,1e-4),c=pow(k/.2,.14)*smoothstep(-.02,.05,k);c=min(c,1.22);return q*c*mix(vec3(.985,.995,1.03),vec3(1.05,1.005,.94),smoothstep(.06,.6,l));}\n';
 const gradeP = new ShaderPass({
   uniforms: { tDiffuse: { value: null }, tint: { value: new T.Vector3(1.06, 1, 0.92) } }, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
-  fragmentShader: GRADE + 'uniform vec3 tint;uniform sampler2D tDiffuse;varying vec2 v;void main(){vec4 c=texture2D(tDiffuse,v);vec3 q=vec3(c.r>=0.&&c.r<1e4?c.r:0.,c.g>=0.&&c.g<1e4?c.g:0.,c.b>=0.&&c.b<1e4?c.b:0.);float l=dot(q,vec3(.21,.72,.07));q=mix(vec3(l),q,SAT)*tint;q=look(q,l);vec2 e=v-.5;gl_FragColor=vec4(max(q,0.)*(1.-dot(e,e)*VIG),1.);}',
+  fragmentShader: GRADE + 'uniform vec3 tint;uniform sampler2D tDiffuse;varying vec2 v;void main(){vec4 c=texture2D(tDiffuse,v);vec3 q=vec3(c.r>=0.&&c.r<1e4?c.r:0.,c.g>=0.&&c.g<1e4?c.g:0.,c.b>=0.&&c.b<1e4?c.b:0.);float l=dot(q,vec3(.21,.72,.07));q=mix(vec3(l),q,SAT)*tint;q=look(q,l);vec2 e=v-.5;gl_FragColor=vec4(max(q,0.)*(1.-dot(e,e)*VIG),1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}',
 });
-comp.addPass(gradeP);
+if (lite) lite.use(swap, gradeP); else comp.addPass(gradeP);
 const time = makeTime({ renderer, scene, earthScene: earth.scene, hdr, rot: skyRot, sun, hemi, sunDir, mats: city.mats, city, low, grade: gradeP.uniforms.tint });
 const NEXT = { gold: 'night', night: 'day', day: 'gold' }, NAME = { gold: 'Sunset', night: 'Night', day: 'Day' }, setTime = (n) => { if (n === 'night' && !swap.uniforms.lights.value) (swap.uniforms.lights.value = tex('../earth/lights')).wrapS = swap.uniforms.lights.value.wrapT = T.ClampToEdgeWrapping; time.set(n); $('time').textContent = NAME[NEXT[n]]; buses.night = n === 'night' ? 1 : 0; };
 $('time').onclick = () => { setTime(NEXT[time.name]); $('time').blur(); };
@@ -393,10 +397,10 @@ function sunRays() {
   u.depth.value = ao.beautyRenderTarget.depthTexture;
   rays.enabled = u.power.value > 0;
 }
-comp.addPass(new UnrealBloomPass(new T.Vector2(4, 4), 0.16, 0.6, 1.05));
-comp.addPass(new OutputPass());
-if (!low) comp.addPass(new SMAAPass(4, 4));
+if (!lite) for (const p of [new UnrealBloomPass(new T.Vector2(4, 4), 0.16, 0.6, 1.05), new OutputPass(), new SMAAPass(4, 4)]) comp.addPass(p);
 let pr = Math.min(devicePixelRatio, low ? 1.25 : 1.5);
+const quality = makeQuality((s) => { pr = Math.min(devicePixelRatio, s.sharp); if (s.ao) ao.setQualityMode(s.ao); size(); }, () => onScreen.toast('The game is slow here. In Settings, set Picture to Light', 'bad'));
+{ const a = $('picture'), b = $('showSpeed'), draw = () => { a.textContent = { auto: 'Automatic', best: 'Always best', light: 'Light' }[quality.pick]; b.textContent = quality.shows ? 'Hide' : 'Show'; }; if (phone) a.parentElement.hidden = true; a.onclick = () => { quality.next(); draw(); }; b.onclick = () => { quality.show(!quality.shows); draw(); }; draw(); }
 const size = () => { renderer.setPixelRatio(pr); comp.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight); comp.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < 1 ? 68 : 55; cam.updateProjectionMatrix(); earth.size(innerWidth * pr, innerHeight * pr); glowMat.uniforms.px.value = innerHeight * pr; };
 addEventListener('resize', size);
 size();
@@ -410,7 +414,7 @@ function label() {
   $('where').innerHTML = '';
   if (alt < 15000) for (const [t, s] of [[alt < 400 && n?.[0], 'ar'], [(alt < 400 && n?.[1]) || '', ''], [h?.[2], 'hood']]) if (t) { const e = document.createElement('span'); e.textContent = t; e.className = s; e.dir = 'auto'; $('where').append(e); }
 }
-let t0 = performance.now(), n = 0, acc = 0, fps = 0;
+let t0 = performance.now(), n = 0;
 function frame(t) {
   const raw = (t - t0) / 1000; t0 = t;
   if (window.indoors) { window.indoors(clamp(raw, 0.001, 0.05)); requestAnimationFrame(frame); return; } // the menu is open
@@ -420,11 +424,11 @@ function frame(t) {
   paint(t / 1000);
   hear(clamp(raw, 0.001, 0.1));
   if (n++ % 30 === 0) label();
-  acc += raw;
-  if (n % 60 === 0) { const ms = acc / 60; fps = 1 / ms; acc = 0; if (ms > 0.034 && pr > 0.6 && !city.left) { pr *= 0.85; size(); } }
+  quality.frame(raw, city.left > 0);
   requestAnimationFrame(frame);
 }
 if (hero.asks) document.getElementById('note').textContent = 'Amman is ready';
+begin(); city.fineCars();
 if (hero.asks) earth.load();
 await hero.picked; await swapHero(); if (hero.asks) await designHero(true);
 if (!q.has('at') && !q.has('x') && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
@@ -434,5 +438,5 @@ if (!q.has('at') && !q.has('x') && !matchMedia('(prefers-reduced-motion:reduce)'
 document.body.classList.add('ready');
 setTimeout(() => earth.load(), 6000);
 setTimeout(() => document.body.classList.add('quiet'), 25000);
-window.world = { mirror, abdali, designHero, get hold() { return world_.hold; }, set hold(v) { world_.hold = v; }, pose: world_.pose, tick: world_.tick, get lock() { return world_.lock; }, set lock(v) { world_.lock = v; if (v) distT = Math.min(distT, 3.6); }, get slow() { return world_.slow; }, set slow(v) { world_.slow = v; }, speedOf: () => speed, lights, buses, busUI, each, get me() { return me; }, get act() { return act; }, base, low, setRide(v, d) { ride = v; seen = 9; if (d) distT = d; if (v) pitch = 0.16; }, get ride() { return ride; }, place(x, z, f) { pos.set(x, geo.foot(x, z), z); face = f; speed = 0; }, get dist() { return distT; }, get yaw() { return yaw; }, get face() { return face; }, get flying() { return air2; }, sound, hear, setTime, time, T, life, scene, cam, renderer, comp, sunRays, city, geo, pos, step, go, label, key, sun, fps: () => fps, look(y, p, d) { yaw = y; pitch = p; dist = distT = d ?? dist; }, earth, tags, paint, setFly, fp, get intro() { return intro; }, set intro(v) { intro = v; }, zoomTo(d) { dist = distT = d; }, get alt() { return alt; }, fly(v) { flying = v; me.visible = !v; } };
+window.world = { mirror, abdali, designHero, get hold() { return world_.hold; }, set hold(v) { world_.hold = v; }, pose: world_.pose, tick: world_.tick, get lock() { return world_.lock; }, set lock(v) { world_.lock = v; if (v) distT = Math.min(distT, 3.6); }, get slow() { return world_.slow; }, set slow(v) { world_.slow = v; }, speedOf: () => speed, lights, buses, busUI, each, get me() { return me; }, get act() { return act; }, base, low, setRide(v, d) { ride = v; seen = 9; if (d) distT = d; if (v) pitch = 0.16; }, get ride() { return ride; }, place(x, z, f) { pos.set(x, geo.foot(x, z), z); face = f; speed = 0; }, get dist() { return distT; }, get yaw() { return yaw; }, get face() { return face; }, get flying() { return air2; }, sound, hear, setTime, time, T, life, scene, cam, renderer, comp, sunRays, city, geo, pos, step, go, label, key, sun, fps: () => quality.fps, quality, look(y, p, d) { yaw = y; pitch = p; dist = distT = d ?? dist; }, earth, tags, paint, setFly, fp, get intro() { return intro; }, set intro(v) { intro = v; }, zoomTo(d) { dist = distT = d; }, get alt() { return alt; }, fly(v) { flying = v; me.visible = !v; } };
 if (!window.stopLoop) requestAnimationFrame(frame);

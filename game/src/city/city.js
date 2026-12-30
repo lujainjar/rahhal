@@ -10,6 +10,7 @@ import { makeImpostors } from './impostor.js';
 import { oldLook } from './oldlook.js';
 import { dress, loadParts, useParts } from './parts.js';
 import { makeOcclusion } from './occlusion.js';
+import { rough as coarse } from './rough.js';
 
 // upright iron bars with two rails, drawn once and repeated
 function railing() {
@@ -63,10 +64,11 @@ export async function makeCity({ scene, renderer, cam, base, tex, low, near = lo
   };
   const M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), V = new T.Vector3(), P = new T.Vector3(), col = new T.Color();
   // object pool: when a square of the city is left behind, its lists of trees, cars and tanks go back on a shelf and are filled again
-  const shelf = new Map();
+  const shelf = new Map(), CARS = low ? 32 : 90, STEP = low ? 6 : 12,
+    SMALL = /^(boug|shrub|trough|lantern|seats|bed|bin|post|board|crates|bench|vine|plate|leaf|roller|cooler|baluster|rainpipe|juliet|grille|sign|rock|bush|blue|noentry|nose|shutter)$/; // their shadows are only seen close by, and mirrors leave them out
   function take(ge, mt, n) {
     const cap = 2 ** Math.ceil(Math.log2(Math.max(n, 8))), key = ge.uuid + cap, l = shelf.get(key), m = l?.pop() ?? new T.InstancedMesh(ge, mt, cap);
-    m.userData = { key }; m.count = n; m.visible = true; m.boundingSphere = m.boundingBox = null; m.instanceMatrix.needsUpdate = true;
+    m.userData = { key, n }; m.count = n; m.visible = true; m.boundingSphere = m.boundingBox = null; m.instanceMatrix.clearUpdateRanges(); m.instanceColor?.clearUpdateRanges(); m.instanceMatrix.needsUpdate = true;
     if (mt.userData.depth) m.customDepthMaterial = mt.userData.depth;
     api.pool[l && m.parent === null && m.used ? 'again' : 'made']++; m.used = true;
     return m;
@@ -86,30 +88,36 @@ export async function makeCity({ scene, renderer, cam, base, tex, low, near = lo
   function block(g, kind, list, set, tile) {
     if (pool) pool.kind = K[kind].hi?.r;
     const n = list.length;
-    const add = (geo_, mat, a, b, sh) => {
+    // a to b: how far away it is drawn. thin: every single one is checked, not only the whole square (see thin below)
+    const add = (geo_, mat, a, b, sh, thin_ = true, hard = false) => {
       const m = take(geo_, mat, n);
       list.forEach((q, i) => {
         set(q);
         m.setMatrixAt(i, M);
         if (q.color) m.setColorAt(i, tint(col, q));
-        if (K[kind].dim) { q.m = m; q.i = i; }
       });
       if (m.instanceColor) m.instanceColor.needsUpdate = true;
       m.castShadow = sh;
       m.receiveShadow = true;
       m.computeBoundingSphere();
-      Object.assign(m.userData, { a, b, bs: m.boundingSphere, tile, tall: true });
+      Object.assign(m.userData, { a, b, bs: m.boundingSphere, tile, tall: true, sh, cast: SMALL.test(kind) ? (low ? 14 : 50) : 1e9, small: SMALL.test(kind) });
+      // end: without a partner for further away, a little later than asked, so nothing disappears close to you
+      if (thin_) Object.assign(m.userData, { end: hard ? b : low ? (b > 100 ? b * 0.6 : b) + STEP : b * 1.25 + STEP, all: m.instanceMatrix.array.slice(0, n * 16), tint: m.instanceColor?.array.slice(0, n * 3), src: K[kind].dim ? list : null, at: null });
       g.add(m);
     };
-    if (K[kind].lod) add(K[kind].lod[0], K[kind].parts[0][1], 0, K[kind].lod[1], true);
+    if (K[kind].lod) { // parked cars: the light shape close by, a very rough one beyond
+      add(K[kind].lod[0], K[kind].parts[0][1], 0, CARS, true, true, true); add((K[kind].coarse ??= coarse(K[kind].lod[0], 0.42)), K[kind].parts[0][1], CARS, K[kind].lod[1], true);
+    }
     else if (flat.geo[kind]) {
       // close: the real tree. Further: one flat picture for each tree
       const hi = g.userData.detail && K[kind].hi;
-      if (hi) keep(g, kind, list, set); else if (g.userData.detail) for (const [ge, mt] of K[kind].parts) add(ge, mt, 0, TREE, true);
-      add(flat.geo[kind], hi ? pool.far(flat.mat) : flat.mat, g.userData.detail && !hi ? TREE : 0, low ? 900 : 2200, false);
+      if (hi) keep(g, kind, list, set); else if (g.userData.detail) for (const [ge, mt] of K[kind].parts) add(ge, mt, 0, TREE, true, false);
+      add(flat.geo[kind], hi ? pool.far(flat.mat) : flat.mat, g.userData.detail && !hi ? TREE : 0, low ? 900 : 2200, false, false);
     } else {
       const sh = K[kind].shadow ?? kind !== 'dish', hi = g.userData.detail && K[kind].hi; // hi: close by, the full shape is drawn by the pool in parts.js and this simple one steps aside
-      for (const [ge, mt] of K[kind].parts) add(ge, hi ? pool.far(mt) : mt, 0, K[kind].far, sh && !(hi && kit[kind] && kind !== 'cornice')); // the shadow of a window frame is only seen close by
+      const cut = K[kind].plain?.[1]; // plain: a lighter shape from that distance on
+      if (cut) add(K[kind].plain[0], K[kind].parts[0][1], cut, K[kind].far, sh);
+      for (const [ge, mt] of K[kind].parts) add(ge, hi ? pool.far(mt) : mt, 0, cut ?? K[kind].far, sh && !(hi && kit[kind] && kind !== 'cornice'), true, !!cut); // the shadow of a window frame is only seen close by
       if (hi) keep(g, kind, list, set);
     }
   }
@@ -135,8 +143,11 @@ export async function makeCity({ scene, renderer, cam, base, tex, low, near = lo
     gg.computeVertexNormals();
     mesh(gg, mats.ground);
     { const rg = geom(o.road, [['position', 3], ['r', 4]]); rg.computeVertexNormals(); mesh(rg, mats.road); }
-    mesh(geom(o.paint, [['position', 3], ['r', 4]]), mats.paint);
-    mesh(geom(o.pave, [['position', 3], ['r', 4], ['ao', 1]]), mats.pave);
+    for (const [ge, mt] of [[geom(o.paint, [['position', 3], ['r', 4]]), mats.paint], [geom(o.pave, [['position', 3], ['r', 4], ['ao', 1]]), mats.pave]]) {
+      if (!ge.index.count) continue;
+      ge.setAttribute('normal', new T.BufferAttribute(new Int8Array(ge.attributes.position.count * 4).map((_, i) => (i % 4 === 1 ? 127 : 0)), 4, true)); // flat, shared by all parts
+      for (const t of o.detail ? tiles(ge, S) : [ge]) mesh(t, mt); // cut in parts, so what is behind you costs nothing
+    }
     // walls, roofs and balconies: cut in 9 parts close by, one part further out
     for (const [k, keys, mt] of [['wall', [['position', 3], ['normal', 3], ['fa', 4], ['fb', 4], ['fg', 4]], mats.wall], ['roof', [['position', 3], ['r', 4]], mats.roof], ['extra', [['position', 3], ['normal', 3], ['color', 3]], mats.extra]]) {
       if (!o[k].index.length) continue;
@@ -203,6 +214,7 @@ export async function makeCity({ scene, renderer, cam, base, tex, low, near = lo
     api.changed = true;
   };
   // the few cars next to you: full shape drawn over the simple one
+  let recount = false, seenAt = [1e9, 0];
   const HERO = low ? 6 : 16, shown = new Set(), hero = Object.fromEntries(KINDS.map((k) => {
     const m = new T.InstancedMesh(K[k].parts[0][0], K[k].parts[0][1], HERO);
     m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.count = 0; scene.add(m);
@@ -210,8 +222,7 @@ export async function makeCity({ scene, renderer, cam, base, tex, low, near = lo
   }));
   // hide or show the simple car, so two shapes never stand in one place
   const plainCar = (q, on) => {
-    const s = q.src; if (!s.m || !s.m.parent) return;
-    s.m.setMatrixAt(s.i, on ? M.compose(P.set(s[0], s[1], s[2]), Q.setFromEuler(E.set(-s[5], s[3], 0, 'YXZ')), V.setScalar(1)) : M.makeScale(0, 0, 0)); s.m.instanceMatrix.needsUpdate = true;
+    q.src.off = !on; recount = true;
   };
   const taken = new Set(), spotKey = (x, z) => `${Math.round(x * 5)},${Math.round(z * 5)}`;
   let heroAt = [1e9, 0];
@@ -254,7 +265,24 @@ export async function makeCity({ scene, renderer, cam, base, tex, low, near = lo
     c.g.traverse((m) => { if (m.isInstancedMesh) m.dispose(); else if (m.isMesh || m.isLine || m.isPoints) m.geometry.dispose(); });
     c.g = null;
   };
+  // draw only the ones that are near enough: their numbers are packed to the front of the list, and the rest is not sent to be drawn
+  function thin(m, gx, gz) {
+    const u = m.userData, A = u.all, C = u.tint, B = m.instanceMatrix.array, D = m.instanceColor?.array, lo = u.a ? u.a * u.a : -1, hi = u.end ** 2;
+    let n = 0;
+    for (let i = 0, e = 0; e < A.length; i++, e += 16) {
+      const d = (A[e + 12] + gx) ** 2 + (A[e + 14] + gz) ** 2;
+      if (d < lo || d >= hi || u.src?.[i].off) continue;
+      for (let k = 0; k < 16; k++) B[n * 16 + k] = A[e + k];
+      if (C) for (let k = 0; k < 3; k++) D[n * 3 + k] = C[i * 3 + k];
+      n++;
+    }
+    m.count = n;
+    if (!n) return;
+    m.instanceMatrix.clearUpdateRanges(); m.instanceMatrix.addUpdateRange(0, n * 16); m.instanceMatrix.needsUpdate = true;
+    if (C) { m.instanceColor.clearUpdateRanges(); m.instanceColor.addUpdateRange(0, n * 3); m.instanceColor.needsUpdate = true; }
+  }
   const api = {
+    fineCars: carShapes.later,
     occ, pool: { made: 0, again: 0 },
     geo, K, mats, root, stats, cells, changed: false,
     far, bins,
@@ -319,6 +347,9 @@ export async function makeCity({ scene, renderer, cam, base, tex, low, near = lo
         best[0].asked = best[1];
         w.postMessage({ i: best[0].i, j: best[0].j, detail: best[1] === 2 });
       }
+      if (!api.changed && !recount && (x - seenAt[0]) ** 2 + (z - seenAt[1]) ** 2 < 0.5) return; // nothing new to work out while you stand still
+      seenAt = [x, z];
+      const qx = Math.round(x / STEP) * STEP, qz = Math.round(z / STEP) * STEP, here = qx + ',' + qz; // all lists are counted from the same place, so a car is never in two of them
       for (const [k, c] of cells) {
         const d = Math.hypot(Math.max(c.i * S - x, 0, x - (c.i + 1) * S), Math.max(c.j * S - z, 0, z - (c.j + 1) * S));
         if (d > far + S) { drop(c); cells.delete(k); continue; }
@@ -329,10 +360,18 @@ export async function makeCity({ scene, renderer, cam, base, tex, low, near = lo
         for (const m of c.g.children) {
           const u = m.userData, b = u.bs;
           let v = true;
-          if (b) { const d = Math.hypot(gx + b.center.x, gz + b.center.z) - b.radius; v = (!u.a || d >= u.a) && d < u.b * (low && !u.a && u.b !== TREE && c.is === 2 && u.b < 700 ? 0.55 : 1); }
+          if (b) {
+            const d = Math.sqrt((gx + b.center.x) ** 2 + (gz + b.center.z) ** 2) - b.radius;
+            if (u.all) {
+              v = d < u.end + STEP;
+              if (v && (u.at !== here || (recount && u.src))) { thin(m, c.i * S - qx, c.j * S - qz); u.at = here; }
+              v &&= m.count > 0; m.castShadow = u.sh && d < u.cast;
+            } else v = (!u.a || d >= u.a) && d < u.b * (low && !u.a && u.b !== TREE && c.is === 2 && u.b < 700 ? 0.55 : 1);
+          }
           u.near = v;
         }
       }
+      recount = false;
     },
   };
   return api;

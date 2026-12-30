@@ -74,10 +74,14 @@ const meshes = (o) => { const l = []; o.traverse((m) => m.isMesh && l.push(m)); 
 export async function loadCars(base) {
   const L = loader(), out = {};
   await Promise.all(KINDS.map(async (k) => {
-    const [a, b] = await Promise.all(['mid', 'far'].map((q) => L.loadAsync(`${base}cars/${k}-${q}.glb`)));
-    let info = {}; a.scene.traverse((o) => { if (o.userData.size) info = o.userData; });
-    out[k] = { mid: melt(meshes(a.scene), a.scene, k), far: melt(meshes(b.scene), b.scene, k), wide: info.size[0] / 2, high: info.size[1], long: info.size[2] / 2, axles: info.wheels, R: info.R };
+    const b = await L.loadAsync(`${base}cars/${k}-far.glb`);
+    let info = {}; b.scene.traverse((o) => { if (o.userData.size) info = o.userData; });
+    const far = melt(meshes(b.scene), b.scene, k);
+    out[k] = { mid: far.clone(), far, wide: info.size[0] / 2, high: info.size[1], long: info.size[2] / 2, axles: info.wheels, R: info.R };
   }));
+  // the finer shapes for close by come after the first picture; until then the simple ones stand in for them
+  const later = async () => { for (const k of KINDS) try { const a = await L.loadAsync(`${base}cars/${k}-mid.glb`), g = melt(meshes(a.scene), a.scene, k); out[k].mid.dispose(); out[k].mid.copy(g); } catch (e) { console.warn('car', k, e); } };
+  Object.defineProperty(out, 'later', { value: later });
   return out;
 }
 // the one you sit in, as separate pieces: { body, door, steer, wheels } and where the seat is
