@@ -5,6 +5,7 @@ import { halls, inHall, DOOR, ROW, TURN, lane, SIDE, WALLS, BLOCKS, HOLES, STAIR
 import { sheet, SKY } from './front.js';
 import { rnd } from './make.js';
 import { arcade } from './arcade.js';
+import { WELL, SHAFTS } from './basement-plan.js';
 
 export const LIFTS = [[58.2, 104.5], [58.6, 109.2]].map(([a, b]) => ({ a, b, r: 1.75 }));
 const W = '#f3f1ec', CREAM = '#e9dfcd', GREEN = '#7fc9ad', SLAB = 0.62;
@@ -14,7 +15,7 @@ export function* inside({ mall, k, fronts, words }) {
   const well = (s, k) => { const m = lane(s, k); return [[m - s.w, s.b], [m - s.w, s.b - s.len], [m + s.w, s.b - s.len], [m + s.w, s.b]]; }; // the opening over the escalator that starts on floor k
   const pole = (a, b, y0, y1, r, m = 'white', c = W, n = 14, r2 = r) => k.geo(m, new T.CylinderGeometry(r2, r, y1 - y0, n), c, a, (y0 + y1) / 2, b);
   for (let f = 0; f < FLOORS; f++) {
-    const gaps = f ? [...HOLES[f], ...STAIRS.map((s) => well(s, f - 1))] : []; sheet(k, 'floor', WALLS, [...blocks, ...gaps], Y[f], true, f === 3 ? '#fff3df' : '#ffffff');
+    const gaps = f ? [...HOLES[f], ...STAIRS.map((s) => well(s, f - 1))] : [WELL, ...SHAFTS]; sheet(k, 'floor', WALLS, [...blocks, ...gaps], Y[f], true, f === 3 ? '#fff3df' : '#ffffff');
     const over = f < 3 ? [...HOLES[f + 1], ...STAIRS.map((s) => well(s, f))] : [SKY]; if (f < 3) sheet(k, 'ceil', WALLS, [...blocks, ...over], tops[f], false, '#ffffff'); else sheet(k, 'ceil', WALLS, [SKY], tops[3], false, '#ffffff'); yield;
     // edges of the openings, with a rail of green glass
     for (const p of f ? HOLES[f] : []) p.forEach((a, i) => { const b = p[(i + 1) % p.length]; k.wall('white', b, a, Y[f] - SLAB, Y[f] + 0.14, W); if (LIFTS.some((l) => Math.hypot((a[0] + b[0]) / 2 - l.a, (a[1] + b[1]) / 2 - l.b) < l.r + 0.7)) return; k.wall('glass', a, b, Y[f] + 0.1, Y[f] + 1.14, GREEN); k.bar('metal', [a[0], Y[f] + 1.17, a[1]], [b[0], Y[f] + 1.17, b[1]], 0.035, '#c6ccce', 6); if (i % 3 === 0) k.box('metal', 0.05, 1.15, 0.05, a[0], Y[f], a[1], '#c6ccce'); });

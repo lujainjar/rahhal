@@ -9,12 +9,15 @@ import menus from '../../content/menus.json';
 import { toWorld, toLocal, TURN, plate, halls, hallAt, inHall } from './plan.js';
 import { LIFTS } from './mall.js';
 import { startArcade } from './arcade-play.js';
+import { startLaser } from './laser-play.js';
+import { startEvent } from './events.js';
 import { inside as lamp, night } from './make.js';
 
 const STANDS = [[['Popcorn', 'bowl', '#f0dca0', 1.5], ['Corn in a cup', 'bowl', '#e8b93a', 1.25]], [['Orange juice', 'glass', '#e8951c', 1.5], ['Lemon with mint', 'glass', '#b7c95a', 1.5]], [['A small gift: a key ring', null, '', 2]], [['A plain watch', null, '', 15]], [['Pistachio ice cream', 'mug', '#a9c47f', 1.75], ['Mango ice cream', 'mug', '#f0b03a', 1.75]]];
 const FLOOR = ['Ground floor: supermarket, water wall', 'First floor: Boulevard gates, open café', 'Second floor: fashion, books, laundry', 'Third floor: cinema, arcade, football, climbing, food'];
+const LOWER = [['Basement one: laser tag, pharmacy, travel', 'B1'], ['Basement two: car park', 'B2']]; // the levels under the ground floor that the lifts go to
 export function startAbdali(w) {
-  const { geo, pos, scene } = w, ab = w.abdali, low = w.low, V = new T.Vector3(), W3 = new T.Vector3(); let now = null, act = null, t = 0, body = null, of = null, hip = 0.93, tickets = 0, film = null, ball = null, train = null, people = [], load = 0;
+  const { geo, pos, scene } = w, ab = w.abdali, low = w.low, V = new T.Vector3(), W3 = new T.Vector3(); let now = null, act = null, t = 0, body = null, of = null, hip = 0.93, tickets = 0, film = null, ball = null, train = null, people = [], load = 0, evt = null;
   const mall = () => (ab.ready ? geo.mall : null), look = (yaw, p, d) => w.look?.(yaw, p, d), who = () => { if (w.me !== of) { of = w.me; body = bones(of); if (body) hip = Math.max(0.5, Math.min(1.2, hipOf(body, of))); } return body; };
   const hold = (x, y, z, face, off) => (w.hold = { x, y, z, face, off }), leave = (x, z, y) => { w.hold = null; now = null; if (x !== undefined) pos.set(x, y ?? geo.foot(x, z), z); };
   const sound = (f, len = 0.12, vol = 0.05, type = 'sine', slide = 1) => { const S = w.sound, C = S?.context; if (!C || !S.on) return; const o = C.createOscillator(), g = C.createGain(), n = C.currentTime; o.type = type; o.frequency.setValueAtTime(f, n); o.frequency.exponentialRampToValueAtTime(f * slide, n + len); g.gain.setValueAtTime(vol, n); g.gain.exponentialRampToValueAtTime(1e-4, n + len); o.connect(g).connect(C.destination); o.start(n); o.stop(n + len); };
@@ -22,6 +25,7 @@ export function startAbdali(w) {
   const food = (name, ar, text, list) => menu(name, ar, text, list.map(([en, kind, color, price]) => [`${en}, ${price.toFixed(2)} JD`, () => { if (!wallet.pay(price, en)) return; if (kind) { w.shops.carry(kind, color, { en, kind, color }); hud.toast(`Enjoy your ${en.toLowerCase()}. ⁨صحتين⁩`, 'good'); } else hud.toast(`${en}: yours.`, 'good'); }]));
 
   const arc = startArcade({ w, hud, wallet, menu, sound, hold, setNow: (v) => (now = v) }); // the arcade: arcade-play.js
+  const laser = startLaser({ w, hud, wallet, sound, setNow: (v) => (now = v) }); // laser tag in basement one: laser-play.js
   /* ---------- sitting ---------- */
   const Q = 4, grid = new Map(); let filled = false, inner = null;
   const place = (s) => { const k = Math.floor(s.x / Q) * 9999 + Math.floor(s.z / Q); (grid.get(k) ?? grid.set(k, []).get(k)).push(s); };
@@ -78,7 +82,7 @@ export function startAbdali(w) {
   function shoppers(dt, a, b) {
     const m = mall(), f = m.level(pos.y), max = low ? 4 : 8, hall = ab.hall; if (m.me && people.length + load < max && Math.random() < 0.05) { const who = NAMES[(people.length + load) % NAMES.length]; load++; loader.loadAsync(`${w.base}people/${who}.glb`).then((g) => { load--; const root = g.scene, mix = new T.AnimationMixer(root), c = Object.fromEntries(g.animations.map((q) => [q.name.toLowerCase(), mix.clipAction(q)])); root.traverse((q) => { if (q.isMesh) { q.frustumCulled = false; q.castShadow = false; } }); hall.add(root); people.push({ root, mix, c, a: 1e9, b: 0, f: 0, yaw: 0, to: null, wait: 0, v: 1 + Math.random() * 0.3 }); }).catch(() => load--); }
     const inside = f === 3 && hallAt(a, b, 3, 0)?.name === 'ARCADE'; // on a phone the arcade has its own visitors, so the others rest
-    for (const p of people) { p.root.visible = m.me && !(low && inside); if (!p.root.visible) continue; if (p.f !== f || Math.hypot(p.a - a, p.b - b) > 45) { const q = some(a, b, f, 9, 34); if (q) { [p.a, p.b] = q; p.f = f; p.to = null; p.wait = 0; } }
+    for (const p of people) { p.root.visible = m.me && f !== 'B2' && !(low && inside) && !(f === 'B1' && laser.busy(a, b)); if (!p.root.visible) continue; if (p.f !== f || Math.hypot(p.a - a, p.b - b) > 45) { const q = some(a, b, f, 9, 34); if (q) { [p.a, p.b] = q; p.f = f; p.to = null; p.wait = 0; } }
       let go = 0; if (p.to) { const da = p.to[0] - p.a, db = p.to[1] - p.b, d = Math.hypot(da, db), me = Math.hypot(a - p.a - (da / d) * 0.6, b - p.b - (db / d) * 0.6) < 0.7; if (d < 0.3) { p.to = null; p.wait = Math.random() < 0.4 ? 3 + Math.random() * 6 : 0; } else if (!me) { go = p.v; p.a += (da / d) * go * dt; p.b += (db / d) * go * dt; p.want = Math.atan2(da, db); } } else if ((p.wait -= dt) < 0) { const q = some(p.a, p.b, f, 4, 18); if (q && line([p.a, p.b], q, f)) p.to = q; else p.wait = 0.3; }
       p.yaw += (((((p.want ?? 0) - p.yaw + Math.PI) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) - Math.PI) * Math.min(1, dt * 6); const n = go ? 'walk' : 'idle'; if (p.is !== n && p.c[n]) { p.c[p.is]?.fadeOut(0.25); p.c[n].reset().fadeIn(p.is ? 0.25 : 0).play(); p.is = n; } p.mix.update(dt); p.root.position.set(p.a, m.Y[p.f], p.b); p.root.rotation.y = p.yaw; }
   }
@@ -86,11 +90,14 @@ export function startAbdali(w) {
   /* ---------- the one thing to do here ---------- */
   function near(a, b, f) {
     if (w.flying || document.body.classList.contains('talking') || w.shops?.here || w.shops?.seated) return null; const m = mall();
-    if (now?.kind === 'arcade') return arc.button();
+    if (now?.kind === 'arcade') return arc.button(); if (now?.kind === 'laser') return null; // its own button: laser-play.js
     if (now) { if (now.kind === 'climb') return { label: 'Climb', press: () => { if (!now) return; now.y = Math.min(5, now.y + 0.42); now.arm *= -1; now.t = 0; sound(300 + now.y * 60, 0.05, 0.03); } }; if (now.kind === 'jump') return { label: 'Jump!', press: () => { if (now && now.y < 0.75 && now.vy < 0) now.boost = true; } };
       if (now.kind === 'seat' && !now.s.film) { if (now.s.of || now.s.court || now.s.f === 1 && now.s.h > 0.46) { const kind = w.shops.rooms.byId.get(now.s.of)?.kind ?? (now.s.court ? 'grill' : 'cafe'), k = menus[kind]?.items?.length ? kind : 'cafe'; return { label: 'Order', press: () => food('The waiter', 'تفضلوا', 'What can I bring you?', menus[k].items.map((i) => [i.en, i.kind, i.color, i.price])) }; } } return null; }
     if (m.me) {
-      const [x, y] = [a, b]; for (let i = 0; i < 2; i++) { const l = LIFTS[i]; if (Math.hypot(l.a - x, l.b - y) < l.r + 1.9) return { label: 'Take the lift', press: () => menu('The lift', 'أي طابق؟', 'Which floor?', FLOOR.map((s, k) => [s, k]).filter(([, k]) => k !== f).map(([s, k]) => [s, () => lift(i, k)])) }; }
+      if (f === 'B1') { const q = laser.near(a, b); if (q) return q; }
+      if (f === 0) { const e = evt?.near(a, b); if (e) return e; }
+      if (f === 'B2') { const c = ab.carpark?.near(a, b, { hud, wallet }); if (c) return c; }
+      const [x, y] = [a, b]; for (let i = 0; i < 2; i++) { const l = LIFTS[i]; if (Math.hypot(l.a - x, l.b - y) < l.r + 1.9) return { label: 'Take the lift', press: () => menu('The lift', 'أي طابق؟', 'Which floor?', [...FLOOR.map((s, k) => [s, k]), ...LOWER].filter(([, k]) => k !== f).map(([s, k]) => [s, () => lift(i, k)])) }; }
       for (const k of m.kiosks ?? []) if (k.f === f && Math.hypot(k.a - a, k.b - b) < 2.75) return { label: 'Buy something', press: () => food('Kiosk', 'أهلين، شو بتحب؟', 'Hello! What would you like?', STANDS[k.n]) };
       if (f === 0 && ab.train && Math.abs(Math.hypot((a - ab.train.a) / ab.train.ra, (b - ab.train.b) / ab.train.rb) - 1) < 0.45) return { label: 'Ride the little train, 2 JD', press: () => { if (!wallet.pay(2, 'Train ride')) return; const from = [pos.x, pos.z]; train.ride = 45; now = { kind: 'train', t: 0 }; hold(pos.x, pos.y, pos.z, w.face, () => { train.ride = 0; leave(...from); }); sound(740, 0.3, 0.06, 'triangle'); } };
       if (f === 3) { const h = hallAt(a, b, 3, 0), door = halls().find((q) => { const [u, v] = inHall(q, a, b); return v < 0 && v > -2.6 && Math.abs(u) < 4; });
@@ -105,16 +112,18 @@ export function startAbdali(w) {
   w.pose.push((me) => { if (!now || !w.hold || !who()) return; const f = w.hold.face; if (now.kind === 'seat' || now.kind === 'train') sit(body, me, f, { feet: 0.1 }); if (now.kind === 'climb') for (const [s, k] of [['L', 1], ['R', -1]]) { V.copy(me.position); V.y += 1.75 + (now.arm === k ? 0.25 : -0.12); V.add(dir(f, 0.38, 0, k * 0.25, W3)); reach(body, s, V, f); } });
   w.tick.push((dt) => {
     if (!ab.ready || w.alt > 200) { if (act) hud.action('abdali', (act = null)); return; } dt = Math.min(dt, 0.1); t += dt; seats(); const m = mall(), [a, b] = toLocal(pos.x, pos.z), f = m.level(pos.y), close = Math.hypot(pos.x + 1786, pos.z + 1517) < 160;
-    if (now) { now.t += dt; if (!w.hold && now.kind !== 'done') now = null; }
+    if (now) { now.t += dt; if (!w.hold && now.kind !== 'done' && now.kind !== 'laser') now = null; }
     if (now?.kind === 'lift') { const d = now.to - now.y, v = Math.min(2.4, 0.4 + Math.abs(d) * 1.2, 0.3 + now.t * 1.6) * Math.sign(d); now.y = Math.abs(d) < Math.abs(v * dt) ? now.to : now.y + v * dt; w.hold.y = cars[now.i].y = now.y; if (now.y === now.to) { const l = LIFTS[now.i], [x, z] = toWorld(l.a - l.r - 1.1, l.b); geo.mall.step(x, now.to, z); sound(1175, 0.3); leave(x, z, now.to); look(w.yaw, 0.12, 3.2); } }
     else if (now?.kind === 'climb') { if (now.t > 0.55) now.y -= dt * 0.7; if (now.y < 0) now.y = 0; w.hold.y += (m.Y[3] + now.y - w.hold.y) * Math.min(1, dt * 9); if (now.y > 4.25) { sound(1568, 0.5, 0.1); hud.toast('You rang the bell at the top!', 'good'); w.hold.off(); } }
     else if (now?.kind === 'jump') { now.vy -= 9.8 * dt; now.y += now.vy * dt; if (now.y < 0.35) { now.y = 0.35; now.vy = now.boost ? Math.min(7.8, -now.vy + 1.3) : Math.max(2.8, -now.vy * 0.86); now.boost = false; sound(180, 0.18, 0.06, 'sine', 2); } now.best = Math.max(now.best, now.y - 0.35); w.hold.y = m.Y[3] + now.y; }
     arc.tick(dt, m.me && f === 3 && hallAt(a, b, 3, 9)?.name === 'ARCADE');
+    laser.tick(dt, m.me && f === 'B1', a, b);
+    if (!evt && ab.event) evt = startEvent({ w, ev: ab.event.ev, hud, wallet, menu, sound, hold, setNow: (v) => (now = v) }); evt?.tick(dt, m.me && f === 0);
     // an escalator carries you
     if (m.me && !w.hold) { const e = m.on(a, b, pos.y); if (e && Math.abs(e[0] - pos.y) < 0.4) { const up = e[5] > 0 ? 1 : -1, d = (e[2] % 2 ? -1 : 1) * up, s = e[1]; const [x, z] = toWorld(a + s.da * d * dt * 0.95, b + s.db * d * dt * 0.95); pos.x = x; pos.z = z; } }
     if (close && ab.seats) { if (ab.cars && !ab.cars.done) { ab.cars.done = 1; } LIFTS.forEach((l, i) => { const q = ab.cars?.[i]; if (q) q.position.y = cars[i].y ?? m.Y[i]; }); shoppers(dt, a, b); trains(dt); if (f === 3 && m.me) { football(dt, a, b); drawFilm(dt); } }
     const place = m.me ? 'mall' : null; if (w.sound && (w.sound.place === 'mall' || place)) w.sound.place = place;
-    const n = near(a, b, f); act = n; hud.action('abdali', n ? { key: 'KeyE', ...n } : null); hud.action('abdaliUp', now && w.hold?.off && !document.body.classList.contains('talking') ? { label: now.kind === 'seat' ? 'Get up' : now.kind === 'arcade' ? 'Exit' : 'Stop', key: 'KeyX', press: () => (now?.kind === 'arcade' ? arc.end(false) : w.hold?.off?.()) } : null);
+    const n = near(a, b, f); act = n; hud.action('abdali', n ? { key: 'KeyE', ...n } : null); hud.action('abdaliUp', now && (w.hold?.off || now.kind === 'laser') && !document.body.classList.contains('talking') ? { label: now.kind === 'laser' ? 'Leave the round' : now.kind === 'seat' ? 'Get up' : now.kind === 'arcade' ? 'Exit' : 'Stop', key: 'KeyX', press: () => (now?.kind === 'arcade' ? arc.end(false) : now?.kind === 'laser' ? laser.end(false) : w.hold?.off?.()) } : null);
   });
-  w.abdaliPlay = { arcade: arc, get now() { return now; }, get ball() { return ball; }, get tickets() { return tickets; }, set tickets(v) { tickets = v; }, sitOn, lift, seatNear, people: () => people };
+  w.abdaliPlay = { arcade: arc, get event() { return evt; }, laser, get now() { return now; }, get ball() { return ball; }, get tickets() { return tickets; }, set tickets(v) { tickets = v; }, sitOn, lift, seatNear, people: () => people };
 }

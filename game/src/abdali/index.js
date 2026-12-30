@@ -1,8 +1,13 @@
 // Abdali Mall and the Boulevard. plan.js: where everything is. street.js, front.js, mall.js: how it looks. make.js: materials.
 import * as T from 'three';
-import { Mall, ORIGIN, TURN, GATES, halls, toWorld } from './plan.js';
+import { Mall, ORIGIN, TURN, GATES, halls, toWorld, toLocal, BASE } from './plan.js';
+import { basement } from './basement.js';
+import { carpark } from './carpark.js';
+import { eventOn, buildEvent } from './events.js';
+import content from '../../content/abdali.json';
 import { Make, Fronts, materials, night, clock, inside as lamp } from './make.js';
 import { street } from './street.js';
+import { makeTowers } from './towers.js';
 import { houseMaterials } from './houses.js';
 import { front, screen } from './front.js';
 import { inside } from './mall.js';
@@ -10,7 +15,8 @@ import { WORDS, brighten } from './arcade.js';
 
 const FAR = 1500, NEAR = 95, BIG = { CINEMA: ['سينما القمر', 'QAMAR CINEMA'], FOOTBALL: ['ملعب الكرة', 'FOOTBALL ZONE'], CLIMB: ['حيط التسلق', 'CLIMB & JUMP'], ARCADE: [WORDS.name.ar, WORDS.name.en] };
 export function makeAbdali({ scene, city, tex, low }) {
-  const geo = city.geo, hall = new T.Group(), ab = { hall, ready: false, mall: null, group: new T.Group() }; let outer = null, gen = null, made = null, mats = null, busy = false, cellsOf = new Map(), F = null, FS = null, face = null, tick = 0, steps = null;
+  const geo = city.geo, hall = new T.Group(), ab = { hall, ready: false, mall: null, group: new T.Group() }; let outer = null, gen = null, made = null, mats = null, busy = false, cellsOf = new Map(), F = null, FS = null, face = null, tick = 0, steps = null, parkGen = null;
+  ab.towers = makeTowers({ scene, geo, low }); // there from the start and from everywhere: the city leaves their place empty
   scene.add(ab.group); hall.position.set(ORIGIN[0], 0, ORIGIN[1]); hall.rotation.y = TURN;
   const near = (x, z) => Math.max(Math.abs(x + 1970) - 310, Math.abs(z + 1530) - 150, 0);
   const add = (l) => { for (const s of l) { const k = Math.floor(s.x / 8) * 9999 + Math.floor(s.z / 8); (cellsOf.get(k) ?? cellsOf.set(k, []).get(k)).push(s); } };
@@ -31,13 +37,20 @@ export function makeAbdali({ scene, city, tex, low }) {
     { const q = new T.InstancedMesh(new T.CylinderGeometry(0.05, 0.11, 1, 6, 1, true).translate(0, 0.5, 0), new T.MeshBasicMaterial({ color: '#dfeef2', transparent: true, opacity: 0.55, depthWrite: false }), s.jets.length); q.frustumCulled = false; ab.group.add(q); ab.jets = q; }
     ab.group.add(hall); hall.updateMatrixWorld(true); ab.ready = true; busy = false; city.changed = true;
   }
-  function* build() { const k = new Make(), words = []; F = new Fronts(420, hall, 2496); F.m.visible = false; const o = yield* inside({ mall: ab.mall, k, fronts: F, words }); F.done(); made = k.out(mats, /^$/); steps = mats.steps.map; palms(o.palms, made); made.add(sheetOf(words)); made.add(F.m); F.m.visible = true; ab.seats = o.seats; const p = o.play; ab.film = p.film; ab.ball = p.ball; ab.train = p.train; ab.arcade = p.arcade; made.add(p.arcade.group); ab.cars = p.cabins; if (p.screen) made.add(p.screen); if (p.ball) made.add(p.ball.mesh, p.ball.keeper); if (p.train) made.add(...p.train.cars); made.add(...p.cabins); hall.add(made); made.updateMatrixWorld(true); }
+  function* build() { const k = new Make(), words = []; F = new Fronts(420, hall, 2496); F.m.visible = false; const o = yield* inside({ mall: ab.mall, k, fronts: F, words }); yield; const ev = eventOn(content.events, location.search); if (ev) ab.event = { ev, ...buildEvent({ ev, mall: ab.mall, k, words, seats: o.seats, top: ab.mall.Y[1] - 0.62, low }) }; yield; const under = yield* basement({ mall: ab.mall, k, fronts: F, words }); F.done(); made = k.out(mats, /^$/); steps = mats.steps.map; palms(o.palms, made); made.add(sheetOf(words)); made.add(F.m); F.m.visible = true; ab.seats = [...o.seats, ...Object.values(BASE).flatMap((q) => q.seats ?? [])]; ab.basement = under; made.add(under.lid); hall.add(under.group); under.group.updateMatrixWorld(true); const p = o.play; ab.film = p.film; ab.ball = p.ball; ab.train = p.train; ab.arcade = p.arcade; made.add(p.arcade.group); if (ab.event) made.add(ab.event.group); ab.cars = p.cabins; if (p.screen) made.add(p.screen); if (p.ball) made.add(p.ball.mesh, p.ball.keeper); if (p.train) made.add(...p.train.cars); made.add(...p.cabins); hall.add(made); made.updateMatrixWorld(true); }
   const O = new T.Object3D();
   ab.update = (dt, at, cam, time, alt) => {
+    if (ab.towers.update(cam, alt, at)) city.changed = true;
+    // under the ground nobody sees the city, the street or the towers: they are not drawn, as soon as the camera is down there too
+    { const down = !!(made && ab.mall?.me && ab.mall.base(at.y) && cam.position.y < ab.mall.y0 - 0.8); if (down !== !city.root.visible) { city.root.visible = !down; for (const q of ab.group.children) if (q !== hall) q.visible = !down; city.changed = true; } if (down) ab.towers.group.visible = false; }
     const d = near(at.x, at.z); if (!ab.ready) { if (d < FAR && !busy) open().catch((e) => console.error('abdali', e)); return; }
     ab.group.visible = d < 2600 && alt < 1500; if (!ab.group.visible) return; clock.value += dt; const me = ab.mall.me; lamp.value = 0.16 + night.value * 0.6; for (const n of ['floor', 'white', 'ceil', 'wood', 'cloth', 'dark']) { const q = mats[n]; if (q.envMap !== scene.environment) { q.envMap = scene.environment; q.needsUpdate = true; } q.envMapIntensity = scene.environmentIntensity * (n === 'floor' ? 0.75 : 0.62); q.envMapRotation.copy(scene.environmentRotation); }
     const dm = Math.max(Math.abs(at.x + 1786) - 105, Math.abs(at.z + 1517) - 107, 0); if (dm < NEAR && !made) { gen ??= build(); const t = performance.now(); let q; do q = gen.next(); while (!q.done && performance.now() - t < 6); city.changed = true; }
-    if (made) made.visible = dm < NEAR * 1.6 && alt < 300; if (steps) steps.offset.y -= dt * 0.32;
+    if (made) made.visible = dm < NEAR * 1.6 && alt < 300; if (made) { const u = ab.basement; u.show(me ? ab.mall.level(at.y) : -1, ...toLocal(at.x, at.z), low); if (u.sealed) made.visible = false; outer.visible = !u.sealed; } // in the laser tag hall nothing of the mall can be seen, so it is not drawn
+    if (steps) steps.offset.y -= dt * 0.32;
+    // basement two: built on the first visit to the mall, shown alone
+    if (made && me && !ab.carpark) { parkGen ??= carpark({ mall: ab.mall, city, low }); const q = parkGen.next(); if (q.done) { ab.carpark = q.value; hall.add(q.value.group); q.value.group.updateMatrixWorld(true); city.changed = true; } }
+    if (made) { const under = me ? ab.mall.base(at.y) : null, c = ab.carpark; for (const q of made.children) if (q !== ab.basement.lid) q.visible = under?.name !== 'B2' || ab.cars.includes(q); if (c && (c.group.visible = under?.name === 'B2')) c.update(...toLocal(at.x, at.z)); }
     if (made && ab.arcade) { const h = halls().find((q) => q.name === 'ARCADE'), [a, b] = h.at(0, 0), [x, z] = toWorld(a, b), on = me && ab.mall.level(at.y) === 3; ab.arcade.group.visible = on; if (on) brighten(low); if (on && Math.hypot(x - at.x, z - at.z) < 60) ab.arcade.load(import.meta.env.VITE_DATA ?? import.meta.env.BASE_URL); }
     face.userData.draw(clock.value);
     if (d < 60 && ab.jets) { ab.street.jets.forEach(([x, y, z], i) => { O.position.set(x, y + 0.05, z); O.scale.set(1, 0.25 + 1.5 * Math.max(0, Math.sin(clock.value * 1.3 + i * 0.9)) ** 2, 1); O.updateMatrix(); ab.jets.setMatrixAt(i, O.matrix); }); ab.jets.instanceMatrix.needsUpdate = true; }

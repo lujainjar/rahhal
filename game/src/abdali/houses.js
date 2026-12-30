@@ -44,11 +44,14 @@ const round = (P, f) => P.forEach((a, i) => { const b = P[(i + 1) % P.length], L
 // one window of the eight, with a number of its own for the lamps at night
 const look = (r) => { const i = Math.floor(r() * 8), K = Math.floor(r() * 60), u = (i % 4) / 4 + K, v = Math.floor(i / 4) / 2 + Math.floor(r() * 40); return [[u + 0.25, v], [u, v], [u, v + 0.5], [u + 0.25, v + 0.5]]; };
 
+// The top of the last box: its light comes from in front, not from straight above. Flat, it mirrored the sky at a low angle and looked like a white dashed line from the street
+const tilt = (k, m, yaw) => { const n = k.part(m).n, e = n.length - 36, s = Math.sin(yaw) * 0.8, c = Math.cos(yaw) * 0.8; for (let i = 0; i < 6; i++) { n[e + i * 3] = s; n[e + i * 3 + 1] = 0.6; n[e + i * 3 + 2] = c; } };
+
 /* ---------- a side or back ---------- */
 // at(u, d): u metres along the wall, d metres out of it. open: is the corner at its start and end free for glass?
 export function side({ geo, k, id, type, at, L, yaw, base, top, under, low, open, seed }) {
   const st = STYLE[id] ?? {}, tiny = L < 6, r = luck(seed), stone = type === 'stone', H = stone ? 3.486 : 3.58, N = stone ? 7 : 5, foot = top - 0.6 - N * H, G = (u) => geo.ground(...at(Math.max(0, Math.min(L, u)), 0.6));
-  const W = (m, u, v, y0, y1, d, col) => k.wall(m, at(u, d), at(v, d), y0, y1, col, [[v, y0], [u, y0], [u, y1], [v, y1]]), box = (m, u, w, y, h, d, dep, col) => { const [x, z] = at(u, d); k.box(m, w, h, dep, x, y, z, col, yaw); };
+  const W = (m, u, v, y0, y1, d, col) => k.wall(m, at(u, d), at(v, d), y0, y1, col, [[v, y0], [u, y0], [u, y1], [v, y1]]), box = (m, u, w, y, h, d, dep, col) => { const [x, z] = at(u, d); k.box(m, w, h, dep, x, y, z, col, yaw); tilt(k, m, yaw); };
   const glass = (u, v, y0, y1, d, col = '#fff') => k.wall('pane', at(u, d), at(v, d), y0, y1, col, look(r));
   // one floor of stone from u0 to u1 with holes, the glass 20 cm inside
   const floor = (u0, u1, y0, y1, holes, s, t, d = 0) => {
@@ -74,7 +77,7 @@ export function side({ geo, k, id, type, at, L, yaw, base, top, under, low, open
   const M = tiny ? 1 : Math.max(2, Math.round(L / 5.2)), way = st.gate ?? [6, (2 + 6 - (seed % 3)) % 6], C = L / M, HL = 3.7, F = Math.ceil((foot - under) / HL); let doors = 0; const gate = new Map(); for (let i = 1; i < M - 1; i++) if (i % way[0] === way[1] && Math.abs(G((i + 0.15) * C) - G((i + 0.85) * C)) < 0.6 && foot - G((i + 0.5) * C) > 3.6) gate.set(i, doors++ % 3);
   for (let f = 1; f <= F; f++) { const y = foot - f * HL, holes = []; for (let i = 0; i < M && !tiny; i++) { const g = Math.max(G(i * C), G((i + 1) * C)), mid = (i + 0.5) * C; if (gate.has(i) && y < g + 3.4) continue; if (y + 0.9 > g + 1.3) holes.push([mid - 1.5, mid - 0.3], [mid + 0.3, mid + 1.5]); else if (y + 2.3 > g + 2.2 && y + 2.3 > g + 1) box('slats', mid, 2.2, y + 2.35, 0.7, 0.03, 0.08, '#b9b2a6'); } floor(0, L, Math.max(under, y), y + HL, y > under ? holes : [], y + 0.9, y + 2.9); if (y <= under) break; }
   box('stoneA', L / 2, L, foot - 0.16, 0.3, 0.06, 0.3, PALE);
-  for (let i = 0; i < M; i++) { const u = i * C, v = u + C, A = at(u, 0.07), B = at(v, 0.07), g0 = G(u), g1 = G(v), y = 0.75; k.quad('stoneB', [B[0], g1 - 1, B[1]], [A[0], g0 - 1, A[1]], [A[0], g0 + y, A[1]], [B[0], g1 + y, B[1]], '#a39c90', [[v / 2.6, 0], [u / 2.6, 0], [u / 2.6, 0.67], [v / 2.6, 0.67]]); const E = at(u, -0.02), Q = at(v, -0.02); k.quad('stoneB', [B[0], g1 + y, B[1]], [A[0], g0 + y, A[1]], [E[0], g0 + y, E[1]], [Q[0], g1 + y, Q[1]], '#b7b0a4', null, [0, 1, 0]); }
+  for (let i = 0; i < M; i++) { const u = i * C, v = u + C, A = at(u, 0.07), B = at(v, 0.07), g0 = G(u), g1 = G(v), y = 0.75; k.quad('stoneB', [B[0], g1 - 1, B[1]], [A[0], g0 - 1, A[1]], [A[0], g0 + y, A[1]], [B[0], g1 + y, B[1]], '#a39c90', [[v / 2.6, 0], [u / 2.6, 0], [u / 2.6, 0.67], [v / 2.6, 0.67]]); const E = at(u, -0.02), Q = at(v, -0.02); k.quad('stoneB', [B[0], g1 + y, B[1]], [A[0], g0 + y, A[1]], [E[0], g0 + y, E[1]], [Q[0], g1 + y, Q[1]], '#a39c90', null, [Math.sin(yaw) * 0.8, 0.6, Math.cos(yaw) * 0.8]); }
   for (const [i, t] of gate) { const u = (i + 0.5) * C, g = G(u) + 0.12, w = t === 1 ? 3.6 : 2.2, h = t === 1 ? 3 : 2.5; for (const s of [-1, 1]) box('stoneA', u + s * (w / 2 + 0.2), 0.4, g - 0.8, h + 0.8, 0.16, 0.42, PALE); box('stoneA', u, w + 0.8, g + h, 0.4, 0.16, 0.42, PALE); box('stoneB', u, w, g - 0.8, 0.82, 0.12, 0.34, '#8d877d');
     if (t === 1) box('slats', u, w, g, h, 0.1, 0.06, '#c4c8c8'); else { box('dark', u, w, g, h, 0.08, 0.06, '#2d3235'); for (const s of [-1, 1]) { k.wall('pane', at(u + s * w / 4 - w / 4 + 0.07, 0.125), at(u + s * w / 4 + w / 4 - 0.07, 0.125), g + 0.12, g + h - 0.1, '#fff', look(r)); box('metal', u + s * 0.12, 0.03, g + 0.9, 0.5, 0.17, 0.04, '#d5d9da'); } box('metal', u, w + 1.2, g + h + 0.42, 0.1, 0.8, 1.5, STEEL); }
     box('glow', u + (w / 2 + 0.75), 0.16, g + 2.1, 0.26, 0.12, 0.1, '#ffe2ae'); }

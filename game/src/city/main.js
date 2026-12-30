@@ -259,8 +259,9 @@ function step(dt) {
     const nx = fp.x + fv.x * dt, nz = fp.z + fv.z * dt;
     if (inMap(nx, fp.z)) fp.x = nx; if (inMap(fp.x, nz)) fp.z = nz;
     const b = geo.inside(fp.x, fp.z), lo = b ? Math.max(geo.foot(fp.x, fp.z), topOf(b, fp.x, fp.z)) + 2 : geo.foot(fp.x, fp.z) + 2;
-    fp.y = clamp(fp.y + fv.y * dt, geo.hill(fp.x, fp.z) - 50, 9000);
-    if (fp.y < lo) fp.y += (lo - fp.y) * Math.min(1, dt * 7);
+    const was = fp.y; fp.y = clamp(was + fv.y * dt, geo.hill(fp.x, fp.z) - 50, 9000);
+    // the roof and the ground stop you at once. Only when you fly sideways into something higher are you lifted softly
+    if (fp.y < lo) { fp.y = was >= lo ? lo : Math.max(was, fp.y) + (lo - Math.max(was, fp.y)) * Math.min(1, dt * 7); fv.y = Math.max(0, fv.y); }
   }
   const at_ = air2 ? fp : pos;
   if (!flying) {
