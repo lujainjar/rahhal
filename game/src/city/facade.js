@@ -414,7 +414,11 @@ export function surfaceMaterials(tex) {
   if(dot(N,cameraPosition-vWP)<0.)N=-N;
   fN=normalize(N+(k<.5?vec3(n.x,0.,n.y)*.8:vec3(0.)));diffuseColor.rgb=c*vAO; }`, 'citypave');
   const roof = planar(std({ side: T.DoubleSide }), { soil: { value: soil } }, 'attribute vec4 r;varying vec4 vR;', 'vR=r;', `
-{ vec2 p=vWP.xz; vec3 c=texture2D(soil,p/4.).rgb; float rl=dot(c,vec3(.33)); c=mix(vec3(rl),c,.3); c*=vR.w>.5?vec3(.62,.64,.67):mix(vec3(1.02,.97,.88),vec3(.86,.85,.82),fract(vR.z*7.)); c*=.9+.18*no(p*.35+vR.z*9.); fRough=.95; fN=vec3(0.,1.,0.); diffuseColor.rgb=c; }`, 'cityroof');
+{ vec2 p=vWP.xz; vec3 c=texture2D(soil,p/4.).rgb; float rl=dot(c,vec3(.33)); c=mix(vec3(rl),c,.3); c*=vR.w>.5?vec3(.62,.64,.67):mix(vec3(1.02,.97,.88),vec3(.86,.85,.82),fract(vR.z*7.)); c*=.9+.18*no(p*.35+vR.z*9.); fRough=.95; fN=vec3(0.,1.,0.);
+  if(vR.w>1.5){ float px=length(fwidth(vR.xy)), fa=smoothstep(.05,.3,px); vec3 nn=normalize(cross(dFdx(vWP),dFdy(vWP))); if(nn.y<0.)nn=-nn; float cw=.24, ch=.36, cx=fract(vR.x/cw)-.5, rw=vR.y/ch, ry=fract(rw), rn=no(floor(vec2(vR.x/cw,rw))*3.7+vR.z*31.);      // rows of round clay tiles
+    vec3 cl=mix(vec3(.33,.165,.115),vec3(.42,.255,.18),fract(vR.z*13.)); cl*=(.78+.44*rn)*(.8+.35*no(p*.4)); cl*=mix(1.-.55*smoothstep(.28,.5,abs(cx))-.35*smoothstep(.16,.0,ry),.72,fa); c=cl;
+    vec3 tx=normalize(cross(nn,vec3(0.,1.,0.))+1e-5); fN=normalize(nn+tx*cx*1.1*(1.-fa)); fRough=.8; }
+  diffuseColor.rgb=c; }`, 'cityroof');
   // land. Every number is metres inside that kind of ground, so each edge is one clean line. kind: park grass, paved yard, sports pitch, car park.
   // yd: metres from the pavement, wild grass, paved square. Close to the street a yard has the same paving as the pavement, behind that stone slabs.
   const ground = planar(std({}), { soil: { value: soil }, soilN: { value: soilN }, stD: { value: walkD }, stN: { value: walkN }, asD: { value: tex('asphalt_d', 1) } }, 'attribute vec4 kind,yd;varying vec4 vK,vY;varying vec3 vNN;attribute float ao;varying float vAO;', 'vK=kind;vY=yd;vNN=normal;vAO=ao;', `

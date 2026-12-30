@@ -23,9 +23,11 @@ export function streetSurface({ geo, X, Z, S, areas, road, pave, land, ledge }) 
     const pc = Math.hypot(x - 40.6, z + 639.7); if (pc < 28) { A.park = Math.max(-4, Math.min(4, 9.2 - pc)); A.plaza = Math.max(A.plaza, Math.min(4, 24 - pc)); } // Paris Circle: lawn inside the wall, paved round it
     // the banks beside ramps and underpasses are planted, not bare sand
     if (q.p > -3) for (const r of n) if (r.r.drive && r.r.up) { const up = Math.abs(geo.level(r) - geo.hill(r.x, r.z)) * (r.r.bridge ? 0.35 : 1); if (up > 0.7) A.park = Math.max(A.park, Math.min(4, (up - 1.2) * 5, 11 - r.e)); }
-    const w = geo.steep(x, z, n), yard = q.d > -3 ? geo.paved(x, z, n, q.p) : 0;
+    const w = geo.steep(x, z, n), y0 = geo.ground(x, z, n), l0 = geo.land(x, z, n), bk = geo.bank(x, z, n, l0, geo.raw); // bk: a wall between a high and a low street
+    if (bk && bk.w > 0.3 && bk.f < 0.2) { A.park = -4; A.plaza = Math.max(A.plaza, Math.min(4, 0.6 - bk.f)); } // the strip at the foot of the wall is paved
+    const yard = q.d > -3 ? geo.paved(x, z, n, q.p) : 0;
     const h = geo.tf(x, z);
-    v = { x, z, y: geo.ground(x, z, n) - w * terrace(h, Math.round(h / LV)), h, w, f: 0, d: q.d, p: q.p, cob: q.cob, s: q.s, paint: q.paint, yard, ...A };
+    v = { x, z, y: y0 - w * terrace(h, Math.round(h / LV)), bf: bk ? bk.f : 1, bs: bk ? (bk.f > 0 ? 0 : bk.up - bk.lo) : 0, bt: bk ? (bk.f > 0 ? bk.lo - bk.up : 0) : 0, bw: bk ? bk.w : 0, h, w, f: 0, d: q.d, p: q.p, cob: q.cob, s: q.s, paint: q.paint, yard, ...A };
     V.set(k, v);
     let b = null; for (const r of n) if (r.tx !== undefined && r.r.drive && !r.r.bridge && (!b || r.e < b.e)) b = r;
     near.set(v, { n, b });
@@ -35,12 +37,16 @@ export function streetSurface({ geo, X, Z, S, areas, road, pave, land, ledge }) 
     const o = {};
     for (const k in a) o[k] = a[k] + (b[k] - a[k]) * t;
     o.paint = t < 0.5 ? a.paint : b.paint;
+    if (a.bw + b.bw > 0) { // on two sides of a wall: the upper and the lower ground each go on for themselves
+      const up = a.y + a.bs + (b.y + b.bs - a.y - a.bs) * t, lo = a.y + a.bt + (b.y + b.bt - a.y - a.bt) * t;
+      o.y = o.bf >= 0 ? up : lo; o.bs = o.bf >= 0 ? 0 : up - lo; o.bt = o.bf >= 0 ? lo - up : 0;
+    }
     // the length along the street jumps where two streets meet
     if (Math.abs(a.s - b.s) > 6) o.s = t < 0.5 ? a.s : b.s;
     return o;
   };
   // cut a shape in two where f is zero; cut points come back in `edge`
-  function split(poly, f, edge) {
+  function split(poly, f, edge, wall) {
     const neg = [], pos = [];
     for (let i = 0; i < poly.length; i++) {
       const a = poly[i], b = poly[(i + 1) % poly.length], fa = a[f], fb = b[f];
@@ -48,14 +54,15 @@ export function streetSurface({ geo, X, Z, S, areas, road, pave, land, ledge }) 
       if (fa < 0 !== fb < 0) {
         const m = a.x < b.x || (a.x === b.x && a.z < b.z) ? mix(a, b, fa / (fa - fb)) : mix(b, a, fb / (fb - fa));
         m[f] = 0;
-        if (Math.abs(a.y - b.y) > 0.45 && !m.w) m.y = geo.ground(m.x, m.z); // at the edge of a deep or a raised street the height is worked out again
+        if (wall) { m.y += m.bt; m.bs = Math.max(0, m.bs - m.bt); m.bt = 0; }
+        else if (Math.abs(a.y - b.y) > 0.45 && !m.w && !(m.bw > 0)) m.y = geo.ground(m.x, m.z); // at the edge of a deep or a raised street the height is worked out again
         neg.push(m); pos.push(m);
         edge.push([m, fa < 0 ? 1 : 0]);
       }
     }
     return [neg, pos];
   }
-  const lift = (v) => (KERB - 0.02) * Math.max(0, Math.min(1, (v.d - v.p) / 0.8)); // land beside a pavement is level with it
+  const lift = (v) => (KERB - 0.02) * Math.max(0, Math.min(1, 1 - v.cars * 2)) * Math.max(0, Math.min(1, (v.d - v.p) / 0.8)); // land beside a pavement is level with it
   const putRoad = (v) => { road.a.position.v.push(v.x - X, v.y, v.z - Z); road.a.r.v.push(v.d, v.cob, 0, 0); return road.n++; };
   // baked light: how much sky a point on the ground sees. Close to walls it is less. Worked out once, kept with the point
   const seen = new Map(), sky = (v) => { let a = seen.get(v); if (a === undefined) seen.set(v, (a = 1 - 0.5 * (1 - geo.wallDist(v.x, v.z, 5) / 5) ** 1.6)); return a; };
@@ -76,8 +83,23 @@ export function streetSurface({ geo, X, Z, S, areas, road, pave, land, ledge }) 
   // land: cut where one terrace ends and the next begins, with a stone wall in between
   const putOn = new Map(), high = (v, n) => v.y + v.w * terrace(v.h, n);
   const flat = (poly, n) => { if (poly.length < 3) return; let c = putOn.get(n); if (!c) putOn.set(n, (c = new Map())); const id = poly.map((v) => { if (!v.w) return plain(v); let q = c.get(v); if (q === undefined) { const y = v.y; v.y = high(v, n); c.set(v, (q = putLand(v))); v.y = y; } return q; }); for (let i = 1; i + 1 < id.length; i++) land.i.push(id[0], id[i], id[i + 1]); };
+  // land at a wall between two heights: cut along the wall, the upper piece and the lower piece each at their own height
+  const step = new Map(), at2 = (v, up) => { const d = up ? v.bs : v.bt; if (Math.abs(d) < 1e-4) return v; const k = up ? 'u' : 'l'; let c = step.get(v); if (!c) step.set(v, (c = {})); return (c[k] ??= { ...v, y: v.y + d, bs: 0, bt: 0 }); };
+  const bankCut = (poly, go) => {
+    if (poly.length < 3) return;
+    const P = poly.some((v) => v.bf < 0) && poly.some((v) => v.bf >= 0);
+    if (!P) return go(poly);
+    const e = [], [lo, up] = split(poly.map((v) => v), 'bf', e, 1);
+    go(lo.map((v) => (v.bf === 0 ? at2(v, 0) : v))); go(up.map((v) => (v.bf === 0 ? at2(v, 1) : v)));
+    if (e.length === 2) {
+      const [a, b] = [e[0][0], e[1][0]], c = up.reduce((s, v) => [s[0] + v.x / up.length, s[1] + v.z / up.length], [0, 0]), l = Math.hypot(b.x - a.x, b.z - a.z) || 1; let nx = (b.z - a.z) / l, nz = -(b.x - a.x) / l;
+      if (nx * (c[0] - a.x) + nz * (c[1] - a.z) < 0) { nx = -nx; nz = -nz; }
+      ledge(a, b, (v) => v.y + v.bt, (v) => v.y + v.bs, [nx, nz]);
+    }
+  };
   const plain = (v) => { let q = cache[2].get(v); if (q === undefined) cache[2].set(v, (q = putLand(v))); return q; };
-  const ground = (poly) => {
+  const ground = (poly) => bankCut(poly, ground1);
+  const ground1 = (poly) => {
     if (poly.length < 3) return;
     if (!poly.some((v) => v.w > 0)) return fan(land, poly, putLand, 2);
     let lo = 1e9, hi = -1e9;
@@ -145,7 +167,8 @@ export function streetSurface({ geo, X, Z, S, areas, road, pave, land, ledge }) 
     const [pv, ld] = split(rest, 'p', e2);
     fan(pave, pv, (v) => putPave(v, v.y + KERB, 0), 1);
     ground(ld);
-    if (e1.length === 2 && e1[0][0].p < 0.05 && e1[1][0].p < 0.05) face(e1[0][0], e1[1][0], e1[0][0].y + KERB, e1[1][0].y + KERB, 1, KERB + 0.02);
+    if (e1.length === 2 && Math.min(e1[0][0].cars, e1[1][0].cars) > 0.25 && e1[0][0].p > -0.05 && e1[1][0].p > -0.05); // a lane in a car park has no kerb
+    else if (e1.length === 2 && e1[0][0].p < 0.05 && e1[1][0].p < 0.05) face(e1[0][0], e1[1][0], e1[0][0].y + KERB, e1[1][0].y + KERB, 1, KERB + 0.02);
     if (e2.length === 2) face(e2[0][0], e2[1][0], e2[0][0].y + KERB, e2[1][0].y + KERB, 2, KERB + 0.05);
   }
   const M = N / B, fine = new Uint8Array(M * M);

@@ -41,6 +41,7 @@ export function padHits(q, p, m = 0.4) {
   for (let a = -W; a <= W + 0.01; a += W / 10) for (let b = -m; b > -q.d + m; b -= 1.4) if (inPoly(p, q.x + a * q.c + b * q.s, q.z - a * q.s + b * q.c)) return true;
   return false;
 }
+export const RISE = 0.16; // height of one step of a stairway
 export const YARD = 14; // so many metres round every house are paved
 export const DECK = 0.05; // a bridge lies this much over the end of the street, so that the two do not flicker
 export const terrace = (h, n) => (LV * n - h) * 0.75;
@@ -275,8 +276,63 @@ export class Geo {
   }
   // walk-in shops with their door in this box
   roomsIn(x0, z0, x1, z1) { return [...ROOMS, ...this.found].filter((r) => r.x > x0 && r.x < x1 && r.z > z0 && r.z < z1); }
-  // height of the ground: level across every road, the hill elsewhere
+  // height of the ground: level across every road, the hill elsewhere, stone walls between streets at different heights, and even slopes under stairways
   ground(x, z, near = this.roadsAt(x, z)) {
+    let y = this.land(x, z, near);
+    const cap = this.cap, b = this.bank(x, z, near, y, this.raw);
+    if (b && !b.on) y = Math.min(cap, b.f > 0 ? b.up : b.lo);
+    const s = this.flight(x, z, near);
+    return s ? y + (s.y - 0.42 * (1 - smooth(1.6, 2.9, s.e)) - y) * s.k : y; // it lies a little lower than the steps, which are built on top (worker.js)
+  }
+  // Where a street lies much lower than what is beside it, a wall holds the upper ground. f: metres behind the wall (below 0: the lower side),
+  // up, lo: the height of the ground on each side. Where there is room enough it is a slope, and up and lo are the same.
+  bank(x, z, near, y0, y) {
+    let cap = 1e9; // nothing comes up through a bridge
+    let c = null, c2 = null;
+    const l = [];
+    for (const q of near) {
+      if (!q.r.drive) continue;
+      const v = this.level(q);
+      if (q.r.bridge && v > y - 0.7) { if (q.e < 0.3) cap = Math.min(cap, v - 0.3); continue; } // a real bridge: the ground does not know it
+      l.push({ e: q.r.bridge ? q.e : q.e - q.r.pave, v, b: q.r.bridge, r: q.r });
+    }
+    if (!l.length) return null;
+    const higher = (q) => { let t = null; for (const o of l) if (!o.b && o.v > q.v + 1 && (!t || o.e < t.e)) t = o; if (t) return t; return y > q.v + 1 ? { e: 8, v: y } : null; };
+    l.sort((a, b) => a.e - b.e);
+    let t = null;
+    for (const q of l) if ((t = higher(q))) { c = q; break; }
+    if (!c) return null;
+    for (const q of l) if (q !== c && Math.abs(q.v - c.v) < 2.5 && higher(q)) { c2 = q; break; }
+    if (this.pad(x, z, PAD + 2)) return null; // the yard of a gas station has its own slopes
+    const dy = t.v - c.v, ec = Math.max(0, c.e), g = Math.max(0.4, ec + Math.max(0, t.e)), w = smooth(1, 1.7, dy) * smooth(0.42, 0.75, dy / g);
+    const at = Math.min(0.5, g * 0.4), on = near.some((q) => q.r.drive && !q.r.bridge && q.e < q.r.pave + 0.02) || l.some((q) => q.e < 0) ? (y0 < (c.v + t.v) / 2 ? 1 : 2) : 0, f0 = (c.e < 0 ? c.e : ec) - at - (c2 ? Math.max(0, 7 - ec - Math.max(0, c2.e)) : 0);
+    const s = smooth(1, 1.7, dy), mid = y + (c.v + dy * Math.min(1, ec / g) - y) * s, low = c2 ? c.v + (c2.v - c.v) * (ec / (ec + Math.max(0.01, c2.e))) : c.v;
+    return { f: on === 2 ? Math.max(0.05, f0) : on ? Math.min(-0.05, f0) : f0, up: on === 2 ? y0 : Math.min(cap, mid + (t.v - mid) * w), lo: on === 1 ? y0 : Math.min(cap, mid + (low - 0.05 + Math.min(0.5, ec * 0.08) - mid) * w), w, on };
+  }
+  // A stairway close by. y: its even slope here, k: how much the ground follows it, e: metres outside its edge, s: metres along it
+  flight(x, z, near) {
+    let b = null;
+    for (const q of near) if (q.r.c === 'steps' && q.e < 3 && (!b || q.e < b.e)) b = q;
+    if (!b) return null;
+    const p = this.street(x, z, near).p; // stops at the pavement
+    if (p <= 0) return null;
+    const s = b.s.s0 + Math.hypot(b.x - b.s.ax, b.z - b.s.az);
+    return { q: b, s, e: b.e, y: this.slope(b.r, s), k: (1 - smooth(1.4, 3, b.e)) * smooth(0, 0.6, p) };
+  }
+  // the slope of a stairway: the hill along its middle, made even
+  slope(o, s) {
+    if (!o.sl || o.slN !== this.regions.size) {
+      const p = o.p, h = []; o.slN = this.regions.size; let L = 0; for (let i = 2; i < p.length; i += 2) L += Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]);
+      const n = Math.max(2, Math.round(L)), at = (s) => { let i = 0, l; for (; ; i += 2) { l = Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]); if (s <= l || i + 5 >= p.length) break; s -= l; } const t = Math.min(1, s / (l || 1)); return [p[i] + (p[i + 2] - p[i]) * t, p[i + 1] + (p[i + 3] - p[i + 1]) * t]; };
+      for (let i = 0; i <= n; i++) { const [a, b] = at((L * i) / n), q = this.roadsAt(a, b).filter((r) => r.r.c !== 'steps' && r.r.drive); h.push(this.land(a, b, q, 1)); }
+      let v = h; for (let k = 0; k < 14; k++) v = v.map((y, i) => (i && i < n ? (v[i - 1] + 2 * y + v[i + 1]) / 4 : y));
+      o.sl = v; o.slL = L;
+    }
+    const n = o.sl.length - 1, t = Math.max(0, Math.min(n - 1e-6, (s / (o.slL || 1)) * n)), i = Math.floor(t);
+    return o.sl[i] + (o.sl[i + 1] - o.sl[i]) * (t - i);
+  }
+  // the ground before walls and stairways are put in
+  land(x, z, near, even) {
     const h = this.hill(x, z);
     let s = 0,
       w = 0,
@@ -308,7 +364,8 @@ export class Geo {
     }
     const k = this.pad(x, z, PAD);
     if (k) { const e = this.padEdge(near); if (e.d >= 0) { const u = 1 - (1 - smooth(0, PAD, k.o)) * (k.o ? smooth(0, 3, e.p) : 1); y = this.padY(k.q, k.a) * (1 - u) + y * u; } }
-    y = this.ter(x, z, y, h, near);
+    if (!even) y = this.ter(x, z, y, h, near);
+    this.cap = on ? 1e9 : cap; this.raw = y; // as if there was no bridge or underpass
     return y > cap && !on ? cap : y; // a street that joins the bridge, or lies above it, stays as it is
   }
   // ---- gas stations: public/city/fuel.json, made by tools/fuel-2-pads.mjs. Each is a level yard beside a street; the ground round it goes back to the hill in PAD metres.
@@ -360,6 +417,7 @@ export class Geo {
   // is there a terrace wall within r metres?
   ledge(x, z, r) {
     const near = this.roadsAt(x, z);
+    const l = this.land(x, z, near), w = this.bank(x, z, near, l, this.raw); if (w && w.w > 0.15 && Math.abs(w.f) < r) return true;
     if (this.steep(x, z, near) < 0.05) return false;
     const n = Math.round(this.tf(x, z) / LV);
     for (let k = 0; k < 8; k++) if (Math.round(this.tf(x + Math.cos(k * 0.785) * r, z + Math.sin(k * 0.785) * r) / LV) !== n) return true;
@@ -447,7 +505,7 @@ export class Geo {
     return out;
   }
   // the height of the pavement, without rooms, stations and stairs
-  walkY(x, z) { const n = this.roadsAt(x, z), q = this.street(x, z, n), d = q.d, p = q.p; return this.ground(x, z, n) + (d < 0 ? 0.02 : 0.15 * Math.max(0, Math.min(1, p < 0 ? 1 : (d - p) / 0.8))); }
+  walkY(x, z) { const n = this.roadsAt(x, z), s = this.flight(x, z, n); if (s && s.e < 0.05) return s.y + (Math.floor(s.y / RISE) * RISE + RISE * 0.5 - s.y) * s.k; const q = this.street(x, z, n), d = q.d, p = q.p; return this.ground(x, z, n) + (d < 0 ? 0.02 : 0.15 * Math.max(0, Math.min(1, p < 0 ? 1 : (d - p) / 0.8))); }
   // Where feet and wheels stand. y: how high they are now, so that somebody on a bridge stays on it and somebody below stays below.
   foot(x, z, y, wheels) { // wheels: cars do not climb on bridges for walking
     if (this.mall) { const r = this.rooms?.foot(x, z) ?? null, y = r ?? this.mall.foot(x, z); if (y !== null) return y; } // Abdali Mall, all floors
@@ -512,7 +570,7 @@ export class Geo {
   }
   // metres inside the paving round the houses (below 0: open ground). On terraces, away from the street, only a narrow strip is paved.
   paved(x, z, near = this.roadsAt(x, z), p = this.street(x, z, near).p) {
-    return YARD - (this.inside(x, z) ? 0 : this.wallDist(x, z, YARD + 4)) - 9.5 * this.steep(x, z, near) * smooth(6, 12, p);
+    return YARD - (this.inside(x, z) ? 0 : this.wallDist(x, z, YARD + 4)) - 4 * this.steep(x, z, near) * smooth(6, 12, p);
   }
   // metres to the edge of an area: above 0 inside, never more than 4 either way
   edge(p, x, z) {

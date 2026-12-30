@@ -1,9 +1,10 @@
 // Builds the 3D shape of one square of the city, away from the page so that walking never stutters.
 import { DataUtils, ShapeUtils, Vector2 } from 'three';
-import { Geo, hash, inPoly } from './geo.js';
-import { inJail } from './sites.js';
+import { RISE, Geo, hash, inPoly } from './geo.js';
+import { inJail, siteAt } from './sites.js';
 import { Space, rim } from './space.js';
 import { openingAt, looks, shopLook, pick, seedOf } from './openings.js';
+import { zoned, hipOf } from './zones.js';
 import { roomsOf, floorAt, cutFloor, roomKey, out as roomOut } from './rooms.js';
 import { KIND_SIGN } from './facade-kinds.js';
 import { streetSurface, streetLines, KERB, CLASS } from './streets.js';
@@ -119,14 +120,20 @@ function build(data) {
   if (detail) {
     // a terrace wall: rough stone face, and a flat cap a little above the upper ground
     const uphill = (v) => { const a = geo.tf(v.x + 1.5, v.z) - geo.tf(v.x - 1.5, v.z), b = geo.tf(v.x, v.z + 1.5) - geo.tf(v.x, v.z - 1.5), l = Math.hypot(a, b) || 1; return [a / l, b / l]; };
-    streetSurface({ geo, X, Z, S, areas, road, pave, land, ledge: (a, b, low, up) => {
-      if (Math.hypot(a.x - b.x, a.z - b.z) < 0.02 || Math.max(up(a) - low(a), up(b) - low(b)) < 0.12) return;
-      const [ax, az] = uphill(a), [bx, bz] = uphill(b);
+    streetSurface({ geo, X, Z, S, areas, road, pave, land, ledge: (a, b, low, up, dir) => {
+      if (Math.hypot(a.x - b.x, a.z - b.z) < 0.02 || Math.max(up(a) - low(a), up(b) - low(b)) < (dir ? 0.3 : 0.12)) return;
+      const [ax, az] = dir ?? uphill(a), [bx, bz] = dir ?? uphill(b);
       if ((b.x - a.x) * az - (b.z - a.z) * ax > 0) return void put(b, bx, bz, a, ax, az); put(a, ax, az, b, bx, bz);
       function put(a, ax, az, b, bx, bz) {
+        if (dir) { // between two streets: smooth concrete like the bridges, with a low wall on top
+          const H = up(a), K = up(b), h = low(a) - 0.4, k = low(b) - 0.4, over = (v, y) => { for (const q of geo.roadsAt(v.x, v.z)) if (q.r.bridge && q.e < 0.6) y = Math.min(y, geo.level(q) - 0.9); return y; }, cap = (v, y, r) => Math.max(y - 0.02, over(v, y + 0.8 * Math.max(0, Math.min(1, r - 1)))), ca = cap(a, H, H - h), cb = cap(b, K, K - k), T = 0.3, C = [0.5, 0.475, 0.43], D = [0.38, 0.365, 0.335];
+          const P = (v, d, y, n, c) => { extra.a.position.v.push(v.x + ax * d - X, y, v.z + az * d - Z); extra.a.normal.v.push(...n); extra.a.color.v.push(...c); return extra.n++; }, Q = (p, q, r, s) => extra.i.push(p, q, r, p, r, s, p, r, q, p, s, r), f = [-ax, 0, -az], g = [ax, 0, az], u = [0, 1, 0];
+          Q(P(a, 0, h, f, C), P(a, 0, ca, f, C), P(b, 0, cb, f, C), P(b, 0, k, f, C)); Q(P(a, 0, ca, u, D), P(a, T, ca, u, D), P(b, T, cb, u, D), P(b, 0, cb, u, D)); Q(P(a, T, H - 0.3, g, C), P(a, T, ca, g, C), P(b, T, cb, g, C), P(b, T, K - 0.3, g, C));
+          return;
+        }
         const alongZ = Math.abs(ax + bx) > Math.abs(az + bz);
         const P = (v, nx, ny, nz, d, y, gx, gz, t) => { wall.a.position.v.push(v.x + gx * d - X, y, v.z + gz * d - Z); wall.a.normal.v.push(nx, ny, nz); wall.a.fa.v.push(alongZ ? v.z : v.x, t, 60, 1.72); wall.a.fb.v.push(0.31, 9, 0, 1); wall.a.fg.v.push(-99, -99, 0, 1); return wall.n++; };
-        const Q = (...q) => wall.i.push(q[0], q[1], q[2], q[0], q[2], q[3]), ca = 0.16 * Math.min(1, a.w * 2), cb = 0.16 * Math.min(1, b.w * 2), H = up(a), K = up(b), h = low(a), k = low(b);
+        const Q = (...q) => wall.i.push(q[0], q[1], q[2], q[0], q[2], q[3]), H = up(a), K = up(b), h = low(a), k = low(b), ca = 0.16 * Math.min(1, a.w * 2), cb = 0.16 * Math.min(1, b.w * 2);
         Q(P(a, -ax, 0, -az, 0, h - 0.25, ax, az, -0.25), P(a, -ax, 0, -az, 0, H + ca, ax, az, H + ca - h), P(b, -bx, 0, -bz, 0, K + cb, bx, bz, K + cb - k), P(b, -bx, 0, -bz, 0, k - 0.25, bx, bz, -0.25));
         Q(P(a, 0, 1, 0, 0, H + ca, ax, az, 0.5), P(a, 0, 1, 0, 0.42, H - 0.04, ax, az, 0.84), P(b, 0, 1, 0, 0.42, K - 0.04, bx, bz, 0.84), P(b, 0, 1, 0, 0, K + cb, bx, bz, 0.5));
       }
@@ -160,13 +167,49 @@ function build(data) {
       }
   if (detail) for (const o of roads) if (o.bridge) for (let i = 0, s = 0; i + 3 < o.p.length; i += 2) {
     const dx = o.p[i + 2] - o.p[i], dz = o.p[i + 3] - o.p[i + 1], L = Math.hypot(dx, dz) || 1, n = Math.ceil(L / 10), t = Math.atan2(dx, dz);
-    for (let k = 0; k < n; k++) { const f = (k + 0.5) / n, x = o.p[i] + dx * f, z = o.p[i + 1] + dz * f, y = geo.deck(o, s + L * f); if (y - geo.floor(x, z) > 0.5) space.add({ k: 'bridge', x, z, w: geo.half(o, s + L * f) + 0.35, d: L / n / 2, t, y0: y - 1.6, y1: y + 4.8 }); }
+    for (let k = 0; k < n; k++) { const f = (k + 0.5) / n, x = o.p[i] + dx * f, z = o.p[i + 1] + dz * f, y = geo.deck(o, s + L * f); if (o.drive || y - geo.floor(x, z) > 0.5) space.add({ k: 'bridge', x, z, w: geo.half(o, s + L * f) + 0.35, d: L / n / 2, t, y0: y - 1.6, y1: y + 4.8 }); }
+    s += L;
+  }
+  if (detail) for (const o of roads) if (o.c === 'steps') for (let i = 0, s = 0; i + 3 < o.p.length; i += 2) { // and so do the stairways
+    const dx = o.p[i + 2] - o.p[i], dz = o.p[i + 3] - o.p[i + 1], L = Math.hypot(dx, dz) || 1, n = Math.ceil(L / 3);
+    for (let k = 0; k < n; k++) { const f = (k + 0.5) / n, y = geo.slope(o, s + L * f); space.add({ k: 'stairs', x: o.p[i] + dx * f, z: o.p[i + 1] + dz * f, w: o.w / 2, d: L / n / 2, t: Math.atan2(dx, dz), y0: y - 1, y1: y + 2.4 }); }
     s += L;
   }
   const vtx = (b, x, y, z, ...r) => {
     b.a.position.v.push(x - X, y, z - Z);
     b.a.r.v.push(...r);
     return b.n++;
+  };
+  // A stairway: real stone steps of 16 cm between two low side walls, with an iron rail on one side
+  const stairway = (o, P, L) => {
+    const at = (s) => { let k = 0; while (k < P.length - 2 && P[k + 1].s < s) k++; const A = P[k], B = P[k + 1], t = Math.max(0, Math.min(1, (s - A.s) / (B.s - A.s || 1))); return { x: A.x + (B.x - A.x) * t, z: A.z + (B.z - A.z) * t, nx: A.nx + (B.nx - A.nx) * t, nz: A.nz + (B.nz - A.nz) * t }; };
+    const hw = o.w / 2 - 0.22, put = (q, c, y, n, col) => { extra.a.position.v.push(q.x + q.nx * c - X, y, q.z + q.nz * c - Z); extra.a.normal.v.push(...n); extra.a.color.v.push(...col); return extra.n++; };
+    const face = (a, b, c, d) => extra.i.push(a, b, c, a, c, d, a, c, b, a, d, c);
+    const lev = (s) => Math.floor(geo.slope(o, s) / RISE), D = 0.08, free = (s) => { const q = at(s); return inCell(q.x, q.z) && geo.street(q.x, q.z).p > 0 && !geo.inside(q.x, q.z); };
+    let s0 = 0, l0 = lev(0);
+    for (let s = D; s <= L + D; s += D) {
+      const end = s > L, l = end ? l0 : lev(s); if (!end && l === l0 && s - s0 < 2.4) continue;
+      const e = Math.min(s, L);
+      if (e - s0 > 0.01 && free((s0 + e) / 2)) {
+        const A = at(s0), B = at(e), y = l0 * RISE + RISE / 2, v = hash(Math.round(A.x * 10), Math.round(A.z * 10), 7) * 0.07, col = [0.44 + v, 0.4 + v, 0.33 + v], len = Math.hypot(B.x - A.x, B.z - A.z) || 1, dx = (B.x - A.x) / len, dz = (B.z - A.z) / len;
+        face(put(A, -hw, y, [0, 1, 0], col), put(A, hw, y, [0, 1, 0], col), put(B, hw, y, [0, 1, 0], col), put(B, -hw, y, [0, 1, 0], col));
+        if (l !== l0) { const up = l > l0, y1 = l * RISE + RISE / 2, n = up ? [-dx, 0, -dz] : [dx, 0, dz], c = [0.24 + v, 0.215 + v, 0.175 + v]; face(put(B, -hw, Math.min(y, y1), n, c), put(B, hw, Math.min(y, y1), n, c), put(B, hw, Math.max(y, y1), n, c), put(B, -hw, Math.max(y, y1), n, c)); }
+      }
+      s0 = e; l0 = l;
+    }
+    const steepAt = (a, b) => Math.abs(geo.slope(o, a) - geo.slope(o, b)) / Math.max(0.1, Math.abs(b - a));
+    for (let k = 0; k + 1 < P.length; k++) {
+      const A = P[k], B = P[k + 1], m = (A.s + B.s) / 2; if (!free(m) || !free(A.s + 0.2) || !free(B.s - 0.2)) continue;
+      const ya = geo.slope(o, A.s), yb = geo.slope(o, B.s), W = o.w / 2 - 0.02;
+      for (const s of [-1, 1]) {
+        const e = [A.x + A.nx * W * s, A.z + A.nz * W * s, B.x + B.nx * W * s, B.z + B.nz * W * s], i = [A.x + A.nx * (W - 0.24) * s, A.z + A.nz * (W - 0.24) * s, B.x + B.nx * (W - 0.24) * s, B.z + B.nz * (W - 0.24) * s], c = [0.4, 0.365, 0.3], top = 0.26;
+        const nn = [A.nx * s, 0, A.nz * s], V = (x, z, y, n) => { extra.a.position.v.push(x - X, y, z - Z); extra.a.normal.v.push(...n); extra.a.color.v.push(...c); return extra.n++; };
+        face(V(e[0], e[1], ya + top, [0, 1, 0]), V(i[0], i[1], ya + top, [0, 1, 0]), V(i[2], i[3], yb + top, [0, 1, 0]), V(e[2], e[3], yb + top, [0, 1, 0]));
+        face(V(e[0], e[1], ya - 0.7, nn), V(e[0], e[1], ya + top, nn), V(e[2], e[3], yb + top, nn), V(e[2], e[3], yb - 0.7, nn));
+        const ni = nn.map((v) => -v); face(V(i[0], i[1], ya - 0.3, ni), V(i[0], i[1], ya + top, ni), V(i[2], i[3], yb + top, ni), V(i[2], i[3], yb - 0.3, ni));
+        if (s > 0 && steepAt(A.s, B.s) > 0.1) { const r = [(e[0] + i[0]) / 2, (e[1] + i[1]) / 2, (e[2] + i[2]) / 2, (e[3] + i[3]) / 2], I = [0.1, 0.11, 0.12]; for (const h of [0.6, 1.1]) slab(extra, ...r, ya + h, yb + h, 0.05, 0.05, I, X, Z); boxAt(extra, r[0], ya + top - 0.02, r[1], 0.05, 0.9, 0.05, 0, I, X, Z); }
+      }
+    }
   };
   const RK = { motorway: 6, trunk: 5, primary: 4, secondary: 3, tertiary: 2, residential: 1, living_street: 1, unclassified: 1 };
   for (const o of roads) {
@@ -200,7 +243,8 @@ function build(data) {
     }
     let prev = null;
     // close up, the streets themselves come from streets.js; here only bridges and paths
-    if (!detail || o.bridge || !o.drive) for (let k = 0; k < n; k++) {
+    if (detail && kind === 9 && !o.bridge) stairway(o, P, L);
+    else if (!detail || o.bridge || !o.drive) for (let k = 0; k < n; k++) {
       const q = P[k];
       if (detail && !o.bridge && !onLand(q)) {
         prev = null;
@@ -307,7 +351,7 @@ function build(data) {
               const d = hw + pw + 0.12,
                 hgt = (house ? 1.1 : 0.45) + hash(o.id, Math.floor(A.s / 22), s) * (house ? 1.1 : 0.35),
                 e = [A.x + A.nx * d * s, A.z + A.nz * d * s, B.x + B.nx * d * s, B.z + B.nz * d * s];
-              if (!geo.pad(e[0], e[1], 0.5) && !geo.pad(e[2], e[3], 0.5) && !(Math.hypot(e[0] - 40.6, e[1] + 639.7) < 34) && (house || hash(o.id, Math.floor(A.s / 22), 51 + s) < 0.75) && geo.street(e[0], e[1]).p > 0.03 && geo.street(e[2], e[3]).p > 0.03 && [0, 0.33, 0.67, 1].every((t) => geo.wallDist(e[0] + (e[2] - e[0]) * t, e[1] + (e[3] - e[1]) * t, 0.5) > 0.4)) {
+              if (!geo.ledge(e[0], e[1], 1.6) && !geo.ledge(e[2], e[3], 1.6) && !geo.pad(e[0], e[1], 0.5) && !geo.pad(e[2], e[3], 0.5) && !(Math.hypot(e[0] - 40.6, e[1] + 639.7) < 34) && (house || hash(o.id, Math.floor(A.s / 22), 51 + s) < 0.75) && geo.street(e[0], e[1]).p > 0.03 && geo.street(e[2], e[3]).p > 0.03 && [0, 0.33, 0.67, 1].every((t) => geo.wallDist(e[0] + (e[2] - e[0]) * t, e[1] + (e[3] - e[1]) * t, 0.5) > 0.4)) {
                 const iron = house && hash(o.id, Math.floor(A.s / 22), 77) < 0.42, tallw = iron ? Math.min(hgt, 1.25) : hgt;
                 fences.push({ e, len: Math.hypot(e[2] - e[0], e[3] - e[1]), draw() {
                 for (const [x, z] of [[e[0], e[1]], [e[2], e[3]]]) { const key = Math.round(x * 20) + ',' + Math.round(z * 20), o2 = ends.get(key); if (o2) { o2.n++; o2.lo = Math.min(o2.lo, tallw); o2.h = Math.max(o2.h, tallw); } else ends.set(key, { x, z, n: 1, lo: tallw, h: tallw, nx: A.nx * s, nz: A.nz * s, seed: hash(o.id, Math.floor(A.s / 22), 7) }); }
@@ -360,11 +404,12 @@ function build(data) {
     for (let k = 0, ga = at(0); k < n; ) { const m = detail ? Math.min(n - k, 3) : n, ua = k * w, ub = (k + m) * w, gb = at(ub); let up = 0; for (let s = 1; s < (detail ? 12 : 2); s++) { const f = s / (detail ? 12 : 2); up = Math.max(up, at(ua + (ub - ua) * f) - ga - (gb - ga) * f); } o.push([ua, ub, ga + up, gb + up]); ga = gb; k += m; }
     return o;
   }
-  function house(b) {
-    const p = b.p,
+  function house(b0) {
+    const p = b0.p,
       n = p.length,
-      H = (s) => hash(b.id, s),
-      seed = seedOf(H(1)), look = looks(seed);
+      H = (s) => hash(b0.id, s),
+      zone = OLD ? { zone: '', seed: seedOf(H(1)), style: b0.style } : zoned(b0, H, Math.abs(ShapeUtils.area(ring(p)))),
+      seed = zone.seed, look = looks(seed), b = zone.style === b0.style ? b0 : Object.assign(Object.create(b0), { style: zone.style });
     const { y: yy0, lo, top: topY } = geo.floorOf(b), y0 = yy0, top = topY, bot = lo - 0.6, q0 = (b.door + 2) % n, ax = p[q0] - p[b.door], az = p[q0 + 1] - p[b.door + 1],
       open = b.style === 7,
       rooms = detail ? roomsOf(b) : [];
@@ -394,7 +439,7 @@ function build(data) {
           shop = mine.length || (b.shop && front && len > 2.6) ? 1 : 0,
           st = shared || len < 1.7 ? 8 : b.style;
         // solid mouldings along the wall, turned round the corners of the house
-        const plain = st < 2 && detail && e > 16 && H(16) < 0.5, tw = Math.atan2(nx, nz);
+        const plain = st < 2 && detail && e > 16 && H(16) < (zone.zone === 'plain' ? 0.8 : zone.zone === 'villa' ? 0.15 : 0.5), tw = Math.atan2(nx, nz);
         const part = (k, u, y, hx, hy, c = seed, d = 0, off = 0) => inst[k].push(x0 + tx * u + nx * off - X, y, z0 + tz * u + nz * off - Z, tw, hx, hy, c, d);
         const corner = (end, out) => { // how much longer a moulding gets, to meet the one round the corner
           const c = end ? q : a, d = end ? (q + 2) % n : (a - 2 + n) % n, vx = p[d] - p[c], vz = p[d + 1] - p[c + 1], l = Math.hypot(vx, vz) || 1, back = -(vx * nx + vz * nz) / l, side = ((vx * tx + vz * tz) / l) * (end ? 1 : -1);
@@ -660,6 +705,17 @@ function build(data) {
     for (const v of R) vtx(roof, v.x, ry, v.y, v.x, v.y, rk, open ? 1 : 0);
     for (const t of tri) roof.i.push(o + t[0], o + t[2], o + t[1]);
     if (b.style === 5) mosque(b, p, ry, y0, area);
+    const hip = zone.zone === 'villa' && !open && b.floors < 5 && area < 420 && H(72) < 0.6 ? hipOf(p, 0.4) : null;
+    if (hip && !hip.C.some(([x, z], k) => { const d = hip.C[(k + 1) % 4]; return [0, 0.25, 0.5, 0.75].some((f) => geo.inside(x + (d[0] - x) * f, z + (d[1] - z) * f, b0)); })) {
+      // four slopes of red-brown tiles over the whole house. r: along the edge, down the slope, seed, 2 = tiles
+      const y = top - 0.04, up = hip.h * 0.4, sl = Math.hypot(hip.h, up), [a, c] = hip.ridge, C = hip.C;
+      for (const Q of [[C[0], C[1], c, a], [C[1], C[2], c], [C[2], C[3], a, c], [C[3], C[0], a]]) {
+        const s = roof.n, l = Math.hypot(Q[1][0] - Q[0][0], Q[1][1] - Q[0][1]), ux = (Q[1][0] - Q[0][0]) / l, uz = (Q[1][1] - Q[0][1]) / l;
+        Q.forEach((q, k) => vtx(roof, q[0], k > 1 ? y + up : y, q[1], (q[0] - Q[0][0]) * ux + (q[1] - Q[0][1]) * uz, k > 1 ? 0 : sl, rk, 2));
+        roof.i.push(s, s + 1, s + 2); if (Q[3]) roof.i.push(s, s + 2, s + 3);
+      }
+      return;
+    }
     if (!detail || open || b.style > 3 || area < 45) return;
     const yaw = Math.atan2(ax, az),
       spots = [];
@@ -750,6 +806,28 @@ function build(data) {
     const x = X + hash(i, j, k * 2 + 11900) * S, z = Z + hash(i, j, k * 2 + 11901) * S, q = geo.street(x, z);
     if (q.p > 1.6 && geo.paved(x, z) > 1 && geo.wallDist(x, z, 3) > 2.2 && !geo.inside(x, z) && !geo.ledge(x, z, 1.2)) inst.tree.push(x - X, geo.ground(x, z) - 0.1, z - Z, k, 0.62 + hash(i, j, k + 12900) * 0.3);
   }
+  // Car parks: rows of bays the way the lanes (or the longest side) run, with parked cars, and here and there a planted island instead of a bay
+  if (detail) for (const a of areas) if (a.c === 7) {
+    const g = parking(geo, a); if (!g) continue;
+    const { c, s, ox, oz, rows } = g, W = 2.55, at = (u, v) => [ox + u * c - v * s, oz + u * s + v * c], yaw = Math.atan2(-s, c);
+    const line = (u0, v0, u1, v1) => { // a white line on the ground, 12 cm wide, in pieces so that it follows the slope
+      const n = Math.max(1, Math.ceil(Math.hypot(u1 - u0, v1 - v0) / 1.8)), l = Math.hypot(u1 - u0, v1 - v0), pu = (-(v1 - v0) / l) * 0.06, pv = ((u1 - u0) / l) * 0.06;
+      for (let k = 0; k < n; k++) { const id = paint.n; for (const [t, d] of [[k / n, -1], [k / n, 1], [(k + 1) / n, 1], [(k + 1) / n, -1]]) { const [x, z] = at(u0 + (u1 - u0) * t + pu * d, v0 + (v1 - v0) * t + pv * d); paint.a.position.v.push(x - X, geo.ground(x, z) + 0.045, z - Z); paint.a.r.v.push(d * 0.06, t * l, 0, 0.06); paint.n++; } paint.i.push(id, id + 2, id + 1, id, id + 3, id + 2); }
+    };
+    for (const [i, v, d] of rows) { // the bay number i, its middle v, d: the side of its lane
+      const u = (i + 0.5) * W, [x, z] = at(u, v); if (!inCell(x, z)) continue;
+      const back = v - d * 2.5, front = v + d * 2.5, h = hash(Math.round(x * 5), Math.round(z * 5), 61);
+      line(u - W / 2, back, u - W / 2, front); line(u + W / 2, back, u + W / 2, front); line(u - W / 2, back, u + W / 2, back);
+      if ((i % 9 + 9) % 9 === 4) { // an island with a tree
+        const o = { k: 'island', x, z, w: 1.1, d: 2.3, t: yaw, y0: geo.ground(x, z) - 0.5, y1: geo.ground(x, z) + 0.35 }, e = rim(o).map(([p, q]) => geo.ground(p, q));
+        if (Math.max(...e) - Math.min(...e) < 0.5 && space.take(o)) { const y = Math.max(...e); boxAt(extra, x, y - 0.6, z, 2.2, 0.78, 4.6, yaw, [0.5, 0.475, 0.43], X, Z); boxAt(extra, x, y + 0.1, z, 1.9, 0.12, 4.3, yaw, [0.1, 0.125, 0.045], X, Z); inst.tree.push(x - X, y + 0.1, z - Z, h * 6.28, 0.62 + h * 0.3); }
+        continue;
+      }
+      if (h > 0.46) continue;
+      const t = yaw + ((h * 1000) % 1 < 0.75 ? 0 : Math.PI) + (d > 0 ? 0 : Math.PI) + (h - 0.23) * 0.12, S1 = Math.sin(t), C1 = Math.cos(t), e = [2, -2].map((r) => geo.ground(x + S1 * r, z + C1 * r)), o = { k: 'car', x, z, w: 1, d: 2.4, t, y0: Math.min(...e), y1: Math.max(...e) + 1.9 };
+      if (space.take(o)) inst.lotcar.push(x - X, (e[0] + e[1]) / 2 + 0.02, z - Z, t, Math.floor(hash(Math.round(x * 10), Math.round(z * 10), 91) * 1000), Math.atan2(e[0] - e[1], 4));
+    }
+  }
   // Everything that stands on the ground finds its place here, the most important first. No free place: it is left out.
   if (detail) {
     const each = (k, f) => { const a = inst[k], l = []; for (let q = 0; q < a.length; q += 5) { const v = f(a[q] + X, a[q + 1], a[q + 2] + Z, a[q + 3], a[q + 4]); if (v) l.push(a[q], a[q + 1], a[q + 2], a[q + 3], ...v); } inst[k] = l; };
@@ -820,7 +898,7 @@ function build(data) {
         const n = geo.roadsAt(x, z), q = geo.street(x, z, n);
         if (q.p < 2.8 || q.p > 13 || geo.wallDist(x, z, 4.5) < 4.4 || other(x, z)) continue;
         const nr = n.filter((r) => r.r.drive).sort((e, f) => e.e - f.e)[0];
-        if (!nr) continue;
+        if (!nr || n.some((r) => r.r.bridge)) continue; // nobody parks on the slopes beside a bridge
         const face = Math.atan2(nr.x - x, nr.z - z), rx = Math.cos(face), rz = -Math.sin(face), many = 2 + Math.floor(hash(X + a, Z + b, 73) * 5);
         for (let k = 0; k < many; k++) {
           const v = hash(X + a, Z + b, 80 + k), cx = x + rx * k * 2.75, cz = z + rz * k * 2.75, t = face + (v < 0.4 ? Math.PI : 0) + (v - 0.5) * 0.16, s = Math.sin(t), c = Math.cos(t),
@@ -1121,3 +1199,34 @@ onmessage = async ({ data }) => {
     postMessage({ i: data.i, j: data.j, detail: data.detail, error: e.stack });
   }
 };
+// The bays of one car park, worked out once: rows of [number, middle, side of the lane] in its own directions
+const PARKS = new Map();
+function parking(geo, a) {
+  const p = a.p, key = p[0].toFixed(1) + ',' + p[1].toFixed(1) + ',' + p.length, old = PARKS.get(key);
+  if (old && old.n === geo.regions.size) return old.g;
+  const W = 2.55, way = new Map(), seen = new Set(), A = Math.abs(p.reduce((s, _, i) => (i % 2 ? s : s + p[i] * p[(i + 3) % p.length] - p[(i + 2) % p.length] * p[i + 1]), 0) / 2);
+  let g = null, x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+  for (let i = 0; i < p.length; i += 2) { x0 = Math.min(x0, p[i]); x1 = Math.max(x1, p[i]); z0 = Math.min(z0, p[i + 1]); z1 = Math.max(z1, p[i + 1]); }
+  if (A > 160) {
+    const vote = (dx, dz, m) => { const l = Math.hypot(dx, dz), t = Math.round((((Math.atan2(dz, dx) % Math.PI) + Math.PI) % Math.PI) / 0.0873) % 36; way.set(t, [(way.get(t)?.[0] ?? 0) + l * m, Math.atan2(dz, dx)]); };
+    for (let i = 0; i < p.length; i += 2) vote(p[(i + 2) % p.length] - p[i], p[(i + 3) % p.length] - p[i + 1], 0.45);
+    for (let x = x0; x < x1; x += 9) for (let z = z0; z < z1; z += 9) for (const q of geo.roadsAt(x, z)) if (q.r.c === 'service' && !seen.has(q.s)) { seen.add(q.s); if (inPoly(p, (q.s.ax + q.s.bx) / 2, (q.s.az + q.s.bz) / 2)) vote(q.s.bx - q.s.ax, q.s.bz - q.s.az, 1); }
+    const t = [...way.values()].sort((a, b) => b[0] - a[0])[0][1], c = Math.cos(t), s = Math.sin(t), ox = p[0], oz = p[1];
+    let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9;
+    for (let i = 0; i < p.length; i += 2) { const u = (p[i] - ox) * c + (p[i + 1] - oz) * s, v = -(p[i] - ox) * s + (p[i + 1] - oz) * c; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); }
+    const good = (u, v, all) => {
+      for (const [a, b] of all ? [[0, 0], [1, 1], [1, -1], [-1, 1], [-1, -1], [0, 1], [0, -1]] : [[0, 0], [0, 1], [0, -1]]) {
+        const U = u + a * 1.2, V = v + b * 2.5, x = ox + U * c - V * s, z = oz + U * s + V * c;
+        if (!inPoly(p, x, z)) return 0;
+        for (const q of geo.roadsAt(x, z)) if (q.r.drive ? (q.r.bridge ? q.e < 0.5 : q.e < (q.r.c === 'service' ? 0 : q.r.pave + 0.6)) : q.r.c === 'steps' && q.e < 1) return 0;
+        if (all && (geo.edge(p, x, z) < 0.25 || geo.wallDist(x, z, 1) < 0.8 || geo.pad(x, z, 1) || siteAt(x, z, 3))) return 0;
+      }
+      return 1;
+    };
+    const list = (f, all) => { const l = []; for (let j = Math.floor((v0 - f) / 16) - 1; j * 16 + f < v1; j++) for (const [m, d] of [[2.5, 1], [13.5, -1]]) for (let i = Math.floor(u0 / W); i * W < u1; i += all ? 1 : 3) { const v = j * 16 + f + m; if (good((i + 0.5) * W, v, all)) l.push([i, v, d]); } return l; };
+    let best = 0, n = -1; for (let f = 0; f < 16; f += 2) { const k = list(f, 0).length; if (k > n) { n = k; best = f; } }
+    let rows = list(best, 1); const have = new Set(rows.map((r) => r[0] + ',' + r[1])); rows = rows.filter(([i, v]) => have.has(i - 1 + ',' + v) || have.has(i + 1 + ',' + v)); // never one bay alone
+    if (rows.length) g = { c, s, ox, oz, rows };
+  }
+  PARKS.set(key, { n: geo.regions.size, g }); return g;
+}
