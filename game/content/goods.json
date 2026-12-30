@@ -1,0 +1,546 @@
+{
+"goods": {
+"tomato": {
+"en": "Tomatoes, 1 kg",
+"ar": "بندورة، كيلو",
+"price": 0.6,
+"cat": "veg"
+},
+"cucumber": {
+"en": "Cucumbers, 1 kg",
+"ar": "خيار، كيلو",
+"price": 0.7,
+"cat": "veg"
+},
+"onion": {
+"en": "Onions, 1 kg",
+"ar": "بصل، كيلو",
+"price": 0.5,
+"cat": "veg"
+},
+"lemon": {
+"en": "Lemons, 1 kg",
+"ar": "ليمون، كيلو",
+"price": 1.1,
+"cat": "veg"
+},
+"mint": {
+"en": "Fresh mint",
+"ar": "نعنع",
+"price": 0.25,
+"cat": "veg"
+},
+"apple": {
+"en": "Apple",
+"ar": "تفاحة",
+"price": 0.2,
+"cat": "fruit",
+"eat": [
+"fruit",
+"#b5281f"
+]
+},
+"orange": {
+"en": "Orange",
+"ar": "برتقالة",
+"price": 0.2,
+"cat": "fruit",
+"eat": [
+"fruit",
+"#e8851c"
+]
+},
+"grapes": {
+"en": "Grapes, 1 kg",
+"ar": "عنب، كيلو",
+"price": 1.6,
+"cat": "fruit"
+},
+"bread": {
+"en": "Bread, 1 kg",
+"ar": "خبز، كيلو",
+"price": 0.35,
+"cat": "bread"
+},
+"kaak": {
+"en": "Sesame kaak",
+"ar": "كعك بسمسم",
+"price": 0.3,
+"cat": "bread",
+"eat": [
+"kaak",
+"#c07f3c"
+]
+},
+"manousheh": {
+"en": "Za'atar manousheh",
+"ar": "منقوشة زعتر",
+"price": 0.5,
+"cat": "bread",
+"eat": [
+"sandwich",
+"#56612a"
+]
+},
+"maamoul": {
+"en": "Ma'amoul with dates",
+"ar": "معمول بتمر",
+"price": 0.35,
+"cat": "sweets",
+"eat": [
+"maamoul",
+"#dcb277"
+]
+},
+"baklawa": {
+"en": "Box of baklawa",
+"ar": "علبة بقلاوة",
+"price": 5,
+"cat": "sweets"
+},
+"kunafa": {
+"en": "Kunafa to go",
+"ar": "كنافة سفري",
+"price": 1.5,
+"cat": "sweets",
+"eat": [
+"kunafa",
+"#e07a1f"
+]
+},
+"choc": {
+"en": "Chocolates",
+"ar": "شوكولاتة",
+"price": 2.5,
+"cat": "sweets"
+},
+"water": {
+"en": "Bottle of water",
+"ar": "قنينة مي",
+"price": 0.25,
+"cat": "grocery",
+"eat": [
+"bottle",
+"#9fc4d8"
+]
+},
+"juice": {
+"en": "Orange juice",
+"ar": "عصير برتقال",
+"price": 0.5,
+"cat": "grocery",
+"eat": [
+"bottle",
+"#e8951c"
+]
+},
+"rice": {
+"en": "Rice, 1 kg",
+"ar": "رز، كيلو",
+"price": 1.3,
+"cat": "grocery"
+},
+"sugar": {
+"en": "Sugar, 1 kg",
+"ar": "سكر، كيلو",
+"price": 0.6,
+"cat": "grocery"
+},
+"oil": {
+"en": "Olive oil",
+"ar": "زيت زيتون",
+"price": 6,
+"cat": "grocery"
+},
+"tea": {
+"en": "Black tea",
+"ar": "شاي",
+"price": 1.2,
+"cat": "grocery"
+},
+"lamb": {
+"en": "Lamb, 1 kg",
+"ar": "لحمة خروف، كيلو",
+"price": 10,
+"cat": "meat"
+},
+"chicken": {
+"en": "Chicken",
+"ar": "دجاجة",
+"price": 3.5,
+"cat": "meat"
+},
+"sausage": {
+"en": "Sujuk",
+"ar": "سجق",
+"price": 4,
+"cat": "meat"
+},
+"coffee": {
+"en": "Ground coffee, cardamom",
+"ar": "قهوة بهيل",
+"price": 3.5,
+"cat": "spices"
+},
+"zaatar": {
+"en": "Za'atar",
+"ar": "زعتر",
+"price": 1.5,
+"cat": "spices"
+},
+"nuts": {
+"en": "Mixed nuts",
+"ar": "مكسرات",
+"price": 3,
+"cat": "spices"
+},
+"sumac": {
+"en": "Sumac",
+"ar": "سماق",
+"price": 1.2,
+"cat": "spices"
+},
+"seeds": {
+"en": "Melon seeds",
+"ar": "بزر",
+"price": 0.75,
+"cat": "spices"
+},
+"shirt": {
+"en": "Shirt",
+"ar": "قميص",
+"price": 12,
+"cat": "clothes"
+},
+"jacket": {
+"en": "Stitched jacket",
+"ar": "جاكيت مطرز",
+"price": 35,
+"cat": "clothes"
+},
+"scarf": {
+"en": "Shemagh",
+"ar": "شماغ",
+"price": 9,
+"cat": "clothes"
+},
+"dress": {
+"en": "Dress",
+"ar": "فستان",
+"price": 25,
+"cat": "clothes"
+},
+"sneakers": {
+"en": "Trainers",
+"ar": "بوط رياضة",
+"price": 22,
+"cat": "shoes"
+},
+"sandals": {
+"en": "Sandals",
+"ar": "صندل",
+"price": 8,
+"cat": "shoes"
+},
+"leather": {
+"en": "Leather shoes",
+"ar": "حذاء جلد",
+"price": 30,
+"cat": "shoes"
+},
+"ring": {
+"en": "Gold ring",
+"ar": "خاتم ذهب",
+"price": 95,
+"cat": "gold"
+},
+"chain": {
+"en": "Gold chain",
+"ar": "سنسال ذهب",
+"price": 160,
+"cat": "gold"
+},
+"earrings": {
+"en": "Silver earrings",
+"ar": "حلق فضة",
+"price": 18,
+"cat": "gold"
+},
+"sunglasses": {
+"en": "Sunglasses",
+"ar": "نظارة شمس",
+"price": 15,
+"cat": "optics"
+},
+"glasses": {
+"en": "Reading glasses",
+"ar": "نظارة قراءة",
+"price": 20,
+"cat": "optics"
+},
+"oud": {
+"en": "Oud perfume",
+"ar": "عطر عود",
+"price": 28,
+"cat": "perfume"
+},
+"jasmine": {
+"en": "Jasmine perfume",
+"ar": "عطر ياسمين",
+"price": 14,
+"cat": "perfume"
+},
+"soap": {
+"en": "Olive oil soap",
+"ar": "صابون زيت زيتون",
+"price": 1,
+"cat": "perfume"
+},
+"flowers": {
+"en": "Bunch of flowers",
+"ar": "باقة ورد",
+"price": 6,
+"cat": "gifts"
+},
+"dallah": {
+"en": "Brass coffee pot",
+"ar": "دلة نحاس",
+"price": 17,
+"cat": "gifts"
+},
+"toy": {
+"en": "Teddy bear",
+"ar": "دبدوب",
+"price": 7,
+"cat": "gifts"
+},
+"vase": {
+"en": "Clay vase",
+"ar": "مزهرية فخار",
+"price": 9,
+"cat": "gifts"
+},
+"painkiller": {
+"en": "Painkillers",
+"ar": "مسكن",
+"price": 1.5,
+"cat": "medicine"
+},
+"plaster": {
+"en": "Plasters",
+"ar": "لزقات جروح",
+"price": 0.75,
+"cat": "medicine"
+},
+"vitamin": {
+"en": "Vitamin C",
+"ar": "فيتامين سي",
+"price": 4,
+"cat": "medicine"
+},
+"phone": {
+"en": "Used phone",
+"ar": "موبايل مستعمل",
+"price": 60,
+"cat": "phones"
+},
+"charger": {
+"en": "Charger",
+"ar": "شاحن",
+"price": 4,
+"cat": "phones"
+},
+"headphones": {
+"en": "Headphones",
+"ar": "سماعات",
+"price": 9,
+"cat": "phones"
+},
+"novel": {
+"en": "Novel",
+"ar": "رواية",
+"price": 5,
+"cat": "books"
+},
+"notebook": {
+"en": "Notebook",
+"ar": "دفتر",
+"price": 0.6,
+"cat": "books"
+},
+"pens": {
+"en": "Pens",
+"ar": "أقلام",
+"price": 0.8,
+"cat": "books"
+},
+"wrench": {
+"en": "Wrench",
+"ar": "مفتاح شق",
+"price": 5,
+"cat": "tools"
+},
+"paint": {
+"en": "Tin of paint",
+"ar": "دهان",
+"price": 8,
+"cat": "tools"
+},
+"bulb": {
+"en": "Light bulb",
+"ar": "لمبة",
+"price": 1.2,
+"cat": "tools"
+},
+"hammer": {
+"en": "Hammer",
+"ar": "شاكوش",
+"price": 4,
+"cat": "tools"
+}
+},
+"sells": {
+"veg": [
+"veg",
+"fruit"
+],
+"market": [
+"grocery",
+"fruit"
+],
+"bakery": [
+"bread",
+"maamoul"
+],
+"sweets": [
+"sweets"
+],
+"butcher": [
+"meat"
+],
+"spices": [
+"spices"
+],
+"clothes": [
+"clothes"
+],
+"jackets": [
+"jacket",
+"scarf",
+"shirt"
+],
+"shoes": [
+"shoes"
+],
+"gold": [
+"gold"
+],
+"optics": [
+"optics"
+],
+"perfume": [
+"perfume"
+],
+"gifts": [
+"gifts"
+],
+"pharmacy": [
+"medicine",
+"soap"
+],
+"phones": [
+"phones"
+],
+"books": [
+"books"
+],
+"hardware": [
+"tools"
+]
+},
+"buys": {
+"cafe": {
+"coffee": 1.35,
+"tea": 1.4,
+"sugar": 1.3,
+"mint": 1.6,
+"lemon": 1.3,
+"maamoul": 1.4,
+"choc": 1.2
+},
+"coffee": {
+"coffee": 1.35,
+"tea": 1.4,
+"sugar": 1.3,
+"mint": 1.6,
+"lemon": 1.3,
+"maamoul": 1.4
+},
+"food": {
+"tomato": 1.45,
+"cucumber": 1.4,
+"onion": 1.5,
+"lemon": 1.4,
+"mint": 1.5,
+"bread": 1.4,
+"rice": 1.25,
+"oil": 1.2,
+"lamb": 1.2,
+"chicken": 1.2,
+"sumac": 1.35
+},
+"falafel": {
+"tomato": 1.45,
+"cucumber": 1.4,
+"onion": 1.5,
+"lemon": 1.4,
+"mint": 1.5,
+"bread": 1.4,
+"oil": 1.2
+},
+"grill": {
+"lamb": 1.25,
+"chicken": 1.25,
+"onion": 1.5,
+"bread": 1.4,
+"tomato": 1.35,
+"sumac": 1.35,
+"sausage": 1.2
+},
+"juice": {
+"orange": 1.7,
+"apple": 1.7,
+"lemon": 1.5,
+"grapes": 1.3,
+"mint": 1.5
+},
+"sweets": {
+"sugar": 1.3,
+"nuts": 1.25
+},
+"bakery": {
+"zaatar": 1.35,
+"sugar": 1.3,
+"oil": 1.15
+},
+"barber": {
+"soap": 1.4
+},
+"salon": {
+"soap": 1.4,
+"jasmine": 1.2,
+"flowers": 1.2
+},
+"laundry": {
+"soap": 1.5
+},
+"market": {
+"tomato": 1.15,
+"bread": 1.2
+},
+"gifts": {
+"choc": 1.2,
+"jasmine": 1.15
+}
+}
+}

@@ -1,0 +1,338 @@
+{
+ "coffee": {
+  "hello": "Welcome! What can I get you?",
+  "helloAr": "أهلا وسهلا! شو بتحب تشرب؟",
+  "bring": "Here you go. Sahtain!",
+  "bringAr": "تفضل، صحتين!",
+  "items": [
+   {
+    "en": "Turkish coffee, medium sugar",
+    "ar": "قهوة تركية وسط",
+    "price": 1.25,
+    "kind": "cup",
+    "color": "#24120a"
+   },
+   {
+    "en": "Tea with mint",
+    "ar": "شاي بالنعنع",
+    "price": 1,
+    "kind": "tea",
+    "color": "#8a3512"
+   },
+   {
+    "en": "Latte",
+    "ar": "لاتيه",
+    "price": 2.5,
+    "kind": "mug",
+    "color": "#c79a6b"
+   },
+   {
+    "en": "Lemon with mint, cold",
+    "ar": "ليمون ونعنع",
+    "price": 2,
+    "kind": "glass",
+    "color": "#b7c95a"
+   },
+   {
+    "en": "Kunafa",
+    "ar": "كنافة",
+    "price": 2.75,
+    "kind": "kunafa",
+    "color": "#e07a1f"
+   }
+  ]
+ },
+ "falafel": {
+  "hello": "Hungry? You came to the right place.",
+  "helloAr": "جوعان؟ وصلت!",
+  "bring": "Eat, eat. There is more bread.",
+  "bringAr": "كُل، كُل. الخبز كثير!",
+  "items": [
+   {
+    "en": "Falafel sandwich",
+    "ar": "ساندويش فلافل",
+    "price": 0.6,
+    "kind": "sandwich",
+    "color": "#8a5420"
+   },
+   {
+    "en": "Hummus with olive oil",
+    "ar": "حمص بزيت الزيتون",
+    "price": 1.5,
+    "kind": "bowl",
+    "color": "#e7d3a4"
+   },
+   {
+    "en": "Foul with lemon",
+    "ar": "فول بالليمون",
+    "price": 1.4,
+    "kind": "bowl",
+    "color": "#8f6534"
+   },
+   {
+    "en": "Falafel plate",
+    "ar": "صحن فلافل",
+    "price": 1.25,
+    "kind": "falafel",
+    "color": "#8a5420"
+   },
+   {
+    "en": "Tea with mint",
+    "ar": "شاي بالنعنع",
+    "price": 0.5,
+    "kind": "tea",
+    "color": "#8a3512"
+   }
+  ]
+ },
+ "home": {
+  "hello": "Sit, sit. What will you have?",
+  "helloAr": "اقعد يا حبيبي، شو أجيبلك؟",
+  "bring": "Eat. You are too thin.",
+  "bringAr": "كُل، شو ضعفان!",
+  "items": [
+   {
+    "en": "Arabic coffee",
+    "ar": "قهوة سادة",
+    "price": 0,
+    "kind": "cup",
+    "color": "#4a2a10"
+   },
+   {
+    "en": "A plate of maqluba",
+    "ar": "صحن مقلوبة",
+    "price": 0,
+    "kind": "rice",
+    "color": "#f0d48a"
+   }
+  ]
+ },
+ "bakery": {
+  "hello": "It's hot, wait one minute!",
+  "helloAr": "سخن، استنى دقيقة!"
+ },
+ "veg": {
+  "hello": "Taste first, then buy.",
+  "helloAr": "دوق أول، بعدين اشتري"
+ },
+ "market": {
+  "hello": "No change. Is gum okay?",
+  "helloAr": "ما في فراطة، بمشي حالك علكة؟"
+ },
+ "jackets": {
+  "hello": "Look around. Every stitch is by hand.",
+  "helloAr": "خد راحتك، كل غرزة شغل إيد"
+ },
+ "cafe": {
+  "hello": "Good to see you. What will you have?",
+  "helloAr": "يا هلا! شو أعملك؟",
+  "bring": "Here you go.",
+  "bringAr": "تفضل!",
+  "items": [
+   {
+    "en": "Turkish coffee, medium sugar",
+    "ar": "قهوة تركية وسط",
+    "price": 1,
+    "kind": "cup",
+    "color": "#24120a"
+   },
+   {
+    "en": "Tea with mint",
+    "ar": "شاي بالنعنع",
+    "price": 0.75,
+    "kind": "tea",
+    "color": "#8a3512"
+   },
+   {
+    "en": "Cappuccino",
+    "ar": "كابتشينو",
+    "price": 2.25,
+    "kind": "mug",
+    "color": "#c79a6b"
+   },
+   {
+    "en": "Lemon with mint, cold",
+    "ar": "ليمون ونعنع",
+    "price": 1.75,
+    "kind": "glass",
+    "color": "#b7c95a"
+   }
+  ]
+ },
+ "food": {
+  "hello": "Sit anywhere. The food is fresh.",
+  "helloAr": "تفضل اقعد، الأكل طازة",
+  "bring": "Bless your hands. Eat!",
+  "bringAr": "صحة وهنا!",
+  "items": [
+   {
+    "en": "Maqluba",
+    "ar": "مقلوبة",
+    "price": 3.5,
+    "kind": "rice",
+    "color": "#f0d48a"
+   },
+   {
+    "en": "Hummus with olive oil",
+    "ar": "حمص بزيت الزيتون",
+    "price": 1.25,
+    "kind": "bowl",
+    "color": "#e7d3a4"
+   },
+   {
+    "en": "Falafel plate",
+    "ar": "صحن فلافل",
+    "price": 1.25,
+    "kind": "falafel",
+    "color": "#8a5420"
+   },
+   {
+    "en": "Tea with mint",
+    "ar": "شاي بالنعنع",
+    "price": 0.5,
+    "kind": "tea",
+    "color": "#8a3512"
+   }
+  ]
+ },
+ "grill": {
+  "hello": "Shawarma straight off the fire!",
+  "helloAr": "شاورما من السيخ لإيدك!",
+  "bring": "Careful, it is hot.",
+  "bringAr": "دير بالك، سخن!",
+  "items": [
+   {
+    "en": "Shawarma sandwich",
+    "ar": "ساندويش شاورما",
+    "price": 1.5,
+    "kind": "sandwich",
+    "color": "#8a4a24"
+   },
+   {
+    "en": "Kebab with rice",
+    "ar": "كباب مع رز",
+    "price": 4.5,
+    "kind": "rice",
+    "color": "#e8c98a"
+   },
+   {
+    "en": "Hummus with olive oil",
+    "ar": "حمص بزيت الزيتون",
+    "price": 1.25,
+    "kind": "bowl",
+    "color": "#e7d3a4"
+   },
+   {
+    "en": "Cola, invented here",
+    "ar": "كولا بلدي",
+    "price": 0.6,
+    "kind": "glass",
+    "color": "#3a1a10"
+   }
+  ]
+ },
+ "juice": {
+  "hello": "Cold and fresh. Which one?",
+  "helloAr": "بارد وطازة، شو تشرب؟",
+  "bring": "Here you go, cold.",
+  "bringAr": "تفضل، بارد!",
+  "items": [
+   {
+    "en": "Orange juice",
+    "ar": "عصير برتقال",
+    "price": 1.25,
+    "kind": "glass",
+    "color": "#e8951c"
+   },
+   {
+    "en": "Pomegranate juice",
+    "ar": "عصير رمان",
+    "price": 1.75,
+    "kind": "glass",
+    "color": "#a01e34"
+   },
+   {
+    "en": "Mint and lemon",
+    "ar": "ليمون ونعنع",
+    "price": 1.25,
+    "kind": "glass",
+    "color": "#b7c95a"
+   },
+   {
+    "en": "Banana and milk",
+    "ar": "موز وحليب",
+    "price": 1.5,
+    "kind": "glass",
+    "color": "#ecdca8"
+   }
+  ]
+ },
+ "sweets": {
+  "hello": "One piece is never enough.",
+  "helloAr": "قطعة وحدة ما بتكفي"
+ },
+ "butcher": {
+  "hello": "Everything was cut this morning.",
+  "helloAr": "كله ذبح اليوم"
+ },
+ "spices": {
+  "hello": "Smell this. Go on.",
+  "helloAr": "شم هاي، شم!"
+ },
+ "clothes": {
+  "hello": "Try anything you like.",
+  "helloAr": "قيس اللي بعجبك"
+ },
+ "shoes": {
+  "hello": "What size are you?",
+  "helloAr": "شو نمرتك؟"
+ },
+ "gold": {
+  "hello": "A wedding, or just for you?",
+  "helloAr": "عرس، ولا إلك؟"
+ },
+ "optics": {
+  "hello": "Can you read that sign over there?",
+  "helloAr": "بتقدر تقرأ هديك اليافطة؟"
+ },
+ "perfume": {
+  "hello": "Give me your wrist.",
+  "helloAr": "هات إيدك أشممك"
+ },
+ "gifts": {
+  "hello": "Who is it for?",
+  "helloAr": "لمين الهدية؟"
+ },
+ "pharmacy": {
+  "hello": "Get well soon. What do you need?",
+  "helloAr": "سلامتك! شو بلزمك؟"
+ },
+ "phones": {
+  "hello": "Best price in the street, I swear.",
+  "helloAr": "أحسن سعر بالشارع، والله"
+ },
+ "books": {
+  "hello": "Take your time. Reading is free.",
+  "helloAr": "خد وقتك، القراءة ببلاش"
+ },
+ "hardware": {
+  "hello": "What broke this time?",
+  "helloAr": "شو انكسر هالمرة؟"
+ },
+ "barber": {
+  "hello": "Na'eeman in advance! Sit, sit.",
+  "helloAr": "تفضل عالكرسي، نعيماً سلف!"
+ },
+ "salon": {
+  "hello": "Welcome, my dear. Have a seat.",
+  "helloAr": "أهلين حبيبتي، تفضلي"
+ },
+ "laundry": {
+  "hello": "Leave it with me, it comes back like new.",
+  "helloAr": "خليها علي، بترجع جديدة"
+ },
+ "cars": {
+  "hello": "Sit in it, smell it. New car smell!",
+  "helloAr": "شم ريحة الجديد! أي وحدة بتعجبك؟"
+ }
+}

@@ -2,8 +2,10 @@
 import { glowMat, greenMat } from './time.js';
 import * as T from 'three';
 import { Geo } from './geo.js';
-import { facadeMaterial, surfaceMaterials } from './facade.js';
-import { makeProps, CARS } from './props.js';
+import { facadeMaterial, surfaceMaterials, BOUNCE } from './facade.js';
+import { makeProps } from './props.js';
+import { makeKit, kitColour } from './kit.js';
+import { KINDS, colourOf, loadCars, parkedKind, tint } from './cars.js';
 import { makeImpostors } from './impostor.js';
 import { makeOcclusion } from './occlusion.js';
 
@@ -33,14 +35,15 @@ function tiles(ge, S, box) {
   }).filter(Boolean);
 }
 export async function makeCity({ scene, renderer, cam, base, tex, low, near = low ? 330 : 620, far = low ? 1300 : 3600 }) {
-  const geo = await new Geo(base).open(),
+  const [geo, carShapes] = await Promise.all([new Geo(base).open(), loadCars(base)]),
     S = geo.meta.cell,
-    mats = { wall: facadeMaterial(tex, low), ...surfaceMaterials(tex), extra: extraMat(), rail: railing(), wire: new T.LineBasicMaterial({ color: '#17181a', transparent: true, opacity: 0.8 }) },
-    { K, lampU } = makeProps(low),
+    mats = { wall: facadeMaterial(tex, low), ...surfaceMaterials(tex), extra: extraMat(tex), rail: railing(), wire: new T.LineBasicMaterial({ color: '#17181a', transparent: true, opacity: 0.8 }) },
+    { K, lampU, carM, siren } = makeProps(low, carShapes),
+    kit = makeKit({ tex, low, wall: mats.wall }),
     cells = new Map(),
     root = new T.Group(),
     stats = { made: 0, ms: 0, busy: 0 };
-  scene.add(root);
+  scene.add(root); Object.assign(K, kit);
   const flat = makeImpostors({ K, low }), occ = makeOcclusion({ renderer, cam }), TREE = low ? 70 : 150;
   flat.bake(renderer);
   const w = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
@@ -61,6 +64,7 @@ export async function makeCity({ scene, renderer, cam, base, tex, low, near = lo
   function take(ge, mt, n) {
     const cap = 2 ** Math.ceil(Math.log2(Math.max(n, 8))), key = ge.uuid + cap, l = shelf.get(key), m = l?.pop() ?? new T.InstancedMesh(ge, mt, cap);
     m.userData = { key }; m.count = n; m.visible = true; m.boundingSphere = m.boundingBox = null; m.instanceMatrix.needsUpdate = true;
+    if (mt.userData.depth) m.customDepthMaterial = mt.userData.depth;
     api.pool[l && m.parent === null && m.used ? 'again' : 'made']++; m.used = true;
     return m;
   }
@@ -77,7 +81,8 @@ export async function makeCity({ scene, renderer, cam, base, tex, low, near = lo
       list.forEach((q, i) => {
         set(q);
         m.setMatrixAt(i, M);
-        if (q.color) m.setColorAt(i, col.set(q.color));
+        if (q.color) m.setColorAt(i, tint(col, q));
+        if (K[kind].dim) { q.m = m; q.i = i; }
       });
       if (m.instanceColor) m.instanceColor.needsUpdate = true;
       m.castShadow = sh;
@@ -91,7 +96,7 @@ export async function makeCity({ scene, renderer, cam, base, tex, low, near = lo
       // close: the real tree. Further: one flat picture for each tree
       if (g.userData.detail) for (const [ge, mt] of K[kind].parts) add(ge, mt, 0, TREE, true);
       add(flat.geo[kind], flat.mat, g.userData.detail ? TREE : 0, low ? 900 : 2200, false);
-    } else for (const [ge, mt] of K[kind].parts) add(ge, mt, 0, K[kind].far, kind !== 'dish');
+    } else for (const [ge, mt] of K[kind].parts) add(ge, mt, 0, K[kind].far, K[kind].shadow ?? kind !== 'dish');
   }
   w.onmessage = ({ data: o }) => {
     stats.busy = 0;
@@ -111,14 +116,14 @@ export async function makeCity({ scene, renderer, cam, base, tex, low, near = lo
       g.add(m);
       return m;
     };
-    const gg = geom(o.ground, [['position', 3], ['kind', 4], ['ao', 1]]);
+    const gg = geom(o.ground, [['position', 3], ['kind', 4], ['yd', 4], ['ao', 1]]);
     gg.computeVertexNormals();
     mesh(gg, mats.ground);
     { const rg = geom(o.road, [['position', 3], ['r', 4]]); rg.computeVertexNormals(); mesh(rg, mats.road); }
     mesh(geom(o.paint, [['position', 3], ['r', 4]]), mats.paint);
     mesh(geom(o.pave, [['position', 3], ['r', 4], ['ao', 1]]), mats.pave);
     // walls, roofs and balconies: cut in 9 parts close by, one part further out
-    for (const [k, keys, mt] of [['wall', [['position', 3], ['normal', 3], ['fa', 4], ['fb', 4]], mats.wall], ['roof', [['position', 3], ['r', 4]], mats.roof], ['extra', [['position', 3], ['normal', 3], ['color', 3]], mats.extra]]) {
+    for (const [k, keys, mt] of [['wall', [['position', 3], ['normal', 3], ['fa', 4], ['fb', 4], ['fg', 4]], mats.wall], ['roof', [['position', 3], ['r', 4]], mats.roof], ['extra', [['position', 3], ['normal', 3], ['color', 3]], mats.extra]]) {
       if (!o[k].index.length) continue;
       const ge = geom(o[k], keys), box = o[k].box, cut = o.detail && !(low && k === 'roof'), list = cut ? tiles(ge, S, box) : [ge];
       for (const t of list) {
@@ -135,6 +140,7 @@ export async function makeCity({ scene, renderer, cam, base, tex, low, near = lo
     for (const k of ['bush', 'rock', 'lamp', 'pole', 'tree', 'cypress', 'palm', 'blue', 'noentry', 'dish', 'solar'])
       instances(g, k, each(o.inst[k], o.detail && /tree|cypress|palm/.test(k) ? 6 : 5, (a) => { const q = [...a]; if (k === 'bush') q.color = ['#c9b987', '#b9c08a', '#d8c99a', '#9fae78'][Math.floor(a[3] * 10) % 4]; if (k === 'tree' || k === 'cypress') q.color = ['#ffffff', '#e4f0d0', '#cfe0b8', '#f3ecc8'][Math.floor(a[3] * 40) % 4]; return q; }), plain);
     instances(g, 'tank', each(o.inst.tank, 6, (a) => { const q = [...a]; q.color = a[5] ? '#f1f1ec' : '#26282b'; return q; }), (q) => M.compose(P.set(q[0], q[1], q[2]), Q.setFromEuler(E.set(0, q[3], 0)), V.setScalar(q[4])));
+    for (const k in kit) instances(g, k, each(o.inst[k], 8, (a) => { const q = [...a]; q.color = kitColour(k, a[6], a[7]); return q; }), (q) => M.compose(P.set(q[0], q[1], q[2]), Q.setFromEuler(E.set(0, q[3], 0)), V.set(q[4], q[5], 1)));
     { // the light of every street lamp, seen from far away at night
       const l = [];
       for (let i = 0, a = o.inst.lamp; i < a.length; i += 5) l.push(a[i], a[i + 1] + 3.72, a[i + 2]);
@@ -149,14 +155,15 @@ export async function makeCity({ scene, renderer, cam, base, tex, low, near = lo
       for (let i = 0, a = o.inst.minaret; i < a.length; i += 5) { const h = 0.82 + (a[i + 3] % 7) * 0.06; for (const [d, e] of [[1.75, 19.9], [0, 25.4]]) for (let k = 0; k < (d ? 4 : 1); k++) l.push(a[i] + Math.sin(k * 1.571) * d * a[i + 4], a[i + 1] + e * h, a[i + 2] + Math.cos(k * 1.571) * d * a[i + 4]); }
       if (l.length) { const w = new T.BufferGeometry(); w.setAttribute('position', new T.Float32BufferAttribute(l, 3)); const m = new T.Points(w, greenMat); m.renderOrder = 5; g.add(m); }
     }
-    const cars = { car0: [], car1: [], car2: [], taxi: [] };
+    const cars = Object.fromEntries(KINDS.map((k) => [k, []]));
     for (const q of [...each(o.inst.car, 6, (a) => [...a]), ...each(o.inst.lotcar, 6, (a) => [...a])]) {
-      const u = q[4], k = u % 11 === 0 ? 'taxi' : u % 5 === 0 ? 'car2' : u % 3 === 0 ? 'car1' : 'car0';
-      q.color = k === 'taxi' ? '#f2c418' : CARS[Math.floor(u / 7) % CARS.length];
+      if (taken.has(spotKey(q[0] + o.i * S, q[2] + o.j * S))) continue; // somebody drove it away
+      const u = q[4], k = parkedKind(((u * 0.618034) % 1 + 1) % 1);
+      q.color = colourOf(k, u / 7); q.plate = Math.floor(Math.abs(u) * 13.7) % 240;
       cars[k].push(q);
     }
-    c.cars = Object.entries(cars).flatMap(([k, l]) => l.map((q) => ({ k, x: q[0] + o.i * S, y: q[1], z: q[2] + o.j * S, yaw: q[3], tilt: -q[5], color: q.color })));
-    for (const k in cars) instances(g, k, cars[k], (q) => M.compose(P.set(q[0], q[1], q[2]), Q.setFromEuler(E.set(-q[5] * (Math.cos(q[3]) < 2 ? 1 : 1), q[3], 0, 'YXZ')), V.setScalar(1)));
+    c.cars = Object.entries(cars).flatMap(([k, l]) => l.map((q) => ({ k, x: q[0] + o.i * S, y: q[1], z: q[2] + o.j * S, yaw: q[3], tilt: -q[5], color: q.color, plate: q.plate, hw: K[k].dim.wide, hl: K[k].dim.long, src: q })));
+    for (const k in cars) if (cars[k].length) instances(g, k, cars[k], (q) => M.compose(P.set(q[0], q[1], q[2]), Q.setFromEuler(E.set(-q[5] * (Math.cos(q[3]) < 2 ? 1 : 1), q[3], 0, 'YXZ')), V.setScalar(1)));
     g.traverse((m) => { m.matrixAutoUpdate = false; m.updateMatrix(); });
     drop(c);
     solids(c, o);
@@ -175,11 +182,17 @@ export async function makeCity({ scene, renderer, cam, base, tex, low, near = lo
     api.changed = true;
   };
   // the few cars next to you: full shape drawn over the simple one
-  const HERO = low ? 6 : 16, hero = Object.fromEntries(['car0', 'car1', 'car2', 'taxi'].map((k) => {
+  const HERO = low ? 6 : 16, shown = new Set(), hero = Object.fromEntries(KINDS.map((k) => {
     const m = new T.InstancedMesh(K[k].parts[0][0], K[k].parts[0][1], HERO);
     m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.count = 0; scene.add(m);
     return [k, m];
   }));
+  // hide or show the simple car, so two shapes never stand in one place
+  const plainCar = (q, on) => {
+    const s = q.src; if (!s.m || !s.m.parent) return;
+    s.m.setMatrixAt(s.i, on ? M.compose(P.set(s[0], s[1], s[2]), Q.setFromEuler(E.set(-s[5], s[3], 0, 'YXZ')), V.setScalar(1)) : M.makeScale(0, 0, 0)); s.m.instanceMatrix.needsUpdate = true;
+  };
+  const taken = new Set(), spotKey = (x, z) => `${Math.round(x * 5)},${Math.round(z * 5)}`;
   let heroAt = [1e9, 0];
   function heroes(x, z) {
     if (Math.hypot(x - heroAt[0], z - heroAt[1]) < 2 && !api.changed) return;
@@ -188,12 +201,16 @@ export async function makeCity({ scene, renderer, cam, base, tex, low, near = lo
     for (const c of cells.values()) if (c.is === 2 && c.cars && c.d < 60) for (const q of c.cars) { const d = Math.hypot(q.x - x, q.z - z); if (d < 55) l.push([d, q]); }
     l.sort((a, b) => a[0] - b[0]);
     for (const k in hero) hero[k].count = 0;
+    const now = new Set(l.slice(0, HERO).map((a) => a[1]));
+    for (const q of shown) if (!now.has(q) && !q.gone) plainCar(q, true);
+    for (const q of now) if (!shown.has(q)) plainCar(q, false);
+    shown.clear(); for (const q of now) shown.add(q);
     for (const [, q] of l.slice(0, HERO)) {
       const m = hero[q.k], i = m.count++;
-      m.setMatrixAt(i, M.compose(P.set(q.x, q.y, q.z), Q.setFromEuler(E.set(q.tilt, q.yaw, 0, 'YXZ')), V.setScalar(1.012)));
-      m.setColorAt(i, col.set(q.color));
+      m.setMatrixAt(i, M.compose(P.set(q.x, q.y, q.z), Q.setFromEuler(E.set(q.tilt, q.yaw, 0, 'YXZ')), V.setScalar(1)));
+      m.setColorAt(i, tint(col, q));
     }
-    for (const k in hero) { hero[k].instanceMatrix.needsUpdate = true; if (hero[k].instanceColor) hero[k].instanceColor.needsUpdate = true; }
+    for (const k in hero) { hero[k].visible = hero[k].count > 0; hero[k].instanceMatrix.needsUpdate = true; if (hero[k].instanceColor) hero[k].instanceColor.needsUpdate = true; }
   }
   // what people bump into: trunks, poles, signs and parked cars, kept in squares of 4 m
   const bins = new Map(), bk = (i, j) => i * 65536 + j;
@@ -202,7 +219,7 @@ export async function makeCity({ scene, renderer, cam, base, tex, low, near = lo
     const put = (q, m) => { for (let i = Math.floor((q.x - m) / 4); i <= Math.floor((q.x + m) / 4); i++) for (let j = Math.floor((q.z - m) / 4); j <= Math.floor((q.z + m) / 4); j++) { const k = bk(i, j), l = bins.get(k); l ? l.push(q) : bins.set(k, [q]); c.bins.add(k); } };
     c.bins = new Set();
     for (const [k, n, r] of [['tree', 6, 0.18], ['cypress', 6, 0.45], ['palm', 6, 0.24], ['lamp', 5, 0.14], ['pole', 5, 0.16], ['blue', 5, 0.06], ['noentry', 5, 0.06]]) for (let i = 0, a = o.inst[k]; i < a.length; i += n) put({ c, x: a[i] + o.i * S, z: a[i + 2] + o.j * S, r }, r + 0.6);
-    for (const q of c.cars) put({ c, x: q.x, z: q.z, s: Math.sin(q.yaw), k: Math.cos(q.yaw) }, 2.9);
+    for (const q of c.cars) put({ c, x: q.x, z: q.z, s: Math.sin(q.yaw), k: Math.cos(q.yaw), hw: q.hw, hl: q.hl, car: q }, 3);
   }
   const drop = (c) => {
     if (c.bins) { for (const k of c.bins) { const l = bins.get(k).filter((q) => q.c !== c); l.length ? bins.set(k, l) : bins.delete(k); } c.bins = null; }
@@ -218,7 +235,17 @@ export async function makeCity({ scene, renderer, cam, base, tex, low, near = lo
     occ, pool: { made: 0, again: 0 },
     geo, K, mats, root, stats, cells, changed: false,
     far, bins,
-    lamps: lampU,
+    lamps: lampU, carM, siren, bk,
+    // parked cars near a place, and driving one of them away
+    parkedNear(x, z, r) { const l = []; for (const c of cells.values()) if (c.is === 2 && c.cars && c.d < r) for (const q of c.cars) if (Math.abs(q.x - x) < r && Math.abs(q.z - z) < r) l.push(q); return l; },
+    takeCar(q) {
+      for (const c of cells.values()) if (c.cars?.includes(q)) {
+        c.cars.splice(c.cars.indexOf(q), 1); q.gone = true; plainCar(q, false); taken.add(spotKey(q.x, q.z)); shown.delete(q);
+        for (const k of c.bins ?? []) { const l = bins.get(k), i = l ? l.findIndex((o) => o.car === q) : -1; if (i >= 0) l.splice(i, 1); }
+        heroAt = [1e9, 0]; api.changed = true; return q;
+      }
+      return null;
+    },
     lampsNear(x, z, r) {
       const l = [];
       for (const c of cells.values()) if (c.is === 2 && c.lamps && c.d < r) for (let i = 0, a = c.lamps; i < a.length; i += 3) { const d = Math.hypot(a[i] - x, a[i + 2] - z); if (d < r) l.push([a[i], a[i + 1], a[i + 2], d]); }
@@ -230,7 +257,7 @@ export async function makeCity({ scene, renderer, cam, base, tex, low, near = lo
       for (const q of bins.get(bk(Math.floor(x / 4), Math.floor(z / 4))) ?? []) {
         const dx = x - q.x, dz = z - q.z;
         if (q.r) { const d = Math.hypot(dx, dz) || 0.01, m = q.r + r - d; if (m > 0) { x += (dx / d - (dz / d) * 0.45) * m; z += (dz / d + (dx / d) * 0.45) * m; } } else {
-          const a = dx * q.k - dz * q.s, b = dx * q.s + dz * q.k, w = 0.9 + r - Math.abs(a), l = 2.2 + r - Math.abs(b);
+          const a = dx * q.k - dz * q.s, b = dx * q.s + dz * q.k, w = q.hw + r - Math.abs(a), l = q.hl + r - Math.abs(b);
           if (w > 0 && l > 0) { if (w < l) { const m = Math.sign(a || 1) * w; x += q.k * m; z -= q.s * m; } else { const m = Math.sign(b || 1) * l; x += q.s * m; z += q.k * m; } }
         }
       }
@@ -287,10 +314,14 @@ export async function makeCity({ scene, renderer, cam, base, tex, low, near = lo
 }
 
 // painted metal, stone and wood; the dark blue-grey parts are glass and mirror the sky
-function extraMat() {
-  const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 });
+function extraMat(tex) {
+  const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }), sG = { value: tex('plaster_d', 1) };
   m.onBeforeCompile = (s) => {
-    s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', 'float gl=step(vColor.r+.015,vColor.b)*step(vColor.b,.125); float roughnessFactor=mix(roughness,.08,gl);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=gl*.5;');
+    s.uniforms.sG = sG;
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 xP,xN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nxP=(modelMatrix*vec4(position,1.)).xyz;xN=mat3(modelMatrix)*normal;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 xP,xN;uniform sampler2D sG;').replace('#include <color_fragment>', `#include <color_fragment>
+float gl=step(vColor.r+.015,vColor.b)*step(vColor.b,.125);
+{vec3 n=abs(normalize(xN));vec2 q=n.y>.6?xP.xz:n.x>n.z?xP.zy:xP.xy;float a=dot(texture2D(sG,q/2.3).rgb,vec3(.33)),b=dot(texture2D(sG,q/9.+.4).rgb,vec3(.33));float k=mix(.66,1.16,smoothstep(.03,.3,a))*mix(.82,1.1,smoothstep(.06,.25,b));diffuseColor.rgb*=mix(k,1.,gl);}`).replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n${BOUNCE}`).replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(roughness,.05,gl);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=gl*.35;');
   };
   return m;
 }

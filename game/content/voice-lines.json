@@ -1,0 +1,971 @@
+[
+ {
+  "id": "raneem-hi-how-are-you-um",
+  "who": "raneem",
+  "use": [
+   "mission"
+  ],
+  "en": "Hi! How are you? Um Khaled is five minutes away. I promise.",
+  "ar": "أهلين! كيف الحال؟ بيت أم خالد خمس دقايق من هون، وعد.",
+  "checked": false
+ },
+ {
+  "id": "raneem-look-at-you-youll-survive",
+  "who": "raneem",
+  "use": [
+   "mission"
+  ],
+  "en": "Look at you. You'll survive.",
+  "ar": "ما شاء الله عليك! إنت بتدبّر حالك.",
+  "arF": "ما شاء الله عليكِ! إنتِ بتدبّري حالِك.",
+  "checked": false
+ },
+ {
+  "id": "raneem-straight-to-business-say-alhamdulillah",
+  "who": "raneem",
+  "use": [
+   "mission"
+  ],
+  "en": "Straight to business? Say alhamdulillah and ask about me first.",
+  "ar": "دغري عالموضوع؟ قول الحمد لله، واسأل عني بالأول.",
+  "arF": "دغري عالموضوع؟ قولي الحمد لله، واسألي عني بالأول.",
+  "checked": false
+ },
+ {
+  "id": "raneem-a-wave-next-time-use",
+  "who": "raneem",
+  "use": [
+   "mission"
+  ],
+  "en": "A wave! Next time use words, she likes words.",
+  "ar": "بس هزّة إيد؟ المرة الجاي احكي، أم خالد بتحب الحكي.",
+  "checked": false
+ },
+ {
+  "id": "abu-laith-get-in-dont-you-worry",
+  "who": "abu-laith",
+  "use": [
+   "mission"
+  ],
+  "en": "Get in, don't you worry about the price.",
+  "ar": "اطلع اطلع، ولا يهمّك من السعر!",
+  "arF": "اطلعي اطلعي، ولا يهمِّك من السعر!",
+  "checked": false
+ },
+ {
+  "id": "abu-laith-the-meter-who-taught-you",
+  "who": "abu-laith",
+  "use": [
+   "mission"
+  ],
+  "en": "The meter! Who taught you? Raneem, wasn't it.",
+  "ar": "العدّاد! مين علّمك؟ رنيم، صح؟",
+  "arF": "العدّاد! مين علّمِك؟ رنيم، صح؟",
+  "checked": false
+ },
+ {
+  "id": "abu-laith-whatever-you-like-never-agree",
+  "who": "abu-laith",
+  "use": [
+   "mission"
+  ],
+  "en": "Whatever you like! (Never agree to that. Ask for the meter.)",
+  "ar": "اللي بدك إياه!",
+  "arF": "اللي بدِّك إياه!",
+  "checked": false
+ },
+ {
+  "id": "raneem-whatever-you-like-never-agree-tip",
+  "who": "abu-laith",
+  "by": "raneem",
+  "use": [
+   "tip"
+  ],
+  "en": "Whatever you like! (Never agree to that. Ask for the meter.)",
+  "ar": "لا توافق على هيك أبدًا. اطلب العدّاد.",
+  "arF": "لا توافقي على هيك أبدًا. اطلبي العدّاد.",
+  "checked": false
+ },
+ {
+  "id": "raneem-he-is-already-thinking-of-tip",
+  "who": "abu-laith",
+  "by": "raneem",
+  "use": [
+   "tip"
+  ],
+  "en": "He is already thinking of a number. Ask for the meter.",
+  "ar": "هسّا صار يحسب رقم براسه. اطلب العدّاد.",
+  "arF": "هسّا صار يحسب رقم براسه. اطلبي العدّاد.",
+  "checked": false
+ },
+ {
+  "id": "rima-baker-for-um-khaled-take-the",
+  "who": "rima-baker",
+  "use": [
+   "mission"
+  ],
+  "en": "For Um Khaled? Take the ma'amoul. It's on us.",
+  "ar": "لأم خالد؟ خد المعمول، خلّيها علينا.",
+  "arF": "لأم خالد؟ خدي المعمول، خلّيها علينا.",
+  "checked": false
+ },
+ {
+  "id": "rima-baker-good-we-both-knew-you",
+  "who": "rima-baker",
+  "use": [
+   "mission"
+  ],
+  "en": "Good. We both knew you would.",
+  "ar": "أيوه هيك! كنت عارفة إنك رح تدفع.",
+  "arF": "أيوه هيك! كنت عارفة إنِّك رح تدفعي.",
+  "checked": false
+ },
+ {
+  "id": "raneem-she-only-said-it-to-tip",
+  "who": "rima-baker",
+  "by": "raneem",
+  "use": [
+   "tip"
+  ],
+  "en": "She only said it to be polite. Offer to pay, and insist.",
+  "ar": "هي حكتها من ذوقها بس. اعرض تدفع، وأصرّ.",
+  "arF": "هي حكتها من ذوقها بس. اعرضي تدفعي، وأصرّي.",
+  "checked": false
+ },
+ {
+  "id": "rima-baker-accepted-insist-a-bit-harder",
+  "who": "rima-baker",
+  "use": [
+   "mission"
+  ],
+  "en": "Accepted. Insist a bit harder next time.",
+  "ar": "ماشي، قبلت. بس المرة الجاي أصرّ أكتر شوي.",
+  "arF": "ماشي، قبلت. بس المرة الجاي أصرّي أكتر شوي.",
+  "checked": false
+ },
+ {
+  "id": "um-khaled-look-how-thin-you-are",
+  "who": "um-khaled",
+  "use": [
+   "mission"
+  ],
+  "en": "Look how thin you are! Sit. Coffee first.",
+  "ar": "يا ويلي شو ضعفان! اقعد يمّا، القهوة أول.",
+  "arF": "يا ويلي شو ضعفانة! اقعدي يمّا، القهوة أول.",
+  "checked": false
+ },
+ {
+  "id": "um-khaled-polite-child",
+  "who": "um-khaled",
+  "use": [
+   "mission"
+  ],
+  "en": "Polite child.",
+  "ar": "الله يرضى عليك، مربّى.",
+  "arF": "الله يرضى عليكِ، مربّاية.",
+  "checked": false
+ },
+ {
+  "id": "raneem-a-latte-in-her-house-tip",
+  "who": "um-khaled",
+  "by": "raneem",
+  "use": [
+   "tip"
+  ],
+  "en": "A latte. In her house. Take the coffee, habibi.",
+  "ar": "لاتيه؟ وببيتها؟ خد القهوة، حبيبي.",
+  "arF": "لاتيه؟ وببيتها؟ خدي القهوة، حبيبتي.",
+  "checked": false
+ },
+ {
+  "id": "raneem-she-has-coffee-take-it-tip",
+  "who": "um-khaled",
+  "by": "raneem",
+  "use": [
+   "tip"
+  ],
+  "en": "She has coffee. Take it.",
+  "ar": "عندها قهوة. خدها.",
+  "arF": "عندها قهوة. خديها.",
+  "checked": false
+ },
+ {
+  "id": "um-khaled-a-third-plate-youre-not",
+  "who": "um-khaled",
+  "use": [
+   "mission"
+  ],
+  "en": "A third plate. You're not leaving before you eat!",
+  "ar": "هاد الصحن التالت. والله ما بتطلع قبل ما توكل!",
+  "arF": "هاد الصحن التالت. والله ما بتطلعي قبل ما توكلي!",
+  "checked": false
+ },
+ {
+  "id": "um-khaled-fine-ill-pack-it-for",
+  "who": "um-khaled",
+  "use": [
+   "mission"
+  ],
+  "en": "Fine. I'll pack it for you.",
+  "ar": "طيب، بحطّلك إياه معك.",
+  "arF": "طيب، بحطّلِك إياه معِك.",
+  "checked": false
+ },
+ {
+  "id": "raneem-was-it-that-bad-praise-tip",
+  "who": "um-khaled",
+  "by": "raneem",
+  "use": [
+   "tip"
+  ],
+  "en": "Was it that bad? Praise the food, hand on heart.",
+  "ar": "لهالدرجة مش زاكي؟ امدح الأكل، وإيدك على قلبك.",
+  "arF": "لهالدرجة مش زاكي؟ امدحي الأكل، وإيدِك على قلبِك.",
+  "checked": false
+ },
+ {
+  "id": "um-khaled-excellent-here-is-the-fourth",
+  "who": "um-khaled",
+  "use": [
+   "mission"
+  ],
+  "en": "Excellent! Here is the fourth.",
+  "ar": "صحتين وعافية! وهاي الرابع.",
+  "checked": false
+ },
+ {
+  "id": "yazan-coffee-seller-medium-sugar-right",
+  "who": "yazan-coffee-seller",
+  "use": [
+   "mission",
+   "greet"
+  ],
+  "en": "Medium sugar, right?",
+  "ar": "سكّر وسط، صح؟",
+  "checked": false
+ },
+ {
+  "id": "yazan-coffee-seller-i-do-now",
+  "who": "yazan-coffee-seller",
+  "use": [
+   "mission"
+  ],
+  "en": "I do now.",
+  "ar": "هسّا صرت أعرفك.",
+  "arF": "هسّا صرت أعرفِك.",
+  "checked": false
+ },
+ {
+  "id": "yazan-coffee-seller-i-have-coffee-and-optimism",
+  "who": "yazan-coffee-seller",
+  "use": [
+   "mission"
+  ],
+  "en": "I have coffee. And optimism.",
+  "ar": "عندي قهوة... وتفاؤل.",
+  "checked": false
+ },
+ {
+  "id": "faris-cashier-coffee-my-english-test-is",
+  "who": "faris-cashier",
+  "use": [
+   "mission"
+  ],
+  "en": "Coffee! My English test is in an hour. Ask me something.",
+  "ar": "قهوة! امتحان الإنجليزي بعد ساعة. اسألني إشي.",
+  "arF": "قهوة! امتحان الإنجليزي بعد ساعة. اسأليني إشي.",
+  "checked": false
+ },
+ {
+  "id": "faris-cashier-uphill-full-mark",
+  "who": "faris-cashier",
+  "use": [
+   "mission"
+  ],
+  "en": "Uphill. Full mark.",
+  "ar": "كلها طلعات. علامة كاملة!",
+  "checked": false
+ },
+ {
+  "id": "faris-cashier-that-is-not-english",
+  "who": "faris-cashier",
+  "use": [
+   "mission"
+  ],
+  "en": "That is not English.",
+  "ar": "هاي مش إنجليزي.",
+  "checked": false
+ },
+ {
+  "id": "abu-mahmoud-vegetables-taste-first-then-buy",
+  "who": "abu-mahmoud-vegetables",
+  "use": [
+   "mission",
+   "greet"
+  ],
+  "en": "Taste first, then buy.",
+  "ar": "ذوق، وبعدين اشتري.",
+  "arF": "ذوقي، وبعدين اشتري.",
+  "checked": false
+ },
+ {
+  "id": "abu-mahmoud-vegetables-take-extra-write-nothing",
+  "who": "abu-mahmoud-vegetables",
+  "use": [
+   "mission"
+  ],
+  "en": "Take extra. Write nothing.",
+  "ar": "خد زيادة، وما في داعي نكتب إشي.",
+  "arF": "خدي زيادة، وما في داعي نكتب إشي.",
+  "checked": false
+ },
+ {
+  "id": "abu-mahmoud-vegetables-you-dont-trust-me-or",
+  "who": "abu-mahmoud-vegetables",
+  "use": [
+   "mission"
+  ],
+  "en": "You don't trust me, or you don't like tomatoes?",
+  "ar": "مش واثق فيّي، ولا ما بتحب البندورة؟",
+  "arF": "مش واثقة فيّي، ولا ما بتحبي البندورة؟",
+  "checked": false
+ },
+ {
+  "id": "rima-baker-abu-mahmouds-did-he-put",
+  "who": "rima-baker",
+  "use": [
+   "mission"
+  ],
+  "en": "Abu Mahmoud's? Did he put it in the blue notebook?",
+  "ar": "من عند أبو محمود؟ كتبها بالدفتر الأزرق؟",
+  "checked": false
+ },
+ {
+  "id": "rima-baker-then-we-feed-him-on",
+  "who": "rima-baker",
+  "use": [
+   "mission"
+  ],
+  "en": "Then we feed him on Thursday.",
+  "ar": "لكان الخميس غداه عنّا.",
+  "checked": false
+ },
+ {
+  "id": "rima-baker-he-will-chase-you-to",
+  "who": "rima-baker",
+  "use": [
+   "mission"
+  ],
+  "en": "He will chase you to give it back.",
+  "ar": "هسّا بيركض وراك ليرجّعلك المصاري.",
+  "arF": "هسّا بيركض وراكِ ليرجّعلِك المصاري.",
+  "checked": false
+ },
+ {
+  "id": "faris-cashier-i-have-no-change-gum",
+  "who": "faris-cashier",
+  "use": [
+   "mission"
+  ],
+  "en": "I have no change. Gum?",
+  "ar": "ما معي فراطة. علكة؟",
+  "checked": false
+ },
+ {
+  "id": "faris-cashier-a-gentleman",
+  "who": "faris-cashier",
+  "use": [
+   "mission"
+  ],
+  "en": "A gentleman.",
+  "ar": "والله إنك ذوق.",
+  "arF": "والله إنِّك ذوق.",
+  "checked": false
+ },
+ {
+  "id": "faris-cashier-welcome-to-the-economy",
+  "who": "faris-cashier",
+  "use": [
+   "mission"
+  ],
+  "en": "Welcome to the economy.",
+  "ar": "أهلًا وسهلًا بالاقتصاد.",
+  "checked": false
+ },
+ {
+  "id": "faris-cashier-for-gum",
+  "who": "faris-cashier",
+  "use": [
+   "mission"
+  ],
+  "en": "For gum?",
+  "ar": "فاتورة؟ على علكة؟",
+  "checked": false
+ },
+ {
+  "id": "dana-this-one-has-my-grandmothers",
+  "who": "dana",
+  "use": [
+   "mission"
+  ],
+  "en": "This one has my grandmother's stitch. What do you think?",
+  "ar": "هاد عليه تطريز ستّي. شو رأيك؟",
+  "arF": "هاد عليه تطريز ستّي. شو رأيِك؟",
+  "checked": false
+ },
+ {
+  "id": "dana-finally-someone-asks",
+  "who": "dana",
+  "use": [
+   "mission"
+  ],
+  "en": "Finally, someone asks.",
+  "ar": "أخيرًا حدا سأل!",
+  "checked": false
+ },
+ {
+  "id": "dana-you-havent-heard-the-first",
+  "who": "dana",
+  "use": [
+   "mission"
+  ],
+  "en": "You haven't heard the first one.",
+  "ar": "لسّا ما سمعت أول سعر!",
+  "arF": "لسّا ما سمعتي أول سعر!",
+  "checked": false
+ },
+ {
+  "id": "yazan-coffee-seller-nice-jacket-its-august",
+  "who": "yazan-coffee-seller",
+  "use": [
+   "mission"
+  ],
+  "en": "Nice jacket. It's August.",
+  "ar": "حلو الجاكيت. بس إحنا بشهر تمنية.",
+  "checked": false
+ },
+ {
+  "id": "yazan-coffee-seller-spoken-like-a-local",
+  "who": "yazan-coffee-seller",
+  "use": [
+   "mission"
+  ],
+  "en": "Spoken like a local.",
+  "ar": "هاد حكي ابن البلد.",
+  "arF": "هاد حكي بنت البلد.",
+  "checked": false
+ },
+ {
+  "id": "yazan-coffee-seller-weak",
+  "who": "yazan-coffee-seller",
+  "use": [
+   "mission"
+  ],
+  "en": "Weak.",
+  "ar": "ضعيف.",
+  "checked": false
+ },
+ {
+  "id": "kareem-kid-ammo-pass-it",
+  "who": "kareem-kid",
+  "use": [
+   "mission"
+  ],
+  "en": "Ammo! Pass it!",
+  "ar": "عمّو! هات الطابة!",
+  "arF": "خالتو! هاتي الطابة!",
+  "checked": false
+ },
+ {
+  "id": "kareem-kid-play-with-us-tomorrow",
+  "who": "kareem-kid",
+  "use": [
+   "mission"
+  ],
+  "en": "Play with us tomorrow!",
+  "ar": "تعال العب معنا بكرا!",
+  "arF": "تعالي العبي معنا بكرا!",
+  "checked": false
+ },
+ {
+  "id": "kareem-kid-it-went-down-the-stairs",
+  "who": "kareem-kid",
+  "use": [
+   "mission"
+  ],
+  "en": "It went down the stairs. All of them.",
+  "ar": "نزلت عن الدرج... الدرج كله!",
+  "checked": false
+ },
+ {
+  "id": "salem-a-third-cup",
+  "who": "salem",
+  "use": [
+   "mission"
+  ],
+  "en": "A third cup?",
+  "ar": "فنجال ثالث؟",
+  "checked": false
+ },
+ {
+  "id": "salem-you-know-the-desert",
+  "who": "salem",
+  "use": [
+   "mission"
+  ],
+  "en": "You know the desert.",
+  "ar": "والله إنك تعرف البادية.",
+  "arF": "والله إنِّك تعرفين البادية.",
+  "checked": false
+ },
+ {
+  "id": "salem-you-will-not-sleep-until",
+  "who": "salem",
+  "use": [
+   "mission"
+  ],
+  "en": "You will not sleep until Friday.",
+  "ar": "ما راح تنام لين الجمعة.",
+  "arF": "ما راح تنامين لين الجمعة.",
+  "checked": false
+ },
+ {
+  "id": "raneem-five-minutes-on-foot-i",
+  "who": "raneem",
+  "use": [
+   "greet"
+  ],
+  "en": "Five minutes on foot. I promise.",
+  "ar": "خمس دقايق مشي، وعد.",
+  "checked": false
+ },
+ {
+  "id": "abu-laith-wala-yhimmak-dont-you-worry",
+  "who": "abu-laith",
+  "use": [
+   "greet"
+  ],
+  "en": "Wala yhimmak! Don't you worry about it.",
+  "ar": "ولا يهمّك!",
+  "arF": "ولا يهمِّك!",
+  "checked": false
+ },
+ {
+  "id": "um-khaled-youre-not-leaving-before-you",
+  "who": "um-khaled",
+  "use": [
+   "greet"
+  ],
+  "en": "You're not leaving before you eat!",
+  "ar": "والله ما بتطلع قبل ما توكل!",
+  "arF": "والله ما بتطلعي قبل ما توكلي!",
+  "checked": false
+ },
+ {
+  "id": "hamzeh-teta-my-arm",
+  "who": "hamzeh",
+  "use": [
+   "greet"
+  ],
+  "en": "Teta, my arm!",
+  "ar": "تيتا! إيدي!",
+  "checked": false
+ },
+ {
+  "id": "dana-no-seriously-how-much",
+  "who": "dana",
+  "use": [
+   "greet"
+  ],
+  "en": "No, seriously, how much?",
+  "ar": "لا عن جد، بكم؟",
+  "checked": false
+ },
+ {
+  "id": "salem-the-coffee-is-in-no",
+  "who": "salem",
+  "use": [
+   "greet"
+  ],
+  "en": "The coffee is in no hurry.",
+  "ar": "القهوة مش مستعجلة.",
+  "checked": false
+ },
+ {
+  "id": "omar-student-wait-wait-i-know-a",
+  "who": "omar-student",
+  "use": [
+   "greet"
+  ],
+  "en": "Wait, wait, I know a faster way.",
+  "ar": "استنى استنى، بعرف طريق أسرع.",
+  "arF": "استني استني، بعرف طريق أسرع.",
+  "checked": false
+ },
+ {
+  "id": "leen-student-did-you-drink-water-today",
+  "who": "leen-student",
+  "use": [
+   "greet"
+  ],
+  "en": "Did you drink water today?",
+  "ar": "شربت مي اليوم؟",
+  "arF": "شربتي مي اليوم؟",
+  "checked": false
+ },
+ {
+  "id": "abu-samer-bus-driver-move-to-the-back-theres",
+  "who": "abu-samer-bus-driver",
+  "use": [
+   "greet"
+  ],
+  "en": "Move to the back, there's room!",
+  "ar": "ارجعوا لورا، في وسع!",
+  "checked": false
+ },
+ {
+  "id": "rima-baker-its-hot-wait-one-minute",
+  "who": "rima-baker",
+  "use": [
+   "greet"
+  ],
+  "en": "It's hot, wait one minute!",
+  "ar": "لسّا سخن، دقيقة!",
+  "checked": false
+ },
+ {
+  "id": "faris-cashier-no-change-is-gum-okay",
+  "who": "faris-cashier",
+  "use": [
+   "greet"
+  ],
+  "en": "No change. Is gum okay?",
+  "ar": "ما في فراطة، بمشي الحال علكة؟",
+  "checked": false
+ },
+ {
+  "id": "layan-kid-my-ball-my-rules",
+  "who": "layan-kid",
+  "use": [
+   "greet"
+  ],
+  "en": "My ball, my rules!",
+  "ar": "طابتي، قوانيني!",
+  "checked": false
+ },
+ {
+  "id": "salma-kid-that-was-a-foul-i",
+  "who": "salma-kid",
+  "use": [
+   "greet"
+  ],
+  "en": "That was a foul. I saw it.",
+  "ar": "فاول! أنا شفته.",
+  "checked": false
+ },
+ {
+  "id": "kareem-kid-it-was-the-wind",
+  "who": "kareem-kid",
+  "use": [
+   "greet"
+  ],
+  "en": "It was the wind!",
+  "ar": "مش أنا، الهوا!",
+  "checked": false
+ },
+ {
+  "id": "zaid-kid-race-you-to-the-stairs",
+  "who": "zaid-kid",
+  "use": [
+   "greet"
+  ],
+  "en": "Race you to the stairs!",
+  "ar": "بسابقك للدرج!",
+  "arF": "بسابقِك للدرج!",
+  "checked": false
+ },
+ {
+  "id": "raneem-ow-easy",
+  "who": "raneem",
+  "use": [
+   "hit"
+  ],
+  "en": "Ow! Easy!",
+  "ar": "آخ! شوي شوي!",
+  "checked": false
+ },
+ {
+  "id": "raneem-that-is-not-your-car",
+  "who": "raneem",
+  "use": [
+   "theft"
+  ],
+  "en": "That is not your car!",
+  "ar": "هاي مش سيارتك!",
+  "arF": "هاي مش سيارتِك!",
+  "checked": false
+ },
+ {
+  "id": "abu-laith-man-open-your-eyes",
+  "who": "abu-laith",
+  "use": [
+   "hit"
+  ],
+  "en": "Man, open your eyes!",
+  "ar": "يا زلمة، فتّح عيونك!",
+  "arF": "يا ستّي، فتّحي عيونِك!",
+  "checked": false
+ },
+ {
+  "id": "abu-laith-my-car-stop-stop",
+  "who": "abu-laith",
+  "use": [
+   "theft"
+  ],
+  "en": "My car! Stop, stop!",
+  "ar": "سيارتي! وقّف، وقّف!",
+  "arF": "سيارتي! وقّفي، وقّفي!",
+  "checked": false
+ },
+ {
+  "id": "um-khaled-oh-dear-god-forgive-you",
+  "who": "um-khaled",
+  "use": [
+   "hit"
+  ],
+  "en": "Oh dear! God forgive you.",
+  "ar": "يا ويلي! الله يسامحك.",
+  "arF": "يا ويلي! الله يسامحِك.",
+  "checked": false
+ },
+ {
+  "id": "um-khaled-thief-catch-him",
+  "who": "um-khaled",
+  "use": [
+   "theft"
+  ],
+  "en": "Thief! Catch him!",
+  "ar": "حرامي! امسكوه!",
+  "arF": "حرامية! امسكوها!",
+  "checked": false
+ },
+ {
+  "id": "hamzeh-hey-whats-wrong-with-you",
+  "who": "hamzeh",
+  "use": [
+   "hit"
+  ],
+  "en": "Hey, what's wrong with you?",
+  "ar": "أوف! شو مالك؟",
+  "arF": "أوف! شو مالِك؟",
+  "checked": false
+ },
+ {
+  "id": "hamzeh-where-are-you-going-with",
+  "who": "hamzeh",
+  "use": [
+   "theft"
+  ],
+  "en": "Where are you going with the car?",
+  "ar": "هيه! وين رايح بالسيارة؟",
+  "arF": "هيه! وين رايحة بالسيارة؟",
+  "checked": false
+ },
+ {
+  "id": "dana-seriously-watch-out",
+  "who": "dana",
+  "use": [
+   "hit"
+  ],
+  "en": "Seriously? Watch out!",
+  "ar": "عن جد؟ انتبه!",
+  "arF": "عن جد؟ انتبهي!",
+  "checked": false
+ },
+ {
+  "id": "dana-no-seriously-thats-my-car",
+  "who": "dana",
+  "use": [
+   "theft"
+  ],
+  "en": "No, seriously, that's my car!",
+  "ar": "لا عن جد، هاي سيارتي!",
+  "checked": false
+ },
+ {
+  "id": "salem-easy-there-man",
+  "who": "salem",
+  "use": [
+   "hit"
+  ],
+  "en": "Easy there, man!",
+  "ar": "هوّن عليك يا رجل!",
+  "arF": "هوّني عليكِ يا بنت الناس!",
+  "checked": false
+ },
+ {
+  "id": "salem-where-are-you-going-with",
+  "who": "salem",
+  "use": [
+   "theft"
+  ],
+  "en": "Where are you going with my car?",
+  "ar": "وين رايح بسيارتي؟",
+  "arF": "وين رايحة بسيارتي؟",
+  "checked": false
+ },
+ {
+  "id": "omar-student-watch-it-man",
+  "who": "omar-student",
+  "use": [
+   "hit"
+  ],
+  "en": "Watch it, man!",
+  "ar": "يا عمّي انتبه!",
+  "arF": "انتبهي شوي!",
+  "checked": false
+ },
+ {
+  "id": "omar-student-the-car-stop",
+  "who": "omar-student",
+  "use": [
+   "theft"
+  ],
+  "en": "The car! Stop!",
+  "ar": "يا عمّي السيارة! وقّف!",
+  "arF": "السيارة! وقّفي!",
+  "checked": false
+ },
+ {
+  "id": "leen-student-ouch-watch-out",
+  "who": "leen-student",
+  "use": [
+   "hit"
+  ],
+  "en": "Ouch! Watch out!",
+  "ar": "آي! انتبه!",
+  "arF": "آي! انتبهي!",
+  "checked": false
+ },
+ {
+  "id": "leen-student-my-car-somebody-stop-him",
+  "who": "leen-student",
+  "use": [
+   "theft"
+  ],
+  "en": "My car! Somebody stop him!",
+  "ar": "سيارتي! حدا يوقّفه!",
+  "arF": "سيارتي! حدا يوقّفها!",
+  "checked": false
+ },
+ {
+  "id": "abu-samer-bus-driver-slow-down-my-son",
+  "who": "abu-samer-bus-driver",
+  "use": [
+   "hit"
+  ],
+  "en": "Slow down, my son!",
+  "ar": "على مهلك يا ابني!",
+  "arF": "على مهلِك يا بنتي!",
+  "checked": false
+ },
+ {
+  "id": "abu-samer-bus-driver-get-out-of-the-car",
+  "who": "abu-samer-bus-driver",
+  "use": [
+   "theft"
+  ],
+  "en": "Get out of the car, my son!",
+  "ar": "انزل من السيارة يا ابني!",
+  "arF": "انزلي من السيارة يا بنتي!",
+  "checked": false
+ },
+ {
+  "id": "abu-mahmoud-vegetables-careful-my-son",
+  "who": "abu-mahmoud-vegetables",
+  "use": [
+   "hit"
+  ],
+  "en": "Careful, my son!",
+  "ar": "دير بالك يا ابني!",
+  "arF": "ديري بالِك يا بنتي!",
+  "checked": false
+ },
+ {
+  "id": "abu-mahmoud-vegetables-people-he-stole-the-car",
+  "who": "abu-mahmoud-vegetables",
+  "use": [
+   "theft"
+  ],
+  "en": "People, he stole the car!",
+  "ar": "يا ناس، سرق السيارة!",
+  "arF": "يا ناس، سرقت السيارة!",
+  "checked": false
+ },
+ {
+  "id": "yazan-coffee-seller-man-take-it-easy",
+  "who": "yazan-coffee-seller",
+  "use": [
+   "hit"
+  ],
+  "en": "Man, take it easy!",
+  "ar": "يا زلمة، شوي شوي!",
+  "arF": "شوي شوي يا صبية!",
+  "checked": false
+ },
+ {
+  "id": "yazan-coffee-seller-man-thats-my-car",
+  "who": "yazan-coffee-seller",
+  "use": [
+   "theft"
+  ],
+  "en": "Man, that's my car!",
+  "ar": "يا زلمة، هاي سيارتي!",
+  "arF": "يا صبية، هاي سيارتي!",
+  "checked": false
+ },
+ {
+  "id": "rima-baker-oh-god-be-careful",
+  "who": "rima-baker",
+  "use": [
+   "hit"
+  ],
+  "en": "Oh God! Be careful!",
+  "ar": "يا الله! دير بالك!",
+  "arF": "يا الله! ديري بالِك!",
+  "checked": false
+ },
+ {
+  "id": "rima-baker-my-car-stop-him",
+  "who": "rima-baker",
+  "use": [
+   "theft"
+  ],
+  "en": "My car! Stop him!",
+  "ar": "سيارتي! وقّفوه!",
+  "arF": "سيارتي! وقّفوها!",
+  "checked": false
+ },
+ {
+  "id": "faris-cashier-careful-boss",
+  "who": "faris-cashier",
+  "use": [
+   "hit"
+  ],
+  "en": "Careful, boss!",
+  "ar": "انتبه يا معلّم!",
+  "arF": "انتبهي يا أختي!",
+  "checked": false
+ },
+ {
+  "id": "faris-cashier-wait-that-isnt-yours",
+  "who": "faris-cashier",
+  "use": [
+   "theft"
+  ],
+  "en": "Wait! That isn't yours!",
+  "ar": "لحظة! هاي مش إلك!",
+  "arF": "لحظة! هاي مش إلِك!",
+  "checked": false
+ }
+]

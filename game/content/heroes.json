@@ -1,0 +1,14 @@
+[
+ {
+  "id": "woman",
+  "name": "Woman",
+  "model": "main-woman",
+  "picture": "main-woman.webp"
+ },
+ {
+  "id": "man",
+  "name": "Man",
+  "model": "main-man",
+  "picture": "main-man.webp"
+ }
+]

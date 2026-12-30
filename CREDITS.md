@@ -3,10 +3,13 @@
 Keep the credits line on the screen. These are the terms of what is inside:
 - **Map:** (c) OpenStreetMap contributors, Overture Maps Foundation, Microsoft. Buildings and roads are under ODbL: if you change the map data in a published game, share the changed data. https://www.openstreetmap.org/copyright
 - **City map (`game/public/city`):** made from Overture Maps 2026-12-16 with game/tools/build-city.py. It is changed map data under ODbL, so it must stay free to share.
+- **Where the shops are (`game/public/city/rooms.json`):** the place and kind of each shop come from Overture Maps places (CDLA Permissive 2.0), matched to our house walls with game/tools/shops-1-places.py and shops-2-rooms.mjs. All shop names in the game are invented; no real name is in the file.
 - **Hills of the city:** Copernicus GLO-30. (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA. All rights reserved.
+- **Bus lines (`game/public/bus`):** lines, numbers, fares, stops, stop names and times follow the public route map (https://ammanbus.jo/ar/routes) and trip site (https://online.ammanbus.jo) of the operator, Vision City Bus, read on 29 and 30 Dec 2026, laid on our OpenStreetMap streets. A few more stops: OpenStreetMap contributors, through Overture Maps (ODbL). Some English station names: Wikipedia, "Amman Bus Rapid Transit" (CC BY-SA). This is not an official app of the bus company. Its name and logo are protected: do not put them on the buses without written permission.
 - **How the streets look:** compared by eye with Mapillary street photos (CC BY-SA). No Mapillary or Google picture is inside the game.
 - **Hills of street.html:** SRTM data courtesy of the U.S. Geological Survey.
 - **People:** built on Microsoft Rocketbox, MIT. See `LICENSE-rocketbox.md`.
+- **Cars:** our own models, made in Blender with `game/tools/cars`. The makers, logos and model names are invented. Number plates follow the layout used in Jordan, drawn by our own code, with made-up numbers.
 - **Objects and surfaces:** Poly Haven, CC0. Asphalt: asphalt_02 by Rob Tuytel.
 - **Letters:** Aref Ruqaa, Tajawal and Mulish, loaded from Google Fonts (SIL Open Font License).
 - **Code:** three.js, postprocessing, n8ao, Rapier, Vite, Express, compression. All free to use in this game.
@@ -16,3 +19,6 @@ Keep the credits line on the screen. These are the terms of what is inside:
 - city, mid, region: contains modified Copernicus Sentinel-2 data 2026 (European Union, free to use with this credit). Fetched from the public sentinel-cogs archive; the four game/tools/earth-*.py scripts made them.
 - globe: Blue Marble picture, NASA, taken from the npm package three-globe (MIT, Vasco Asturiano).
 - earth/lights.webp: drawn from our own map files (OpenStreetMap contributors, Overture Maps) by game/tools/night-lights.mjs.
+
+## Sounds
+See game/public/sfx/CREDITS.md (Kenney, CC0; ElevenLabs sound effects).

@@ -13,8 +13,14 @@ import { makeCity } from './city.js';
 import { makeLandmarks } from './landmarks.js';
 import { makeLife } from './life.js';
 import { makeEarth } from './earth.js';
+import { makeBuses } from './buses.js';
+import { makeBusUI } from './busui.js';
 import { makeSound } from './sound.js';
+import { groundAt } from './underfoot.js';
 import { makeTags } from './tags.js';
+import { hero } from '../ui/hero.js';
+import { design } from '../ui/designer.js';
+import { body } from '../characters/body.js';
 import places from '../../content/places.json';
 
 const $ = (i) => document.getElementById(i), q = new URLSearchParams(location.search), low = q.has('low') || matchMedia('(pointer:coarse)').matches,
@@ -35,11 +41,12 @@ const TL = new T.TextureLoader(), tex = (f, srgb) => {
   if (srgb) t.colorSpace = T.SRGBColorSpace;
   return t;
 };
+const loadHero = (h) => new GLTFLoader().loadAsync(`${base}people/${h.model}.glb`).then((g) => Object.assign(g, { of: h }));
 const sunDir = new T.Vector3(-0.6, 0.62, 0.5).normalize();
 await Promise.all([document.fonts.load('800 80px Tajawal', 'مخبز')]).catch(() => {});
 const [hdr, girl, city] = await Promise.all([
   new HDRLoader().loadAsync(base + 'tex/sky.hdr'),
-  new GLTFLoader().loadAsync(base + 'people/raneem.glb'),
+  loadHero(hero.now),
   makeCity({ scene, renderer, cam, base, tex, low }),
 ]);
 hdr.mapping = T.EquirectangularReflectionMapping;
@@ -70,21 +77,52 @@ await city.geo.need(-1500, -1350, -1250, -1100).then(() => city.geo.need(560, -7
 makeLandmarks({ scene, geo: city.geo, tex, extra: city.mats.extra });
 const life = makeLife({ scene, city, low, loadModel: (w) => new GLTFLoader().loadAsync(`${base}people/${w}.glb`) });
 
+const buses = await makeBuses({ scene, city, life, low, base });
+
 /* ---------- the walker ---------- */
-const { geo } = city, me = girl.scene;
-me.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.frustumCulled = false; } });
-scene.add(me);
-const mixer = new T.AnimationMixer(me), act = Object.fromEntries(girl.animations.map((a) => [a.name.toLowerCase(), mixer.clipAction(a)]));
-for (const k of ['idle', 'walk', 'run']) { act[k].play(); act[k].setEffectiveWeight(k === 'idle' ? 1 : 0); }
+const { geo } = city; let me, mixer, act, meOf;
+function become(g) {
+  const old = me; me = g.scene; meOf = g.of;
+  me.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.frustumCulled = false; } });
+  mixer = new T.AnimationMixer(me); act = Object.fromEntries(g.animations.map((a) => [a.name.toLowerCase(), mixer.clipAction(a)]));
+  for (const k of ['idle', 'walk', 'run']) { act[k].play(); act[k].setEffectiveWeight(k === 'idle' ? 1 : 0); }
+  body.apply(me, g.of.id, hero.look); mixer.update(0); body.pose(me);
+  if (old) {
+    me.position.copy(old.position); me.rotation.copy(old.rotation); me.visible = old.visible; scene.remove(old);
+    old.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); for (const m of [o.material].flat()) { for (const v of Object.values(m)) if (v?.isTexture) v.dispose(); m.dispose(); } } });
+    renderer.shadowMap.needsUpdate = true;
+  }
+  scene.add(me);
+}
+become(girl);
+// the player picked the other one: swap on the spot, unless they changed their mind while it loaded
+const swapHero = async () => { const h = hero.now; if (h === meOf) return; try { const g = await loadHero(h); if (hero.now === h && meOf !== h) become(g); } catch (e) { console.warn('character', h.id, e); } };
+hero.on(swapHero);
+// for things that need the walker: hold = { x, y, z, face, off } keeps them in one place (a chair); pose = what to do after the walking animation; tick = every picture
+const world_ = { hold: null, pose: [], tick: [] };
+// the design window: it borrows the character, and the city waits
+async function designHero(start) {
+  await swapHero();
+  const before = window.indoors; window.indoors = () => {};
+  await design({ renderer, sky: { hdr, rot: skyRot }, base, me, mixer, act, start });
+  window.indoors = before; if (!start) city.changed = true;
+}
 const pos = new T.Vector3(); let yaw = 0, pitch = 0.1, dist = 3.6, face = 0, speed = 0, vy = 0, air = 0, flying = null;
 async function go(x, z, y = null) {
+  if (window.world?.buses.riding) world.buses.leave(), await 0;
+  world_.hold?.off?.();
   await geo.need(x - 80, z - 80, x + 80, z + 80);
   [x, z] = city.push(x, z, 0.4);
   pos.set(x, geo.foot(x, z), z);
   if (y !== null) yaw = face = y;
   city.changed = true;
 }
+// into a bus and out of it (key B). Inside, the bus carries the walker
+const getOn = (c) => { buses.board(c); distT = Math.max(distT, 11); pitch = Math.max(pitch, 0.22); yaw = c.yaw; speed = 0; };
+buses.on((what) => { if (what === 'leave') queueMicrotask(() => { const [x, z] = buses.out; pos.set(x, geo.foot(x, z), z); distT = 3.6; air = vy = 0; }); });
+const busUI = makeBusUI({ buses, base, go: (x, z, y) => { if (air2) { fp.set(x, 0, z); setFly(false); } distT = Math.min(distT, 3.6); go(x, z, y); }, pos: () => (air2 ? fp : pos), enter: getOn, exit: () => buses.leave() });
 let tick = 0;
+let ride = null; // ride: what the player sits in, see src/drive. (dt, forward, right) => { x, y, z, face, v }
 const key = {}, st = { x: 0, y: 0 }; let jump = false, runToggle = false;
 addEventListener('keydown', (e) => { if (e.ctrlKey || e.metaKey) return; key[e.code] = 1; if (e.code === 'KeyF' && !e.repeat) setFly(!air2); if (e.code === 'Equal' || e.code === 'NumpadAdd') zoom(-240); if (e.code === 'Minus' || e.code === 'NumpadSubtract') zoom(240); if (/Arrow|Space/.test(e.code)) e.preventDefault(); if (e.code === 'Space') jump = true; });
 addEventListener('keyup', (e) => (key[e.code] = 0));
@@ -92,14 +130,14 @@ addEventListener('blur', () => { for (const k in key) key[k] = 0; });
 const cv = renderer.domElement;
 const MAXD = 2.6e7, lerp = (a, b, t) => a + (b - a) * t, ease = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
 // how far out we are: 1.8 m behind the walker up to 26,000 km above Amman. distT is where the wheel wants to be
-let intro = 0;
+let intro = 0, seen = 0;
 const skip = () => { if (intro) { intro = 0; distT = 3.6; document.body.classList.remove('intro'); } };
 for (const e of ['pointerdown', 'wheel', 'keydown']) addEventListener(e, skip, { capture: true });
 let distT = 3.6, air2 = false, alt = 2, shown = 1;
 const fp = new T.Vector3(), fv = new T.Vector3(), lift = { up: 0 };
 function zoom(d) { distT = clamp(distT * Math.exp(d * (distT < 14 ? 0.0013 : 0.0021)), 1.8, MAXD); if (distT > 14) earth.load(); }
 function setFly(on) {
-  if (on === air2) return;
+  if (on === air2 || ride || (on && buses.riding)) return;
   air2 = on;
   if (on) { earth.load(); fp.copy(pos); fp.y += 4; fv.set(0, dist > 60 ? 0 : 16, 0); if (distT < 60) { distT = Math.max(distT, 5); pitch = Math.max(pitch, 0.25); } }
   else { go(fp.x, fp.z); distT = 3.6; pitch = 0.1; }
@@ -144,28 +182,36 @@ pad.onpointermove = (e) => pad.hasPointerCapture(e.pointerId) && mv(e);
 pad.onpointerup = pad.onpointercancel = () => { st.x = st.y = 0; kn.style.transform = ''; };
 $('jump').onclick = () => (jump = true);
 const runButton = $('run');
-runButton.onclick = () => { runToggle = !runToggle; runButton.textContent = runToggle ? 'Run: On' : 'Run'; runButton.setAttribute('aria-pressed', String(runToggle)); };
+runButton.onclick = () => { runToggle = !runToggle; runButton.setAttribute('aria-pressed', String(runToggle)); };
 const list = $('places');
 places.forEach((p, i) => list.add(new Option(`${p.en} · ${p.ar}`, i)));
 list.onchange = () => { const p = places[list.value]; if (air2) { fp.set(p.x, 0, p.z); setFly(false); } distT = Math.min(distT, 3.6); go(p.x, p.z, p.yaw ?? 0); list.blur(); };
 
+const each = []; // other parts of the game that move with every picture, for example src/drive
 function step(dt) {
+  for (const f of each) f(dt);
   if (intro) {
     // the first seconds: from space down to Rainbow Street
     const t = Math.max(0, performance.now() - intro) / 11000;
     if (t >= 1) { intro = 0; dist = distT = 3.6; document.body.classList.remove('intro'); } else { const k = t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t); dist = distT = Math.exp(lerp(Math.log(1.9e7), Math.log(3.6), k)); }
   } else dist = Math.abs(Math.log(distT / dist)) < 0.002 ? distT : dist * Math.exp(Math.log(distT / dist) * (1 - Math.exp(-dt * 6)));
   const f = (key.ArrowUp || key.KeyW || 0) - (key.ArrowDown || key.KeyS || 0) - st.y, r = (key.ArrowRight || key.KeyD || 0) - (key.ArrowLeft || key.KeyA || 0) + st.x, l = Math.hypot(f, r),
-    still = air2 || dist > 60, fast = runToggle || key.ShiftLeft || key.ShiftRight, want = l > 0.08 && !still ? Math.min(1, l) * (fast ? 5.2 : 1.6) : 0;
+    still = air2 || dist > 60 || !!buses.riding || !!ride || !!world_.hold, fast = runToggle || key.ShiftLeft || key.ShiftRight, want = l > 0.08 && !still ? Math.min(1, l) * (fast ? 5.2 : 1.6) : 0;
   if (want) {
     const d = ((((yaw + Math.atan2(-r, f) - face + Math.PI) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) - Math.PI;
     face += d * Math.min(1, dt * 9);
     yaw -= r * dt * 0.75;
   }
-  if (l > 0.08 && dist > 60 && !air2 && dist < 3e5) { setFly(true); fp.copy(pos); fv.set(0, 0, 0); }
+  if (l > 0.08 && dist > 60 && !ride && !air2 && dist < 3e5 && !buses.riding) { setFly(true); fp.copy(pos); fv.set(0, 0, 0); }
   speed += (want - speed) * Math.min(1, dt * 8);
+  if (ride) { // in a car: the car moves you, and the camera slowly comes back behind it
+    const o = ride(dt, f, r, dist > 60);
+    pos.set(o.x, o.y, o.z); face = o.face; speed = air = 0; jump = false; seen = touch.size ? 0 : seen + dt;
+    if (o.look !== undefined && seen > 0.7) yaw += ((((o.look - yaw + Math.PI) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) - Math.PI) * Math.min(1, dt * Math.min(4.5, 0.6 + o.v * 0.3));
+  } else {
   let x = pos.x + Math.sin(face) * speed * dt, z = pos.z + Math.cos(face) * speed * dt;
   [x, z] = life.push(x, z, 0.3);
+  [x, z] = buses.push(x, z, 0.32);
   [x, z] = city.push(x, z, 0.36);
   let g = geo.foot(x, z);
   if (g - pos.y > 0.55 && !geo.inside(pos.x, pos.z)) { // a terrace wall: slide along it, the stairs lead up
@@ -175,14 +221,19 @@ function step(dt) {
   } else if (pos.y - g > 0.6 && !air) { air = 1; vy = 0; }
   if (jump && !air) { vy = 5; air = 1; }
   jump = false;
+  if (world_.hold && (l > 0.5 || air2)) world_.hold.off?.(); // move to get up
   let y = pos.y;
   if (air) { vy -= 14 * dt; y += vy * dt; if (y <= g) { y = g; air = 0; } } else y += (g - y) * Math.min(1, dt * 16);
   pos.set(x, y, z);
-  me.position.copy(pos); me.rotation.y = face;
+  if (buses.riding) { const c = buses.riding; buses.seat(pos); face = c.yaw; yaw += c.dyaw ?? 0; air = vy = 0; }
+  if (world_.hold) { const h = world_.hold; pos.set(h.x, h.y, h.z); face = h.face; speed = air = vy = 0; }
+  me.position.copy(pos); me.rotation.set(0, face, 0);
+  }
   const w = clamp(speed / 1.1, 0, 1), rn = clamp((speed - 1.8) / 1.4, 0, 1);
   act.idle.setEffectiveWeight(1 - w); act.walk.setEffectiveWeight(w * (1 - rn)); act.run.setEffectiveWeight(rn);
   act.walk.timeScale = clamp(speed / 1.2, 0.6, 1.6); act.run.timeScale = clamp(speed / 2.9, 0.8, 1.7);
-  mixer.update(dt);
+  mixer.update(dt); body.pose(me); ride?.pose?.(me);
+  for (const f of world_.pose) f(me, dt); // sitting, holding a cup: src/shops
   if (air2) {
     const sp = clamp(alt * 0.9, 14, 9000) * (key.ShiftLeft || key.ShiftRight ? 3 : 1), q2 = Math.max(1, l), up = clamp((key.KeyE || key.Space || 0) - (key.KeyQ || key.KeyC || 0) + lift.up, -1, 1), e = 1 - Math.exp(-dt * 3.5);
     fv.x += (((Math.sin(yaw) * f - Math.cos(yaw) * r) / q2) * sp - fv.x) * e;
@@ -199,10 +250,11 @@ function step(dt) {
     const L = Math.log10(dist), out = ease(Math.log10(14), Math.log10(90), L), over = 1 - Math.exp(-dt * 5),
       tilt = L < 3 ? lerp(0.62, 0.9, ease(1.8, 3, L)) : L < 4.5 ? lerp(0.9, 1.3, ease(3, 4.5, L)) : lerp(1.3, Math.PI / 2, ease(4.5, 6.2, L)),
       p = clamp(lerp(pitch, tilt + (pitch - 0.1) * 0.7 * (1 - ease(4.3, 5.7, L)), out), -1.3, Math.PI / 2),
-      north = ease(4.6, 6, L), y2 = yaw + (((((Math.PI - yaw + Math.PI) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) - Math.PI) * north, side = 0.35 * (1 - out) * (air2 ? 0 : 1),
-      tx = at_.x - Math.cos(y2) * side, ty = at_.y + (air2 ? 0 : 1.55), tz = at_.z + Math.sin(y2) * side, dy = Math.sin(p), dx = -Math.sin(y2) * Math.cos(p), dz = -Math.cos(y2) * Math.cos(p);
+      north = ease(4.6, 6, L), y2 = yaw + (((((Math.PI - yaw + Math.PI) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) - Math.PI) * north, side = 0.35 * (1 - out) * (air2 || ride ? 0 : 1),
+      tx = at_.x - Math.cos(y2) * side, ty = at_.y + (air2 ? 0 : ride ? 1.35 : 1.55), tz = at_.z + Math.sin(y2) * side, dy = Math.sin(p), dx = -Math.sin(y2) * Math.cos(p), dz = -Math.cos(y2) * Math.cos(p);
     let d = 0.5, m = Math.min(dist, 16);
-    const hit = (d) => { const x = tx + dx * d, z = tz + dz * d, y = ty + dy * d, b = geo.inside(x, z); return b ? y < topOf(b, x, z) + 0.4 : y < geo.foot(x, z) + 0.2; };
+    const room = !air2 && !ride && geo.rooms?.in(pos.x, pos.z);
+    const hit = (d) => { const x = tx + dx * d, z = tz + dz * d, y = ty + dy * d; if (room) return !geo.rooms.clear(room, x, y, z); const b = geo.inside(x, z); return b ? y < topOf(b, x, z) + 0.4 : y < geo.foot(x, z) + 0.2; };
     if (dist < 16) { while (d < m && !hit(d + 0.3)) d += 0.2; d = Math.min(d, dist); } else d = dist;
     cam.position.set(tx + dx * d, ty + dy * d, tz + dz * d);
     if (dist >= 14 && dist < 400) { // over the roofs, never through a house
@@ -210,15 +262,18 @@ function step(dt) {
       need = Math.min(need, dist * 1.2); shown += (need - shown) * over; cam.position.y += Math.max(0, shown);
     } else shown = 0;
     if (shown > 0.05) cam.lookAt(tx, ty, tz); else cam.rotation.set(-p, y2 + Math.PI, 0, 'YXZ');
-    me.visible = d > 0.9 && !air2 && dist < 400;
+    me.visible = d > 0.9 && !air2 && dist < 400 && !ride?.hide;
   }
   alt = cam.position.y - geo.hill(clamp(cam.position.x, -14e3, 12e3), clamp(cam.position.z, -12e3, 12e3));
   rise();
   if (alt < 9000 || intro) {
     geo.need(at_.x - 320, at_.z - 320, at_.x + 320, at_.z + 320);
     city.update(at_.x, at_.z, cam, alt > 900 || Math.hypot(fv.x, fv.z) > 150, SR * 1.6);
-    if (alt < 350) life.update(dt, { x: at_.x, z: at_.z, speed }, cam);
+    if (alt < 350) life.update(dt, { x: at_.x, z: at_.z, speed, car: !!ride }, cam);
   }
+  buses.update(dt, at_, cam, alt < 350 || !!buses.riding);
+  if (alt >= 350 && !buses.riding) buses.hide();
+  busUI.update(dt, pos, air2 || dist > 60 || !!intro);
   // the shadow box grows as we rise, so the whole view keeps its shadows
   const box = clamp(alt * 1.5, SR, low ? 500 : 1500), fw = flying ? 0 : 0.55 * (1 - ease(20, 200, alt)), sx = at_.x + Math.sin(yaw) * box * fw, sz = at_.z + Math.cos(yaw) * box * fw, grew = Math.abs(box / boxed - 1) > 0.08;
   if (grew) { boxed = box; Object.assign(sun.shadow.camera, { left: -box, right: box, top: box, bottom: -box, far: 220 + box * 2 }); sun.shadow.camera.updateProjectionMatrix(); sun.shadow.normalBias = 0.06 * Math.max(1, box / SR); }
@@ -277,14 +332,14 @@ function paint(t) {
 let shot = 0;
 const NOCC = q.has('noocc');
 const sound = makeSound({ on: !q.has('mute') }), ear = new T.Vector3(), heard = {};
-const mute = (v) => { sound.set(v); $('sound').textContent = v ? 'Mute' : 'Sound'; $('sound').setAttribute('aria-pressed', String(!v)); };
+const mute = (v) => { sound.set(v); $('sound').textContent = v ? 'Mute' : 'Unmute'; $('sound').setAttribute('aria-pressed', String(!v)); };
 $('sound').onclick = () => { mute(!sound.on); $('sound').blur(); };
 addEventListener('keydown', (e) => { if (e.code === 'KeyM' && !e.repeat && !e.ctrlKey && !e.metaKey) mute(!sound.on); });
 mute(!q.has('mute'));
 function hear(dt) {
   cam.getWorldDirection(ear);
-  const e = geo.street(pos.x, pos.z);
-  sound.update(dt, Object.assign(heard, { cam, dir: ear, alt, speed: air2 ? 0 : speed, air, hard: e.d < 0 || e.p < 0, night: time.name === 'night', cars: life.cars, people: life.people, fly: air2 ? fv.length() : 0 }));
+  const e = geo.street(pos.x, pos.z), room = geo.rooms?.at(pos.x, pos.z) ?? null;
+  sound.update(dt, Object.assign(heard, { cam, dir: ear, alt, speed: air2 ? 0 : speed, air, hard: e.d < 0 || e.p < 0, room, ground: groundAt(geo, pos.x, pos.z, e, sound.place ?? room), night: time.name === 'night', cars: buses.near.length ? [...life.cars, ...buses.near] : life.cars, people: life.people, fly: air2 ? fv.length() : 0 }));
 }
 const tags = makeTags($('tags'), { geo, places, high: $('high') });
 const gradeP = new ShaderPass({
@@ -293,7 +348,7 @@ const gradeP = new ShaderPass({
 });
 comp.addPass(gradeP);
 const time = makeTime({ renderer, scene, earthScene: earth.scene, hdr, rot: skyRot, sun, hemi, sunDir, mats: city.mats, city, low, grade: gradeP.uniforms.tint });
-const NEXT = { gold: 'night', night: 'day', day: 'gold' }, NAME = { gold: 'Sunset', night: 'Night', day: 'Day' }, setTime = (n) => { if (n === 'night' && !swap.uniforms.lights.value) (swap.uniforms.lights.value = tex('../earth/lights')).wrapS = swap.uniforms.lights.value.wrapT = T.ClampToEdgeWrapping; time.set(n); $('time').textContent = NAME[NEXT[n]]; };
+const NEXT = { gold: 'night', night: 'day', day: 'gold' }, NAME = { gold: 'Sunset', night: 'Night', day: 'Day' }, setTime = (n) => { if (n === 'night' && !swap.uniforms.lights.value) (swap.uniforms.lights.value = tex('../earth/lights')).wrapS = swap.uniforms.lights.value.wrapT = T.ClampToEdgeWrapping; time.set(n); $('time').textContent = NAME[NEXT[n]]; buses.night = n === 'night' ? 1 : 0; };
 $('time').onclick = () => { setTime(NEXT[time.name]); $('time').blur(); };
 addEventListener('keydown', (e) => { if (e.code === 'KeyT' && !e.repeat && !e.ctrlKey && !e.metaKey) setTime(NEXT[time.name]); });
 setTime(NAME[q.get('time')] ? q.get('time') : 'gold');
@@ -338,8 +393,10 @@ function label() {
 let t0 = performance.now(), n = 0, acc = 0, fps = 0;
 function frame(t) {
   const raw = (t - t0) / 1000; t0 = t;
-  if (window.indoors) { window.indoors(clamp(raw, 0.001, 0.05)); requestAnimationFrame(frame); return; }
-  step(clamp(raw, 0.001, 0.05));
+  if (window.indoors) { window.indoors(clamp(raw, 0.001, 0.05)); requestAnimationFrame(frame); return; } // the menu is open
+  const dt = clamp(raw, 0.001, 0.05);
+  step(dt);
+  for (const f of world_.tick) f(dt);
   paint(t / 1000);
   hear(clamp(raw, 0.001, 0.1));
   if (n++ % 30 === 0) label();
@@ -347,6 +404,9 @@ function frame(t) {
   if (n % 60 === 0) { const ms = acc / 60; fps = 1 / ms; acc = 0; if (ms > 0.034 && pr > 0.6 && !city.left) { pr *= 0.85; size(); } }
   requestAnimationFrame(frame);
 }
+if (hero.asks) document.getElementById('note').textContent = 'Amman is ready';
+if (hero.asks) earth.load();
+await hero.picked; await swapHero(); if (hero.asks) await designHero(true);
 if (!q.has('at') && !q.has('x') && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
   await Promise.race([earth.load(), new Promise((r) => setTimeout(r, 9000))]);
   if (earth.ready) { step(0.01); intro = performance.now() + 700; document.body.classList.add('intro'); }
@@ -354,5 +414,5 @@ if (!q.has('at') && !q.has('x') && !matchMedia('(prefers-reduced-motion:reduce)'
 document.body.classList.add('ready');
 setTimeout(() => earth.load(), 6000);
 setTimeout(() => document.body.classList.add('quiet'), 25000);
-window.world = { sound, hear, setTime, time, T, life, scene, cam, renderer, comp, sunRays, city, geo, pos, step, go, label, key, sun, fps: () => fps, look(y, p, d) { yaw = y; pitch = p; dist = distT = d ?? dist; }, earth, tags, paint, setFly, fp, get intro() { return intro; }, set intro(v) { intro = v; }, zoomTo(d) { dist = distT = d; }, get alt() { return alt; }, fly(v) { flying = v; me.visible = !v; } };
+window.world = { designHero, get hold() { return world_.hold; }, set hold(v) { world_.hold = v; }, pose: world_.pose, tick: world_.tick, buses, busUI, each, get me() { return me; }, get act() { return act; }, base, low, setRide(v, d) { ride = v; seen = 9; if (d) distT = d; if (v) pitch = 0.16; }, get ride() { return ride; }, place(x, z, f) { pos.set(x, geo.foot(x, z), z); face = f; speed = 0; }, get dist() { return distT; }, get yaw() { return yaw; }, get face() { return face; }, get flying() { return air2; }, sound, hear, setTime, time, T, life, scene, cam, renderer, comp, sunRays, city, geo, pos, step, go, label, key, sun, fps: () => fps, look(y, p, d) { yaw = y; pitch = p; dist = distT = d ?? dist; }, earth, tags, paint, setFly, fp, get intro() { return intro; }, set intro(v) { intro = v; }, zoomTo(d) { dist = distT = d; }, get alt() { return alt; }, fly(v) { flying = v; me.visible = !v; } };
 if (!window.stopLoop) requestAnimationFrame(frame);

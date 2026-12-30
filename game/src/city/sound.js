@@ -1,7 +1,10 @@
-// The sound of Amman, made in code while you play (audio synthesis). There is not one sound file.
+// The sound of Amman, made in code while you play (audio synthesis). Footsteps and the insides of places are
+// recordings (samples.js).
 // Nothing starts before the first click or key, because browsers want it that way.
+import { makeSamples, placeKind } from './samples.js';
+
 export function makeSound({ on = true } = {}) {
-  let C = null, out, noise, beds = {}, cars = [], tStep = 0, tBird = 2, tHorn = 9, tCall = 6, want = on;
+  let C = null, out, samples, noise, beds = {}, cars = [], tStep = 0, tBird = 2, tHorn = 9, tCall = 6, want = on;
   const rnd = (a, b) => a + Math.random() * (b - a);
   const node = (k, o = {}, to) => { const n = C['create' + k](); for (const q in o) typeof o[q] === 'number' && n[q] instanceof AudioParam ? (n[q].value = o[q]) : (n[q] = o[q]); if (to) n.connect(to); return n; };
   const hiss = (to, rate = 1) => { const s = node('BufferSource', { buffer: noise, loop: true }, to); s.playbackRate.value = rate; s.start(0, Math.random() * 3); return s; };
@@ -12,6 +15,7 @@ export function makeSound({ on = true } = {}) {
     C = new A();
     out = node('Gain', { gain: 0 }); const lim = node('DynamicsCompressor', { threshold: -16, ratio: 5 }, C.destination); out.connect(lim);
     out.gain.setTargetAtTime(want ? 0.85 : 0, C.currentTime, 0.6);
+    samples = makeSamples(C, out);
     noise = C.createBuffer(1, C.sampleRate * 4, C.sampleRate);
     { // white noise; its end fades so the loop does not click
       const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const f = 2000; for (let i = 0; i < f; i++) d[d.length - f + i] = d[d.length - f + i] * (1 - i / f);
@@ -56,19 +60,23 @@ export function makeSound({ on = true } = {}) {
   }
   const api = {
     get on() { return want; }, get context() { return C; }, get out() { return out; },
+    // another part of the game can name the place the player is in, such as sound.place = 'mall'
+    place: null,
     start, set(v) { want = v; if (v) start(); if (C) out.gain.setTargetAtTime(v ? 0.85 : 0, C.currentTime, 0.12); },
-    // called for every picture. s: { cam, right, alt, speed, air, hard, night, cars, people, trees }
+    // called for every picture. s: { cam, right, alt, speed, air, hard, ground, room, night, cars, people, trees }
     update(dt, s) {
       if (!C || C.state !== 'running' || !want) return;
-      const t = C.currentTime, L = C.listener, low = Math.max(0, 1 - s.alt / 140), high = Math.min(1, Math.max(0, (s.alt - 15) / 160)), space = s.alt > 20000 ? 0 : 1, P = s.cam.position, f = s.dir;
+      const inside = s.alt < 30 ? placeKind(api.place ?? s.room) : null, t = C.currentTime, L = C.listener, low = Math.max(0, 1 - s.alt / 140), high = Math.min(1, Math.max(0, (s.alt - 15) / 160)), space = s.alt > 20000 ? 0 : 1, P = s.cam.position, f = s.dir;
       if (L.positionX) { L.positionX.value = P.x; L.positionY.value = P.y; L.positionZ.value = P.z; L.forwardX.value = f.x; L.forwardY.value = f.y; L.forwardZ.value = f.z; L.upY.value = 1; L.upX.value = L.upZ.value = 0; } else { L.setPosition(P.x, P.y, P.z); L.setOrientation(f.x, f.y, f.z, 0, 1, 0); }
-      const bed = (k, v) => beds[k].g.gain.setTargetAtTime(v, t, 0.5);
+      samples.room(inside);
+      const quiet = inside ? 0.2 : 1; // walls keep most of the city out
+      const bed = (k, v) => beds[k].g.gain.setTargetAtTime(v * quiet, t, 0.5);
       bed('hum', (0.1 + 0.05 * low) * space * (s.night ? 0.6 : 1) * (s.alt > 3000 ? 0.4 : 1)); bed('far', 0.018 * low * (s.night ? 0.4 : 1)); bed('wind', (0.02 + 0.16 * high + Math.min(0.12, s.fly / 900)) * space * (0.8 + 0.2 * Math.sin(t * 0.7) * Math.sin(t * 0.23))); bed('night', s.night ? 0.006 * low : 0);
       beds.wind.b.frequency.setTargetAtTime(380 + 160 * Math.sin(t * 0.31) + s.fly * 1.5, t, 0.6);
       const near = low > 0 ? s.cars.map((c) => [Math.hypot(c.x - P.x, c.z - P.z), c]).filter((q) => q[0] < 90).sort((a, b) => a[0] - b[0]) : [];
-      cars.forEach((v, i) => { const q = near[i]?.[1], sp = q ? Math.abs(q.v) : 0; v.g.gain.setTargetAtTime(q ? 0.13 + sp * 0.01 : 0, t, 0.15); v.tg.gain.setTargetAtTime(q ? Math.min(0.16, sp * 0.013) : 0, t, 0.15); if (q) { const h = 34 + ((sp * 7) % 42) + sp * 1.5; v.a.frequency.setTargetAtTime(h, t, 0.12); v.b.frequency.setTargetAtTime(h * 0.503, t, 0.12); v.lp.frequency.setTargetAtTime(190 + sp * 38, t, 0.2); place(v.p, q.x, q.y + 0.5, q.z); } });
-      if (s.speed > 0.4 && !s.air && s.alt < 30) { tStep -= dt * (s.speed > 2.4 ? 2.75 : 1.15 + s.speed * 0.55); if (tStep < 0) { tStep = 1; foot(s.hard, s.speed > 2.4); } } else tStep = 0.3;
-      if (low > 0.2) {
+      cars.forEach((v, i) => { const q = near[i]?.[1], sp = q ? Math.abs(q.v) : 0; v.g.gain.setTargetAtTime(q ? (0.13 + sp * 0.01) * quiet : 0, t, 0.15); v.tg.gain.setTargetAtTime(q ? Math.min(0.16, sp * 0.013) * quiet : 0, t, 0.15); if (q) { const h = 34 + ((sp * 7) % 42) + sp * 1.5; v.a.frequency.setTargetAtTime(h, t, 0.12); v.b.frequency.setTargetAtTime(h * 0.503, t, 0.12); v.lp.frequency.setTargetAtTime(190 + sp * 38, t, 0.2); place(v.p, q.x, q.y + 0.5, q.z); } });
+      if (s.speed > 0.4 && !s.air && s.alt < 30) { tStep -= dt * (s.speed > 2.4 ? 2.75 : 1.15 + s.speed * 0.55); if (tStep < 0) { tStep = 1; const run = s.speed > 2.4; if (!samples.step(s.ground, run)) foot(s.hard, run); } } else tStep = 0.3;
+      if (low > 0.2 && !inside) {
         if ((tBird -= dt) < 0) { tBird = s.night ? 1e3 : rnd(1.2, 6); if (!s.night) bird(P.x + rnd(-22, 22), P.y + rnd(3, 9), P.z + rnd(-22, 22)); }
         if (s.night) tBird = Math.min(tBird, 5);
         if ((tHorn -= dt) < 0) { tHorn = rnd(9, 30) * (s.night ? 2 : 1); const c = near.length ? near[Math.floor(Math.random() * near.length)][1] : { x: P.x + rnd(-90, 90), y: P.y, z: P.z + rnd(-90, 90) }; horn(c.x, c.y + 1, c.z); }

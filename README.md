@@ -12,16 +12,21 @@ A 3D walk through almost all of Amman, 22 km by 21 km: walk, run, fly, or zoom o
 | | Computer | Phone |
 |---|---|---|
 | Move | Arrow keys or WASD | Round pad |
-| Run | Shift | |
+| Get in or out of a car | G | Button |
+| Drive | W gas, S brake and back, A and D steer, Space handbrake, H horn | Round pad steers, buttons Gas, Brake, Slide, Horn |
+| Run | Shift | Run button |
 | Jump | Space | Jump button |
 | Look around | Drag | Drag |
-| Zoom, up to the whole Earth | Scroll | Pinch, or − and + |
+| Zoom, up to the whole Earth | Scroll, or − and + | Pinch |
 | Fly | F, then E up and Q down | Fly button |
 | Land somewhere, from above | Double-click | |
-| Day, sunset, night | T | Night button |
-| Sound on or off | M | Mute button |
+| Day, sunset, night | T | Menu, Settings |
+| Sound on or off | M | Menu, Settings |
+| Go in, talk, use | E | The button that appears |
+| Pick an answer | 1, 2, 3 | Tap it |
+| Menu: missions, places, settings | Esc | Menu button |
 
-The list at the top right jumps to famous places. If it is slow, add `?low` to the end of the address for lighter graphics.
+Places in the menu jumps to famous places (a click on the round map opens it too). If it is slow, add `?low` to the end of the address for lighter graphics.
 
 ## Run it on your computer
 
@@ -55,6 +60,9 @@ You need to be added to the repo to push: the owner does that in Settings, Colla
 | Folder | What |
 |---|---|
 | `game/src/city/` | The city: streets, houses, people, cars, sound, camera |
+| `game/src/drive/` | Cars you can drive or steal, crashes, and the police |
+| `game/tools/cars/`, `game/public/cars/` | The 13 cars, modelled in Blender, and the finished models |
+| `game/src/ui/` | Everything on the screen: round map, menu, talk box, wanted stars, speed. How to use it: its README |
 | `game/public/` | Map data, pictures and 3D models |
 | `game/content/` | Places in the list, which people walk around, and their stories |
 | `game/docs/` | The plan, the mission draft, and messages for Replit's Agent |

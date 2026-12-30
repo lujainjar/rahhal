@@ -1,39 +1,47 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Live like a local: Amman</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@500;800&family=Mulish:wght@500;700&display=swap">
-<style>
-*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#1d1712;color:#fff6e6;font:500 16px/1.45 Mulish,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
-canvas{position:fixed;inset:0;display:block;touch-action:none}
-#load{position:fixed;inset:0;display:grid;place-content:center;gap:16px;text-align:center;padding:24px;background:#1d1712;transition:opacity .8s;z-index:3}
-#load h1{margin:0;font:700 clamp(40px,8vw,72px)/1.1 "Aref Ruqaa",serif;color:#f1d9a5}#load p{margin:0}
-#track{height:6px;width:min(320px,70vw);margin:auto;background:#4a3b2c;border-radius:3px;overflow:hidden}#bar{height:100%;width:0;background:#e2a63c;transition:width .2s}
-.ready #load{opacity:0;pointer-events:none}
-#keys,#msg{position:fixed;left:16px;text-shadow:0 1px 4px #000,0 0 12px #0008;margin:0}#keys{bottom:36px;font-size:15px}#msg{top:16px;font-weight:700}
-nav{position:fixed;right:14px;bottom:40px;display:flex;gap:8px}
-button{font:700 15px Mulish,system-ui,sans-serif;min-height:46px;padding:0 16px;border:0;border-radius:10px;background:#2a1f16d9;color:#fff6e6;cursor:pointer}button:hover{background:#4a3524}button:focus-visible{outline:3px solid #e2a63c}
-#pad{position:fixed;left:20px;bottom:44px;width:120px;height:120px;border-radius:50%;background:#2a1f1680;touch-action:none;display:none}#pad i{position:absolute;left:37px;top:37px;width:46px;height:46px;border-radius:50%;background:#fff6e6cc}
-footer{position:fixed;left:0;right:0;bottom:0;padding:4px 16px;font-size:13px;background:#1d1712b3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}footer a{color:inherit}
-@media(pointer:coarse){#pad{display:block}#keys{display:none}}
-@media(max-width:700px){#keys{display:none}footer{white-space:normal;font-size:12px;line-height:1.35}nav{bottom:76px}#pad{bottom:84px}}
-
-#where{position:fixed;left:16px;top:14px;display:flex;flex-direction:column;text-shadow:0 1px 4px #000,0 0 12px #0008;font-weight:700}
-#where .ar{font:800 22px/1.2 Tajawal,sans-serif}#where .hood{font:500 15px Tajawal,sans-serif;opacity:.9}
-select{position:fixed;right:14px;top:14px;max-width:46vw;min-height:44px;font:700 15px Mulish,Tajawal,sans-serif;border:0;border-radius:10px;padding:0 12px;background:#2a1f16d9;color:#fff6e6}
-#keys{max-width:min(620px,44vw);transition:opacity 1s}.quiet #keys{opacity:0}select{max-width:min(46vw,300px)!important}footer{white-space:normal!important;font-size:11px!important;line-height:1.35}#keys{bottom:52px!important}nav{bottom:56px!important}#pad{bottom:64px!important}.air{display:none}.flying .air{display:block}.flying #jump{display:none}nav button{touch-action:none}#in,#out{font-size:22px;min-width:46px;padding:0}
-.intro nav,.intro #keys,.intro #pad,.intro select,.intro #high{opacity:0;pointer-events:none}nav,#pad,select,#high{transition:opacity .8s}#skip{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);display:none}.intro #skip{display:block}
-#tags{position:fixed;inset:0;pointer-events:none;overflow:hidden}#tags span{position:absolute;left:0;top:0;white-space:nowrap;font:800 15px/1.15 Tajawal,sans-serif;text-align:center;text-shadow:0 1px 3px #000,0 0 10px #000a;transition:opacity .25s}#tags small{display:block;font:600 12px Mulish,sans-serif;opacity:.92}#tags .big{font-size:26px}#tags .big small{font-size:15px}#tags i{display:block;width:8px;height:8px;margin:3px auto 0;border-radius:50%;background:#e2a63c;box-shadow:0 0 0 2px #fff,0 0 12px #e2a63c}
-#high{position:fixed;top:14px;left:50%;transform:translateX(-50%);font:700 15px Mulish,sans-serif;text-shadow:0 1px 4px #000}
-@media(max-width:700px){#high{top:66px}button{padding:0 12px}}
-@media(max-width:700px){nav{bottom:96px!important;flex-wrap:wrap;justify-content:flex-end;max-width:58vw}#pad{bottom:100px!important}}
-</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Changa:wght@400;600;800&family=Tajawal:wght@500;800&display=swap">
+<link rel="stylesheet" href="/src/ui/style.css">
 </head><body>
-<div id="load"><h1>عمّان</h1><p id="note">Loading Amman</p></div>
-<div id="where" role="status"></div><select id="places" aria-label="Go to a place"></select>
-<p id="keys">Scroll out to rise over Amman and up to space. T for day, sunset or night. M for sound. F to fly, E and Q for up and down. WASD to move, Shift or Run for faster, drag to look. Double-click the city from above to land there.</p>
-<div id="pad"><i></i></div><button id="skip">Skip</button><div id="tags" aria-hidden="true"></div><div id="high" role="status"></div><nav><button id="down" class="air">Down</button><button id="up" class="air">Up</button><button id="time">Night</button><button id="sound">Mute</button><button id="jump">Jump</button><button id="run" aria-pressed="false">Run</button><button id="fly">Fly</button><button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">+</button></nav>
-<footer>Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, Overture Maps, Microsoft. Hills: Copernicus GLO-30 © DLR, Airbus, ESA. View from above: contains modified Copernicus Sentinel data 2026. Earth: NASA Blue Marble. Surfaces: Poly Haven. House fronts and shops are made up. People are built on Microsoft Rocketbox bodies.</footer>
+<div id="load"><div><h1>عمّان</h1><b>Live like a local</b><div id="band"></div><p id="note">Loading Amman</p></div><div id="who" hidden><h3>Who do you want to be?</h3><div></div></div></div>
+<div id="tags" aria-hidden="true"></div>
+<!-- The screen parts below are filled by src/ui (hud.js, menu.js). city/main.js also uses these ids: where, high, places, pad, skip and the buttons in #touch. -->
+<div id="hud">
+  <div id="tl"><button id="goal"><b></b><span></span><i></i></button><div id="toasts" role="status"></div></div>
+  <div id="tr"><div id="wasta" title="Wasta: how much people here respect you"><span>Wasta</span><b>0</b></div><button id="menuBtn" aria-label="Menu"></button><div id="stars" hidden></div></div>
+  <div id="high" role="status"></div>
+  <ul id="keys"><li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Walk</li><li><kbd>Shift</kbd> Run</li><li><kbd>Space</kbd> Jump</li><li><kbd>F</kbd> Fly</li><li><kbd>Esc</kbd> Menu</li></ul>
+  <div id="br"><div id="info"><div id="speed" hidden><b>0</b><span>km/h</span><em></em></div><div id="where" role="status"></div></div><button id="map" aria-label="Map. Opens the list of places"><canvas></canvas><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="bg" cx="50" cy="50" r="48" pathLength="100"/><circle class="arc" cx="50" cy="50" r="48" pathLength="100"/></svg></button></div>
+  <button id="credit">© OpenStreetMap · Credits</button>
+  <div id="prompts"></div>
+  <div id="hold"></div>
+  <div id="pad"><i></i></div>
+  <div id="touch"><button id="down" class="air">Down</button><button id="up" class="air">Up</button><button id="out" class="air" aria-label="Zoom out">−</button><button id="in" class="air" aria-label="Zoom in">+</button><button id="run" aria-pressed="false">Run</button><button id="jump">Jump</button><button id="fly">Fly</button></div>
+</div>
+<div id="say" hidden></div>
+<div id="banner" role="alert" hidden></div>
+<div id="menu" role="dialog" aria-label="Menu" hidden>
+  <nav><h2>عمّان</h2><button data-tab="missions">Missions</button><button data-tab="jobs">Phone</button><button data-tab="hero">Character</button><button data-tab="travel">Places</button><button id="busesBtn">Buses</button><button data-tab="settings">Settings</button><button data-tab="controls">Controls</button><button data-tab="credits">Credits</button><button id="resume">Back to the street</button></nav>
+  <section data-for="missions"></section>
+  <section data-for="jobs">
+    <h3>Job market</h3><div id="jobList"></div>
+    <h3>Shop contacts</h3><p>Choose a shop to mark its entrance on the map.</p>
+    <p id="phoneContactStatus" role="status"></p>
+    <button id="clearPhoneContact" class="item" hidden>Clear shop marker</button>
+    <div id="phoneContacts"></div>
+  </section>
+  <section data-for="hero"><h3>Your character</h3><div id="heroList"></div><button id="designBtn" class="solid go">Design your character</button></section>
+  <section data-for="travel"><h3>Go to a place</h3><div id="placeList"></div><select id="places" aria-label="Go to a place" hidden></select></section>
+  <section data-for="settings"><h3>Settings</h3><div class="row"><span>Time of day</span><button id="time">Night</button></div><div class="row"><span>Sound</span><button id="sound">Mute</button></div></section>
+  <section data-for="controls"><h3>Controls</h3><dl><dt>W A S D</dt><dd>Walk, or arrow keys</dd><dt>Shift</dt><dd>Run</dd><dt>Space</dt><dd>Jump</dd><dt>Drag</dt><dd>Look around</dd><dt>E</dt><dd>Go in, talk, use</dd><dt>B</dt><dd>Get on a bus, wave at one, ask it to stop</dd><dt>N</dt><dd>Map of all bus lines</dd><dt>1 2 3</dt><dd>Pick an answer</dd><dt>F</dt><dd>Fly. E goes up, Q goes down</dd><dt>Scroll</dt><dd>Zoom, all the way to space. On a phone, pinch</dd><dt>Double-click</dt><dd>From above: land there</dd><dt>G</dt><dd>Get in or out of a car. Taking somebody's car brings the police</dd><dt>W S A D</dt><dd>In a car: gas, brake and back, steer</dd><dt>Space</dt><dd>In a car: handbrake</dd><dt>H</dt><dd>Horn</dd><dt>T</dt><dd>Day, sunset or night</dd><dt>M</dt><dd>Sound on or off</dd><dt>Esc</dt><dd>Menu</dd></dl></section>
+  <section data-for="credits"><h3>Credits</h3><p>Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, Overture Maps, Microsoft.</p><p>Hills: Copernicus GLO-30 © DLR, Airbus, ESA.</p><p>View from above: contains modified Copernicus Sentinel data 2026. Earth: NASA Blue Marble.</p><p>Surfaces: Poly Haven. People are built on Microsoft Rocketbox bodies.</p><p>Bus lines, numbers and fares: public route map and trip site of the bus operator, Vision City Bus, read 30 Dec 2026. Stops, names and times are theirs. A few more stops: OpenStreetMap. Some station names: Wikipedia (CC BY-SA). Not an official app of the bus company.</p><p>House fronts and shops are made up.</p></section>
+</div>
+<div id="design" role="dialog" aria-label="Design your character" hidden></div>
+<button id="skip">Skip</button>
 <script>addEventListener('error',e=>fail(e.message));addEventListener('unhandledrejection',e=>fail(e.reason&&e.reason.message));function fail(m){if(!document.body.classList.contains('ready'))document.getElementById('note').textContent='This could not start: '+m}</script>
+<script type="module" src="/src/ui/hud.js"></script>
 <script type="module" src="/src/city/main.js"></script>
 <script type="module" src="/src/game/index.js"></script>
+<script type="module" src="/src/drive/index.js"></script>
 </body></html>

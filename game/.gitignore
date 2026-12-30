@@ -5,3 +5,4 @@ dist
 .env
 *.log
 GATES.md
+__pycache__

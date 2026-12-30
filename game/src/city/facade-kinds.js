@@ -1,0 +1,2 @@
+// Which sign and picture of facade.js (SIGNS) a kind of walk-in shop has from far away.
+export const KIND_SIGN = { bakery: 0, spices: 1, coffee: 1, falafel: 2, books: 3, gifts: 4, sweets: 5, veg: 6, market: 7, pharmacy: 8, barber: 9, food: 10, clothes: 11, jackets: 11, juice: 12, grill: 14, cafe: 16, butcher: 17, shoes: 18, gold: 19, optics: 20, perfume: 21, phones: 22, hardware: 23, salon: 24, laundry: 25, hideout: 26, cars: 28 };

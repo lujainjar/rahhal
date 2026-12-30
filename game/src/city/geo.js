@@ -2,6 +2,8 @@
 // Used by the page (walking, bumping into walls) and by the worker (building the 3D pieces).
 // Metres everywhere. x = east, z = south, y = up. The middle (0,0) is on Rainbow Street.
 import { SITES, dropped } from './sites.js';
+import { ROOMS } from './roomlist.js';
+import { roomOf, KINDS } from './rooms.js';
 const HC = 32; // size of the squares used to find nearby things quickly
 const hk = (i, j) => (i + 4096) * 8192 + (j + 4096);
 export const smooth = (a, b, v) => {
@@ -21,6 +23,14 @@ export const nodeKey = (x, z) => Math.round(x * 10) * 1e6 + Math.round(z * 10);
 
 // terraces: LV metres of hill for each; the ground on them keeps a quarter of its slope
 export const LV = 1.8;
+// Two streets side by side (a road in two halves, a bus lane): the width of the strip between them. null: they are not side by side.
+export const GAP = 0.9;
+export function gapOf(a, c) {
+  if (Math.abs(a.tx * c.tz - a.tz * c.tx) > 0.35) return null;
+  const g = Math.abs((c.x - a.x) * a.tz - (c.z - a.z) * a.tx) - (a.r.w + c.r.w) / 2;
+  return g > -1.2 && g < 9 ? g : null;
+}
+export const YARD = 14; // so many metres round every house are paved
 export const terrace = (h, n) => (LV * n - h) * 0.75;
 export class Geo {
   constructor(base) {
@@ -29,13 +39,15 @@ export class Geo {
     this.rh = new Map(); // road pieces by square
     this.bh = new Map(); // buildings by square
     this.nodes = new Map(); // which streets meet at a point
+    this.found = []; // walk-in shops of the regions loaded so far
   }
   async open() {
-    const [m, g] = await Promise.all([
+    const [m, g, rooms] = await Promise.all([
       fetch(this.base + 'city/city.json').then((r) => r.json()),
       fetch(this.base + 'city/ground.bin').then((r) => r.arrayBuffer()),
+      fetch(this.base + 'city/rooms.json').then((r) => r.json()).catch(() => ({})),
     ]);
-    this.meta = m;
+    this.meta = m; this.shops = rooms;
     const d = new Int16Array(g),
       H = (this.H = new Float32Array(d.length));
     for (let j = 0, k = 0; j < m.nz; j++) for (let i = 0, s = 0; i < m.nx; i++, k++) H[k] = (s += d[k]) / 10;
@@ -88,7 +100,8 @@ export class Geo {
       }
       out.roads.push(o);
     });
-    r.buildings.forEach(([s, f, b, h, p]) => {
+    const kept = [];
+    r.buildings.forEach(([s, f, b, h, p], no) => {
       const o = { style: s, floors: f, shop: b & 1, rank: b >> 1, h: h / 10, p: dec(p) };
       let x0 = 1e9,
         x1 = -1e9,
@@ -109,8 +122,12 @@ export class Geo {
             l = this.bh.get(k);
           l ? l.push(o) : this.bh.set(k, [o]);
         }
-      out.buildings.push(o);
+      out.buildings.push(o); kept[no] = o;
     });
+    for (const [no, a, k0, k1, d, door, kind, seed] of this.shops[`${ri},${rj}`] ?? []) {
+      const o = kept[no]; if (!o || a >= o.p.length) continue;
+      const q = roomOf(o, a, k0, k1, d / 10, door / 10, KINDS[kind], seed); (o.rooms ??= []).push(q); this.found.push(q); this.onRoom?.(q);
+    }
     r.areas.forEach(([c, p]) => out.areas.push({ c, p: dec(p) }));
     r.walls.forEach(([c, p]) => out.walls.push({ c, p: dec(p) }));
     return out;
@@ -184,6 +201,8 @@ export class Geo {
     }
     return [...best.values()];
   }
+  // walk-in shops with their door in this box
+  roomsIn(x0, z0, x1, z1) { return [...ROOMS, ...this.found].filter((r) => r.x > x0 && r.x < x1 && r.z > z0 && r.z < z1); }
   // height of the ground: level across every road, the hill elsewhere
   ground(x, z, near = this.roadsAt(x, z)) {
     const h = this.hill(x, z);
@@ -198,7 +217,7 @@ export class Geo {
       m = Math.min(m, q.e - q.r.pave);
     }
     if (!w) return this.ter(x, z, h, h, near);
-    const t = smooth(0.3, 9, m);
+    const t = smooth(2, 10, m); // level with the street for the first metres, so that shops and doors stand on flat paving
     return this.ter(x, z, (s / w) * (1 - t) + h * t, h, near);
   }
   // Terraces. On a steep hill, away from the streets, the ground goes up in steps of LV metres with a stone wall at each.
@@ -290,6 +309,8 @@ export class Geo {
     if (d > -1.5) for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) {
       const a = l[i], c = l[j];
       if (a.e > 8 || c.e > 8) continue;
+      const g = gapOf(a, c);
+      if (g !== null && a.e + c.e < g + 0.6) { d = Math.min(d, g - GAP); p = Math.min(p, g - 7); } // between two lanes side by side: all kerb and paving, or all street if there is hardly a gap
       const k = 5.5 * Math.min(1, Math.abs(a.tx * c.tz - a.tz * c.tx) * 1.3) * smooth(0.5, 3.5, a.end) * smooth(0.5, 3.5, c.end);
       if (k < 0.2) continue;
       const m = (u, v) => { const h = Math.max(0, k - Math.abs(u - v)) / k; return Math.min(u, v) - (h * h * k) / 4; };
@@ -306,6 +327,8 @@ export class Geo {
   }
   // where feet stand
   foot(x, z) {
+    if (this.rooms) { const y = this.rooms.foot(x, z); if (y !== null) return y; } // inside a shop
+    if (this.raised) { const y = this.raised(x, z); if (y !== null) return y; } // bus stations
     for (const s of SITES)
       if (s.foot && Math.abs(x - s.x) < 80 && Math.abs(z - s.z) < 80) {
         this.hill(x, z);
@@ -346,6 +369,20 @@ export class Geo {
     const tall = b.h && b.h > 4 ? b.h : b.floors * 3.4 + (b.floors > 1 ? 0.9 : 0.6);
     return Object.assign(b, { y, lo, hi, door: wall, best, top: Math.max(y + tall, hi + (b.floors > 1 ? 3.2 : 2.2)) });
   }
+  // metres inside the paving round the houses (below 0: open ground). On terraces, away from the street, only a narrow strip is paved.
+  paved(x, z, near = this.roadsAt(x, z), p = this.street(x, z, near).p) {
+    return YARD - (this.inside(x, z) ? 0 : this.wallDist(x, z, YARD + 4)) - 9.5 * this.steep(x, z, near) * smooth(6, 12, p);
+  }
+  // metres to the edge of an area: above 0 inside, never more than 4 either way
+  edge(p, x, z) {
+    let d = 16, inn = false;
+    for (let a = 0, n = p.length, b = n - 2; a < n; b = a, a += 2) {
+      const ax = p[b], az = p[b + 1], dx = p[a] - ax, dz = p[a + 1] - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+      d = Math.min(d, (x - ax - dx * t) ** 2 + (z - az - dz * t) ** 2);
+      if (p[a + 1] > z !== az > z && x < (dx * (z - az)) / dz + ax) inn = !inn;
+    }
+    return inn ? Math.sqrt(d) : -Math.sqrt(d);
+  }
   buildingsAt(x, z) {
     return this.bh.get(hk(Math.floor(x / HC), Math.floor(z / HC))) ?? [];
   }
@@ -374,6 +411,7 @@ export class Geo {
   }
   // keep a person (circle) out of the houses
   push(x, z, r) {
+    if (this.rooms) { const q = this.rooms.push(x, z, r); if (q) return q; } // rooms you can walk into
     for (let k = 0; k < 3; k++)
       for (const b of this.buildingsAt(x, z)) {
         if (x < b.x0 - r || x > b.x1 + r || z < b.z0 - r || z > b.z1 + r) continue;

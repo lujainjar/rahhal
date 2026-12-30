@@ -1,33 +1,36 @@
 // The ground of one 400 m square, close up: street, kerb, pavement and land cut out of ONE surface.
 // Because it is one surface, land can never show through the street and there are no cracks.
 // The edge of the street is a line at distance 0 (geo.street), rounded at every corner.
-import { hash, inPoly, LV, terrace } from './geo.js';
+import { hash, LV, terrace, gapOf, GAP } from './geo.js';
 import { siteAt } from './sites.js';
 
 const G = 2, B = 4; // small squares of 2 m, checked in blocks of 4
 export const KERB = 0.15;
 
+export const CLASS = { 1: 'park', 2: 'wild', 3: 'wild', 4: 'plaza', 5: 'pitch', 6: 'plaza', 7: 'cars' };
 export function streetSurface({ geo, X, Z, S, areas, road, pave, land, ledge }) {
-  const N = S / G, V = new Map(), out = {};
+  for (const p of areas) if (p.x0 === undefined) { p.x0 = p.z0 = 1e9; p.x1 = p.z1 = -1e9; for (let k = 0; k < p.p.length; k += 2) { p.x0 = Math.min(p.x0, p.p[k]); p.x1 = Math.max(p.x1, p.p[k]); p.z0 = Math.min(p.z0, p.p[k + 1]); p.z1 = Math.max(p.z1, p.p[k + 1]); } }
+  const N = S / G, V = new Map(), near = new Map(), out = {};
   const vert = (i, j) => {
     const k = i * 4096 + j;
     let v = V.get(k);
     if (v) return v;
     const x = X + i * G, z = Z + j * G, n = geo.roadsAt(x, z), q = geo.street(x, z, n, out);
-    let near = 99;
-    for (const b of geo.buildingsAt(x, z)) near = Math.min(near, Math.hypot(Math.max(b.x0 - x, 0, x - b.x1), Math.max(b.z0 - z, 0, z - b.z1)));
-    let a = 0;
-    for (const p of areas) if (inPoly(p.p, x, z)) a = p.c;
-    const pc = Math.hypot(x - 40.6, z + 639.7); if (pc < 24) a = pc < 9.2 ? 1 : 6; // Paris Circle: lawn inside the wall, paved round it
-    const h = geo.tf(x, z), w = geo.steep(x, z, n);
-    v = { x, z, y: geo.ground(x, z, n) - w * terrace(h, Math.round(h / LV)), h, w, f: 0, d: q.d, p: q.p, cob: q.cob, s: q.s, paint: q.paint, a, near };
+    // how far inside each kind of ground this point is, in metres (below 0: outside). The edge is cut exactly at 0.
+    const A = { park: -4, wild: -4, plaza: -4, pitch: -4, cars: -4 };
+    if (q.d > -3) for (const p of areas) if (x > p.x0 - 4 && x < p.x1 + 4 && z > p.z0 - 4 && z < p.z1 + 4) { const k = CLASS[p.c]; A[k] = Math.max(A[k], geo.edge(p.p, x, z)); }
+    const pc = Math.hypot(x - 40.6, z + 639.7); if (pc < 28) { A.park = Math.max(-4, Math.min(4, 9.2 - pc)); A.plaza = Math.max(A.plaza, Math.min(4, 24 - pc)); } // Paris Circle: lawn inside the wall, paved round it
+    const w = geo.steep(x, z, n), yard = q.d > -3 ? geo.paved(x, z, n, q.p) : 0;
+    const h = geo.tf(x, z);
+    v = { x, z, y: geo.ground(x, z, n) - w * terrace(h, Math.round(h / LV)), h, w, f: 0, d: q.d, p: q.p, cob: q.cob, s: q.s, paint: q.paint, yard, ...A };
     V.set(k, v);
+    let b = null; for (const r of n) if (r.tx !== undefined && r.r.drive && !r.r.bridge && (!b || r.e < b.e)) b = r;
+    near.set(v, { n, b });
     return v;
   };
   const mix = (a, b, t) => {
     const o = {};
     for (const k in a) o[k] = a[k] + (b[k] - a[k]) * t;
-    o.a = t < 0.5 ? a.a : b.a;
     o.paint = t < 0.5 ? a.paint : b.paint;
     // the length along the street jumps where two streets meet
     if (Math.abs(a.s - b.s) > 6) o.s = t < 0.5 ? a.s : b.s;
@@ -56,8 +59,8 @@ export function streetSurface({ geo, X, Z, S, areas, road, pave, land, ledge }) 
   const putLand = (v) => {
     land.a.ao.v.push(sky(v));
     land.a.position.v.push(v.x - X, v.y + lift(v), v.z - Z);
-    const c = v.a, yard = Math.max(0, Math.min(1, (13 - v.near) / 5));
-    land.a.kind.v.push(c === 1 ? 1 : c === 2 || c === 3 ? 0.62 : 0, c === 6 ? 2.2 : c === 4 ? 1 : c === 0 ? yard : 0, c === 5 ? 1 : 0, c === 7 ? 1 : 0);
+    land.a.yd.v.push(Math.min(14, v.p), v.wild, v.plaza, 0);
+    land.a.kind.v.push(v.park, v.yard, v.pitch, v.cars);
     return land.n++;
   };
   const cache = [new Map(), new Map(), new Map()];
@@ -93,7 +96,43 @@ export function streetSurface({ geo, X, Z, S, areas, road, pave, land, ledge }) 
     putPave(a, ya - h, k); putPave(b, yb - h, k); putPave(b, yb, k); putPave(a, ya, k);
     pave.i.push(o, o + 1, o + 2, o, o + 2, o + 3);
   };
+  // The strip between two streets side by side is often narrower than the 2 m squares. The distance to each of the two streets
+  // is still a straight slope, so cut by one street, then by the other: a clean line on both sides at any width.
+  const pair = (u, v) => {
+    const a = near.get(u), c = near.get(v);
+    if (!a.b || !c.b || a.b.r === c.b.r) return null;
+    const a2 = c.n.find((q) => q.r === a.b.r), c2 = a.n.find((q) => q.r === c.b.r);
+    if (!a2 || !c2 || gapOf(a.b, c2) === null || gapOf(a2, c.b) === null) return null;
+    return a.b.r.id < c.b.r.id ? [a.b.r, c.b.r] : [c.b.r, a.b.r];
+  };
+  function between(t, [r0, r1]) {
+    const q = t.map((v) => [near.get(v).n.find((k) => k.r === r0), near.get(v).n.find((k) => k.r === r1)]);
+    if (q.some((k) => !k[0] || !k[1])) return false;
+    const gaps = q.map((k) => gapOf(k[0], k[1]));
+    if (gaps.includes(null)) return false;
+    const T = t.map((v, i) => ({ ...v, e0: q[i][0].e, e1: q[i][1].e, g: gaps[i] - GAP, m: q[i][0].e - q[i][1].e, s: q[i][0].s.s0 + Math.hypot(q[i][0].x - q[i][0].s.ax, q[i][0].z - q[i][0].s.az) }));
+    let rest = T;
+    for (const f of ['e0', 'e1', 'g']) {
+      const [st, on] = split(rest, f, []);
+      for (const v of st) v.d = Math.min(v.d, -0.01);
+      fan(road, st, putRoad, 0);
+      rest = on;
+      if (rest.length < 3) return true;
+    }
+    for (const [half, f] of [[0, 'e0'], [1, 'e1']]) {
+      const part = split(rest, 'm', [])[half].map((v) => ({ ...v, d: Math.max(0, v[f]), p: -1 }));
+      if (part.length < 3) continue;
+      fan(pave, part, (v) => putPave(v, v.y + KERB, 0), 1);
+      for (let i = 0; i < part.length; i++) {
+        const a = part[i], b = part[(i + 1) % part.length];
+        if ([f, 'g'].some((k) => Math.abs(a[k]) < 1e-6 && Math.abs(b[k]) < 1e-6)) face(a, b, a.y + KERB, b.y + KERB, 1, KERB + 0.02);
+      }
+    }
+    return true;
+  }
   function tri(a, b, c) {
+    const two = pair(a, b) ?? pair(b, c) ?? pair(a, c);
+    if (two && between([a, b, c], two)) return;
     if (a.d >= 0 && b.d >= 0 && c.d >= 0 && a.p >= 0 && b.p >= 0 && c.p >= 0) return ground([a, b, c]);
     if (a.d < 0 && b.d < 0 && c.d < 0) return fan(road, [a, b, c], putRoad, 0);
     const e1 = [], e2 = [], [st, rest] = split([a, b, c], 'd', e1);
@@ -111,7 +150,7 @@ export function streetSurface({ geo, X, Z, S, areas, road, pave, land, ledge }) 
       const x = X + (i + 0.5) * B * G, z = Z + (j + 0.5) * B * G;
       let m = 99;
       for (const q of geo.roadsAt(x, z)) if (q.r.drive && !q.r.bridge) m = Math.min(m, q.e - q.r.pave);
-      fine[j * M + i] = m < B * G * 0.71 + 2 || siteAt(x, z, 12) ? 1 : 0;
+      fine[j * M + i] = m < B * G * 0.71 + 2 || siteAt(x, z, 12) || areas.some((p) => CLASS[p.c] !== 'wild' && x > p.x0 - 7 && x < p.x1 + 7 && z > p.z0 - 7 && z < p.z1 + 7 && Math.abs(geo.edge(p.p, x, z)) < 4) ? 1 : 0;
     }
   const isFine = (i, j) => i < 0 || j < 0 || i >= M || j >= M || fine[j * M + i];
   for (let j = 0; j < M; j++)

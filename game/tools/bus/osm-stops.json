@@ -1,0 +1,1442 @@
+[
+{
+"lon": 35.831237,
+"lat": 31.878576,
+"ar": "دوار ناعور",
+"en": "na'ur circle",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.872725,
+"lat": 32.047988,
+"ar": "موقف باص مدينة الجبيهة الترويحية",
+"en": "Jubaiha amusement city bus stop",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.877832,
+"lat": 32.051591,
+"ar": "",
+"en": "",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.878432,
+"lat": 32.051477,
+"ar": "",
+"en": "",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.881666,
+"lat": 32.051727,
+"ar": "موقف باص",
+"en": "Bus stop",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.857997,
+"lat": 32.046936,
+"ar": "",
+"en": "bus stop1",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.871475,
+"lat": 32.009916,
+"ar": "موقف باص بوابة كلية الزراعة",
+"en": "Faculity of Agriculture gate bus stop",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.871071,
+"lat": 32.009848,
+"ar": "موقف باص بوابة كلية الزراعة",
+"en": "Faculty of Agriculture gate bus stop",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.870916,
+"lat": 32.01085,
+"ar": "",
+"en": "",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.868159,
+"lat": 32.015111,
+"ar": "",
+"en": "",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.868789,
+"lat": 32.015026,
+"ar": "",
+"en": "University of Jordan main gate",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.843737,
+"lat": 32.020299,
+"ar": "",
+"en": "Bus",
+"kind": "bus_station",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.865214,
+"lat": 32.018322,
+"ar": "",
+"en": "BRT Bus Stop",
+"kind": "bus_stop",
+"tactile": false,
+"who": "Great Amman Municipality"
+},
+{
+"lon": 35.865322,
+"lat": 32.018041,
+"ar": "موقف باص مسجد الجامعة الاردنية",
+"en": "Jordanian University mosque bus stop",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.861686,
+"lat": 32.020495,
+"ar": "",
+"en": "Bus to Nazareth",
+"kind": "bus_stop",
+"tactile": false,
+"who": "Nazarene Tours"
+},
+{
+"lon": 35.842264,
+"lat": 32.021145,
+"ar": "محطة صويلح",
+"en": "",
+"kind": "bus_station",
+"tactile": false,
+"who": "Amman BRT"
+},
+{
+"lon": 35.84446,
+"lat": 32.02221,
+"ar": "",
+"en": "Bus to Jerash - 1 JD",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.868475,
+"lat": 31.99107,
+"ar": "دوار الواحة",
+"en": "",
+"kind": "bus_stop",
+"tactile": false,
+"who": "دوار الواحة"
+},
+{
+"lon": 35.880822,
+"lat": 31.99849,
+"ar": "",
+"en": "BRT Stop",
+"kind": "bus_stop",
+"tactile": false,
+"who": "Amman Bus"
+},
+{
+"lon": 35.881021,
+"lat": 31.998565,
+"ar": "موقف باص جريدة الدستور",
+"en": "Dostour bus stop",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.881187,
+"lat": 31.998368,
+"ar": "",
+"en": "",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.881027,
+"lat": 31.998195,
+"ar": "موقف باص جريدة الدستور",
+"en": "Dostour bus stop",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.878534,
+"lat": 32.000111,
+"ar": "موقف باص",
+"en": "Bus stoo",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.873415,
+"lat": 32.005007,
+"ar": "",
+"en": "",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.87387,
+"lat": 32.004579,
+"ar": "",
+"en": "Jordanian Univercity Hospital bus stop",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.919497,
+"lat": 31.995235,
+"ar": "",
+"en": "Serviis Taxis to Downtown",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.919584,
+"lat": 31.994749,
+"ar": "محطة باصات الشمالي",
+"en": "Tabarbour Bus Station - Intercity",
+"kind": "bus_station",
+"tactile": false,
+"who": "Government"
+},
+{
+"lon": 35.921033,
+"lat": 31.993882,
+"ar": "موقف باصات اربد",
+"en": "JETT bus to Irbid",
+"kind": "bus_station",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.920058,
+"lat": 31.994104,
+"ar": "موقف باصات مطار الملكة علياء - طبربور",
+"en": "Queen Alia Airport Express Station - Tabarbour",
+"kind": "platform",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.909821,
+"lat": 31.989366,
+"ar": "موقف باص كلية الرياضة",
+"en": "Sports Faculity bus stop",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.908197,
+"lat": 31.988451,
+"ar": "موقف باص",
+"en": "Bus stop",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.889742,
+"lat": 31.992826,
+"ar": "",
+"en": "",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.895037,
+"lat": 31.988423,
+"ar": "",
+"en": "",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.895686,
+"lat": 31.988053,
+"ar": "نوقف باص مختار مول",
+"en": "Mukhtar mall bus stop",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.895153,
+"lat": 31.988052,
+"ar": "موقف باص مختار مول",
+"en": "Mukhtar mall bus stop",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.901412,
+"lat": 31.982702,
+"ar": "موقف حافلة بوابة رقم 1",
+"en": "Bawaba 1 Hafila Stop",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.897777,
+"lat": 31.985447,
+"ar": "",
+"en": "",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.897873,
+"lat": 31.98569,
+"ar": "",
+"en": "",
+"kind": "bus_station",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.897852,
+"lat": 31.985806,
+"ar": "",
+"en": "Sports City Circle Station",
+"kind": "bus_station",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.898528,
+"lat": 31.98586,
+"ar": "موقف باصات دوار المدينة الرياضية",
+"en": "Sports City Circle Bus Stop",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.897605,
+"lat": 31.986316,
+"ar": "موقف باصات دوار المدينة الرياضية",
+"en": "Sports City Circle Bus Stop",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.922704,
+"lat": 31.979837,
+"ar": "موقف باص الاستقلال مول",
+"en": "Istiklal mall bus stop",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.902327,
+"lat": 31.980049,
+"ar": "موقف حافلة مستشفى التخصصي",
+"en": "Speciality Hospital Hafila Stop",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.902629,
+"lat": 31.979793,
+"ar": "موقف حافلة مستشفى التخصصي",
+"en": "Speciality Hospital Hafila Stop",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.902756,
+"lat": 31.978629,
+"ar": "موقف حافلة",
+"en": "",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.910528,
+"lat": 31.97321,
+"ar": "موقف باصات دوار الداخلية",
+"en": "Dakhelieh Circle Bus Stop",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.909604,
+"lat": 31.973374,
+"ar": "",
+"en": "Bus to Madaba",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.909185,
+"lat": 31.973742,
+"ar": "موقف باصات دوار الداخلية",
+"en": "Dakhelieh Circle Bus Stop",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.887928,
+"lat": 31.976578,
+"ar": "",
+"en": "",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.884091,
+"lat": 31.973997,
+"ar": "دوار الرابية",
+"en": "",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.897106,
+"lat": 31.97449,
+"ar": "شميساني",
+"en": "Shmessani",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.896578,
+"lat": 31.971098,
+"ar": "شميساني - مجمع النقابات",
+"en": "Shmessani - Engineers assossiation",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.894816,
+"lat": 31.978668,
+"ar": "شميساني",
+"en": "Shmessani",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.893525,
+"lat": 31.979983,
+"ar": "موقف شميساني فندق الميك",
+"en": "Shmessani - Misk Hotel",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.892131,
+"lat": 31.980933,
+"ar": "",
+"en": "",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.836805,
+"lat": 31.972924,
+"ar": "",
+"en": "",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.835697,
+"lat": 31.973421,
+"ar": "",
+"en": "KHBP Bus Stop",
+"kind": "bus_stop",
+"tactile": false,
+"who": "King Hussein Business Park"
+},
+{
+"lon": 35.865398,
+"lat": 31.974549,
+"ar": "دوار الكيلو",
+"en": "",
+"kind": "bus_station",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.858384,
+"lat": 31.959239,
+"ar": "الدوار السايع",
+"en": "7th Circle",
+"kind": "platform",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.86505,
+"lat": 31.959829,
+"ar": "",
+"en": "",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.86554,
+"lat": 31.960146,
+"ar": "الجامع عند السابع",
+"en": "",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.877039,
+"lat": 31.960825,
+"ar": "موقف باص بيولاب",
+"en": "Biolab bus ztop",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.880527,
+"lat": 31.960675,
+"ar": "الدوار الخامس",
+"en": "5th Circle",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.880979,
+"lat": 31.960299,
+"ar": "الدوار الخامس",
+"en": "5th Circle",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.891868,
+"lat": 31.960868,
+"ar": "موقف حافلة",
+"en": "",
+"kind": "bus_station",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.884291,
+"lat": 31.964727,
+"ar": "",
+"en": "",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.886387,
+"lat": 31.969356,
+"ar": "",
+"en": "",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.896127,
+"lat": 31.968573,
+"ar": "شميساني - عطا علي",
+"en": "Shmessani - Ata Ali",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.896056,
+"lat": 31.967367,
+"ar": "شميساني - مركز الاميرة هيا",
+"en": "Shmessani - princess Haya center",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.887033,
+"lat": 31.966707,
+"ar": "اشارات وادي صقرة",
+"en": "Wadi Saqra Traffic Light",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.910262,
+"lat": 31.967359,
+"ar": "",
+"en": "JETT Hafilaat Station Amman",
+"kind": "bus_station",
+"tactile": false,
+"who": "JETT"
+},
+{
+"lon": 35.91779,
+"lat": 31.967469,
+"ar": "دوار فراس",
+"en": "",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.91697,
+"lat": 31.959702,
+"ar": "موقف حافلات العبدلي المجمع القديم",
+"en": "",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.913655,
+"lat": 31.96054,
+"ar": "موقف حافلة مسجد الملك عبد الله الأول",
+"en": "Hafilaat Malik Abdullah 1 Masdjid",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.92222,
+"lat": 31.959949,
+"ar": "",
+"en": "",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.913466,
+"lat": 31.956586,
+"ar": "",
+"en": "",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.917622,
+"lat": 31.953921,
+"ar": "",
+"en": "",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.909893,
+"lat": 31.954078,
+"ar": "موقف حافلة",
+"en": "",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.910314,
+"lat": 31.95743,
+"ar": "",
+"en": "",
+"kind": "bus_station",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.885385,
+"lat": 31.958487,
+"ar": "",
+"en": "",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.879351,
+"lat": 31.958513,
+"ar": "",
+"en": "",
+"kind": "bus_stop",
+"tactile": false,
+"who": "BRT"
+},
+{
+"lon": 35.888992,
+"lat": 31.953508,
+"ar": "",
+"en": "",
+"kind": "bus_stop",
+"tactile": true,
+"who": ""
+},
+{
+"lon": 35.884322,
+"lat": 31.955199,
+"ar": "",
+"en": "",
+"kind": "bus_stop",
+"tactile": false,
+"who": "BRT"
+},
+{
+"lon": 35.89732,
+"lat": 31.955613,
+"ar": "",
+"en": "4th circle",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.896784,
+"lat": 31.951828,
+"ar": "",
+"en": "",
+"kind": "bus_stop",
+"tactile": true,
+"who": ""
+},
+{
+"lon": 35.913286,
+"lat": 31.953171,
+"ar": "",
+"en": "Bus station (bus to Petra @6:45)",
+"kind": "bus_stop",
+"tactile": false,
+"who": "JETT"
+},
+{
+"lon": 35.913178,
+"lat": 31.952679,
+"ar": "",
+"en": "",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.923667,
+"lat": 31.952595,
+"ar": "",
+"en": "",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.915009,
+"lat": 31.94826,
+"ar": "",
+"en": "",
+"kind": "bus_stop",
+"tactile": true,
+"who": ""
+},
+{
+"lon": 35.913454,
+"lat": 31.948218,
+"ar": "",
+"en": "Hafilaat to the Dead Sea and to Wadi Mudjib",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.923799,
+"lat": 31.945995,
+"ar": "",
+"en": "",
+"kind": "bus_stop",
+"tactile": true,
+"who": ""
+},
+{
+"lon": 35.906754,
+"lat": 31.945573,
+"ar": "",
+"en": "",
+"kind": "bus_stop",
+"tactile": true,
+"who": ""
+},
+{
+"lon": 35.862449,
+"lat": 31.945674,
+"ar": "موقف باص",
+"en": "Bus stop",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.817512,
+"lat": 31.947074,
+"ar": "وادي السير",
+"en": "",
+"kind": "platform",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.857925,
+"lat": 31.956453,
+"ar": "باص إلى الجامعة الألمانية المشقر",
+"en": "Bus to GJU",
+"kind": "bus_stop",
+"tactile": false,
+"who": "1035"
+},
+{
+"lon": 35.856275,
+"lat": 31.95669,
+"ar": "محطة باصات جت",
+"en": "JETT bus station",
+"kind": "bus_station",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.857673,
+"lat": 31.958063,
+"ar": "الدوار السايع",
+"en": "7th Circle",
+"kind": "platform",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.848416,
+"lat": 31.956909,
+"ar": "الدوار الثامن",
+"en": "8th Circle",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.848567,
+"lat": 31.957218,
+"ar": "الدوار الثامن",
+"en": "8th Circle",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.846923,
+"lat": 31.957505,
+"ar": "باص الى صويلح (نقل الى جرش) - 0.4 دينار",
+"en": "Bus to Sweileh (transfer to Jerash) - 0,4 JD",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.847266,
+"lat": 31.95685,
+"ar": "الدوار الثامن",
+"en": "8th Circle",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.924184,
+"lat": 31.923578,
+"ar": "",
+"en": "",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.936496,
+"lat": 31.901698,
+"ar": "كراج الحويان",
+"en": "Parking alhwayan",
+"kind": "bus_stop",
+"tactile": false,
+"who": "كراج الحويان لمبيت جميع انواع السيارات"
+},
+{
+"lon": 35.930358,
+"lat": 31.917839,
+"ar": "",
+"en": "",
+"kind": "platform",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.930062,
+"lat": 31.917408,
+"ar": "مجمع الجنوب",
+"en": "Wihdat Bus Station",
+"kind": "bus_station",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.947975,
+"lat": 31.917789,
+"ar": "موقف باصات عمان",
+"en": "",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.933461,
+"lat": 31.920935,
+"ar": "محطة عمان الدولية للحافلات",
+"en": "Amman International Bus Terminal",
+"kind": "bus_station",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.938285,
+"lat": 31.921198,
+"ar": "ميدان الشرق الأوسط",
+"en": "Middle East Sqaure",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.933528,
+"lat": 31.930399,
+"ar": "محطة رأس العين",
+"en": "",
+"kind": "bus_station",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.928734,
+"lat": 31.945144,
+"ar": "محطة رأس العين للحافلات",
+"en": "BRT Main Station Ras al-Ain",
+"kind": "bus_station",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.932139,
+"lat": 31.951491,
+"ar": "موقف سرفيس جبل عمان",
+"en": "Jabal Amman Service car station",
+"kind": "bus_station",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.934526,
+"lat": 31.951535,
+"ar": "",
+"en": "Serviis to Tarbabour",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.93453,
+"lat": 31.95159,
+"ar": "محطة حافلات من وسط البلد الى دوار الداخلية",
+"en": "share taxi to N.bus station",
+"kind": "bus_station",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.933328,
+"lat": 31.951796,
+"ar": "",
+"en": "",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.931934,
+"lat": 31.953973,
+"ar": "موقف سرفيس جبل الحسين",
+"en": "Jabal Hussain",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.931777,
+"lat": 31.955661,
+"ar": "",
+"en": "Al-Abdali District King Hussein St.",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.928779,
+"lat": 31.958426,
+"ar": "",
+"en": "",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.962489,
+"lat": 31.965339,
+"ar": "محطة باص سريع عمان الزرقاء",
+"en": "",
+"kind": "bus_station",
+"tactile": false,
+"who": "Vision city bus"
+},
+{
+"lon": 35.96244,
+"lat": 31.965245,
+"ar": "باص سريع التردد: المحطة - الزرقاء",
+"en": "",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.957572,
+"lat": 31.9706,
+"ar": "موقف باص",
+"en": "Bus stop",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.968576,
+"lat": 31.968635,
+"ar": "",
+"en": "",
+"kind": "platform",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.961145,
+"lat": 31.964032,
+"ar": "مجمع رغدان - سرافيس الزرقا - سرافيس ماركا",
+"en": "",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.957426,
+"lat": 31.962066,
+"ar": "باص جسر المربط",
+"en": "Marbat bridge bus stop",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.960433,
+"lat": 31.962145,
+"ar": "مجمع رغدان - باصات وسط البلد - كلية حطين - سحاب - مأدبا",
+"en": "",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.961101,
+"lat": 31.962876,
+"ar": "",
+"en": "",
+"kind": "platform",
+"tactile": true,
+"who": ""
+},
+{
+"lon": 35.961141,
+"lat": 31.962913,
+"ar": "",
+"en": "",
+"kind": "platform",
+"tactile": true,
+"who": ""
+},
+{
+"lon": 35.961331,
+"lat": 31.963116,
+"ar": "",
+"en": "",
+"kind": "platform",
+"tactile": true,
+"who": ""
+},
+{
+"lon": 35.961294,
+"lat": 31.963066,
+"ar": "",
+"en": "",
+"kind": "platform",
+"tactile": true,
+"who": ""
+},
+{
+"lon": 35.961188,
+"lat": 31.962969,
+"ar": "",
+"en": "",
+"kind": "platform",
+"tactile": true,
+"who": ""
+},
+{
+"lon": 35.961218,
+"lat": 31.963003,
+"ar": "",
+"en": "",
+"kind": "platform",
+"tactile": true,
+"who": ""
+},
+{
+"lon": 35.961249,
+"lat": 31.963029,
+"ar": "",
+"en": "",
+"kind": "platform",
+"tactile": true,
+"who": ""
+},
+{
+"lon": 35.961397,
+"lat": 31.963176,
+"ar": "",
+"en": "",
+"kind": "platform",
+"tactile": true,
+"who": ""
+},
+{
+"lon": 35.961357,
+"lat": 31.96316,
+"ar": "",
+"en": "",
+"kind": "platform",
+"tactile": true,
+"who": ""
+},
+{
+"lon": 35.961432,
+"lat": 31.963225,
+"ar": "",
+"en": "",
+"kind": "platform",
+"tactile": true,
+"who": ""
+},
+{
+"lon": 35.961465,
+"lat": 31.963262,
+"ar": "",
+"en": "",
+"kind": "platform",
+"tactile": true,
+"who": ""
+},
+{
+"lon": 35.961509,
+"lat": 31.963302,
+"ar": "",
+"en": "",
+"kind": "platform",
+"tactile": true,
+"who": ""
+},
+{
+"lon": 35.960202,
+"lat": 31.961934,
+"ar": "موقف باصات الونانات",
+"en": "",
+"kind": "bus_stop",
+"tactile": false,
+"who": "ﺸﺮﻛﺔ اﻟﻤﺘﻜﺎﻣﻠﺔ ﻟﻠﻨﻘﻞ اﻟﻤﺘﻌﺪﺩ"
+},
+{
+"lon": 35.959969,
+"lat": 31.96168,
+"ar": "موقف باصات مرج الحمام",
+"en": "",
+"kind": "bus_stop",
+"tactile": false,
+"who": "ﺸﺮﻛﺔ اﻟﻤﺘﻜﺎﻣﻠﺔ ﻟﻠﻨﻘﻞ اﻟﻤﺘﻌﺪﺩ"
+},
+{
+"lon": 35.960023,
+"lat": 31.961735,
+"ar": "موقف باصات أبو نصير / ضاحية الرشيد",
+"en": "",
+"kind": "bus_stop",
+"tactile": false,
+"who": "ﺸﺮﻛﺔ اﻟﻤﺘﻜﺎﻣﻠﺔ ﻟﻠﻨﻘﻞ اﻟﻤﺘﻌﺪﺩ"
+},
+{
+"lon": 35.960116,
+"lat": 31.961841,
+"ar": "موقف باصات",
+"en": "",
+"kind": "bus_stop",
+"tactile": false,
+"who": "ﺸﺮﻛﺔ اﻟﻤﺘﻜﺎﻣﻠﺔ ﻟﻠﻨﻘﻞ اﻟﻤﺘﻌﺪﺩ"
+},
+{
+"lon": 35.960069,
+"lat": 31.961784,
+"ar": "موقف باصات البقعة",
+"en": "",
+"kind": "bus_stop",
+"tactile": false,
+"who": "ﺸﺮﻛﺔ اﻟﻤﺘﻜﺎﻣﻠﺔ ﻟﻠﻨﻘﻞ اﻟﻤﺘﻌﺪﺩ"
+},
+{
+"lon": 35.959918,
+"lat": 31.961627,
+"ar": "موقف باصات المدينة الطبية",
+"en": "",
+"kind": "bus_stop",
+"tactile": false,
+"who": "ﺸﺮﻛﺔ اﻟﻤﺘﻜﺎﻣﻠﺔ ﻟﻠﻨﻘﻞ اﻟﻤﺘﻌﺪﺩ"
+},
+{
+"lon": 35.959866,
+"lat": 31.961567,
+"ar": "موقف باصات العبدلي / الشميساني / مجمع النقابات",
+"en": "",
+"kind": "bus_stop",
+"tactile": false,
+"who": "ﺸﺮﻛﺔ اﻟﻤﺘﻜﺎﻣﻠﺔ ﻟﻠﻨﻘﻞ اﻟﻤﺘﻌﺪﺩ"
+},
+{
+"lon": 35.959816,
+"lat": 31.961514,
+"ar": "موقف باصات البيادر / وادي السير / جامعة البلقاء التطبيقية / شفا بدران",
+"en": "",
+"kind": "bus_stop",
+"tactile": false,
+"who": "ﺸﺮﻛﺔ اﻟﻤﺘﻜﺎﻣﻠﺔ ﻟﻠﻨﻘﻞ اﻟﻤﺘﻌﺪﺩ"
+},
+{
+"lon": 35.959766,
+"lat": 31.96146,
+"ar": "موقف باصات عبدون / دير غبار / المدينة الصناعية",
+"en": "",
+"kind": "bus_stop",
+"tactile": false,
+"who": "ﺸﺮﻛﺔ اﻟﻤﺘﻜﺎﻣﻠﺔ ﻟﻠﻨﻘﻞ اﻟﻤﺘﻌﺪﺩ"
+},
+{
+"lon": 35.959718,
+"lat": 31.96141,
+"ar": "موقف باصات خلدا / تلاع العلي / وصفي التل",
+"en": "",
+"kind": "bus_stop",
+"tactile": false,
+"who": "ﺸﺮﻛﺔ اﻟﻤﺘﻜﺎﻣﻠﺔ ﻟﻠﻨﻘﻞ اﻟﻤﺘﻌﺪﺩ"
+},
+{
+"lon": 35.959671,
+"lat": 31.961361,
+"ar": "موقف باصات الجامعة الهاشمية",
+"en": "",
+"kind": "bus_stop",
+"tactile": false,
+"who": "ﺸﺮﻛﺔ اﻟﻤﺘﻜﺎﻣﻠﺔ ﻟﻠﻨﻘﻞ اﻟﻤﺘﻌﺪﺩ"
+},
+{
+"lon": 35.95844,
+"lat": 31.961086,
+"ar": "الباص سريع التردد - الطريق الأخضر",
+"en": "BRT Green route",
+"kind": "bus_stop",
+"tactile": false,
+"who": "Vision city bus"
+},
+{
+"lon": 35.958311,
+"lat": 31.961141,
+"ar": "محطة الباص السريع",
+"en": "",
+"kind": "bus_station",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.958325,
+"lat": 31.961048,
+"ar": "الباص سريع التردد: جسر المربط - صويلح",
+"en": "BRT marbat bridge - sweleh",
+"kind": "bus_stop",
+"tactile": false,
+"who": "Vision city bus"
+},
+{
+"lon": 35.966067,
+"lat": 31.974218,
+"ar": "موقف باص",
+"en": "Bus stop",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.964055,
+"lat": 31.974603,
+"ar": "موقف باص مسجد العباس",
+"en": "Abbas mosque bus stop",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.950903,
+"lat": 31.975945,
+"ar": "موقف باص حديقة الامير هاشم",
+"en": "Prince Hashem Park Bus stop",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.945816,
+"lat": 31.976612,
+"ar": "موقف باص",
+"en": "",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.950189,
+"lat": 31.974494,
+"ar": "موقف باص",
+"en": "Bus stop",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.938379,
+"lat": 31.971851,
+"ar": "موقف باص",
+"en": "Bus stop",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.944102,
+"lat": 31.989427,
+"ar": "موقف باص نويجيس",
+"en": "Bus stop - Nweijes",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.943545,
+"lat": 31.989898,
+"ar": "موقف باصات اشارة طبربور",
+"en": "Tabarbour intersection",
+"kind": "bus_stop",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 35.992156,
+"lat": 31.986415,
+"ar": "شارع فاطمة بنت اسد",
+"en": "",
+"kind": "bus_station",
+"tactile": false,
+"who": ""
+},
+{
+"lon": 36.007984,
+"lat": 31.869116,
+"ar": "باصات سحاب",
+"en": "",
+"kind": "bus_station",
+"tactile": false,
+"who": ""
+}
+]

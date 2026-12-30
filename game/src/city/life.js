@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { bake, frame } from '../street/people.js';
 import { nodeKey } from './geo.js';
-import { CARS } from './props.js';
+import { KINDS, colourOf, movingKind, newPlate, tint } from './cars.js';
 import cast from '../../content/people.json';
 
 const FOOT = /footway|path|steps|pedestrian|living_street/,
@@ -13,7 +13,7 @@ const FOOT = /footway|path|steps|pedestrian|living_street/,
   rnd = (a, b) => a + Math.random() * (b - a);
 
 // distances along a street, worked out once
-function along(r) {
+export function along(r) {
   if (r.S) return r.S;
   const n = r.p.length / 2, S = (r.S = new Float32Array(n));
   for (let i = 1; i < n; i++) S[i] = S[i - 1] + Math.hypot(r.p[i * 2] - r.p[i * 2 - 2], r.p[i * 2 + 1] - r.p[i * 2 - 1]);
@@ -33,7 +33,8 @@ function spot(r, s, d, off, o) {
 }
 
 export function makeLife({ scene, city, low, loadModel }) {
-  const { geo, K } = city, people = [], cars = [], kinds = {}, a = {}, b = {};
+  const { geo, K } = city, people = [], cars = [], others = [], // others: big things on the road that are not ours (buses)
+    kinds = {}, a = {}, b = {};
   const MAXP = low ? 20 : 64, MAXC = low ? 9 : 26, RP = low ? 55 : 95, RC = low ? 130 : 240;
 
   /* ---------- choosing the way ---------- */
@@ -72,6 +73,7 @@ export function makeLife({ scene, city, low, loadModel }) {
   }
 
   /* ---------- people ---------- */
+  const KID = /-kid$/;
   const walkable = (r) => !r.bridge && (r.pave > 0 || FOOT.test(r.c));
   const side = (p) => (p.r.pave ? p.r.w / 2 + p.r.pave * 0.8 : Math.min(0.7, p.r.w / 4)) * p.side;
   let who = [];
@@ -126,11 +128,43 @@ export function makeLife({ scene, city, low, loadModel }) {
     if (p.clip === c) return;
     p.prev = p.clip; p.pt = p.t; p.clip = c; p.t = rnd(0, 2); p.mix = 1;
   };
+  // hit by a car: thrown, lies there, then gets up and leaves
+  function lie(p, dt) {
+    const o = p.down; o.t += dt;
+    if (o.vy !== null) {
+      [p.x, p.z] = city.push(p.x + o.vx * dt, p.z + o.vz * dt, 0.3); o.vy -= 9.8 * dt; p.y += o.vy * dt;
+      const g = geo.foot(p.x, p.z); if (p.y <= g && o.t > 0.15) { p.y = g; if (o.vy < -2.5) o.vy *= -0.25; else o.vy = null; o.vx *= 0.5; o.vz *= 0.5; }
+    } else { const k = Math.exp(-dt * 5); if (Math.hypot(o.vx, o.vz) > 0.1) { [p.x, p.z] = city.push(p.x + o.vx * dt, p.z + o.vz * dt, 0.3); p.y = geo.foot(p.x, p.z); } o.vx *= k; o.vz *= k; }
+    const up = o.t > o.stay ? Math.min(1, (o.t - o.stay) / 1.2) : 0;
+    p.fall = Math.min(1, o.t * 4.5) * (1 - up);
+    play(p, 'idle');
+    if (up === 1) { p.down = null; p.fall = 0; p.flee = { x: o.x, z: o.z, t: 9 }; }
+  }
+  // away from danger, round the houses
+  function run(p, dt) {
+    const f = p.flee; f.t -= dt;
+    if (f.t < 0) { const q = place(p.x, p.z, walkable); if (!q || Math.hypot(spot(q.r, q.s, p.d, 0, a).x - p.x, a.z - p.z) > 9) p.gone = f.t < -12; else { Object.assign(p, q); p.flee = null; p.stand = p.wait = 0; p.met = 30; } if (!p.flee) return; }
+    const go = Math.atan2(p.x - f.x, p.z - f.z) + (f.turn ?? 0); p.yaw += turn(p.yaw, go) * Math.min(1, dt * 7);
+    const v = (f.v ?? 3.7) * (KID.test(p.w) ? 0.75 : 1); p.speed += (v - p.speed) * Math.min(1, dt * 5);
+    const x = p.x + Math.sin(p.yaw) * p.speed * dt, z = p.z + Math.cos(p.yaw) * p.speed * dt; [p.x, p.z] = api.push(...city.push(x, z, 0.3), 0.3);
+    if (Math.hypot(p.x - x, p.z - z) > p.speed * dt * 0.6) f.turn = (f.turn ?? 0) + (f.way ??= Math.random() < 0.5 ? 1 : -1) * dt * 4; else if (f.turn) f.turn *= Math.exp(-dt * 0.5);
+    p.y += (geo.foot(p.x, p.z) - p.y) * Math.min(1, dt * 14);
+    play(p, 'run');
+  }
   function walk(p, dt, P) {
+    if (p.down) { lie(p, dt); return; }
+    if (p.flee) { run(p, dt); return; }
     const dx = P.x - p.x, dz = P.z - p.z, d = Math.hypot(dx, dz);
     p.met -= dt;
+    if (p.goto) { // into the bus
+      const gx = p.goto[0] - p.x, gz = p.goto[1] - p.z, l = Math.hypot(gx, gz);
+      if (l < 0.35 || (p.late = (p.late ?? 0) + dt) > 9) { p.gone = true; return; }
+      p.yaw += turn(p.yaw, Math.atan2(gx, gz)) * Math.min(1, dt * 8); p.speed = 1.3;
+      p.x += (gx / l) * 1.3 * dt; p.z += (gz / l) * 1.3 * dt; p.y += (Math.max(geo.foot(p.x, p.z), l < 1.2 ? p.goto[2] : -1e9) - p.y) * Math.min(1, dt * 10);
+      play(p, 'walk'); return;
+    }
     if (p.stand > 0) { p.stand -= dt; p.speed = 0; play(p, (p.talk = (p.talk ?? rnd(0, 6)) + dt) % 7 < 4 ? 'talk' : 'idle'); return; }
-    if (d < 2.3 && p.met < 0 && P.speed < 2) { p.met = 45; p.wait = 2.6; }
+    if (d < 2.3 && p.met < 0 && P.speed < 2 && !P.car) { p.met = 45; p.wait = 2.6; }
     if (p.wait > 0) { p.wait -= dt; p.speed = 0; p.yaw += turn(p.yaw, Math.atan2(dx, dz)) * Math.min(1, dt * 6); play(p, 'wave'); return; }
     // walk towards a point a little further along the pavement
     const alongIt = spot(p.r, p.s, p.d, side(p), a), gap = Math.hypot(alongIt.x - p.x, alongIt.z - p.z);
@@ -151,21 +185,23 @@ export function makeLife({ scene, city, low, loadModel }) {
 
   /* ---------- cars ---------- */
   const NEAR = low ? 4 : 10, shape = {};
-  for (const k of ['car0', 'car1', 'car2', 'taxi']) {
+  const room = low ? 16 : 44; // moving cars, and the ones that were stolen, hit or belong to the police
+  for (const k of KINDS) {
     const mk = (g, n) => { const m = new T.InstancedMesh(g, K[k].parts[0][1], n); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.count = 0; m.setColorAt(0, new T.Color(1, 1, 1)); scene.add(m); return m; };
-    shape[k] = [mk(K[k].parts[0][0], NEAR), mk(K[k].lod[0], MAXC)];
+    shape[k] = [mk(K[k].parts[0][0], NEAR), mk(K[k].lod[0], room)];
   }
   const drivable = (r, d = 1) => !!SPEED[r.c] && r.w >= 4.5 && !(r.one && d < 0) && !(r.w < 7.6 && !r.one && cars.some((c) => c.r === r && c.d !== d));
   const lane = (c) => (c.r.one ? c.r.w * (c.r.w > 6.5 ? c.pick : 0) : c.r.w < 7.6 ? (c.r.w > 5.9 ? -0.62 * c.d : 0) : c.r.w > 9.4 ? c.r.w / 4 : Math.max(1, c.r.w / 2 - 3.05));
   const BASE = 2.7;
+  const colour = (c) => { c.color = colourOf(c.k, Math.random() * 1e3); c.plate = newPlate(); };
   function car(x, z) {
     const q = place(x, z, (r) => drivable(r, 1) && r.c !== 'living_street');
     if (!q) return;
-    const c = { ...q, d: q.r.one || Math.random() < 0.5 ? 1 : -1, pick: Math.random() < 0.5 ? -0.2 : 0.2, v: 4, hold: 0, k: ['car0', 'car0', 'car1', 'car1', 'car2', 'taxi', 'taxi'][Math.floor(Math.random() * 7)], calm: rnd(0.85, 1.1) };
+    const c = { ...q, d: q.r.one || Math.random() < 0.5 ? 1 : -1, pick: Math.random() < 0.5 ? -0.2 : 0.2, v: 4, hold: 0, k: movingKind(Math.random()), calm: rnd(0.85, 1.1) };
     if (!drivable(c.r, c.d)) return;
-    c.color = c.k === 'taxi' ? '#f2c418' : CARS[Math.floor(Math.random() * CARS.length)];
+    colour(c); c.hw = K[c.k].dim.wide; c.hl = K[c.k].dim.long;
     spot(c.r, c.s, c.d, lane(c), a);
-    if (cars.some((o) => Math.hypot(o.x - a.x, o.z - a.z) < 9)) return;
+    if (cars.some((o) => Math.hypot(o.x - a.x, o.z - a.z) < 9) || others.some((o) => Math.hypot(o.x - a.x, o.z - a.z) < 11) || api.extra.some((o) => Math.hypot(o.x - a.x, o.z - a.z) < 9)) return;
     c.fx = a.x; c.fz = a.z; c.bx = a.x - a.tx * BASE; c.bz = a.z - a.tz * BASE; c.tx = a.tx; c.tz = a.tz;
     pose(c);
     cars.push(c);
@@ -193,10 +229,13 @@ export function makeLife({ scene, city, low, loadModel }) {
     const see = (x, z, len, wide) => { const ax = x - c.x, az = z - c.z, f = ax * ux + az * uz; return f > 0 && f < len && Math.abs(ax * uz - az * ux) < wide ? f : 0; };
     let blocked = 0;
     c.hold -= dt;
-    if (c.hold < 0) for (const o of cars) if (o !== c) { const f = see(o.x, o.z, 16, 1.7); if (f && (Math.sin(o.yaw) * ux + Math.cos(o.yaw) * uz > -0.4 || f < 6)) { want = Math.min(want, Math.max(0, f - 6) * 0.9); blocked = 1; } }
-    const you = see(P.x, P.z, 11, 1.6);
+    if (c.hold < 0) for (const l of [cars, others]) for (const o of l) if (o !== c) { const f = see(o.x, o.z, 16, 1.7); if (f && (Math.sin(o.yaw) * ux + Math.cos(o.yaw) * uz > -0.4 || f < 6)) { want = Math.min(want, Math.max(0, f - 6) * 0.9); blocked = 1; } }
+    for (const o of api.extra) { const f = see(o.x, o.z, 16, 1.9); if (f) { want = Math.min(want, Math.max(0, f - 6.2) * 0.9); blocked = 1; } }
+    if (c.fear > 0) { c.fear -= dt; want = Math.max(want, blocked ? 0 : 13); } // somebody drives like mad here
+    const you = P.car ? 0 : see(P.x, P.z, 11, 1.6);
     if (you) want = Math.min(want, Math.max(0, you - 4.6) * 0.8);
     for (const p of people) { const f = Math.abs(p.x - c.x) < 9 && see(p.x, p.z, 8, 1.15); if (f) { want = Math.min(want, Math.max(0, f - 4.2)); blocked = 1; } }
+    c.brake = want < c.v - 0.35 || c.v < 0.2;
     c.v += clamp(want - c.v, -9 * dt, 2.6 * dt);
     c.still = c.v < 0.3 ? (c.still ?? 0) + dt : 0;
     c.jam = c.v < 0.4 && !you ? (c.jam ?? 0) + dt : Math.max(0, (c.jam ?? 0) - dt);
@@ -225,26 +264,44 @@ export function makeLife({ scene, city, low, loadModel }) {
       if (Math.hypot(ax, az) > 9 && ax * F.x + az * F.z < 0) continue;
       const k = p.k, n = k.n++;
       frame(k.clips[p.clip], p.t, k.A.array, n * 4); k.A.array[n * 4 + 3] = p.mix; frame(k.clips[p.prev], p.pt, k.B.array, n * 4);
-      M.compose(V.set(p.x, p.y, p.z), Q.setFromEuler(E.set(0, p.yaw, 0)), W.setScalar(p.scale));
+      M.compose(V.set(p.x, p.y, p.z), Q.setFromEuler(E.set(-(p.fall ?? 0) * 1.5, p.yaw, 0, 'YXZ')), W.setScalar(p.scale)); if (p.fall) M.elements[13] += 0.13 * p.fall;
       for (const m of k.parts) m.setMatrixAt(n, M);
     }
     for (const w in kinds) { const k = kinds[w]; k.A.needsUpdate = k.B.needsUpdate = true; for (const m of k.parts) { m.count = k.n; m.visible = k.n > 0; m.instanceMatrix.needsUpdate = true; } }
     for (const k in shape) shape[k][0].count = shape[k][1].count = 0;
-    for (const c of cars) {
+    for (const list of [cars, api.extra]) for (const c of list) {
+      if (c.hero) continue; // drawn in full by src/drive
       { // a car driving through the camera is not drawn
         const ex = cam.position.x - c.x, ez = cam.position.z - c.z, si = Math.sin(c.yaw), co = Math.cos(c.yaw);
-        if (Math.abs(ex * co - ez * si) < 1.5 && Math.abs(ex * si + ez * co) < 3 && Math.abs(cam.position.y - c.y - 1) < 1.8) continue;
+        if (list === cars && Math.abs(ex * co - ez * si) < 1.5 && Math.abs(ex * si + ez * co) < 3 && Math.abs(cam.position.y - c.y - 1) < 1.8) continue;
       }
-      const d = Math.hypot(c.x - cam.position.x, c.z - cam.position.z), s = shape[c.k], m = d < 45 && s[0].count < NEAR ? s[0] : s[1], i = m.count++;
-      m.setMatrixAt(i, M.compose(V.set(c.x, c.y, c.z), Q.setFromEuler(E.set(-c.tilt, c.yaw, 0, 'YXZ')), W.setScalar(1)));
-      m.setColorAt(i, col.set(c.color));
+      const d = Math.hypot(c.x - cam.position.x, c.z - cam.position.z), s = shape[c.k], m = d < (low ? 26 : 45) && s[0].count < NEAR ? s[0] : s[1]; if (m.count >= room) continue; const i = m.count++;
+      m.setMatrixAt(i, M.compose(V.set(c.x, c.y, c.z), Q.setFromEuler(E.set(-c.tilt, c.yaw, c.roll ?? 0, 'YXZ')), W.setScalar(1)));
+      m.setColorAt(i, tint(col, c));
     }
     for (const k in shape) for (const m of shape[k]) { m.visible = m.count > 0; m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; }
   }
 
   let tick = 0, last = null;
   const api = {
-    people, cars, ready: false,
+    people, cars, others, extra: [], kinds, place, spot, drivable, ready: false,
+    // someone who stands and waits here, for example for a bus. Later, p.goto = [x, z] sends them there and they are gone
+    wait(x, z, yaw, secs) {
+      const p = person(x, z);
+      if (!p) return null;
+      p.x = x; p.z = z; p.y = geo.foot(x, z); p.yaw = yaw; p.stand = secs; p.waits = 1;
+      return p;
+    },
+    // a car leaves the ordinary traffic: it was hit, stolen or stopped
+    take(c) { const i = cars.indexOf(c); if (i >= 0) cars.splice(i, 1); return c; },
+    knock(p, vx, vz, hard) { p.stand = p.wait = 0; p.flee = null; p.down = { t: 0, vx, vz, vy: Math.min(5, 1.5 + Math.hypot(vx, vz) * 0.28), stay: hard ? 22 : 4 + Math.random() * 3, x: p.x - vx, z: p.z - vz }; },
+    scare(x, z, r, t = 8) { for (const p of people) if (!p.down && Math.hypot(p.x - x, p.z - z) < r) { p.stand = p.wait = 0; p.flee = { x, z, t: t * (0.7 + Math.random() * 0.6) }; } for (const c of cars) if (Math.hypot(c.x - x, c.z - z) < r) c.fear = t; },
+    // the driver who has to get out: one more person, standing at x, z
+    step_out(x, z) {
+      const free = who.filter((w) => !KID.test(w) && kinds[w].used < kinds[w].max), w = free[Math.floor(Math.random() * free.length)]; if (!w) return null;
+      const k = kinds[w], scale = k.info.scale ?? 1, p = { r: null, s: 0, w, k, scale, d: 1, side: 1, want: 1.3, pace: (k.info.pace ?? 1.2) * scale, clip: 'idle', prev: 'idle', t: 0, pt: 0, mix: 0, speed: 0, met: 60, wait: 0, yaw: 0, stand: 0 };
+      [p.x, p.z] = city.push(x, z, 0.3); p.y = geo.foot(p.x, p.z); k.used++; people.push(p); return p;
+    },
     update(dt, P, cam) {
       const jumped = !last || Math.hypot(P.x - last.x, P.z - last.z) > 60;
       last = { x: P.x, z: P.z };
@@ -270,13 +327,14 @@ export function makeLife({ scene, city, low, loadModel }) {
     push(x, z, r) {
       const out = (q) => {
         if (Math.abs(q.x - x) > 4 || Math.abs(q.z - z) > 4) return;
-        const s = Math.sin(q.yaw), c = Math.cos(q.yaw), dx = x - q.x, dz = z - q.z, f = dx * s + dz * c, e = dx * c - dz * s, L = 2.15 + r, W2 = 0.88 + r;
+        const s = Math.sin(q.yaw), c = Math.cos(q.yaw), dx = x - q.x, dz = z - q.z, f = dx * s + dz * c, e = dx * c - dz * s, L = (q.hl ?? 2.2) + r, W2 = (q.hw ?? 0.88) + r;
         if (Math.abs(f) > L || Math.abs(e) > W2) return;
         let nf = f, ne = e;
         if (W2 - Math.abs(e) < L - Math.abs(f)) ne = Math.sign(e || 1) * W2; else nf = Math.sign(f || 1) * L;
         x = q.x + nf * s + ne * c; z = q.z + nf * c - ne * s;
       };
       for (const c of cars) out(c);
+      for (const c of api.extra) if (!c.mine) out(c);
       for (const c of city.cells.values()) if (c.is === 2 && c.cars && c.d < 5) for (const q of c.cars) out(q);
       return [x, z];
     },

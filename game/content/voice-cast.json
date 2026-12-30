@@ -1,0 +1,260 @@
+{
+ "model": "eleven_v4",
+ "people": {
+  "raneem": {
+   "voiceId": "6ZvbKYJmZfL6zVBzLwpV",
+   "sex": "female",
+   "age": "young",
+   "sound": "Quick, bright, a bit impatient, friendly",
+   "find": [
+    "jordanian",
+    "palestinian",
+    "levantine",
+    "syrian"
+   ],
+   "pitch": 1,
+   "speed": 1.08,
+   "stability": 0.45
+  },
+  "abu-laith": {
+   "voiceId": "drMurExmkWVIH5nW8snR",
+   "sex": "male",
+   "age": "middle_aged",
+   "sound": "Loud, warm, always close to laughing, a little rough",
+   "find": [
+    "jordanian",
+    "palestinian",
+    "levantine",
+    "syrian"
+   ],
+   "pitch": 1,
+   "speed": 1.05,
+   "stability": 0.35
+  },
+  "um-khaled": {
+   "voiceId": "b22jR2kBn93F4upNzDCj",
+   "sex": "female",
+   "age": "old",
+   "sound": "Slow, soft, bossy in a loving way",
+   "find": [
+    "jordanian",
+    "palestinian",
+    "levantine",
+    "syrian"
+   ],
+   "pitch": 1,
+   "speed": 0.9,
+   "stability": 0.45
+  },
+  "hamzeh": {
+   "voiceId": "yj98XMKoIiQ9r3DGZiml",
+   "sex": "male",
+   "age": "young",
+   "sound": "Easygoing, a little tired",
+   "find": [
+    "jordanian",
+    "palestinian",
+    "levantine",
+    "syrian"
+   ],
+   "pitch": 1,
+   "speed": 1,
+   "stability": 0.5
+  },
+  "dana": {
+   "voiceId": "4wf10lgibMnboGJGCLrP",
+   "sex": "female",
+   "age": "young",
+   "sound": "Cool, dry, confident; a different voice from Raneem",
+   "find": [
+    "jordanian",
+    "palestinian",
+    "levantine",
+    "syrian"
+   ],
+   "pitch": 1,
+   "speed": 1,
+   "stability": 0.5
+  },
+  "salem": {
+   "voiceId": "eTq3V7TvQdxiAcebi0bR",
+   "sex": "male",
+   "age": "young",
+   "sound": "Calm and slow, Bedouin Jordanian",
+   "find": [
+    "jordanian",
+    "bedouin",
+    "saudi",
+    "gulf"
+   ],
+   "pitch": 1,
+   "speed": 0.88,
+   "stability": 0.6
+  },
+  "omar-student": {
+   "voiceId": "kU20U5bOr9ND3yqlsdwV",
+   "sex": "male",
+   "age": "young",
+   "sound": "Fast and eager",
+   "find": [
+    "jordanian",
+    "palestinian",
+    "levantine",
+    "syrian"
+   ],
+   "pitch": 1.04,
+   "speed": 1.12,
+   "stability": 0.4
+  },
+  "leen-student": {
+   "voiceId": "jAAHNNqlbAX9iWjJPEtE",
+   "sex": "female",
+   "age": "young",
+   "sound": "Gentle, caring",
+   "find": [
+    "jordanian",
+    "palestinian",
+    "levantine",
+    "syrian"
+   ],
+   "pitch": 1,
+   "speed": 0.98,
+   "stability": 0.55
+  },
+  "abu-samer-bus-driver": {
+   "voiceId": "fw7cr3U7H7Q0wGpoCmjW",
+   "sex": "male",
+   "age": "middle_aged",
+   "sound": "Deep, tired, kind; can shout down a bus",
+   "find": [
+    "jordanian",
+    "palestinian",
+    "levantine",
+    "syrian"
+   ],
+   "pitch": 0.95,
+   "speed": 1,
+   "stability": 0.45
+  },
+  "abu-mahmoud-vegetables": {
+   "voiceId": "kIybghJkLIe04WclQHIw",
+   "sex": "male",
+   "age": "old",
+   "sound": "Gravelly, generous, slow",
+   "find": [
+    "jordanian",
+    "palestinian",
+    "levantine",
+    "syrian"
+   ],
+   "pitch": 0.96,
+   "speed": 0.94,
+   "stability": 0.5
+  },
+  "yazan-coffee-seller": {
+   "voiceId": "5EoXo08dZ29sj9O31dna",
+   "sex": "male",
+   "age": "young",
+   "sound": "Deadpan, relaxed, sure of himself",
+   "find": [
+    "jordanian",
+    "palestinian",
+    "levantine",
+    "syrian"
+   ],
+   "pitch": 0.98,
+   "speed": 0.95,
+   "stability": 0.6
+  },
+  "rima-baker": {
+   "voiceId": "qqoGsCP3aVgNBb1rmA33",
+   "sex": "female",
+   "age": "middle_aged",
+   "sound": "Busy, cheerful, motherly",
+   "find": [
+    "jordanian",
+    "palestinian",
+    "levantine",
+    "syrian"
+   ],
+   "pitch": 1,
+   "speed": 1.05,
+   "stability": 0.4
+  },
+  "faris-cashier": {
+   "voiceId": "GSyfsyfK5F60j6R1lSp3",
+   "sex": "male",
+   "age": "young",
+   "sound": "Polite, sleepy, dry humour",
+   "find": [
+    "jordanian",
+    "palestinian",
+    "levantine",
+    "syrian"
+   ],
+   "pitch": 1,
+   "speed": 0.97,
+   "stability": 0.6
+  },
+  "layan-kid": {
+   "voiceId": "pG78raDdMo3wMovvBZyC",
+   "sex": "female",
+   "age": "young",
+   "sound": "Girl of 9, bold and loud",
+   "find": [
+    "jordanian",
+    "palestinian",
+    "levantine",
+    "syrian"
+   ],
+   "pitch": 1.18,
+   "speed": 1,
+   "stability": 0.35
+  },
+  "salma-kid": {
+   "voiceId": "6ZvbKYJmZfL6zVBzLwpV",
+   "sex": "female",
+   "age": "young",
+   "sound": "Girl of 11, serious, like a judge",
+   "find": [
+    "jordanian",
+    "palestinian",
+    "levantine",
+    "syrian"
+   ],
+   "pitch": 1.12,
+   "speed": 1,
+   "stability": 0.5
+  },
+  "kareem-kid": {
+   "voiceId": "pG78raDdMo3wMovvBZyC",
+   "sex": "female",
+   "age": "young",
+   "sound": "Boy of 10, cheeky (a young woman's voice made higher, as cartoons do)",
+   "find": [
+    "jordanian",
+    "palestinian",
+    "levantine",
+    "syrian"
+   ],
+   "pitch": 1.14,
+   "speed": 1.03,
+   "stability": 0.35
+  },
+  "zaid-kid": {
+   "voiceId": "pG78raDdMo3wMovvBZyC",
+   "sex": "female",
+   "age": "young",
+   "sound": "Boy of 8, out of breath, excited (done the same way)",
+   "find": [
+    "jordanian",
+    "palestinian",
+    "levantine",
+    "syrian"
+   ],
+   "pitch": 1.2,
+   "speed": 1.08,
+   "stability": 0.3
+  }
+ }
+}

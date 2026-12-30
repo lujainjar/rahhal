@@ -1,7 +1,8 @@
 // Things that repeat all over the city. Each kind is one shape drawn many times (instancing).
 import * as T from 'three';
+import { plateTexture } from './plates.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { carShape } from './carshape.js';
+import { KINDS } from './cars.js';
 
 const C = (g, hex) => {
   const c = new T.Color(hex),
@@ -63,23 +64,30 @@ function cards(n, place, size, seed) {
   return g;
 }
 
-export function makeProps(low) {
+// What shiny cars mirror: dark road below, a row of houses along the horizon, bright sky above. The sky picture alone has no street in it,
+// and without one the paint looks like plastic. e: how soft the edges are.
+const STREET = `
+vec3 street(vec3 r,float e){float a=atan(r.x,r.z)*2.55,i=floor(a),h=.17+.15*fract(sin(i*12.9)*437.5),k=fract(sin((i+1.)*12.9)*437.5);h=mix(h,.17+.15*k,smoothstep(1.-e-.02,1.,fract(a)));
+ float sky=smoothstep(h-e,h+e,r.y),road=smoothstep(e,-e,r.y+.015);return mix(mix(vec3(.42,.36,.29),vec3(.13,.13,.14),road),vec3(1.45),sky);}`;
+
+export function makeProps(low, cars) {
   const paint = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.15 }),
     carM = low
-      ? new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.3, metalness: 0.3 })
-      : new T.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.4, metalness: 0.3, clearcoat: 1, clearcoatRoughness: 0.08 }),
+      ? new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.22, metalness: 0.42 })
+      : new T.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.38, metalness: 0.5, clearcoat: 1, clearcoatRoughness: 0.03 }),
     leaf = new T.MeshStandardMaterial({ map: leafTexture(), vertexColors: true, alphaTest: 0.42, side: T.DoubleSide, roughness: 0.9 });
   // only the paint takes the car's colour; glass is smooth, rubber is dull, lamps shine
-  const glow = { value: 0 }, carGlow = { value: 0 };
+  const glow = { value: 0 }, carGlow = { value: 0 }, siren = { value: 0 }; // siren: 0 off, 1.0 to 1.99 = where in the flash
   // lamp glass is the only thing painted in this yellow, and it shines at night
   paint.onBeforeCompile = (s) => {
     s.uniforms.night = glow;
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float night;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif(vColor.r>.8&&vColor.g>.65&&vColor.b<.72&&vColor.b>.35)totalEmissiveRadiance+=vec3(1.,.7,.36)*night*5.;');
   };
+  const plates = { value: plateTexture(low) };
   carM.onBeforeCompile = (s) => {
-    s.uniforms.night = carGlow;
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float part;varying float vPart;').replace('#include <color_vertex>', '#include <color_vertex>\nvPart=part;\n#ifdef USE_COLOR\nif(part<.5||part>1.5)vColor.rgb=color.rgb;\n#endif');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vPart;uniform float night;').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=vPart<.5?.85:vPart>1.5&&vPart<2.5?.05:vPart>2.5&&vPart<3.5?.18:roughness;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vPart<.5?0.:vPart>1.5&&vPart<2.5?.55:metalness;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif(vPart>2.5&&vPart<3.5)totalEmissiveRadiance+=diffuseColor.rgb*(.16+night*(diffuseColor.b>.7?2.2:diffuseColor.r>.2&&diffuseColor.g<.1?2.6:0.));').replace('#include <opaque_fragment>', 'if(vPart>1.5&&vPart<2.5){float gl=dot(outgoingLight,vec3(.3,.55,.15));outgoingLight=mix(vec3(gl),outgoingLight,.22)*.62;}\n#include <opaque_fragment>');
+    s.uniforms.plates = plates; s.uniforms.night = carGlow; s.uniforms.siren = siren;
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float part;varying float vPart,vBrake;varying vec2 vPlate;').replace('#include <color_vertex>', '#include <color_vertex>\nvPart=part;vBrake=0.;vPlate=uv;\n#ifdef USE_COLOR\nif(part<.5||part>1.5)vColor.rgb=color.rgb;\n#endif\n#ifdef USE_INSTANCING_COLOR\nvBrake=step(1.5,instanceColor.r);float turn=floor(instanceColor.b/4.+.01);vec3 own=instanceColor.rgb-vec3(2.*vBrake,0.,4.*turn);if(part>.5&&part<1.5)vColor.rgb=color.rgb*own;if(part>9.5)vColor.rgb=own;if(part>8.5&&part<9.5){float n=color.r+mod(turn,color.g);vPlate=(vec2(mod(n,4.),floor(n/4.+.01))+uv)*vec2(.25,.0625);}\n#endif');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vPart,vBrake;varying vec2 vPlate;uniform sampler2D plates;uniform float night,siren;' + STREET).replace('#include <color_fragment>', '#include <color_fragment>\nif(vPart>8.5){vec4 pl=texture2D(plates,vPlate);diffuseColor.rgb=mix(diffuseColor.rgb,pl.rgb/max(pl.a,.05),vPart<10.5?1.:pl.a);}').replace('#include <lights_fragment_maps>', '#include <lights_fragment_maps>\n#if defined(USE_ENVMAP)\nif(vPart>.5&&!(vPart>8.5&&vPart<9.5)){vec3 rw=inverseTransformDirection(reflect(-geometryViewDir,normal),viewMatrix);radiance*=street(rw,.12);\n#ifdef USE_CLEARCOAT\nclearcoatRadiance*=street(rw,.02);\n#endif\n}\n#endif').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=vPart<.5?.85:vPart>10.5?roughness:vPart>8.5?(vPart<9.5?.5:.3):vPart>1.5&&vPart<2.5?.05:vPart>2.5&&vPart<3.5?.18:vPart>7.5?.2:vPart>4.5?.15:roughness;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vPart<.5?0.:vPart>10.5?metalness:vPart>8.5?(vPart<9.5?0.:.55):vPart>1.5&&vPart<2.5?.55:vPart>7.5?.9:vPart>2.5?0.:metalness;').replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nif(vPart<.5||vPart>4.5&&vPart<10.5)material.clearcoat=0.;\n#endif\nif(vPart<.5)material.specularColor*=.35;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif(vPart>2.5&&vPart<3.5)totalEmissiveRadiance+=diffuseColor.rgb*(.16+night*(diffuseColor.b>.7?2.2:0.));if(vPart>6.5&&vPart<7.5)totalEmissiveRadiance+=vec3(1.,.02,.03)*(.03+night*.5+vBrake*2.2);if(vPart>4.5&&vPart<5.5)totalEmissiveRadiance+=vec3(1.,.03,.03)*(.1+6.*step(.5,siren)*step(.5,fract(siren)));if(vPart>5.5&&vPart<6.5)totalEmissiveRadiance+=vec3(.04,.16,1.)*(.1+6.*step(.5,siren)*step(fract(siren),.5));').replace('#include <opaque_fragment>', 'if(vPart>1.5&&vPart<2.5){float gl=dot(outgoingLight,vec3(.3,.55,.15));outgoingLight=mix(vec3(gl),outgoingLight,.22)*.62;}\n#include <opaque_fragment>');
   };
   // keep far leaves green and full: undo the black that small pictures get from empty pixels
   const LEAF = '#include <map_fragment>\n{float la=diffuseColor.a;diffuseColor.rgb/=max(la,.15);vec2 tx=fwidth(vMapUv)*256.;diffuseColor.a=la*(1.+.3*max(0.,log2(max(max(tx.x,tx.y),1.))));}';
@@ -189,11 +197,7 @@ diffuseColor.rgb*=(.45+.75*smoothstep(.22,.6,c))*(.8+.4*k)*(.75+.5*w);diffuseCol
     palm: { parts: [[palm, barkM], [frond, frondM]], far: 700 },
     blue: { parts: [[blue, paint]], far: 180 },
     noentry: { parts: [[noentry, paint]], far: 180 },
-    car0: { parts: [[carShape('saloon'), carM]], far: 75, lod: [carShape('saloon', { low: true }), 330] },
-    car1: { parts: [[carShape('hatch'), carM]], far: 75, lod: [carShape('hatch', { low: true }), 330] },
-    car2: { parts: [[carShape('van'), carM]], far: 75, lod: [carShape('van', { low: true }), 330] },
-    taxi: { parts: [[carShape('saloon', { taxi: true }), carM]], far: 75, lod: [carShape('saloon', { low: true, taxi: true }), 330] },
+    ...Object.fromEntries(KINDS.map((k) => [k, { parts: [[cars[k].mid, carM]], far: low ? 26 : 75, lod: [cars[k].far, 330], dim: cars[k] }])),
   };
-  return { K, paint, carM, lampU: [glow, carGlow] };
+  return { K, paint, carM, siren, lampU: [glow, carGlow] };
 }
-export const CARS = ['#e9eaea', '#d8dadb', '#c3c6c8', '#8d9296', '#54595e', '#23262a', '#f1f1ee', '#7c1f22', '#27406b', '#b9ad97', '#e6e7e6', '#9fa4a6'];

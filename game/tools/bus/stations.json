@@ -1,0 +1,54 @@
+{
+ "about": "BRT stations in riding order. Names and order: English Wikipedia, 'Amman Bus Rapid Transit' (read 29 Dec 2026). at: [lon, lat] from OpenStreetMap or an open places list, or [line, km] where the street in the station's name meets the operator's line. how: map = the stop itself is on the map; street = placed at the street or building it is named after; order = an unnamed mapped platform, named by counting along the line.",
+ "trunk": [
+  ["Sweileh Terminal", "محطة صويلح", [35.84226, 32.02115], "map"],
+  ["Hisham ibn al-A'as Street", "شارع هشام بن العاص", ["99", 0.44], "street"],
+  ["Yajouz Street", "شارع ياجوز", ["99", 1.15], "street"],
+  ["Al-Royani Street", "شارع الروياني", ["99", 1.9], "street"],
+  ["Ahmad Al-Tarawneh Street", "شارع أحمد الطراونة", ["99", 2.46], "street"],
+  ["University of Jordan", "الجامعة الأردنية", [35.86879, 32.01503], "map"],
+  ["UJ School of Agriculture", "كلية الزراعة", [35.87147, 32.00992], "map"],
+  ["Jordan University Hospital", "مستشفى الجامعة الأردنية", [35.87387, 32.00458], "map"],
+  ["Mahmoud Al-Kiswani Street", "شارع محمود الكسواني", [35.88082, 31.99849], "map"],
+  ["Abdel-Lateef Abu Qura Street", "شارع عبد اللطيف أبو قورة", [35.88422, 31.99533], "street"],
+  ["Al-Sahafa Tunnel", "نفق الصحافة", [35.89025, 31.9925], "street"],
+  ["Al-Mukhtar Mall", "مختار مول", [35.89515, 31.98805], "map"],
+  ["Sports City Circle", "دوار المدينة الرياضية", [35.89785, 31.98581], "map"]
+ ],
+ "west": [
+  ["Abdul-Hameed Sharaf Street", "شارع عبد الحميد شرف", ["99", 8.21], "street"],
+  ["Omar Bin Abdul-Azeez Street", "شارع عمر بن عبد العزيز", ["99", 8.89], "street"],
+  ["King Abdullah Gardens", "حدائق الملك عبدالله", [35.888, 31.96994], "street"],
+  ["Wadi Saqra Intersection", "إشارات وادي صقرة", [35.88703, 31.96671], "map"],
+  ["Mecca Street", "شارع مكة", ["99", 10.4], "street"],
+  ["Mohammad Ali Jinnah Street", "شارع محمد علي جناح", [35.87935, 31.95851], "map"],
+  ["Fawzi Al-Qaweqji Street", "شارع فوزي القاوقجي", [35.88432, 31.9552], "map"],
+  ["Mohammad Ali Bdair Street", "شارع محمد علي بدير", [35.88899, 31.95351], "order"],
+  ["Barada Street", "شارع بردى", [35.89678, 31.95183], "order"],
+  ["Prince Ali Bin Hussein Street", "شارع الأمير علي بن الحسين", [35.90675, 31.94557], "order"],
+  ["Hussein Cultural Center", "مركز الحسين الثقافي", [35.91501, 31.94826], "order"],
+  ["Greater Amman Municipality", "أمانة عمان الكبرى", [35.9238, 31.94599], "order"],
+  ["Jordan Museum Terminal", "محطة متحف الأردن", [35.92873, 31.94514], "map"]
+ ],
+ "east": [
+  ["Al-Reyada", "الرياضة", [35.90982, 31.98937], "map"],
+  ["North Terminal", "مجمع الشمال", [35.91958, 31.99475], "map"],
+  ["Civil Status Department", "دائرة الأحوال المدنية", [35.92612, 31.99401], "street"],
+  ["Areefah Mall", "عريفة مول", [35.93477, 31.99277], "street"],
+  ["Tariq Terminal", "محطة طارق", [35.94387, 31.98972], "map"],
+  ["Prince Hamzah Hospital", "مستشفى الأمير حمزة", [35.94018, 31.98042], "street"],
+  ["Abu Bakr Al-Siddiq Mosque", "مسجد أبو بكر الصديق", [35.9394, 31.97467], "street"],
+  ["Zain Al-Abedeen Street", "شارع زين العابدين", ["100", 14.97], "street"],
+  ["Al-Marbat Bridge (Al-Mahatta)", "جسر المربط", [35.95832, 31.96105], "map"]
+ ],
+ "raghadan": [["Raghadan / Al-Mahatta", "رغدان / المحطة", [35.96244, 31.96525], "map"]],
+ "calls": {
+  "98": ["trunk", "east:5", "sure"],
+  "99": ["trunk", "west", "sure"],
+  "100": ["trunk", "east", "sure"],
+  "102": ["trunk:last", "east:5", "guess"],
+  "103": ["raghadan", "guess"],
+  "104": ["trunk", "east:5", "guess"],
+  "105": ["trunk:last", "west", "east", "guess", "Sports City Circle", "Wadi Saqra Intersection", "North Terminal", "Tariq Terminal", "Prince Hamzah Hospital"]
+ }
+}
