@@ -1,9 +1,10 @@
 // The time of day: afternoon, golden hour and night. One place decides the sun, sky, haze, lamps and windows.
 import * as T from 'three';
 import { lampLight } from './facade.js';
+import { oldLook } from './oldlook.js';
 
 export const TIMES = {
-  day: { el: 38, sun: '#ffdcae', power: 4.7, hemi: 0.42, env: 1, back: 1.2, fog: '#c9d3dc', night: 0, grade: [1.06, 1, 0.92], own: 1, rays: 0.4, exp: 0.92 },
+  day: { el: 38, sun: '#ffdcae', power: 4.7, hemi: oldLook ? 0.42 : 0.8, env: oldLook ? 1 : 1.12, back: 1.2, fog: '#c9d3dc', night: 0, grade: [1.06, 1, 0.92], own: 1, rays: 0.4, exp: oldLook ? 0.92 : 1 },
   gold: { el: 19, sun: '#ffb676', power: 5.6, hemi: 1.5, env: 1.15, back: 1.05, fog: '#e2c6a2', night: 0.12, grade: [1.04, 1, 0.95], own: 0, rays: 0.5, exp: 1.05,
     zen: '#3f7fbd', hor: '#ffd9a0', lit: '#ffe0c0', shade: '#b39f9d', glow: '#ff9a4c', disc: 60 },
   night: { el: 44, sun: '#8fa9dc', power: 0.9, hemi: 0.55, env: 2.2, back: 1, fog: '#1b2236', night: 1, grade: [1, 0.99, 1.04], own: 0, rays: 0, exp: 1.15,

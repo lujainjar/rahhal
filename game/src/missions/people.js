@@ -3,6 +3,7 @@ import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { blows } from './blows.js';
+import { oldLook } from '../city/oldlook.js';
 
 const turn = (a, b) => ((((b - a + Math.PI) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) - Math.PI;
 export function makePeople(w) {
@@ -46,7 +47,7 @@ export function makePeople(w) {
     update(dt) {
       const c = w.cam.position;
       for (const p of [...list]) { if (!p.held) walk(p, dt); set(p); const d = Math.hypot(p.x - c.x, p.z - c.z); p.root.visible = d < 170 && !p.hide; if (p.root.visible && (d < 50 || (p.n = (p.n ?? 0) + 1) % 3 === 0)) { p.mixer.update(d < 50 ? dt : dt * 3); p.after?.(p); } }
-      if (list.length) w.renderer.shadowMap.needsUpdate = true;
+      if (list.length && (oldLook || w.alt >= 60)) w.renderer.shadowMap.needsUpdate = true; // near the ground main.js already redraws the shadows every second or third picture
     },
     // do not walk through them
     push(x, z, r) { for (const p of list) if (!p.down && !p.held && !p.hide) { const dx = x - p.x, dz = z - p.z, l = Math.hypot(dx, dz); if (l < 0.34 + r && l > 0.001) { x = p.x + (dx / l) * (0.34 + r); z = p.z + (dz / l) * (0.34 + r); } } return [x, z]; },

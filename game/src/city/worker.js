@@ -12,7 +12,9 @@ import { CUT, STRIP, onStreet, WEST, EAST } from '../abdali/plan.js';
 let geo, ready, busStops = [];
 const FH = 3.4; // floor height
 // solid parts of house fronts, see kit.js: x, y, z, turn, half width, half height, two numbers for the colour
-const KIT = ['wflat', 'wtall', 'warch', 'wdoor', 'shutter', 'grille', 'juliet', 'cornice', 'band', 'coping', 'nose', 'rainpipe', 'baluster', 'cooler', 'shopfront', 'sign'];
+let kerbs = []; // places along the kerb where posts, benches and planters may stand
+let OLD = false; // the look before the Blender parts, only to compare
+const KIT = ['wflat', 'wtall', 'warch', 'wdoor', 'shutter', 'grille', 'juliet', 'cornice', 'band', 'coping', 'nose', 'rainpipe', 'baluster', 'cooler', 'shopfront', 'sign', 'quoinl', 'quoinr', 'pila', 'fdoor'];
 
 class Buf {
   constructor(names) {
@@ -52,6 +54,7 @@ function build(data) {
     inCell = (x, z) => x >= X && x < X + S && z >= Z && z < Z + S,
     T = [];
   // ---------- ground ----------
+  kerbs = [];
   const step = detail ? 5 : 25,
     N = S / step,
     gp = [],
@@ -95,7 +98,7 @@ function build(data) {
   const road = new Buf({ position: 3, r: 4 }), // r: metres from the edge, cobbles, 0 street 7 path 9 steps, width
     paint = new Buf({ position: 3, r: 4 }), // painted lines, see streets.js
     pave = new Buf({ position: 3, r: 4, ao: 1 }), // r: across, along, 0 top 1 kerb 2 skirt, painted
-    inst = { minaret: [], mdome: [], bush: [], rock: [], lotcar: [], lamp: [], pole: [], tree: [], cypress: [], car: [], tank: [], dish: [], solar: [], palm: [], blue: [], noentry: [], ...Object.fromEntries(KIT.map((k) => [k, []])) },
+    inst = { minaret: [], mdome: [], bush: [], rock: [], lotcar: [], lamp: [], pole: [], tree: [], cypress: [], car: [], tank: [], dish: [], solar: [], palm: [], blue: [], noentry: [], yard: [], ...Object.fromEntries(KIT.map((k) => [k, []])) },
     wire = [], // overhead wires, as pairs of points
     rail_ = new Buf({ position: 3, uv: 2 }), // iron railings on top of walls
     wall = new Buf({ position: 3, normal: 3, fa: 4, fb: 4, fg: 4 }), // see facade.js
@@ -270,6 +273,7 @@ function build(data) {
         const every = (m) => Math.floor(A.s / m) !== Math.floor(B.s / m);
         if (mine && clear > 1 && onPave(px(hw + 0.45), pz(hw + 0.45)) && every(28) && (s > 0) === (Math.floor(B.s / 28) % 2 === 0))
           inst.lamp.push(px(hw + 0.45) - X, geo.ground(px(hw + 0.4), pz(hw + 0.4)) + 0.15, pz(hw + 0.45) - Z, yaw + (s > 0 ? Math.PI / 2 : -Math.PI / 2) * 1, 1);
+        if (mine && !OLD && pw >= 2 && clear > 1.2 && k > 4 && k < n - 6) kerbs.push([px(hw + 0.5), pz(hw + 0.5), Math.atan2(-A.nx * s, -A.nz * s), hash(o.id, Math.floor(B.s / 17) * 2 + (s > 0), 191), Math.floor((B.s % 17) / 3)]);
         const X1 = px(hw + pw - 0.2),
           Z1 = pz(hw + pw - 0.2);
         if (clear > 1.2 && s < 0 && /residential|tertiary|living|unclassified/.test(o.c) && every(32)) (poleAt ??= (lines.push([]), lines.at(-1))).push([X1, Z1, yaw, A.nx, A.nz, R(20), R(21)]);
@@ -450,8 +454,18 @@ function build(data) {
           if (free && !plain && b.style < 3 && b.floors > 1 && look.corn > 0.3 && len > 1) mould('cornice', top - 0.9, 0.24);
           if (free && !plain && b.style < 3 && b.floors > 1 && look.band > 0.45 && len > 1) for (let f = 1; f < b.floors; f++) if (y0 + f * FH > hiOf(b) + 1 && !(shop && f < 2)) mould('band', y0 + f * FH - 0.12, 0.06);
         }
+        // cut stones up the corners, and flat columns between the windows (shapes from Blender, see parts.js)
+        if (free && !plain && st === b.style && b.style < 3 && b.floors > 1 && len > 2.4 && look.r5 <= 0.72) {
+          const under = look.corn > 0.3 ? top - 0.9 : top - 0.12, over = Math.max(y0 + FH, ...mine.map((r) => floorAt(geo, r) + 3.4)) + 0.16, foot = (u) => (shop ? over : Math.max(y0 - 9, geo.foot(x0 + tx * u + nx * 0.15, z0 + tz * u + nz * 0.15)) - 0.1);
+          if (pick(seed, 0, 40) < 0.62) for (const [r, e] of runs) for (const [k, u, on] of [['quoinr', 0, r < 0.03], ['quoinl', len, e > len - 0.03]] /* a shape's x runs against the wall's u */) if (on && e - r > 1) {
+            const lo_ = foot(u ? len - 0.2 : 0.2); // one shape for each 1.7 m, from the top down
+            for (let y = under - 1.7; y + (shop ? 0 : 1.6) > lo_; y -= 1.7) part(k, u, y, 1, 1, seed);
+          }
+          if (pick(seed, 0, 41) < 0.5) { const nb = Math.max(1, Math.floor(len / 3.3 + 0.5)), bw = len / nb; for (let k = 1; k < nb; k++) { const u = k * bw, lo_ = foot(u); if (under - lo_ < 3 || !runs.some(([r, e]) => r < u - 0.2 && e > u + 0.2)) continue;
+            if (space.take({ k: 'pila', x: x0 + tx * u + nx * 0.05, z: z0 + tz * u + nz * 0.05, w: 0.1, d: 0.05, t: tw, b, y0: lo_, y1: under }, (q) => /band|cornice/.test(q.k))) part('pila', u, (lo_ + under) / 2, 0.15, (under - lo_) / 2, seed); } }
+        }
         // sills, frames, shutters and bars of the windows in this wall
-        const taken = new Set(), wins = new Map();
+        const taken = new Set(), wins = new Map(), low = []; // low: windows of the plain house parts between shops
         const dress = (g, cut) => {
           const w = { seed, st, plain, floors: b.floors, len, top: top - y0, shop: shop || door - 1, cut, g }, nb = Math.max(1, Math.floor(len / 3.3 + 0.5)), bw = len / nb;
           for (let i = Math.round(g[2] / bw); i < Math.round(g[3] / bw); i++) for (let f = Math.max(-6, Math.floor(Math.min(g[0], g[1]) / FH)); f * FH < top - y0; f++) {
@@ -497,7 +511,8 @@ function build(data) {
               }
               wall.i.push(o, o + 1, o + 3, o, o + 3, o + 2);
             };
-            const ss = seedOf(seed + hash(b.id, wallNo, k + 5) * 0.37);
+            const ss = house && !blind && !OLD ? seed : seedOf(seed + hash(b.id, wallNo, k + 5) * 0.37); // plain house wall between two shops: the same stone and windows as the floors above
+            if (house && !blind && !OLD) { const o = openingAt({ seed, st, plain: false, floors: b.floors, len: w, top: yt + 4 - yb, shop: -1, cut: -1e3, g: [G0 - yb, G1 - yb, 0, w] }, look, 0, 0); if (o) low.push([k + ',0', { ...o, u: (k + 0.5) * w }, yb]); }
             const u = (k + 0.5) * w;
             if (!blind && !house && openTo(u, w / 2 - 0.05)) {
               const s = shopLook(ss), hy = (3.24 - s.hs) / 2;
@@ -600,8 +615,8 @@ function build(data) {
                   part('cooler', u + bw * 0.5, y0 + f * FH + 0.35, 1, 1, hash(b.id, c, f + 71)); taken.add(c + 'c');
                 }
           }
-        for (const [key, o] of wins) {
-          const [i, f] = key.split(',').map(Number), y = y0 + f * FH + o.cy, c = pick(seed, 0, 20), [ox, oz] = at(o.u, 0.1);
+        for (const [key, o, yb] of [...wins, ...low]) {
+          const [i, f] = key.split(',').map(Number), y = (yb ?? y0 + f * FH) + o.cy, c = pick(seed, 0, 20), [ox, oz] = at(o.u, 0.1);
           const frame = o.arch ? (o.kind === 'door' ? 'wdoor' : 'warch') : o.kind === 'window' || o.kind === 'stairs' ? 'wflat' : 'wtall';
           const width = o.hx + (o.shutters ? 0.6 : 0.2);
           if (!openTo(o.u, width) || (o.kind !== 'door' && geo.ground(ox, oz) > y - o.hy - 0.1)) continue;
@@ -609,6 +624,7 @@ function build(data) {
             y0: y - o.hy - 0.13, y1: y + o.hy + 0.27 };
           if (!space.take(trim, (q) => /band|sign/.test(q.k) || (q.k === 'steps' && q.b === b))) continue;
           part(frame, o.u, y, o.hx, o.hy);
+          if (o.kind === 'door' && !o.arch) part('fdoor', o.u, y, o.hx, o.hy, c);
           if (o.shutters) part('shutter', o.u, y, o.hx, o.hy, c);
           else if (o.kind === 'tall' && !taken.has(key) && space.take({ k: 'juliet', x: ox, z: oz, w: o.hx + 0.12, d: 0.09, t: tw, y0: y - o.hy, y1: y - o.hy + 1 }, (q) => q === trim)) part('juliet', o.u, y, o.hx, o.hy, c);
           else if (o.kind === 'window' && !o.arch && o.above < 2.2 && pick(seed, 0, 21) < 0.75) part('grille', o.u, y, o.hx, o.hy, c);
@@ -730,6 +746,10 @@ function build(data) {
     }
   }
   if (lights.length) { lightPaint({ geo, arms: lights, inCell, X, Z, paint }); const l = []; for (let q = 0, a = inst.car; q < a.length; q += 6) if (!lit(lights, a[q] + X, a[q + 2] + Z, 13, 9)) l.push(...a.slice(q, q + 6)); inst.car = l; } // nobody parks at a light
+  if (detail && !OLD) for (let k = 0; k < 280; k++) { // more trees in the paved yards
+    const x = X + hash(i, j, k * 2 + 11900) * S, z = Z + hash(i, j, k * 2 + 11901) * S, q = geo.street(x, z);
+    if (q.p > 1.6 && geo.paved(x, z) > 1 && geo.wallDist(x, z, 3) > 2.2 && !geo.inside(x, z) && !geo.ledge(x, z, 1.2)) inst.tree.push(x - X, geo.ground(x, z) - 0.1, z - Z, k, 0.62 + hash(i, j, k + 12900) * 0.3);
+  }
   // Everything that stands on the ground finds its place here, the most important first. No free place: it is left out.
   if (detail) {
     const each = (k, f) => { const a = inst[k], l = []; for (let q = 0; q < a.length; q += 5) { const v = f(a[q] + X, a[q + 1], a[q + 2] + Z, a[q + 3], a[q + 4]); if (v) l.push(a[q], a[q + 1], a[q + 2], a[q + 3], ...v); } inst[k] = l; };
@@ -807,7 +827,54 @@ function build(data) {
             h = [[0, 2], [0, -2], [0.8, 0], [-0.8, 0]].map(([p, r]) => geo.ground(cx + c * p + s * r, cz - s * p + c * r)), o = { k: 'car', x: cx, z: cz, w: 1.05, d: 2.45, t, y0: Math.min(...h), y1: Math.max(...h) + 1.9 };
           if (v > 0.86) continue; // a free space
           if (!inCell(cx, cz) || Math.abs(h[2] - h[3]) > 0.16 || Math.abs(h[0] - h[1]) > 0.7 || other(cx, cz) || !rim(o).every(([p, r]) => geo.street(p, r).p > 0.3 && geo.wallDist(p, r, 0.6) > 0.5) || !space.take(o)) break;
-          inst.lotcar.push(cx - X, (h[0] + h[1]) / 2 + 0.02, cz - Z, t, Math.floor(v * 1000), Math.atan2(h[0] - h[1], 4));
+          inst.lotcar.push(cx - X, (h[0] + h[1]) / 2 + 0.02, cz - Z, t, Math.floor((OLD ? v : hash(Math.round(cx * 10), Math.round(cz * 10), 91)) * 1000), Math.atan2(h[0] - h[1], 4));
+        }
+      }
+      if (!OLD) { // yards: plant beds with a bench, pots and troughs along the walls, shrubs in the bare patches. a[4]: 0 bed, 1 bench, 2 trough, 3 pot
+        const D2 = 4.6, doors = [inst.wdoor, inst.fdoor].flatMap((l) => { const o = []; for (let q = 0; q < l.length; q += 8) o.push([l[q] + X, l[q + 2] + Z]); return o; });
+        const stand = (kind, x, z, w, d, t, h) => {
+          if (!inCell(x, z)) return false;
+          const o = { k: 'yard', x, z, w, d, t, y0: 0, y1: 0 }, R = rim(o), g = geo.ground(x, z), gs = R.map(([p, r]) => geo.ground(p, r));
+          if (Math.max(...gs) - Math.min(...gs) > 0.22 || !R.every(([p, r]) => geo.street(p, r).p > 0.5 && geo.paved(p, r) > 0.1 && !geo.inside(p, r)) || geo.ledge(x, z, w + 0.4) || doors.some(([p, r]) => Math.hypot(p - x, r - z) < w + 1.5)) return false;
+          o.y0 = Math.min(...gs); o.y1 = g + h; if (!space.take(o)) return false;
+          inst.yard.push(x - X, Math.min(...gs), z - Z, t, kind); return true;
+        };
+        for (let a = 0; a < S; a += D2) for (let b = 0; b < S; b += D2) {
+          const u = hash((X + a) * 10, (Z + b) * 10, 174), v = hash((X + a) * 10, (Z + b) * 10, 175), c = hash((X + a) * 10, (Z + b) * 10, 176), x = X + a + u * D2, z = Z + b + v * D2;
+          if (!inCell(x, z) || other(x, z)) continue;
+          if (geo.street(x, z).p < 1.2) continue;
+          const pv = geo.paved(x, z), W = geo.wallDist(x, z, 17);
+          if (pv < 1.5 && pv > -2.5) for (let k = 0; k < 9; k++) { const p = x + Math.sin(k * 2.4 + u * 6) * Math.sqrt(k) * 0.95, r = z + Math.cos(k * 2.4 + u * 6) * Math.sqrt(k) * 0.95, s = 0.45 + hash(p * 10 | 0, r * 10 | 0, 177) * 0.4; if (geo.paved(p, r) < -0.8 * s && geo.street(p, r).p > s + 0.3 && !geo.ledge(p, r, s + 0.8) && inCell(p, r) && space.take({ k: 'bush', x: p, z: r, w: 0.6 * s, d: 0.6 * s, t: 0, y0: geo.ground(p, r), y1: geo.ground(p, r) + s })) inst.bush.push(p - X, geo.ground(p, r) - 0.06, r - Z, u * 40 + k, s); }
+          if (c > 0.62 || pv < 0.5 || W > 16 || W < 0.3) continue;
+          const nx = geo.wallDist(x + 0.3, z, 17) - geo.wallDist(x - 0.3, z, 17), nz = geo.wallDist(x, z + 0.3, 17) - geo.wallDist(x, z - 0.3, 17), l = Math.hypot(nx, nz); // away from the nearest wall
+          if (l < 0.45) continue;
+          const t = Math.atan2(nx, nz), ux = nx / l, uz = nz / l;
+          if (W < 3.4) { const m = 0.5 - W; if (c < 0.24) stand(2, x + ux * m, z + uz * m, 0.8, 0.24, t, 1.1); else for (let k = 0; k < 1 + Math.floor(v * 3); k++) stand(3, x + ux * m + uz * k * 0.75, z + uz * m - ux * k * 0.75, 0.3, 0.3, t + k * 2, 1.3); }
+          else if (c < 0.3 && stand(0, x, z, 1.65, 0.6, t, 1.3) && v < 0.6) stand(1, x + ux * 1.0, z + uz * 1.0, 0.8, 0.27, t, 0.9);
+        }
+      }
+      if (!OLD) { // along the kerb, a stretch of 17 m each: posts, or a bench and a planter. a[4]: 4 post, 5 board, 6 crates, 7 table
+        const small = (kind, x, z, w, d, t, h, q) => {
+          if (!inCell(x, z) || geo.inside(x, z)) return false;
+          const o = { k: 'yard', x, z, w, d, t, y0: 0, y1: 0 }, R = rim(o), gs = R.map(([p, r]) => geo.ground(p, r)), lo = Math.min(...gs), hi = Math.max(...gs);
+          if (hi - lo > q || !R.every(([p, r]) => geo.street(p, r).d > 0.12 && !geo.inside(p, r))) return false;
+          o.y0 = lo; o.y1 = hi + h; if (!space.take(o)) return false;
+          inst.yard.push(x - X, lo, z - Z, t, kind); return true;
+        };
+        for (const [x, z, t, u, m] of kerbs) {
+          if (geo.wallDist(x, z, 2.6) < 2.3 || (lights.length && lit(lights, x, z, 9, 6))) continue;
+          if (u < 0.3) small(4, x, z, 0.12, 0.12, t, 1, 0.1);
+          else if (u < 0.52 && m === 1) small(1, x, z, 0.8, 0.27, t + Math.PI, 0.9, 0.14);
+          else if (u < 0.6 && (m === 2 || m === 4)) small(2, x, z, 0.8, 0.24, t, 1.1, 0.14);
+        }
+        // in front of the walk-in shops, close to the wall and never before the door
+        for (const r of geo.roomsIn(X, Z, X + S, Z + S)) {
+          const eat = /coffee|cafe|falafel|food|bakery|juice|sweets|grill/.test(r.kind), sell = /veg|market|spices|gifts/.test(r.kind), v = hash(Math.round(r.x * 10), Math.round(r.z * 10), 192), g = r.door > 0 ? -1 : 1, a = r.yaw;
+          const put = (kind, u, d, w, dd, h, q = 0.16) => { if (Math.abs(u) + w > r.w / 2 - 0.1 || Math.abs(u - r.door) < w + 0.95) return; const [x, z] = roomOut(r, u, d); small(kind, x, z, w, dd, a, h, q); };
+          if (eat && v < 0.7) for (let u = r.door + g * 2; Math.abs(u) < r.w / 2 - 0.9; u += g * 2.1) put(7, u, 0.62, 0.86, 0.3, 1);
+          else if (sell) put(6, r.door + g * 2, 0.5, 0.95, 0.4, 1);
+          else if (v < 0.5) { put(3, r.door + g * 1.35, 0.4, 0.28, 0.28, 1.2); put(3, r.door - g * 1.35, 0.4, 0.28, 0.28, 1.2); }
+          if (v > 0.35) { const [x, z] = roomOut(r, r.door - g * 1.25, 0.75); small(5, x, z, 0.3, 0.25, a + 0.25 * g, 1, 0.12); }
         }
       }
       const G = 4.2;
@@ -1033,6 +1100,7 @@ function awning(b, a, c, nx, nz, y, col, X, Z) {
 
 onmessage = async ({ data }) => {
   if (data.open) {
+    OLD = !!data.old;
     geo = new Geo(data.open);
     ready = Promise.all([geo.open(), fetch(data.open + 'bus/stops.json').then((r) => r.json()).then((l) => (busStops = l.filter((q) => q.w))).catch(() => 0)]);
     return;

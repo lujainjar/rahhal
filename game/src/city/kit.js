@@ -3,6 +3,8 @@
 // Every corner of a shape is: an.x * half width + an.y * half height + an.z * half width (for arches) + its own metres in `position`.
 import * as T from 'three';
 import { BOUNCE } from './facade.js';
+import { oldLook } from './oldlook.js';
+import { pick } from './openings.js';
 
 class Shape {
   constructor() { this.p = []; this.a = []; this.n = []; this.c = []; this.u = []; }
@@ -135,14 +137,23 @@ function shapes(low) {
     f(0, 0, z, [0.2, 0.2, 0.2]); f(e, e, z + 0.004, [1, 1, 1], [[0, 0], [1, 0], [1, 1], [0, 1]]);
     o.sign = s;
   }
+  // cut stones up a corner, 1.7 m of them, long and short in turn; x = 0 is the corner. And a flat column, x and y half its size
+  for (const [k, g] of [['quoinl', 1], ['quoinr', -1]]) {
+    const s = S();
+    for (let i = 0; i < 4; i++) { const w = i % 2 ? 0.27 : 0.42, x = [[0, -0.05 * g], [0, w * g]].sort((a, b) => a[1] - b[1]), c = i % 2 ? 0.93 : 1; s.box(x[0], x[1], [0, i * 0.425 + 0.012], [0, i * 0.425 + 0.413], 0, 0.05, [c, c, c]); }
+    { const x = [[0, -0.045 * g], [0, 0.2 * g]].sort((a, b) => a[1] - b[1]); s.box(x[0], x[1], [0, 0], [0, 1.7], 0, 0.042, [0.8, 0.8, 0.8], 'btd'); }
+    o[k] = s;
+  }
+  { const s = S(); s.box([-1, 0], [1, 0], [-1, 0.3], [1, -0.26], 0, 0.085, undefined, 'btd'); s.box([-1, -0.05], [1, 0.05], [-1, 0], [-1, 0.3], 0, 0.12); s.box([-1, -0.045], [1, 0.045], [1, -0.26], [1, 0], 0, 0.13); o.pila = s; }
+  { const s = S(), g = [0.3, 0.32, 0.34]; for (const q of [-1, 1]) { const x = (a, b) => [[q * a, 0], [q * b, 0]].sort((m, n) => m[0] - n[0]); s.box(...x(0.02, 0.98), [-1, 0], [1, 0], 0, 0.03); s.box(...x(0.18, 0.8), [-0.1, 0], [0.86, 0], 0.03, 0.036, g); } o.fdoor = s; }
   return Object.fromEntries(Object.entries(o).map(([k, s]) => [k, s.done()]));
 }
 
 const STRETCH = `vec2 sc=vec2(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz));vec3 transformed=vec3(an.x+position.x/sc.x,an.y+(position.y+an.z*sc.x)/sc.y,position.z);`;
-function stretch(m, vert = '', frag = (s) => s, uniforms = {}, key = '') {
+export function stretch(m, vert = '', frag = (s) => s, uniforms = {}, key = '') {
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, uniforms);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 an;varying vec3 kP,kN;varying vec2 kU,kS;').replace('#include <begin_vertex>', STRETCH + 'kP=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;kN=mat3(modelMatrix)*mat3(instanceMatrix)*(normal/vec3(sc*sc,1.));kU=KUV;kS=sc;'.replace('KUV', key === 'sign' ? 'uv' : 'vec2(0.)') + vert);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 an;varying vec3 kP,kN;varying vec2 kU,kS;').replace('#include <begin_vertex>', STRETCH + 'kP=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;kN=mat3(modelMatrix)*mat3(instanceMatrix)*(normal/vec3(sc*sc,1.));kU=KUV;kS=sc;'.replace('KUV', /sign|leaf|cloth/.test(key) ? 'uv' : 'vec2(0.)') + vert);
     s.fragmentShader = frag(s.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n${BOUNCE}`).replace('#include <common>', '#include <common>\nvarying vec3 kP,kN;varying vec2 kU,kS;'));
   };
   m.customProgramCacheKey = () => 'kit' + key;
@@ -153,27 +164,34 @@ function stretch(m, vert = '', frag = (s) => s, uniforms = {}, key = '') {
   m.userData.depth = d;
   return m;
 }
-export function makeKit({ tex, low, wall }) {
-  const G = shapes(low), U = wall.userData.U, far = low ? 45 : 95;
+// at night the wall is lit from the street lamps below (fEm in facade.js): the same light on what sticks out of it. footY: how high the street is where you are
+const LAMPLIT = oldLook ? '' : 'totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.6,.3)*night*.42*mix(exp(-max(kP.y-footY,0.)/3.2),.2,smoothstep(40.,130.,distance(kP,cameraPosition)));';
+const lamplit = (f) => f.replace('#include <common>', '#include <common>\nuniform float night,footY;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + LAMPLIT);
+export function makeKit({ tex, low, wall, simple }) { // simple: the far shapes, when parts.js has better ones for close by
+  const G = shapes(low || simple), U = wall.userData.U, far = low ? 45 : 95;
   // smooth cut limestone, a little dirty, darker where rain does not wash it
-  const stone = stretch(new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.88 }), '', (f) => f.replace('#include <map_fragment>', `
+  const stone = stretch(new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.88 }), '', (f) => lamplit(f).replace('#include <map_fragment>', `
 {vec3 n=abs(normalize(kN));vec2 q=n.y>.6?kP.xz:n.x>n.z?kP.zy:kP.xy;vec3 t=texture2D(sT,q/1.9).rgb,g=texture2D(sG,q/2.7).rgb;float l=dot(g,vec3(.33));
-t=mix(vec3(dot(t,vec3(.33))),t,.4);diffuseColor.rgb*=t*1.1*mix(.72,1.18,smoothstep(.02,.32,l));if(normalize(kN).y<-.3)diffuseColor.rgb*=.8;}`).replace('#include <common>', '#include <common>\nuniform sampler2D sT,sG;'), { sT: { value: U.bD.value }, sG: { value: tex('plaster_d', 1) } }, 'stone');
-  const metal = stretch(new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.15 }), '', (f) => f.replace('#include <map_fragment>', `
-{vec3 g=texture2D(sG,vec2(kP.x+kP.z,kP.y)/1.7).rgb;diffuseColor.rgb*=mix(.72,1.12,smoothstep(.03,.3,dot(g,vec3(.33))));}`).replace('#include <common>', '#include <common>\nuniform sampler2D sG;'), { sG: { value: tex('plaster_d', 1) } }, 'metal');
+t=mix(vec3(dot(t,vec3(.33))),t,${oldLook ? '.4' : '.1'});diffuseColor.rgb*=t*${oldLook ? '1.1' : '1.25'}*mix(.72,1.18,smoothstep(.02,.32,l));if(normalize(kN).y<-.3)diffuseColor.rgb*=.8;}`).replace('#include <common>', '#include <common>\nuniform sampler2D sT,sG;'), { night: U.night, footY: U.footY, sT: { value: U.bD.value }, sG: { value: tex('plaster_d', 1) } }, 'stone');
+  const metal = stretch(new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.15 }), '', (f) => lamplit(f).replace('#include <map_fragment>', `
+{vec3 g=texture2D(sG,vec2(kP.x+kP.z,kP.y)/1.7).rgb;diffuseColor.rgb*=mix(.72,1.12,smoothstep(.03,.3,dot(g,vec3(.33))));}`).replace('#include <common>', '#include <common>\nuniform sampler2D sG;'), { night: U.night, footY: U.footY, sG: { value: tex('plaster_d', 1) } }, 'metal');
   // instance colour: red = which sign, green = 1 for a light box
   const sign = stretch(new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.42 }), '', (f) => f.replace('#include <common>', '#include <common>\nuniform sampler2D signT,sG;uniform float night;').replace('#include <color_fragment>', `
 float face=step(.001,kU.x+kU.y);vec3 sgn=vec3(.03);{float k=floor(vColor.r*16.+.25),asp=kS.x/kS.y/8.;vec2 w=clamp(vec2((kU.x-.5)*max(asp,.62)+.5,kU.y),.004,.996),uv=vec2(w.x,1.-(k+1.-clamp(w.y,.03,.97))/32.);
 vec3 g=texture2D(sG,vec2(kP.x+kP.z,kP.y)/1.3).rgb;float d=mix(.78,1.06,smoothstep(.03,.28,dot(g,vec3(.33))));d*=mix(.8,1.,smoothstep(0.,.25,1.-kU.y));sgn=mix(vec3(.045,.045,.048),textureGrad(signT,uv,dFdx(vec2(kU.x*asp,kU.y/32.)),dFdy(vec2(kU.x*asp,kU.y/32.))).rgb*d,face);}
 diffuseColor.rgb=sgn;`).replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=sgn*face*(vColor.g*.1+night*(.25+.55*vColor.g));'), { signT: U.signT, sG: { value: tex('plaster_d', 1) }, night: U.night }, 'sign');
   const K = {};
-  for (const [k, m, f] of [['wflat', stone, 1], ['wtall', stone, 1], ['warch', stone, 1], ['wdoor', stone, 1], ['cornice', stone, 2.6], ['band', stone, 1], ['coping', stone, 2], ['nose', stone, 1], ['baluster', stone, 0.7], ['shutter', metal, 1.1], ['grille', metal, 0.6], ['juliet', metal, 0.8], ['rainpipe', metal, 1], ['cooler', metal, 0.9], ['shopfront', metal, 0.9], ['sign', sign, 1.3]]) K[k] = { parts: [[G[k], m]], far: far * f, shadow: !low && /wflat|wtall|warch|wdoor|cornice|nose|baluster|cooler|sign|shutter/.test(k) || (low && k === 'cornice') };
+  for (const [k, m, f] of [['wflat', stone, 1], ['wtall', stone, 1], ['warch', stone, 1], ['wdoor', stone, 1], ['cornice', stone, 2.6], ['band', stone, 1], ['coping', stone, 2], ['nose', stone, 1], ['baluster', stone, 0.7], ...(simple ? [['quoinl', stone, 2], ['quoinr', stone, 2], ['pila', stone, 2.4], ['fdoor', metal, 1.4]] : []), ['shutter', metal, 1.1], ['grille', metal, 0.6], ['juliet', metal, 0.8], ['rainpipe', metal, 1], ['cooler', metal, 0.9], ['shopfront', metal, 0.9], ['sign', sign, 1.3]]) K[k] = { parts: [[G[k], m]], far: far * f, shadow: !low && /wflat|wtall|warch|wdoor|cornice|nose|baluster|cooler|sign|shutter/.test(k) || (low && k === 'cornice') };
+  K.fine = simple ? shapes(low) : null;
   return K;
 }
 // [kind, name of the colour list]: which colours a part can have. The seed of the house picks one.
 const STONE = ['#f1ece1', '#ece5d8', '#e6decf', '#f3f0e9', '#e3d8c6'], WOOD = ['#33503f', '#4a3222', '#5d5a50', '#2f4650', '#6d6a5c'], PIPE = ['#8d8a83', '#a9a39a', '#77736d'];
+// the same stone as the wall it sits on (hq in facade.js), a little paler
+const QUARRY = [[0.34, '#f8f5ee'], [0.58, '#f5ead2'], [0.74, '#f5e1d2'], [0.88, '#efdcb8'], [1, '#eeeff0']];
 export const kitColour = (k, a, b) => {
   const at = (l) => l[Math.floor(a * l.length) % l.length];
   if (k === 'sign') return new T.Color().setRGB(a / 16 + 0.001, b, 0).getHex();
-  return { shutter: at(WOOD), grille: at(['#1c1d1f', '#24211e', '#d9d8d2']), juliet: at(['#1c1d1f', '#24211e']), rainpipe: at(PIPE), cooler: at(['#e4e2da', '#d8d3c5', '#ecebe6']), shopfront: ['#26272a', '#3d2c20', '#b9b9b6', '#26343f'][a | 0] }[k] ?? at(STONE);
+  if (!oldLook && /^(w(flat|tall|arch|door)|cornice|band|quoin.|pila|baluster|nose)$/.test(k)) { const h = pick(a, 0, 30); return QUARRY.find((q) => h < q[0])[1]; }
+  return { fdoor: at(['#1f4a3c', '#4a2a18', '#2b2d30', '#28405e', '#5a2420', '#8a8678']), shutter: at(WOOD), grille: at(['#1c1d1f', '#24211e', '#d9d8d2']), juliet: at(['#1c1d1f', '#24211e']), rainpipe: at(PIPE), cooler: at(['#e4e2da', '#d8d3c5', '#ecebe6']), shopfront: ['#26272a', '#3d2c20', '#b9b9b6', '#26343f'][a | 0] }[k] ?? at(STONE);
 };

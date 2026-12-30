@@ -2,6 +2,7 @@
 // here, with depth faked, so a whole city of detailed houses stays cheap.
 import * as T from 'three';
 import { PICK } from './openings.js';
+import { oldLook } from './oldlook.js';
 
 // Invented shops: only the kind of shop, never a real name. [Arabic, English, sign colour, picture in tex/shops.webp]
 const SIGNS = [
@@ -75,11 +76,13 @@ export function facadeMaterial(tex, low) {
     bD: { value: tex('wallB_d', 1) }, bN: { value: tex('wallB_n') },
     gD: { value: tex('wallG_d', 1) }, gN: { value: tex('wallG_n') },
     shD: { value: tex('shut_d', 1) }, shops: { value: tex('shops', 1) }, signT: { value: signs() }, trimT: { value: trimSheet() },
-    night: { value: 0 }, opened: { value: new Float32Array(12).fill(-1) }, // the walk-in shops that are really there now
+    night: { value: 0 }, footY: { value: 0 }, opened: { value: new Float32Array(12).fill(-1) }, // the walk-in shops that are really there now
   };
+  const real = !low && !oldLook; // real reflections, see mirror.js
+  if (real) Object.assign(U, { cubeA: { value: null }, cubeB: { value: null }, atA: { value: new T.Vector4() }, atB: { value: new T.Vector4() }, fade: { value: 1 } });
   const m = new T.MeshStandardMaterial({ side: T.DoubleSide, roughness: 0.9, metalness: 0 });
   m.userData.U = U;
-  m.defines = { ...(low ? { LOWQ: 1 } : {}) };
+  m.defines = { ...(low ? { LOWQ: 1 } : {}), ...(real ? { MIRROR: 1 } : {}), ...(oldLook ? { AGE: '1.', HEAD: '.55', HEADH: '.22', NOQ: 'true' } : { NEWLOOK: 1, AGE: '.42', HEAD: '.32', HEADH: '.42', NOQ: 'r5>.72' }) };
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U);
     s.vertexShader = s.vertexShader
@@ -99,9 +102,18 @@ ${PICK}
 float bx(vec2 p,vec2 c,vec2 h){vec2 d=abs(p-c)-h;return max(d.x,d.y);}
 // what the street behind you looks like in a window: dark house fronts with windows up to a broken line of roofs, sky above. a: how much is sky
 // up: how many floors above the street; the roofs opposite end around the fourth floor, so higher windows show the sky
+#ifdef MIRROR
+uniform samplerCube cubeA,cubeB; uniform vec4 atA,atB; uniform float fade;
+// the ray from the glass meets a ball round the place where the cube was drawn, so the picture slides as you walk
+vec3 slide(vec3 R,vec3 c){vec3 o=vWP-c;float r=max(15.,length(o)*1.15+4.),b=dot(o,R),k=sqrt(max(b*b-dot(o,o)+r*r,0.))-b;return o+R*k;}
+#endif
 vec4 mirrorOf(vec3 R,vec2 at,float up){
   float az=atan(R.x,R.z)*4.+at.x*.02,c=floor(az),e=.16+.34*h1(vec3(c,3.,5.))-.09*max(up,0.),y=R.y/max(length(R.xz),.05),sky=smoothstep(e-.012,e+.012,y);
   vec3 w=mix(vec3(.30,.26,.20),vec3(.42,.37,.29),h1(vec3(c,7.,2.))); vec2 g=fract(vec2(az*5.,y*16.)); w*=1.-.55*step(.3,g.x)*step(g.x,.7)*step(.25,g.y)*step(g.y,.75)*step(.04,y); w=mix(vec3(.13,.125,.12),w,smoothstep(-.05,.0,y));
+#ifdef MIRROR
+  float near=(1.-smoothstep(70.,140.,distance(vWP,atB.xyz)))*atB.w;
+  if(near>0.){vec3 q=min(textureCube(cubeB,slide(R,atB.xyz)).rgb,vec3(5.));if(fade<1.&&atA.w>.5)q=mix(min(textureCube(cubeA,slide(R,atA.xyz)).rgb,vec3(5.)),q,fade);w=mix(w,q/(1.5*(1.-night*.93)),near);sky*=1.-near;}
+#endif
   return vec4(w,sky);}
 // opening with a flat or a round top
 float opening(vec2 p,vec2 c,vec2 h,float arch){float d=bx(p,c,h);if(arch>.5){float top=c.y+h.y-h.x;if(p.y>top)d=length(p-vec2(c.x,top))-h.x;}return d;}`)
@@ -135,11 +147,15 @@ const FRAG = /* glsl */ `
   vec3 tint=mix(vec3(1.,.97,.9),vec3(.98,.9,.78),r2);
   if(r3>.86)tint=vec3(.97,.89,.77); if(r3<.2)tint=vec3(.97,.97,.95); if(st==4.)tint=vec3(.86,.86,.84);
   col*=tint*mix(.86,1.05,h1(vec3(seed*71.,1.,4.)));
+#ifdef NEWLOOK
+  if(st<3.||st==5.){ float hq=pick(seed,0.,30.);                                                       // which quarry the stone of this house came from
+    vec3 qy=hq<.34?vec3(1.06,1.03,.97):hq<.58?vec3(1.06,.97,.82):hq<.74?vec3(1.07,.90,.78):hq<.88?vec3(1.02,.89,.69):vec3(.93,.94,.94); float ql=dot(col,vec3(.33)); col=mix(vec3(ql),col,.75)*qy*mix(.8,1.06,smoothstep(.18,.55,ql)); }
+#endif
   if(st<4.||st==5.){ float lm=dot(col,vec3(.33)); col=mix(vec3(lm),col,.82)*vec3(1.01,1.,.985); col*=mix(.80,1.10,smoothstep(.12,.62,lm));   // deeper joints and pits
     vec3 m1=texture2D(aD,su/19.).rgb; col*=.80+.42*dot(m1,vec3(.33)); }                                          // slow change over the whole wall, so the stone never looks printed
   float big=h1(floor(vec3(u*.23+seed*9.,v*.09,seed*40.))); 
   col*=1.-.10*smoothstep(.0,1.,sin(u*1.7+seed*30.)*sin(u*.61+seed*11.))*smoothstep(-6.,0.,v-top);   // rain streaks from the roof edge
-  { float age=.35+.65*r1, sx=u*2.6+seed*50.; float n1=h1(vec3(floor(sx),seed*9.,1.)), n2=h1(vec3(floor(sx)+1.,seed*9.,1.)); float st1=mix(n1,n2,smoothstep(0.,1.,fract(sx)));
+  { float age=(.35+.65*r1)*AGE, sx=u*2.6+seed*50.; float n1=h1(vec3(floor(sx),seed*9.,1.)), n2=h1(vec3(floor(sx)+1.,seed*9.,1.)); float st1=mix(n1,n2,smoothstep(0.,1.,fract(sx)));
     float run=smoothstep(.45,.95,st1)*smoothstep(-(2.+7.*st1),0.,v-top);
     col*=1.-.34*age*run; col=mix(col,vec3(dot(col,vec3(.33)))*vec3(1.02,1.,.95),.22+.3*age);        // grey dust over the yellow
     col*=1.-.16*age*smoothstep(.35,.8,h1(floor(vec3(u*.4+seed*3.,v*.35,seed*7.)))*.6+.4*sin(v*.8+u*.33)*.5); }
@@ -148,6 +164,13 @@ const FRAG = /* glsl */ `
   if((st<4.||st==5.)&&gu>-90.){ baseTop=max(ceil((gHi-.55)/3.4),-20.)*3.4;
     if(shop<.5&&v<baseTop){ vec3 bs=texture2D(aD,su/2.9+.31).rgb; vec3 bn=texture2D(aN,su/2.9+.31).xyz*2.-1.; bs=mix(vec3(dot(bs,vec3(.33))),bs,.6)*vec3(.80,.77,.71)*(.9+.2*r1); col=bs; nt=bn*vec3(1.5,1.5,1.); 
       float ld=baseTop-v; col=mix(col,vec3(.74,.70,.61),smoothstep(.15+aa,.15,ld)*(1.-far)); col*=1.-.45*smoothstep(.24,.15,ld)*step(.15,ld)*(1.-far); } }
+#ifdef NEWLOOK
+  // a base of smooth cut stone along the foot of the wall, with a ledge on top
+  if((st<3.||st==5.)&&shop<.5&&gu>-90.&&plainW<.5&&v>baseTop){ float ph=.52+.12*floor(r2*2.99), k1=smoothstep(ph+aa,ph,hg);
+    if(k1>0.){ float bi=floor(u/.92), jx=min(fract(u/.92),1.-fract(u/.92))*.92, l1=dot(col,vec3(.33)); vec3 pc=mix(vec3(l1),col,.7)/max(l1,.05)*(.40+.12*r1)*(.9+.2*h1(vec3(bi,seed*31.,2.)))*(.86+.3*l1);
+      pc*=1.-.4*smoothstep(.008+px,.003,jx)*(1.-far); float ld=ph-hg; pc*=1.+.38*smoothstep(.06+aa,.06,ld)-.0; pc*=1.-.5*smoothstep(.13,.06,ld)*step(.06,ld);
+      col=mix(col,pc,k1); nt.xy*=1.-.75*k1; } }
+#endif
   col*=mix(.62,1.,smoothstep(-.1,1.5,hg));                                                          // dirt near the ground
   // sides and backs of many houses have no stone, only grey cement with patches
   if(plainW>.5){ float a1=h1(vec3(floor(v/3.4),floor(u/2.7),seed*13.)), nn=dot(col,vec3(.33)); col=mix(vec3(.50,.47,.43),vec3(.66,.61,.53),r2)*(.72+.5*nn)*(.94+.1*a1); col*=1.-.22*smoothstep(.05+px,.02,abs(mod(v,3.4)-.2))*(1.-far); nt.xy*=.25; }
@@ -156,7 +179,7 @@ const FRAG = /* glsl */ `
   if(st<2.&&plainW<.5&&floors>1.){
     vec3 alt=r5<.34?vec3(.95,.80,.71):r5<.67?vec3(1.12,1.07,.98):vec3(.80,.72,.62);
     if(r4<.24){ float b1=smoothstep(.36+aa,.36,abs(mod(v,3.4)-.02)); col*=mix(vec3(1.),alt,b1*(1.-far*.4)); }
-    else if(r4<.50){ float rw2=floor(v/.45), w2=.42+.24*mod(rw2,2.), cq=min(u,len-u); float k2=smoothstep(w2+aa,w2,cq); col*=mix(vec3(1.),alt,k2); float ln2=min(fract(v/.45),1.-fract(v/.45))*.45; col*=1.-.45*k2*smoothstep(.02+px*.5,.008,min(ln2,abs(cq-w2)))*(1.-far); }
+    else if(r4<.50&&NOQ){ float rw2=floor(v/.45), w2=.42+.24*mod(rw2,2.), cq=min(u,len-u); float k2=smoothstep(w2+aa,w2,cq); col*=mix(vec3(1.),alt,k2); float ln2=min(fract(v/.45),1.-fract(v/.45))*.45; col*=1.-.45*k2*smoothstep(.02+px*.5,.008,min(ln2,abs(cq-w2)))*(1.-far); }
   }
   nt.xy*=(st==2.||st==9.)?1.45:1.15; nt.xy*=1.-far*.7;
   fRough=.9; fMetal=0.; fEm=vec3(0.); vec3 gN=N; float gK=0.;
@@ -181,6 +204,9 @@ const FRAG = /* glsl */ `
       else if(r5>.72&&qc>=.36&&qc<=.88&&f>0.)h.x=min(1.25,bw*.42);             // wide sitting-room windows
       if(r4>.5&&r4<.72&&n>2.5&&abs(i-floor(n*r2))<.5&&f>0.&&plainW<.5){h=vec2(.3,1.45);c=vec2(0.,1.72);arch=0.;} }   // tall narrow glass where the stairs are
     h.x=min(h.x,bw*.5-.18);
+#ifdef NEWLOOK
+    if(st<3.)depth+=.09;                                            // windows sit deeper in the wall
+#endif
     bool door=f==0.&&shop<.5&&shop>-.5&&i==floor(n*.5)&&st!=3.&&plainW<.5&&(gMid<-90.||(gMid<.1&&gMid>-1.75));   // a door only where people can reach it
     if(ok&&door){h=vec2(.62,1.15);c=vec2(0.,1.15);arch=st==2.?1.:0.;}
     float hs=.46+.2*pick(seed,0.,9.), fk=pick(seed,0.,10.);            // height of the sign board, kind of frame
@@ -270,7 +296,7 @@ const FRAG = /* glsl */ `
             vec3 fc=st==2.?mix(vec3(.62,.60,.54),mix(vec3(.05,.085,.07),vec3(.10,.06,.04),step(.8,r1)),step(.5,r1)):st==3.?vec3(.25):mix(vec3(.82),vec3(.2,.17,.15),step(.55,r2));
             fc*=.62+.38*smoothstep(.0,.028,b); wc=mix(wc,fc,fb*fade); wm*=1.-fb*fade; we*=1.-fb*fade; if(fb*fade>.5){gs=-1.;gl=0.;} wr=mix(wr,.5,fb*fade);
           }
-          wc*=mix(1.,.55,smoothstep(.22,0.,c.y+h.y-p2.y)*fade);     // shade under the top edge
+          wc*=mix(1.,HEAD,smoothstep(HEADH,0.,c.y+h.y-p2.y)*fade); we*=mix(1.,HEAD,smoothstep(HEADH,0.,c.y+h.y-p2.y)*fade);     // shade under the top edge
           // wooden shutters folded open beside old windows
         }
         col=mix(col,wc,inn); fRough=mix(fRough,wr,inn); fMetal=mix(0.,wm,inn); fEm=we*inn; nt.xy*=1.-inn; if(inn>.5){fSpec=gs;gN=wn;gK=gl;}
@@ -315,6 +341,8 @@ const world = `varying vec3 vWP;`;
 // how strong the street lamps are (0 by day)
 export const lampLight = { value: 0 };
 const AMT = { cityroad: 1.05, citypaint: 0.9, citypave: 1, cityground: 0.22 };
+// no paving stone much paler or darker than the rest
+const CALM = oldLook ? 'vec3 calm(vec3 c){return c*vec3(1.12,1.08,1.);}float kerb(float s,float px){return 1.;}' : 'vec3 calm(vec3 c){float l=dot(c,vec3(.33));c*=1.+.32*smoothstep(.14,.05,l);c*=mix(1.,.19/max(l,.19),.9);return mix(vec3(dot(c,vec3(.33))),c,.8)*vec3(1.5,1.42,1.28);}float kerb(float s,float px){float j=min(fract(s),1.-fract(s));return (1.-.5*smoothstep(.012+px,.006,j)*(1.-smoothstep(.1,.4,px)))*(.86+.24*fract(sin(floor(s)*12.98)*4375.5));}'; // kerb: one cut stone after another, 1 m long
 function planar(m, uniforms, varys, vert, frag, key) {
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, uniforms, { lampN: lampLight });
@@ -325,6 +353,7 @@ function planar(m, uniforms, varys, vert, frag, key) {
       .replace('#include <common>', `#include <common>\n${world}${varys.replace(/attribute[^;]*;/g, '')}
 vec3 fN;float fRough;uniform float lampN;
 float h1(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
+${CALM}
 float no(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(vec3(i,1.)),h1(vec3(i+vec2(1,0),1.)),f.x),mix(h1(vec3(i+vec2(0,1),1.)),h1(vec3(i+1.,1.)),f.x),f.y);}
 ${Object.keys(uniforms).map((k) => `uniform sampler2D ${k};`).join('')}`)
       .replace('#include <map_fragment>', frag)
@@ -359,7 +388,10 @@ export function surfaceMaterials(tex) {
     vec2 mc=floor(p/23.); vec2 mp=(mc+.3+.4*vec2(h1(vec3(mc,1.)),h1(vec3(mc,2.))))*23.; float md=length(p-mp);
     float man=smoothstep(.34+px,.34,md)*step(1.2,e); a=mix(a,vec3(.075)*(.7+.6*step(.5,fract(md*14.))),man); a*=1.-.4*smoothstep(.05+px,.0,abs(md-.38))*step(1.2,e);
     vec3 cb=texture2D(cobD,p/2.4).rgb*.92,nb=texture2D(cobN,p/2.4).xyz*2.-1.; float cob=step(.5,vR.y);
-    c=mix(a,cb*(.86+.25*big),cob); n=mix(n,nb,cob); n.xy*=1.-man*.8; fRough=mix(.92,.6,man);
+    ${oldLook ? '' : `if(cob>.5){float cl=dot(cb,vec3(.33)); cb=mix(cb,vec3(.115,.108,.098)*(.55+.45*cl/.115),.45);     // stones closer to each other in shade, so the street reads as one surface
+      float lane=smoothstep(.75,.1,abs(e-1.25))+smoothstep(.75,.1,abs(e-2.95)); cb*=1.+.16*lane*(.6+.8*mid);                  // polished where the wheels run
+      cb*=1.-.3*smoothstep(.52,.78,no(p*.23+3.))*(.5+.5*mid); cb=mix(cb,vec3(.2,.175,.135),.30*smoothstep(.55,.0,e)*mid);}`}
+    c=mix(a,cb*(.86+.25*big),cob); n=mix(n,nb,cob); n.xy*=1.-man*.8; fRough=mix(.92,.6,man);${oldLook ? '' : 'fRough=mix(fRough,.50+.38*smoothstep(.30,.08,dot(cb,vec3(.33)))+.12*mid,cob*(1.-man));'}
   }
   n.xy*=.8*(1.-smoothstep(.05,.3,px));
   fN=normalize(N+vec3(n.x,0.,n.y)); diffuseColor.rgb=c; }`, 'cityroad');
@@ -374,10 +406,10 @@ export function surfaceMaterials(tex) {
   al*=.35+.6*wear; diffuseColor=vec4(c,al); fN=normalize(vNN); }`, 'citypaint');
   const pave = planar(std({ side: T.DoubleSide }), { walkD: { value: walkD }, walkN: { value: walkN } }, 'attribute vec4 r;varying vec4 vR;attribute float ao;varying float vAO;', 'vR=r;vAO=ao;', `
 { vec2 p=vWP.xz; float k=vR.z; vec3 c,n=vec3(0.,0.,1.); fRough=.92; vec3 N=normalize(cross(dFdx(vWP),dFdy(vWP)));
-  if(k<.5){c=texture2D(walkD,p/2.).rgb*vec3(1.12,1.08,1.);n=texture2D(walkN,p/2.).xyz*2.-1.;if(N.y<0.)N=-N;
-    float kb=smoothstep(.02,0.,vR.x-.24);c=mix(c,vec3(.40,.39,.37)*(.75+.45*no(p*6.)),kb);n.xy*=1.-kb;c*=1.-.35*smoothstep(.02,0.,abs(vR.x-.24)-.008);c*=.86+.28*no(p*.5);
+  if(k<.5){c=calm(texture2D(walkD,p/2.).rgb);n=texture2D(walkN,p/2.).xyz*2.-1.;if(N.y<0.)N=-N;
+    float kb=smoothstep(.02,0.,vR.x-.24);c=mix(c,vec3(.40,.39,.37)*(.75+.45*no(p*6.))*kerb(vR.y,length(fwidth(p))),kb);n.xy*=1.-kb;c*=1.-.35*smoothstep(.02,0.,abs(vR.x-.24)-.008);c*=.86+.28*no(p*.5);
     if(vR.w>.5)c=mix(c,(fract(vR.y/2.)<.5?vec3(.75):vec3(.07)),kb*.85);}
-  else if(k<1.5){c=vec3(.40,.39,.37)*(.7+.45*no(vWP.xz*5.));if(vR.w>.5)c=fract(vR.y/2.)<.5?vec3(.72):vec3(.06);}
+  else if(k<1.5){c=vec3(.40,.39,.37)*(.7+.45*no(vWP.xz*5.))*kerb(vR.y,length(fwidth(p)));if(vR.w>.5)c=fract(vR.y/2.)<.5?vec3(.72):vec3(.06);}
   else c=vec3(.5,.45,.36);
   if(dot(N,cameraPosition-vWP)<0.)N=-N;
   fN=normalize(N+(k<.5?vec3(n.x,0.,n.y)*.8:vec3(0.)));diffuseColor.rgb=c*vAO; }`, 'citypave');
@@ -393,9 +425,12 @@ export function surfaceMaterials(tex) {
   vec3 dry=mix(vec3(.225,.205,.115),vec3(.275,.245,.145),b)*(.8+.4*mix(.5,g,near)); c=mix(c,dry,smoothstep(.35,.75,a*.6+b*.4)*.55); 
   vec3 wild=mix(vec3(.15,.15,.072),vec3(.225,.205,.105),b*.5+a*.5)*(.72+.56*mix(.5,g,near)); c=mix(c,wild,smoothstep(-1.5,1.5,vY.y+(b-.5)*2.)); n=nE*vec3(.5,.5,1.);
   // the paving round the houses
-  vec3 tile=texture2D(stD,p/2.).rgb*vec3(1.12,1.08,1.)*(.86+.28*no(p*.5));
+  vec3 tile=calm(texture2D(stD,p/2.).rgb)*(.86+.28*no(p*.5));
   vec2 sq=vec2(1.2,.8),sp=p/sq; sp.x+=.5*mod(floor(sp.y),2.); vec2 fr=(.5-abs(fract(sp)-.5))*sq; float joint=1.-smoothstep(.008,.012+aa,min(fr.x,fr.y));
   vec3 slab=vec3(.300,.281,.246)*(.9+.2*h1(vec3(floor(sp),4.)))*(.9+.2*mix(.5,d,near))*(.94+.12*a); slab*=1.-.42*joint*(1.-smoothstep(.1,.5,px));
+  ${oldLook ? '' : `{ vec2 s2=vec2(.62,.41),q2=p/s2; q2.x+=.37*mod(floor(q2.y),3.); vec2 f2=(.5-abs(fract(q2)-.5))*s2, id=floor(q2); float j2=1.-smoothstep(.004,.007+aa,min(f2.x,f2.y)), hh=h1(vec3(id,6.)), k2=1.-smoothstep(.08,.35,px);
+    vec3 st2=mix(vec3(.335,.312,.268),mix(vec3(.30,.27,.225),vec3(.33,.325,.31),step(.5,h1(vec3(id,8.)))),.7*k2); st2*=1.+(hh-.5)*.26*k2; st2*=(.88+.24*mix(.5,d,near))*(.84+.3*b)*(.9+.2*a); st2*=1.-.34*j2*k2; st2*=1.-.30*smoothstep(.56,.8,no(p*.42+9.))*(.5+.5*b); st2=mix(st2,vec3(.13,.145,.07),.5*j2*k2*smoothstep(.55,.75,no(p*.9+4.)));
+    vec2 gr=abs(fract(p/4.96)-.5)*4.96; float bd=smoothstep(.17+aa,.17,min(2.48-gr.x,2.48-gr.y)); st2=mix(st2,vec3(.19,.172,.15)*(.85+.3*d),bd*.8); slab=st2; }`}
   float isT=max(smoothstep(-aa,aa,7.5-vY.x),smoothstep(-aa,aa,vY.z)),isY=max(smoothstep(-aa,aa,vK.y),smoothstep(-aa,aa,vY.z));
   vec3 pv=mix(slab,tile,isT); vec3 stone=vec3(.46,.44,.40)*(.85+.3*d);
   pv=mix(pv,stone,smoothstep(.13+aa,.13,abs(vY.x-7.5))*step(vY.z,0.));                                  // one row of stone where the two meet
@@ -404,7 +439,7 @@ export function surfaceMaterials(tex) {
   // parks, pitches and car parks, each with a stone or painted edge
   vec3 lawn=mix(vec3(.085,.108,.045),vec3(.125,.145,.064),b*.5+a*.5)*(.72+.56*mix(.5,g,near)); float isG=smoothstep(-aa,aa,vK.x); c=mix(c,lawn,isG); n=mix(n,nE*vec3(.5,.5,1.),isG); c=mix(c,stone,smoothstep(.1+aa,.1,abs(vK.x)));
   float isP=smoothstep(-aa,aa,vK.z); c=mix(c,vec3(.065,.135,.06)*(.9+.2*d),isP); c=mix(c,vec3(.72),smoothstep(.05+aa,.05,abs(vK.z-.7))*.85);
-  float isC=smoothstep(-aa,aa,vK.w); vec3 as=texture2D(asD,p/3.2).rgb; c=mix(c,vec3(dot(as,vec3(.33)))*vec3(.60,.595,.60),isC); c=mix(c,stone,smoothstep(.1+aa,.1,abs(vK.w))); n=mix(n,vec3(0.,0.,1.),max(isP,isC));
+  float isC=smoothstep(-aa,aa,vK.w); vec3 as=texture2D(asD,p/3.2).rgb; c=mix(c,vec3(dot(as,vec3(.33)))*vec3(.60,.595,.60)${oldLook ? '' : '*(.80+.3*a+.16*b)*(1.-.3*smoothstep(.62,.8,no(p*.8+7.)))'},isC); c=mix(c,stone,smoothstep(.1+aa,.1,abs(vK.w))); n=mix(n,vec3(0.,0.,1.),max(isP,isC));
   fRough=.95; fN=normalize(vNN+vec3(n.x,0.,n.y)*.6*near); diffuseColor.rgb=c*vAO; }`, 'cityground');
   return { road, paint, pave, roof, ground };
 }

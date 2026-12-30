@@ -7,6 +7,8 @@ import { makeProps } from './props.js';
 import { makeKit, kitColour } from './kit.js';
 import { KINDS, colourOf, loadCars, parkedKind, tint } from './cars.js';
 import { makeImpostors } from './impostor.js';
+import { oldLook } from './oldlook.js';
+import { dress, loadParts, useParts } from './parts.js';
 import { makeOcclusion } from './occlusion.js';
 
 // upright iron bars with two rails, drawn once and repeated
@@ -35,19 +37,20 @@ function tiles(ge, S, box) {
   }).filter(Boolean);
 }
 export async function makeCity({ scene, renderer, cam, base, tex, low, near = low ? 330 : 620, far = low ? 1300 : 3600 }) {
-  const [geo, carShapes] = await Promise.all([new Geo(base).open(), loadCars(base)]),
+  const old = oldLook;
+  const [geo, carShapes, P0] = await Promise.all([new Geo(base).open(), loadCars(base), old ? null : loadParts(base)]),
     S = geo.meta.cell,
     mats = { wall: facadeMaterial(tex, low), ...surfaceMaterials(tex), extra: extraMat(tex), rail: railing(), wire: new T.LineBasicMaterial({ color: '#17181a', transparent: true, opacity: 0.8 }) },
     { K, lampU, carM, siren } = makeProps(low, carShapes),
-    kit = makeKit({ tex, low, wall: mats.wall }),
+    kit = makeKit({ tex, low, wall: mats.wall, simple: !old }),
     cells = new Map(),
     root = new T.Group(),
     stats = { made: 0, ms: 0, busy: 0 };
-  scene.add(root); Object.assign(K, kit);
+  scene.add(root); Object.assign(K, kit); const pool = P0 && useParts({ K, P: P0, fine: kit.fine, low, tex, scene }); delete K.fine;
   const flat = makeImpostors({ K, low }), occ = makeOcclusion({ renderer, cam }), TREE = low ? 70 : 150;
   flat.bake(renderer);
   const w = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
-  w.postMessage({ open: new URL(base, location.href).href });
+  w.postMessage({ open: new URL(base, location.href).href, old: oldLook });
   const geom = (o, keys) => {
     const g = new T.BufferGeometry();
     for (const [k, n] of keys) { // numbers from the worker come in several sizes, see Buf.out there
@@ -69,12 +72,19 @@ export async function makeCity({ scene, renderer, cam, base, tex, low, near = lo
     return m;
   }
   function give(m) { const l = shelf.get(m.userData.key) ?? shelf.set(m.userData.key, []).get(m.userData.key); if (l.length < 12) l.push(m); else m.dispose(); }
+  // things that have a full shape for close by: remember where they stand
+  function keep(g, kind, list, set) {
+    const m = new Float32Array(list.length * 16), c = list[0].color ? new Float32Array(list.length * 3) : null;
+    list.forEach((q, i) => { set(q); M.toArray(m, i * 16); if (c) tint(col, q).toArray(c, i * 3); });
+    ((g.userData.hi ??= {})[kind] ??= []).push({ m, c });
+  }
   function instances(g, kind, all, set) {
     const by = {}, few = !g.userData.detail || /blue|noentry|solar|lamp|pole|mdome|minaret/.test(kind); // thin or few things stay in one draw call
     for (const q of all) (by[few ? 9 : third(q[0], S) + 3 * third(q[2], S)] ??= []).push(q);
     for (const k in by) block(g, kind, by[k], set, +k);
   }
   function block(g, kind, list, set, tile) {
+    if (pool) pool.kind = K[kind].hi?.r;
     const n = list.length;
     const add = (geo_, mat, a, b, sh) => {
       const m = take(geo_, mat, n);
@@ -94,9 +104,14 @@ export async function makeCity({ scene, renderer, cam, base, tex, low, near = lo
     if (K[kind].lod) add(K[kind].lod[0], K[kind].parts[0][1], 0, K[kind].lod[1], true);
     else if (flat.geo[kind]) {
       // close: the real tree. Further: one flat picture for each tree
-      if (g.userData.detail) for (const [ge, mt] of K[kind].parts) add(ge, mt, 0, TREE, true);
-      add(flat.geo[kind], flat.mat, g.userData.detail ? TREE : 0, low ? 900 : 2200, false);
-    } else for (const [ge, mt] of K[kind].parts) add(ge, mt, 0, K[kind].far, K[kind].shadow ?? kind !== 'dish');
+      const hi = g.userData.detail && K[kind].hi;
+      if (hi) keep(g, kind, list, set); else if (g.userData.detail) for (const [ge, mt] of K[kind].parts) add(ge, mt, 0, TREE, true);
+      add(flat.geo[kind], hi ? pool.far(flat.mat) : flat.mat, g.userData.detail && !hi ? TREE : 0, low ? 900 : 2200, false);
+    } else {
+      const sh = K[kind].shadow ?? kind !== 'dish', hi = g.userData.detail && K[kind].hi; // hi: close by, the full shape is drawn by the pool in parts.js and this simple one steps aside
+      for (const [ge, mt] of K[kind].parts) add(ge, hi ? pool.far(mt) : mt, 0, K[kind].far, sh && !(hi && kit[kind] && kind !== 'cornice')); // the shadow of a window frame is only seen close by
+      if (hi) keep(g, kind, list, set);
+    }
   }
   w.onmessage = ({ data: o }) => {
     stats.busy = 0;
@@ -140,7 +155,13 @@ export async function makeCity({ scene, renderer, cam, base, tex, low, near = lo
     for (const k of ['bush', 'rock', 'lamp', 'pole', 'tree', 'cypress', 'palm', 'blue', 'noentry', 'dish', 'solar'])
       instances(g, k, each(o.inst[k], o.detail && /tree|cypress|palm/.test(k) ? 6 : 5, (a) => { const q = [...a]; if (k === 'bush') q.color = ['#c9b987', '#b9c08a', '#d8c99a', '#9fae78'][Math.floor(a[3] * 10) % 4]; if (k === 'tree' || k === 'cypress') q.color = ['#ffffff', '#e4f0d0', '#cfe0b8', '#f3ecc8'][Math.floor(a[3] * 40) % 4]; return q; }), plain);
     instances(g, 'tank', each(o.inst.tank, 6, (a) => { const q = [...a]; q.color = a[5] ? '#f1f1ec' : '#26282b'; return q; }), (q) => M.compose(P.set(q[0], q[1], q[2]), Q.setFromEuler(E.set(0, q[3], 0)), V.setScalar(q[4])));
-    for (const k in kit) instances(g, k, each(o.inst[k], 8, (a) => { const q = [...a]; q.color = kitColour(k, a[6], a[7]); return q; }), (q) => M.compose(P.set(q[0], q[1], q[2]), Q.setFromEuler(E.set(0, q[3], 0)), V.set(q[4], q[5], 1)));
+    for (const k in kit) if (k !== 'fine') instances(g, k, each(o.inst[k], 8, (a) => { const q = [...a]; q.color = kitColour(k, a[6], a[7]); return q; }), (q) => M.compose(P.set(q[0], q[1], q[2]), Q.setFromEuler(E.set(0, q[3], 0)), V.set(q[4], q[5], 1)));
+    c.extra = null;
+    if (P0 && o.detail) { // door leaves, awnings, plants and bins
+      const d = dress(o.inst, (a, b) => { const x = a + o.i * S, z = b + o.j * S; try { return geo.street(x, z).d > 0.35 ? geo.foot(x, z) : null; } catch { return null; } });
+      c.extra = d.solid;
+      for (const k in d.L) if (d.L[k].length) instances(g, k, d.L[k], plain);
+    }
     { // the light of every street lamp, seen from far away at night
       const l = [];
       for (let i = 0, a = o.inst.lamp; i < a.length; i += 5) l.push(a[i], a[i + 1] + 3.72, a[i + 2]);
@@ -220,6 +241,7 @@ export async function makeCity({ scene, renderer, cam, base, tex, low, near = lo
     c.bins = new Set();
     for (const [k, n, r] of [['tree', 6, 0.18], ['cypress', 6, 0.45], ['palm', 6, 0.24], ['lamp', 5, 0.14], ['pole', 5, 0.16], ['blue', 5, 0.06], ['noentry', 5, 0.06]]) for (let i = 0, a = o.inst[k]; i < a.length; i += n) put({ c, x: a[i] + o.i * S, z: a[i + 2] + o.j * S, r }, r + 0.6);
     for (const { pole: p } of geo.lights?.near((o.i + 0.5) * S, (o.j + 0.5) * S, S) ?? []) if (p && Math.floor(p.x / S) === o.i && Math.floor(p.z / S) === o.j) put({ c, x: p.x, z: p.z, r: 0.16 }, 0.76);
+    for (const [x, z, r] of c.extra ?? []) put({ c, x: x + o.i * S, z: z + o.j * S, r }, r + 0.6);
     for (const q of c.cars) put({ c, x: q.x, z: q.z, s: Math.sin(q.yaw), k: Math.cos(q.yaw), hw: q.hw, hl: q.hl, car: q }, 3);
   }
   const drop = (c) => {
@@ -265,12 +287,14 @@ export async function makeCity({ scene, renderer, cam, base, tex, low, near = lo
       return [x, z];
     },
     // just before the picture is drawn: what is close enough and not behind something
+    // for mirror.js: every shape in its simple form
+    simple(on, was) { return pool?.simple(on, was); },
     cull() {
       occ.read();
       for (const c of cells.values()) if (c.g) for (const m of c.g.children) m.visible = m.userData.near !== false && !(m.userData.tile !== undefined && c.parts?.[m.userData.tile]?.it.off);
     },
     update(x, z, cam, rough, shade = 180) {
-      heroes(x, z);
+      heroes(x, z); pool?.update(x, z, cells, S, api.changed);
       const r = Math.ceil(far / S), ci = Math.floor(x / S), cj = Math.floor(z / S);
       let best = null, bd = 1e9, left = 0;
       for (let i = ci - r; i <= ci + r; i++)

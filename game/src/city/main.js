@@ -9,6 +9,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
 import { N8AOPass } from 'n8ao';
+import { oldLook } from './oldlook.js';
 import { makeCity } from './city.js';
 import { makeLandmarks } from './landmarks.js';
 import { makeAbdali } from '../abdali/index.js';
@@ -18,6 +19,7 @@ import { makeBuses } from './buses.js';
 import { makeLightPosts } from './lightposts.js';
 import { makeBusUI } from './busui.js';
 import { makeSound } from './sound.js';
+import { makeMirror } from './mirror.js';
 import { groundAt } from './underfoot.js';
 import { makeTags } from './tags.js';
 import { hero } from '../ui/hero.js';
@@ -69,7 +71,7 @@ sun.castShadow = true;
 sun.shadow.mapSize.setScalar(low ? 2048 : 4096);
 sun.shadow.bias = -0.0004;
 sun.shadow.normalBias = 0.06;
-const SR = low ? 60 : 105, FOG = { near: 250, far: low ? 1500 : 3900 };
+const SR = low ? 60 : 105, FOG = { near: oldLook ? 250 : 45, far: low ? 1500 : 3900 };
 const earth = makeEarth({ renderer, geo: city.geo, base, low, sunDir, fog: scene.fog, sky: { hdr, rot: skyRot } });
 Object.assign(sun.shadow.camera, { left: -SR, right: SR, top: SR, bottom: -SR, near: 1, far: 420 });
 const hemi = new T.HemisphereLight('#dfe9f5', '#c9a57a', 0.42);
@@ -290,7 +292,7 @@ function step(dt) {
   const box = clamp(alt * 1.5, SR, low ? 500 : 1500), fw = flying ? 0 : 0.55 * (1 - ease(20, 200, alt)), sx = at_.x + Math.sin(yaw) * box * fw, sz = at_.z + Math.cos(yaw) * box * fw, grew = Math.abs(box / boxed - 1) > 0.08;
   if (grew) { boxed = box; Object.assign(sun.shadow.camera, { left: -box, right: box, top: box, bottom: -box, far: 220 + box * 2 }); sun.shadow.camera.updateProjectionMatrix(); sun.shadow.normalBias = 0.06 * Math.max(1, box / SR); }
   const calm = alt < 60;
-  if (alt < 6000 && (city.changed || grew || (calm && (low ? tick++ % 3 === 0 : true)) || Math.hypot(sx - sun.target.position.x, sz - sun.target.position.z) > Math.max(4, box * 0.05))) {
+  if (alt < 6000 && (city.changed || grew || (calm && tick++ % (low ? 3 : oldLook ? 1 : 2) === 0) || Math.hypot(sx - sun.target.position.x, sz - sun.target.position.z) > Math.max(4, box * 0.05))) {
     sun.target.position.set(sx, geo.hill(sx, sz), sz);
     sun.position.copy(sun.target.position).addScaledVector(sunDir, 110 + boxed);
     renderer.shadowMap.needsUpdate = true;
@@ -336,12 +338,15 @@ function paint(t) {
   time.step((air2 ? fp : pos).x, (air2 ? fp : pos).z); if (all === 0) scene.backgroundIntensity = time.back;
   sunRays(); if (rays && all > 0) rays.enabled = false;
   tags.update(cam, alt);
+  city.mats.wall.userData.U.footY.value = air2 ? geo.foot(fp.x, fp.z) : pos.y;
+  if (mirror && alt < 60 && !busy_()) { if (lit !== time.name) { lit = time.name; mirror.again(); } const o = air2 ? fp : pos; mirror.step(o.x, (air2 ? geo.foot(o.x, o.z) : pos.y) + 2.4, o.z, Math.min(0.1, Math.max(0, t - seen_))); } seen_ = t;
   city.occ.on = !NOCC && alt < 45 && all === 0;
   city.cull();
   comp.render();
   city.occ.ask(ao.beautyRenderTarget, shot++);
 }
-let shot = 0;
+let shot = 0, lit = '', seen_ = 0;
+const mirror = city.mats.wall.userData.U.cubeA ? makeMirror({ renderer, scene, city, U: city.mats.wall.userData.U }) : null, busy_ = () => city.left > 0 || city.stats.busy;
 const NOCC = q.has('noocc');
 const sound = makeSound({ on: !q.has('mute') }), ear = new T.Vector3(), heard = {};
 const mute = (v) => { sound.set(v); $('sound').textContent = v ? 'Mute' : 'Unmute'; $('sound').setAttribute('aria-pressed', String(!v)); };
@@ -354,9 +359,12 @@ function hear(dt) {
   sound.update(dt, Object.assign(heard, { cam, dir: ear, alt, speed: air2 ? 0 : speed, air, hard: e.d < 0 || e.p < 0, room, ground: groundAt(geo, pos.x, pos.z, e, sound.place ?? room), night: time.name === 'night', cars: buses.near.length ? [...life.cars, ...buses.near] : life.cars, people: life.people, fly: air2 ? fv.length() : 0 }));
 }
 const tags = makeTags($('tags'), { geo, places, high: $('high') });
+// the last colour step: deeper shade that leans cool, sunlit parts that lean warm
+const GRADE = oldLook ? '#define SAT 1.17\n#define VIG .4\nvec3 look(vec3 q,float l){return q*mix(.86,1.05,smoothstep(.0,.55,l));}\n'
+  : '#define SAT 1.24\n#define VIG .3\nvec3 look(vec3 q,float l){float k=max(l,1e-4),c=pow(k/.2,.14)*smoothstep(-.02,.05,k);c=min(c,1.22);return q*c*mix(vec3(.985,.995,1.03),vec3(1.05,1.005,.94),smoothstep(.06,.6,l));}\n';
 const gradeP = new ShaderPass({
   uniforms: { tDiffuse: { value: null }, tint: { value: new T.Vector3(1.06, 1, 0.92) } }, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
-  fragmentShader: 'uniform vec3 tint;uniform sampler2D tDiffuse;varying vec2 v;void main(){vec4 c=texture2D(tDiffuse,v);vec3 q=vec3(c.r>=0.&&c.r<1e4?c.r:0.,c.g>=0.&&c.g<1e4?c.g:0.,c.b>=0.&&c.b<1e4?c.b:0.);float l=dot(q,vec3(.21,.72,.07));q=mix(vec3(l),q,1.17)*tint;q*=mix(.86,1.05,smoothstep(.0,.55,l));vec2 e=v-.5;gl_FragColor=vec4(max(q,0.)*(1.-dot(e,e)*.4),1.);}',
+  fragmentShader: GRADE + 'uniform vec3 tint;uniform sampler2D tDiffuse;varying vec2 v;void main(){vec4 c=texture2D(tDiffuse,v);vec3 q=vec3(c.r>=0.&&c.r<1e4?c.r:0.,c.g>=0.&&c.g<1e4?c.g:0.,c.b>=0.&&c.b<1e4?c.b:0.);float l=dot(q,vec3(.21,.72,.07));q=mix(vec3(l),q,SAT)*tint;q=look(q,l);vec2 e=v-.5;gl_FragColor=vec4(max(q,0.)*(1.-dot(e,e)*VIG),1.);}',
 });
 comp.addPass(gradeP);
 const time = makeTime({ renderer, scene, earthScene: earth.scene, hdr, rot: skyRot, sun, hemi, sunDir, mats: city.mats, city, low, grade: gradeP.uniforms.tint });
@@ -426,5 +434,5 @@ if (!q.has('at') && !q.has('x') && !matchMedia('(prefers-reduced-motion:reduce)'
 document.body.classList.add('ready');
 setTimeout(() => earth.load(), 6000);
 setTimeout(() => document.body.classList.add('quiet'), 25000);
-window.world = { abdali, designHero, get hold() { return world_.hold; }, set hold(v) { world_.hold = v; }, pose: world_.pose, tick: world_.tick, get lock() { return world_.lock; }, set lock(v) { world_.lock = v; if (v) distT = Math.min(distT, 3.6); }, get slow() { return world_.slow; }, set slow(v) { world_.slow = v; }, speedOf: () => speed, lights, buses, busUI, each, get me() { return me; }, get act() { return act; }, base, low, setRide(v, d) { ride = v; seen = 9; if (d) distT = d; if (v) pitch = 0.16; }, get ride() { return ride; }, place(x, z, f) { pos.set(x, geo.foot(x, z), z); face = f; speed = 0; }, get dist() { return distT; }, get yaw() { return yaw; }, get face() { return face; }, get flying() { return air2; }, sound, hear, setTime, time, T, life, scene, cam, renderer, comp, sunRays, city, geo, pos, step, go, label, key, sun, fps: () => fps, look(y, p, d) { yaw = y; pitch = p; dist = distT = d ?? dist; }, earth, tags, paint, setFly, fp, get intro() { return intro; }, set intro(v) { intro = v; }, zoomTo(d) { dist = distT = d; }, get alt() { return alt; }, fly(v) { flying = v; me.visible = !v; } };
+window.world = { mirror, abdali, designHero, get hold() { return world_.hold; }, set hold(v) { world_.hold = v; }, pose: world_.pose, tick: world_.tick, get lock() { return world_.lock; }, set lock(v) { world_.lock = v; if (v) distT = Math.min(distT, 3.6); }, get slow() { return world_.slow; }, set slow(v) { world_.slow = v; }, speedOf: () => speed, lights, buses, busUI, each, get me() { return me; }, get act() { return act; }, base, low, setRide(v, d) { ride = v; seen = 9; if (d) distT = d; if (v) pitch = 0.16; }, get ride() { return ride; }, place(x, z, f) { pos.set(x, geo.foot(x, z), z); face = f; speed = 0; }, get dist() { return distT; }, get yaw() { return yaw; }, get face() { return face; }, get flying() { return air2; }, sound, hear, setTime, time, T, life, scene, cam, renderer, comp, sunRays, city, geo, pos, step, go, label, key, sun, fps: () => fps, look(y, p, d) { yaw = y; pitch = p; dist = distT = d ?? dist; }, earth, tags, paint, setFly, fp, get intro() { return intro; }, set intro(v) { intro = v; }, zoomTo(d) { dist = distT = d; }, get alt() { return alt; }, fly(v) { flying = v; me.visible = !v; } };
 if (!window.stopLoop) requestAnimationFrame(frame);
