@@ -260,3 +260,9 @@ body:not(.driving):not(.incar) #hold{margin-bottom:68px}
 .bag .it>div{display:flex;gap:6px;margin-top:auto;width:100%}.bag .it button{flex:1;min-height:40px;padding:0 6px;background:#3d484e!important;font-weight:600;white-space:nowrap}.bag .it .use{background:#3b7a57!important}.bag .none{grid-column:1/-1}
 @media(max-width:600px){#tr{row-gap:20px}}
 @media(max-width:700px){#arm svg{width:28px;height:28px}.bag .grid{grid-template-columns:1fr 1fr}}
+/* the score of the first mission, and words on the black screen */
+#banner .score{display:block;width:min(440px,100%);margin:12px auto 0;text-align:left;font-size:16px}#banner .score div{display:flex;justify-content:space-between;gap:14px;margin:0;padding:5px 0;border-top:1px solid #ffffff26}#banner .score dt{opacity:.75}#banner .score dd{margin:0;font-weight:600;text-align:right}
+#banner:has(.score){top:max(8px,calc(50vh - 250px));background:#101416e8;padding-bottom:22px}#banner:has(.score) h2{color:var(--go)}
+#dark.words{display:grid;place-items:center;color:#fff;font-size:clamp(20px,4vw,34px);text-align:center;padding:20px}
+/* at Um Khaled's table: nothing in front of the faces */
+.attable :is(#pad,#touch){display:none}.attable #toasts div:not(:last-child){display:none}

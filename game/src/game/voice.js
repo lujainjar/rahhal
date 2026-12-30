@@ -7,10 +7,11 @@
 //   voice.stop()                 stop the mission line
 import local from '../../content/voice-lines.json';
 import gang from '../../content/gang-lines.json';
+import opening from '../../content/opening-lines.json';
 import cast from '../../content/voice-cast.json';
 import { hero } from '../ui/hero.js';
 
-const lines = [...local, ...gang];
+const lines = [...local, ...gang, ...opening];
 const base = `${import.meta.env.VITE_DATA ?? import.meta.env.BASE_URL}voice/`;
 const spoken = new Map(), street = {}, clips = new Map();
 for (const l of lines) {
@@ -32,11 +33,17 @@ function level(b) {
   gains.set(b, Math.min(5, 0.8 / (peak || 1)));
   return b;
 }
+// one recording. tools/pack-voices.mjs can put many of them in one file (the private play link may only have 512 files)
+const packs = new Map(), get = (f) => fetch(base + f).then((r) => { if (!r.ok) throw new Error(`${r.status}`); return r.arrayBuffer(); });
+function bytes(id) {
+  const p = made._packs?.[id]; if (!p) return get(`${id}.mp3?${made[id]}`);
+  const [file, from, size] = p; if (!packs.has(file)) packs.set(file, get(file).catch((e) => { packs.delete(file); throw e; }));
+  return packs.get(file).then((b) => b.slice(from, from + size));
+}
 function clip(l) {
   const id = her(l) ? `${l.id}-f` : l.id;
   if (!made?.[id]) return Promise.resolve(null);
-  if (!clips.has(id)) clips.set(id, fetch(`${base}${id}.mp3?${made[id]}`)
-    .then((r) => { if (!r.ok) throw new Error(`${r.status}`); return r.arrayBuffer(); })
+  if (!clips.has(id)) clips.set(id, bytes(id)
     .then((b) => sound().context.decodeAudioData(b))
     .then((b) => level(b))
     .catch((e) => { console.warn('voice', id, e); clips.delete(id); return null; }));

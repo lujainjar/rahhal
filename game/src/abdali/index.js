@@ -3,6 +3,7 @@ import * as T from 'three';
 import { Mall, ORIGIN, TURN, GATES, halls, toWorld } from './plan.js';
 import { Make, Fronts, materials, night, clock, inside as lamp } from './make.js';
 import { street } from './street.js';
+import { houseMaterials } from './houses.js';
 import { front, screen } from './front.js';
 import { inside } from './mall.js';
 import { WORDS, brighten } from './arcade.js';
@@ -23,8 +24,8 @@ export function makeAbdali({ scene, city, tex, low }) {
     const t = new T.CanvasTexture(c), e = new T.BufferGeometry(); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; e.setAttribute('position', new T.Float32BufferAttribute(P, 3)); e.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); e.setIndex(I); return new T.Mesh(e, new T.MeshBasicMaterial({ map: t })); };
   async function open() {
     busy = true; await geo.need(-2290, -1700, -1660, -1390); if (document.fonts?.load) await Promise.all(['700 30px Tajawal', '800 30px Tajawal'].map((f) => document.fonts.load(f, 'العبدلي').catch(() => 0)));
-    mats = materials(tex, low); const mall = (geo.mall = ab.mall = new Mall(geo)); for (const r of mall.rooms) { geo.found.push(r); geo.onRoom?.(r); }
-    let k = new Make(); FS = new Fronts(170, ab.group, 1040); const s = street({ geo, k, fronts: FS, low }); FS.done(); ab.street = s; const g = k.out(mats); palms(s.palms, g); ab.group.add(g);
+    mats = { ...materials(tex, low), ...houseMaterials() }; const mall = (geo.mall = ab.mall = new Mall(geo)); for (const r of mall.rooms) { geo.found.push(r); geo.onRoom?.(r); }
+    let k = new Make(); FS = new Fronts(170, ab.group, 1040); const s = street({ geo, k, fronts: FS, low }); FS.done(); ab.street = s; const g = k.out(mats, /stone|white|metal|dark|pane|curtain|casing/); palms(s.palms, g); ab.group.add(g);
     k = new Make(); outer = front({ geo, mall, k }); add(s.solid); add(outer.solid); const o = k.out(mats); hall.add(o); face = screen(mall); hall.add(face); hall.add(sheetOf(GATES.map((q) => ({ ...q.board, w: 5.2, h: 0.86, back: '#e9dcc4', ink: '#3a2c20' }))));
     // jets of water in the floor
     { const q = new T.InstancedMesh(new T.CylinderGeometry(0.05, 0.11, 1, 6, 1, true).translate(0, 0.5, 0), new T.MeshBasicMaterial({ color: '#dfeef2', transparent: true, opacity: 0.55, depthWrite: false }), s.jets.length); q.frustumCulled = false; ab.group.add(q); ab.jets = q; }

@@ -1,0 +1,358 @@
+[
+ {
+  "id": "open-call",
+  "who": "um-khaled",
+  "use": [
+   "mission"
+  ],
+  "en": "Where are you? The food has been ready since the morning!",
+  "ar": "وينك؟ الأكل جاهز من الصبح!",
+  "arF": "وينِك؟ الأكل جاهز من الصبح!",
+  "checked": false
+ },
+ {
+  "id": "open-call-way",
+  "who": "um-khaled",
+  "use": [
+   "mission"
+  ],
+  "en": "On the way. Everybody is always on the way. You are still in bed!",
+  "ar": "بالطريق! كلكم بالطريق. وإنت لسّا بالتخت!",
+  "arF": "بالطريق! كلكم بالطريق. وإنتِ لسّا بالتخت!",
+  "checked": false
+ },
+ {
+  "id": "open-call-woke",
+  "who": "um-khaled",
+  "use": [
+   "mission"
+  ],
+  "en": "At noon? God help your mother!",
+  "ar": "للضهر؟ الله يعين إمك!",
+  "arF": "للضهر؟ الله يعين إمِّك!",
+  "checked": false
+ },
+ {
+  "id": "open-call-who",
+  "who": "um-khaled",
+  "use": [
+   "mission"
+  ],
+  "en": "Who am I? I have been cooking for you since Tuesday!",
+  "ar": "مين أنا؟ أنا بطبخلك من يوم التلات!",
+  "arF": "مين أنا؟ أنا بطبخلِك من يوم التلات!",
+  "checked": false
+ },
+ {
+  "id": "open-nothing",
+  "who": "um-khaled",
+  "use": [
+   "mission"
+  ],
+  "en": "And listen, don't bring anything with you. Nothing at all!",
+  "ar": "واسمع، لا تجيب معك إشي. ولا إشي!",
+  "arF": "واسمعي، لا تجيبي معِك إشي. ولا إشي!",
+  "checked": false
+ },
+ {
+  "id": "open-sweets",
+  "who": "raneem",
+  "use": [
+   "mission"
+  ],
+  "en": "She said \"bring nothing\"? That means bring sweets. One kilo, at least.",
+  "ar": "حكتلك لا تجيب إشي؟ يعني جيب حلو. كيلو عالأقل.",
+  "arF": "حكتلِك لا تجيبي إشي؟ يعني جيبي حلو. كيلو عالأقل.",
+  "checked": false
+ },
+ {
+  "id": "open-cup",
+  "who": "raneem",
+  "use": [
+   "mission"
+  ],
+  "en": "And one more thing. She pours coffee until you shake the cup. Saying thank you doesn't stop her.",
+  "ar": "وكمان إشي: بتضل تصبلك قهوة لحد ما تهز الفنجان. كلمة شكرًا ما بتوقفها.",
+  "arF": "وكمان إشي: بتضل تصبلِك قهوة لحد ما تهزي الفنجان. كلمة شكرًا ما بتوقفها.",
+  "checked": false
+ },
+ {
+  "id": "open-taxi",
+  "who": "raneem",
+  "use": [
+   "mission"
+  ],
+  "en": "Now go with Abu Laith, over there. And ask for the meter!",
+  "ar": "هسّا روح مع أبو ليث، هناك. واطلب العدّاد!",
+  "arF": "هسّا روحي مع أبو ليث، هناك. واطلبي العدّاد!",
+  "checked": false
+ },
+ {
+  "id": "open-five",
+  "who": "abu-laith",
+  "use": [
+   "mission"
+  ],
+  "en": "Between us? Five dinars. For you, only five.",
+  "ar": "بيناتنا؟ خمس دنانير. إلك إنت، خمسة بس.",
+  "arF": "بيناتنا؟ خمس دنانير. إلِك إنتِ، خمسة بس.",
+  "checked": false
+ },
+ {
+  "id": "open-you-drive",
+  "who": "abu-laith",
+  "use": [
+   "mission"
+  ],
+  "en": "But you drive. I'm holding the coffee.",
+  "ar": "بس إنت سوق. أنا ماسك القهوة.",
+  "arF": "بس إنتِ سوقي. أنا ماسك القهوة.",
+  "checked": false
+ },
+ {
+  "id": "open-still-pay",
+  "who": "abu-laith",
+  "use": [
+   "mission"
+  ],
+  "en": "Of course you pay! It's my car and my coffee.",
+  "ar": "طبعًا بتدفع! السيارة سيارتي، والقهوة قهوتي.",
+  "arF": "طبعًا بتدفعي! السيارة سيارتي، والقهوة قهوتي.",
+  "checked": false
+ },
+ {
+  "id": "open-spill",
+  "who": "abu-laith",
+  "use": [
+   "mission"
+  ],
+  "en": "My coffee!",
+  "ar": "قهوتي!",
+  "checked": false
+ },
+ {
+  "id": "open-spill-2",
+  "who": "abu-laith",
+  "use": [
+   "mission"
+  ],
+  "en": "Slowly! This shirt is new!",
+  "ar": "شوي شوي! هاد القميص جديد!",
+  "checked": false
+ },
+ {
+  "id": "open-horn",
+  "who": "abu-laith",
+  "use": [
+   "mission"
+  ],
+  "en": "Yes, use the horn! Now you're one of us.",
+  "ar": "أيوه، زمّر! هسّا صرت منّا.",
+  "arF": "أيوه، زمّري! هسّا صرتِ منّا.",
+  "checked": false
+ },
+ {
+  "id": "open-slow",
+  "who": "abu-laith",
+  "use": [
+   "mission"
+  ],
+  "en": "My grandmother walks faster than this.",
+  "ar": "ستّي بتمشي أسرع من هيك.",
+  "checked": false
+ },
+ {
+  "id": "open-rice",
+  "who": "um-khaled",
+  "use": [
+   "mission"
+  ],
+  "en": "Where are you? The rice is waiting for you!",
+  "ar": "وينك؟ الرز بستنّاك!",
+  "arF": "وينِك؟ الرز بستنّاكِ!",
+  "checked": false
+ },
+ {
+  "id": "open-good",
+  "who": "abu-laith",
+  "use": [
+   "mission"
+  ],
+  "en": "You didn't spill it! Do you want a job?",
+  "ar": "ما كبّيتها! بدك شغل؟",
+  "arF": "ما كبّيتيها! بدِّك شغل؟",
+  "checked": false
+ },
+ {
+  "id": "open-bad",
+  "who": "abu-laith",
+  "use": [
+   "mission"
+  ],
+  "en": "Half of it is on my trousers. You still pay.",
+  "ar": "نصّها على بنطلوني. وبرضه بتدفع.",
+  "arF": "نصّها على بنطلوني. وبرضه بتدفعي.",
+  "checked": false
+ },
+ {
+  "id": "open-never",
+  "who": "rima-baker",
+  "use": [
+   "mission"
+  ],
+  "en": "I swear you won't pay!",
+  "ar": "والله ما بتدفع!",
+  "arF": "والله ما بتدفعي!",
+  "checked": false
+ },
+ {
+  "id": "open-shame",
+  "who": "rima-baker",
+  "use": [
+   "mission"
+  ],
+  "en": "Put your money away! Shame on you!",
+  "ar": "ضب مصاريك! عيب!",
+  "arF": "ضبّي مصاريكِ! عيب!",
+  "checked": false
+ },
+ {
+  "id": "open-upset",
+  "who": "rima-baker",
+  "use": [
+   "mission"
+  ],
+  "en": "I'll be upset with you!",
+  "ar": "بزعل منك!",
+  "arF": "بزعل منِّك!",
+  "checked": false
+ },
+ {
+  "id": "open-won",
+  "who": "rima-baker",
+  "use": [
+   "mission"
+  ],
+  "en": "I won! Eat breakfast first next time.",
+  "ar": "غلبتك! المرة الجاي افطر قبل ما تيجي.",
+  "arF": "غلبتِك! المرة الجاي افطري قبل ما تيجي.",
+  "checked": false
+ },
+ {
+  "id": "open-brought",
+  "who": "um-khaled",
+  "use": [
+   "mission"
+  ],
+  "en": "What is this? Didn't I say bring nothing? Put it there, put it there.",
+  "ar": "شو هاد؟ مش حكيتلك لا تجيب إشي؟ حطّه هون، حطّه هون.",
+  "arF": "شو هاد؟ مش حكيتلِك لا تجيبي إشي؟ حطّيه هون، حطّيه هون.",
+  "checked": false
+ },
+ {
+  "id": "open-thin",
+  "who": "um-khaled",
+  "use": [
+   "mission"
+  ],
+  "en": "And look how thin you are! Sit down and eat.",
+  "ar": "وشو هالضعف! اقعد كول.",
+  "arF": "وشو هالضعف! اقعدي كلي.",
+  "checked": false
+ },
+ {
+  "id": "open-spoon-1",
+  "who": "um-khaled",
+  "use": [
+   "mission"
+  ],
+  "en": "One more spoon, for my sake.",
+  "ar": "كمان معلقة، كرمالي.",
+  "checked": false
+ },
+ {
+  "id": "open-spoon-2",
+  "who": "um-khaled",
+  "use": [
+   "mission"
+  ],
+  "en": "You call that eating? A bird eats more!",
+  "ar": "هاد أكل؟ العصفور بوكل أكتر!",
+  "checked": false
+ },
+ {
+  "id": "open-coffee",
+  "who": "um-khaled",
+  "use": [
+   "mission"
+  ],
+  "en": "Now, coffee.",
+  "ar": "هسّا القهوة.",
+  "checked": false
+ },
+ {
+  "id": "open-again",
+  "who": "um-khaled",
+  "use": [
+   "mission"
+  ],
+  "en": "One more cup.",
+  "ar": "كمان فنجان.",
+  "checked": false
+ },
+ {
+  "id": "open-thanks",
+  "who": "um-khaled",
+  "use": [
+   "mission"
+  ],
+  "en": "Thank you? So you liked it. One more!",
+  "ar": "شكرًا؟ يعني عجبتك. كمان واحد!",
+  "arF": "شكرًا؟ يعني عجبتِك. كمان واحد!",
+  "checked": false
+ },
+ {
+  "id": "open-shake",
+  "who": "um-khaled",
+  "use": [
+   "mission"
+  ],
+  "en": "Ah! Who taught you that? Now you're one of us.",
+  "ar": "آه! مين علّمك هاي؟ هسّا صرت منّا وفينا.",
+  "arF": "آه! مين علّمِك هاي؟ هسّا صرتِ منّا وفينا.",
+  "checked": false
+ },
+ {
+  "id": "open-knee",
+  "who": "um-khaled",
+  "use": [
+   "mission"
+  ],
+  "en": "Leaving already? Wait, I didn't tell you about my knee.",
+  "ar": "وين رايح؟ استنّى، ما حكيتلك عن ركبتي.",
+  "arF": "وين رايحة؟ استنّي، ما حكيتلِك عن ركبتي.",
+  "checked": false
+ },
+ {
+  "id": "open-money",
+  "who": "um-khaled",
+  "use": [
+   "mission"
+  ],
+  "en": "Take this for the road. And don't you dare say no!",
+  "ar": "خد هدول للطريق. وإوعك تحكي لأ!",
+  "arF": "خدي هدول للطريق. وإوعِك تحكي لأ!",
+  "checked": false
+ },
+ {
+  "id": "open-box",
+  "who": "um-khaled",
+  "use": [
+   "mission"
+  ],
+  "en": "And bring my box back. Not empty!",
+  "ar": "ورجّعلي العلبة. ومش فاضية!",
+  "arF": "ورجّعيلي العلبة. ومش فاضية!",
+  "checked": false
+ }
+]

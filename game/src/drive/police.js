@@ -113,7 +113,7 @@ export function makePolice(w, G, D) { // G: ground.js. D: { me(): { x, y, z, car
 
   const api = {
     cars, men, route: (a, b, c, d) => route(geo, life, a, b, c, d), get stars() { return stars; }, get heat() { return heat; }, get hunting() { return calmNow(); }, get held() { return held; },
-    crime(what, k = 1) { const add = (POINTS[what] ?? 5) * k; heat = Math.min(220, heat + add); const n = STARS.filter((s) => heat >= s).length; if (n > stars) { stars = n; dress(); } if (stars) { const P = D.me(); last = { x: P.x, y: P.y, z: P.z }; hidden = Math.min(hidden, 1); calm = since = 0; } },
+    crime(what, k = 1) { if (w.calm) return; /* the opening mission: nobody goes to jail in their first five minutes */ const add = (POINTS[what] ?? 5) * k; heat = Math.min(220, heat + add); const n = STARS.filter((s) => heat >= s).length; if (n > stars) { stars = n; dress(); } if (stars) { const P = D.me(); last = { x: P.x, y: P.y, z: P.z }; hidden = Math.min(hidden, 1); calm = since = 0; } },
     set(n) { if (n <= 0) { api.clear(); return; } n = Math.min(5, n); heat = STARS[n - 1] + 1; stars = n; dress(); const P = D.me(); last = { x: P.x, y: P.y, z: P.z }; hidden = calm = since = 0; },
     clear() { heat = stars = hidden = held = 0; last = null; for (const m of [...men]) gone(m); for (const c of cars) { c.siren = false; c.plan = 0; } },
     remove() { for (const c of [...cars]) leave(c); },

@@ -56,12 +56,12 @@ function reach(up, low_, hand, to, side, k) { // arm: shoulder, elbow and hand t
   const dir = to.clone().sub(A).normalize(), bend = side.clone().sub(dir.clone().multiplyScalar(side.dot(dir))).normalize(); aim(up, low_, dir.clone().multiplyScalar(Math.cos(a)).addScaledVector(bend, Math.sin(a)).normalize(), k);
   low_.getWorldPosition(A); aim(low_, hand, to.clone().sub(A).normalize(), k);
 }
-export function sit(me, g, o, k = 1) { // k: 0 standing, 1 seated
+export function sit(me, g, o, k = 1, r = 0.17) { // k: 0 standing, 1 seated. r: how far the hands are from the middle of the wheel
   const b = get(me), s = g.info.seat, at = (x, y, z) => g.body.localToWorld(new T.Vector3(x, y, z)), dir = (x, y, z) => new T.Vector3(x, y, z).applyQuaternion(CQ.copy(g.body.getWorldQuaternion(new T.Quaternion()))).normalize();
   g.root.updateWorldMatrix(true, true); g.body.getWorldQuaternion(me.quaternion); me.updateWorldMatrix(true, true);
   aim(b.Bip01Spine, b.Bip01Neck, dir(0, 1, -0.42), k); aim(b.Bip01Neck, b.Bip01Head, dir(0, 1, 0.3), k);
   for (const [S, x] of [['L', 0.13], ['R', -0.1]]) { aim(b[`Bip01${S}Thigh`], b[`Bip01${S}Calf`], dir(x * 0.6, 0.2, 1), k); aim(b[`Bip01${S}Calf`], b[`Bip01${S}Foot`], dir(x * 0.1, -0.85, 0.55), k); }
   b.Bip01Pelvis.getWorldPosition(H); me.position.add(at(s[0], s[1] - (g.kind === 'classic' ? 0.07 : 0.02), s[2] + 0.02).sub(H).multiplyScalar(k)); me.updateWorldMatrix(true, true);
-  const st = g.steer.position, r = 0.17, c = Math.cos(-(o?.steer ?? 0) * 2.2), n = Math.sin(-(o?.steer ?? 0) * 2.2);
+  const st = g.steer.position, c = Math.cos(-(o?.steer ?? 0) * 2.2), n = Math.sin(-(o?.steer ?? 0) * 2.2);
   for (const [S, x] of [['L', 1], ['R', -1]]) reach(b[`Bip01${S}UpperArm`], b[`Bip01${S}Forearm`], b[`Bip01${S}Hand`], at(st.x + x * r * c, st.y + 0.05 + x * r * n, st.z - 0.07), dir(x * 0.7, -1, -0.1), k);
 }

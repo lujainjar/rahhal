@@ -104,7 +104,7 @@ export function makeShops(w, { quest = () => false } = {}) {
   }
 
   /* ---------- the player: chair, cup, food ---------- */
-  let chair = null, held = null, eat = null, meB = null, meOf = null, ears = null, step = 0;
+  let plate0 = null, chair = null, held = null, eat = null, meB = null, meOf = null, ears = null, step = 0;
   const L = (s, x, z) => out(s.r, x, z);
   function sitDown(s, q) {
     if (chair || w.hold) return; const [x, z] = L(s, q.x, q.z), face = s.r.yaw + q.yaw; body(); if (!meB) return;
@@ -117,7 +117,7 @@ export function makeShops(w, { quest = () => false } = {}) {
     if (s.queue) { const o = s.queue; s.queue = null; serve(s, o, q); } else if (s.menu?.bring && !quest(s.r.id)) setTimeout(() => chair?.q === q && !s.job && !eat && ask(s), 900);
   }
   function getUp() {
-    if (!chair || chair.s.hair) return; const { s, q, from } = chair; if (q.solid) q.solid.off = false; chair = null; w.hold = null;
+    if (!chair || chair.s.hair || api.stay) return; const { s, q, from } = chair; if (q.solid) q.solid.off = false; chair = null; w.hold = null;
     if (eat && !eat.on) { eat.m.free(); eat = null; } const [a, b] = L(s, q.x + Math.sin(q.yaw) * 0.1, q.z), side = rooms.push(...from, 0.36) ?? [a, b]; pos.set(side[0], geo.foot(side[0], side[1]), side[1]); w.look(w.yaw, 0.12, 3.2); s.asking = false; say('stand', s.r.id);
   }
   let hip = 0.93;
@@ -139,7 +139,7 @@ export function makeShops(w, { quest = () => false } = {}) {
     const e = eat; e.t += dt / 2.6; const t = e.t, k = t < 0.2 ? 0 : t < 0.42 ? (t - 0.2) / 0.22 : t < 0.62 ? 1 : t < 0.86 ? 1 - (t - 0.62) / 0.24 : 0, up = k * k * (3 - 2 * k), at = e.home; mouth(me, meB, face, W); const to = V.copy(at); to.y += e.m.grip; const spoon = e.m.eat && !e.m.hand; to.lerp(W, up); if (!spoon) to.y += 0; const p = to.clone(); wrist(p, e.m, face); reach(meB, 'R', p, face, Math.min(1, t * 6, (1 - t) * 6 + 0.05), GR); if (!spoon && !e.m.eat) e.m.lift(t > 0.18 && t < 0.88);
     if (!spoon) { if (t > 0.18 && t < 0.88) hold(meB, e.m, face, e.m.eat ? 0 : Math.max(0, up - 0.75) * 4 * 0.6); else { e.m.group.position.copy(at); e.m.group.rotation.set(0, face, 0); } }
     if (t > 0.5 && !e.took) { e.took = true; e.left -= 0.25; e.m.left(e.left); }
-    if (t >= 1) { e.on = false; e.took = false; e.t = 0; e.m.group.position.copy(at); e.m.group.rotation.set(0, face, 0); if (e.left <= 0.02) { hud.toast('Sahtain! \u2068صحتين\u2069', 'good'); say('finished', chair?.s.r.id, e.item); const m = e.m; eat = null; setTimeout(() => m.free(), 2500); } }
+    if (t >= 1) { e.on = false; e.took = false; e.t = 0; e.m.group.position.copy(at); e.m.group.rotation.set(0, face, 0); if (e.left <= 0.02) { hud.toast('Sahtain! \u2068صحتين\u2069', 'good'); say('finished', chair?.s.r.id, e.item); const m = e.m; eat = null; m.gone = setTimeout(() => m.free(), 2500); plate0 = m; } }
   }
 
   /* ---------- ordering ---------- */
@@ -239,7 +239,7 @@ export function makeShops(w, { quest = () => false } = {}) {
   function near() { // the one thing to do here
     const s = live.get(rooms.at(pos.x, pos.z)); if (!s || !s.full || w.flying || document.body.classList.contains('talking')) return null;
     if (chair?.q.chair && !s.hair && !s.asking) return { label: `Ask ${owner(s)} for a haircut`, press: () => shop(s) };
-    if (chair) { if (eat) return eat.on ? null : { label: eat.m.eat ? 'Take a bite' : 'Take a sip', press: () => { if (eat && !eat.on) { eat.on = true; eat.t = 0; } } }; if (s.job || !s.menu?.bring || quest(s.r.id)) return null; return { label: 'Order', press: () => ask(s) }; }
+    if (chair) { if (eat) return eat.on || eat.lock ? null : { label: eat.m.eat ? 'Take a bite' : 'Take a sip', press: () => { if (eat && !eat.on) { eat.on = true; eat.t = 0; } } }; if (s.job || !s.menu?.bring || quest(s.r.id)) return null; return { label: 'Order', press: () => ask(s) }; }
 
     const [a, b] = into(s.r, pos.x, pos.z), l = [];
     if (s.owner && !s.job && !quest(s.r.id) && s.menu?.items) { const d = Math.min(Math.hypot(a - s.b.order[0], b - s.b.order[1]), Math.hypot(a - s.owner.x, b - s.owner.z) - 0.6); if (d < 1.15) l.push([d * 0.8, { label: s.menu.bring ? `Order from ${owner(s)}` : `Talk to ${owner(s)}`, press: () => ask(s) }]); }
@@ -279,8 +279,8 @@ export function makeShops(w, { quest = () => false } = {}) {
     const id = rooms.at(pos.x, pos.z), now = id ? live.get(id) : null;
     if (now !== here) { if (!now) closeTrade(); if (here) say('out', here.r.id); here = now; document.body.classList.toggle('inshop', !!here); if (here) { say('in', id); chime(); } }
     const lightOf = here ?? [...live.values()].find((s) => Math.hypot(s.r.x - pos.x, s.r.z - pos.z) < 12); if (lightOf) for (const k of ['rl', 'rc', 'ra', 'rd', 'rm', 'rb']) mine[k].value = lightOf.U[k].value;
-    const n = near(); hud.action('shop', n ? { ...n, key: 'KeyE' } : null); hud.action('up', chair && !document.body.classList.contains('talking') ? { label: 'Get up', key: 'KeyX', press: getUp } : null);
-    hud.action('hand', held && !n && !(held.sip > 0) && !document.body.classList.contains('talking') ? { label: held.m.eat ? 'Take a bite' : 'Take a sip', key: 'KeyC', press: () => { held.sip = 1; held.left -= 0.25; const h = held; setTimeout(() => { h.m.left(h.left); if (h.left <= 0.02 && held === h && h.own) { if (h.item?.bag) bag.take(h.item.bag); hud.toast('Sahtain! \u2068صحتين\u2069', 'good'); say('finished', null, h.item); setTimeout(() => held === h && api.carry(null), 900); } }, 800); } } : null);
+    const n = near(); hud.action('shop', n ? { ...n, key: 'KeyE' } : null); hud.action('up', chair && !api.stay && !document.body.classList.contains('talking') ? { label: 'Get up', key: 'KeyX', press: getUp } : null);
+    hud.action('hand', held && !n && !/box|tub/.test(held.m.kind) && !(held.sip > 0) && !document.body.classList.contains('talking') ? { label: held.m.eat ? 'Take a bite' : 'Take a sip', key: 'KeyC', press: () => { held.sip = 1; held.left -= 0.25; const h = held; setTimeout(() => { h.m.left(h.left); if (h.left <= 0.02 && held === h && h.own) { if (h.item?.bag) bag.take(h.item.bag); hud.toast('Sahtain! \u2068صحتين\u2069', 'good'); say('finished', null, h.item); setTimeout(() => held === h && api.carry(null), 900); } }, 800); } } : null);
   }
   // people inside stand in the turned group of the room; sit() and reach() work in the world, so give them a stand-in with the world place
   const ghost = { position: new T.Vector3(), updateWorldMatrix() {} };
@@ -295,8 +295,12 @@ export function makeShops(w, { quest = () => false } = {}) {
   w.tick.push(update);
   const api = {
     rooms, live, update, care, bag, shop: (id, tab) => live.get(id) && shop(live.get(id), tab), open: (id) => { const r = rooms.byId.get(id); if (r && !live.has(id)) open(r); const s = live.get(id); if (s?.gen) go(s, 1e4); if (s && !s.full) people(s); return s; }, get: (id) => rooms.get(id), at: () => rooms.at(pos.x, pos.z), on: (f) => heard.push(f), ask: (id) => live.get(id) && ask(live.get(id)),
+    stay: false, // true: the player cannot get up (src/opening)
     get seated() { return chair ? chair.s.r.id : null; }, getUp, sit(id, n) { const s = live.get(id); if (s) sitDown(s, s.b.seats[n]); }, serve(id, n) { const s = live.get(id); if (chair) serve(s, s.menu.items[n], chair.q); },
-    get eating() { return eat; }, get here() { return here; },
+    get eating() { return eat; },
+    // something on the table in front of you at once, without the owner walking. left: 1 is four sips or bites
+    put(kind, color, item = {}, left = 1) { if (!chair) return null; if (plate0) { clearTimeout(plate0.gone); plate0.free(); plate0 = null; } if (eat) eat.m.free(); const { s, q } = chair, m = meal(kind, color, s.U); scene.add(m.group); place(s, q, V, m.eat ? 0 : -0.1); eat = { m, home: V.clone(), left, t: 0, on: false, item }; m.group.position.copy(V); m.group.rotation.set(0, s.r.yaw + q.yaw, 0); return eat; },
+    clear() { if (eat) { eat.m.free(); eat = null; } }, get here() { return here; },
     carry(kind, color = '#24120a', item = null) { if (held) { held.m.free(); held = null; } if (kind) { const m = meal(kind, color, mine); scene.add(m.group); if (m.eat) m.group.children[0].visible = false; held = { m, left: 1, sip: 0, own: !!item, item }; } },
   };
   return (w.shops = api);

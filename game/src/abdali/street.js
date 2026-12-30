@@ -3,8 +3,9 @@ import * as T from 'three';
 import { across, HOUSES, BAY, WEST, EAST } from './plan.js';
 import { floorAt } from '../city/rooms.js';
 import { rnd } from './make.js';
+import { side, crown, SAND, PALE, SHADE, UNDER } from './houses.js';
 
-const SAND = '#e3c49c', PALE = '#efdcbd', STEEL = '#8f979c';
+const STEEL = '#8f979c', GLASS = '#dcd3d3'; // GLASS takes a little of the blue-green out of the street side, so it goes with the backs
 // a clipped tree crown: a box with soft corners and an uneven skin
 export function bush(w, h, d, n = 5) { const g = new T.BoxGeometry(1, 1, 1, n, n, n), p = g.attributes.position, v = new T.Vector3(), h3 = (a, b, c) => { const s = Math.sin(a * 91.7 + b * 47.3 + c * 13.1) * 4375.5; return s - Math.floor(s) - 0.5; }, o = rnd() * 9; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const e = h3(Math.round(v.x * 9) + o, Math.round(v.y * 9), Math.round(v.z * 9)), l = v.length(); v.lerp(v.clone().multiplyScalar(0.56 / l), 0.38).multiplyScalar(1 + e * 0.16); p.setXYZ(i, v.x * w, v.y * h, v.z * d); } const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * w * 0.6, u.getY(i) * h * 0.6); g.computeVertexNormals(); return g; }
 export function street({ geo, k, fronts, low }) {
@@ -21,22 +22,20 @@ export function street({ geo, k, fronts, low }) {
   /* ---------- the houses ---------- */
   for (const o of geo.mine) {
     const type = HOUSES[o.id]; if (!type) continue; const p = o.p, n = p.length, lows = [], by = new Map((o.rooms ?? []).map((r) => [r.edge + ':' + r.k0, r])); for (const r of o.rooms ?? []) floorAt(geo, r);
-    for (let a = 0; a < n; a += 2) lows.push(geo.ground(p[a], p[a + 1])); const fl = (o.rooms ?? []).map((r) => r.floor), base = Math.max(...(fl.length ? fl : lows)) + 4.5, top = base + (type === 'stone' ? 4 + 3.5 * 6 : 3.7 * 5), under = Math.min(...lows) - 3; o.top = top;
-    const roof = T.ShapeUtils.triangulateShape(Array.from({ length: n / 2 }, (_, i) => new T.Vector2(p[i * 2], p[i * 2 + 1])), []); for (const t of roof) { const q = t.map((i) => [p[i * 2], top - 0.5, p[i * 2 + 1]]); if ((q[1][0] - q[0][0]) * (q[2][2] - q[0][2]) - (q[1][2] - q[0][2]) * (q[2][0] - q[0][0]) > 0) q.reverse(); k.tri('stoneA', ...q, '#b9b4aa', null, [0, 1, 0]); }
+    for (let a = 0; a < n; a += 2) lows.push(geo.ground(p[a], p[a + 1])); const fl = (o.rooms ?? []).map((r) => r.floor), base = Math.max(...(fl.length ? fl : lows)) + 4.5, top = base + (type === 'stone' ? 4 + 3.5 * 6 : 3.7 * 5), under = Math.min(...lows) - 3;
+    geo.floorOf(o); o.top = top; // floorOf() guesses a height the first time it is asked and would write over ours
+    crown({ geo, k, o, type, top, low, seed: Math.abs(o.id) % 9973 });
     for (let a = 0; a < n; a += 2) {
       const q = (a + 2) % n, L = Math.hypot(p[q] - p[a], p[q + 1] - p[a + 1]), tx = (p[q] - p[a]) / L, tz = (p[q + 1] - p[a + 1]) / L, nx = tz, nz = -tx, yaw = Math.atan2(nx, nz), at = (u, d = 0) => [p[a] + tx * u + nx * d, p[a + 1] + tz * u + nz * d], m = Math.max(1, Math.floor(L / BAY)), c = L / m;
       const W = (mt, u, v, y0, y1, d, col, tuv) => { const A = at(u, d), B = at(v, d); k.wall(mt, A, B, y0, y1, col, tuv); }, box = (mt, u, w, y, h, d, dep, col) => { const [x, z] = at(u, d); k.box(mt, w, h, dep, x, y, z, col, yaw); };
       const main = [...by.keys()].some((s) => s.startsWith(a + ':'));
-      if (!main) { // sides and backs: plain
-        W('stoneA', 0, L, under, base, 0, SAND); if (type === 'glass') W('curtain', 0, L, base, top, 0, '#e4eeee', [[L / BAY, 0], [0, 0], [0, (top - base) / 14.4], [L / BAY, (top - base) / 14.4]]);
-        else { W('stoneA', 0, L, base, top, 0, SAND); for (let i = 0; i < m && L > 5; i++) for (let y = base + 4.3; y < top - 2.6; y += 3.5) for (const s of [0.28, 0.72]) box('louvre', (i + s) * c, 1.3, y, 2.4, 0.03, 0.08, '#fff'); }
-        box(type === 'glass' ? 'metal' : 'stoneA', L / 2, L, top - 0.6, 0.6, 0.1, 0.25, type === 'glass' ? '#cfd4d5' : PALE); continue;
-      }
+      if (!main) { // sides and backs. A corner is free for glass when it points outwards and no shops or short wall come next
+        const free = (e, w) => { const f = (e + 2) % n, X = p[f] - p[e], Z = p[f + 1] - p[e + 1]; return ![...by.keys()].some((s) => s.startsWith(e + ':')) && Math.hypot(X, Z) > 6 && w * (X * nx + Z * nz) < 0; }; side({ geo, k, id: o.id, type, at, L, yaw, base, top, under, low, open: [free((a + n - 2) % n, -1), free(q, 1)], seed: Math.abs(o.id + a * 131) % 9973 }); continue; }
       for (let i = 0; i < m; i++) {
         const r = by.get(a + ':' + i), u = (i + 0.5) * c, w = r?.w ?? Math.min(6.4, c - 1.15), [mx, mz] = at(u), f = r?.floor ?? geo.foot(...at(u, 0.8)) + 0.05, e = (c - w) / 2;
         // stone columns down into the ground, two shop floors
         for (const s of [-1, 1]) { const x = u + s * (c / 2 - e / 2); box('stoneA', x, e, under, base + (type === 'glass' ? 4 : 3.6) - under, 0.1, 0.35, SAND); }
-        W('stoneA', u - w / 2, u + w / 2, under, f, 0, '#a8947a');
+        W('stoneA', u - w / 2, u + w / 2, under, f, 0, '#9d958a');
         if (r) { fronts.add({ x: mx, y: f, z: mz, yaw, w, kind: r.kind, seed: r.seed, id: r.id }); r.front = true; }
         else { box('dark', u, w, f, 3.4, -0.1, 0.2, '#35312d'); box('louvre', u, w - 0.4, f + 0.05, 3.1, 0.02, 0.06, '#c9beb0'); }
         W('stoneA', u - w / 2, u + w / 2, f + 3.4, base, 0.02, PALE); for (let s = -1; s <= 1; s++) box('louvre', u + s * w * 0.31, w * 0.24, base - 0.95, 0.6, 0.04, 0.06, '#d8d0c6');
@@ -45,16 +44,16 @@ export function street({ geo, k, fronts, low }) {
         // second floor: shop windows behind a glass rail
         const h2 = type === 'glass' ? 3.9 : 3.5; fronts.add({ x: mx, y: base, z: mz, yaw, w, kind: 'window', seed: Math.abs(Math.round(mx * 5 + mz)) }); box('stoneA', u, c, base - 0.12, 0.24, 0.35, 0.7, PALE);
         { const A = at(u - c / 2, 0.66), B = at(u + c / 2, 0.66); k.wall('glass', A, B, base + 0.12, base + 1.15, '#7fc4a8'); k.bar('metal', [A[0], base + 1.17, A[1]], [B[0], base + 1.17, B[1]], 0.035, STEEL, 5); }
-        const b2 = base + h2;
+        const b2 = base + h2; if (type === 'glass') W('stoneA', u - c / 2, u + c / 2, base + 3.3, b2 + 0.1, -0.04, PALE); // no slit to look through above the windows
         if (type === 'glass') {
-          W('curtain', u - c / 2, u + c / 2, b2, top, 0.25, '#ffffff', [[i + 1, 0], [i, 0], [i, (top - b2) / 14.4], [i + 1, (top - b2) / 14.4]]); box('metal', u, c, b2 - 0.1, 0.5, 0.2, 0.5, '#dfe3e2');
+          W('curtain', u - c / 2, u + c / 2, b2, top, 0.25, GLASS, [[i + 1, 0], [i, 0], [i, (top - b2) / 14.4], [i + 1, (top - b2) / 14.4]]); box('metal', u, c, b2 - 0.1, 0.5, 0.2, 0.5, '#dfe3e2');
           for (let y = b2 + 3.6; y < top - 1; y += 3.6) box('metal', u, c, y, 0.12, 0.6, 0.7, '#e6e9e8'); // light shelves
           box('metal', u - c / 2, 0.28, b2, top - b2 + 0.8, 0.55, 0.7, '#e9ecea'); if (i % 3 === 1) { const A = at(u - c / 2, 0.75), B = at(u + c / 2, 0.75); for (let y = b2; y < top - 7; y += 7.2) { k.bar('metal', [A[0], y, A[1]], [B[0], y + 7.2, B[1]], 0.07, STEEL, 5); k.bar('metal', [B[0], y, B[1]], [A[0], y + 7.2, A[1]], 0.07, STEEL, 5); } }
         } else { // sand stone with brown shutters, stone slats and deep balconies, shifted from floor to floor
           const rowsN = 6, sh = (top - b2 - 0.6) / rowsN; box('stoneA', u, c, b2 - 0.1, 0.4, 0.12, 0.4, PALE);
           for (let j = 0; j < rowsN; j++) { const y = b2 + 0.3 + j * sh, cells = 4, cw = c / cells; for (let s = 0; s < cells; s++) { const v = u - c / 2 + (s + 0.5) * cw, g = (s + i * 4 + j * 2 + (j >> 1)) % 4;
             if (g === 0) { // balcony
-              const D = -1.1, l = v - cw / 2, R = v + cw / 2, y1 = y + sh - 0.35, wl = (A, B, y0, yy, m2, col) => k.wall(m2, A, B, y0, yy, col); W('stoneA', l, R, y1, y + sh, 0, SAND); wl(at(l, 0), at(l, D), y, y1, 'stoneA', '#d2ad7e'); wl(at(R, D), at(R, 0), y, y1, 'stoneA', '#d2ad7e'); W('curtain', l, R, y, y1, D, '#8fa3a4', [[0.32, 0], [0, 0], [0, 0.24], [0.32, 0.24]]); { const A = at(l, 0), B = at(R, 0), C = at(R, D), E = at(l, D); k.quad('stoneA', [B[0], y, B[1]], [A[0], y, A[1]], [E[0], y, E[1]], [C[0], y, C[1]], '#cdb594', null, [0, 1, 0]); k.quad('stoneA', [E[0], y1, E[1]], [A[0], y1, A[1]], [B[0], y1, B[1]], [C[0], y1, C[1]], '#cdb594', null, [0, -1, 0]); }
+              const D = -1.1, l = v - cw / 2, R = v + cw / 2, y1 = y + sh - 0.35, wl = (A, B, y0, yy, m2, col) => k.wall(m2, A, B, y0, yy, col); W('stoneA', l, R, y1, y + sh, 0, SAND); wl(at(l, 0), at(l, D), y, y1, 'stoneA', SHADE); wl(at(R, D), at(R, 0), y, y1, 'stoneA', SHADE); W('curtain', l, R, y, y1, D, '#8fa3a4', [[0.32, 0], [0, 0], [0, 0.24], [0.32, 0.24]]); { const A = at(l, 0), B = at(R, 0), C = at(R, D), E = at(l, D); k.quad('stoneA', [B[0], y, B[1]], [A[0], y, A[1]], [E[0], y, E[1]], [C[0], y, C[1]], SHADE, null, [0, 1, 0]); k.quad('stoneA', [E[0], y1, E[1]], [A[0], y1, A[1]], [B[0], y1, B[1]], [C[0], y1, C[1]], UNDER, null, [0, -1, 0]); }
               W('glass', l, R, y, y + 1.1, 0.02, '#8fd0c0');
             } else { W('stoneA', v - cw / 2, v + cw / 2, y, y + sh, 0, SAND); const wd = cw * (g === 2 ? 0.72 : 0.6), mt = g === 2 ? 'slat' : 'louvre'; box(mt, v, wd, y + 0.1, sh - 0.55, 0.04, 0.09, '#ffffff'); }
           } }
@@ -62,7 +61,7 @@ export function street({ geo, k, fronts, low }) {
         }
       }
       box(type === 'glass' ? 'metal' : 'stoneA', L / 2, L, top - 0.6, 0.7, type === 'glass' ? 0.4 : 0.15, type === 'glass' ? 0.9 : 0.5, type === 'glass' ? '#e3e6e5' : PALE);
-      if (type === 'glass') for (let u = 3; u < L - 2; u += 2.1) box('leaf', u, 1.9, top + 0.1, 0.7 + rnd() * 0.6, -1.4, 1.1, '#cfe0b8'); // green roof edge
+      if (type === 'glass') for (let u = 3, i = 0; u < L - 2; u += 2.1, i++) { const h = 0.7 + rnd() * 0.6; if (i % 7 < 3) { box('stoneB', u, 2.1, top - 0.5, 0.6, -1.3, 0.9, '#a7a197'); box('leaf', u, 1.95, top + 0.05, h * 0.8, -1.3, 0.75, '#cfe0b8'); } } // green roof edge
     }
   }
 

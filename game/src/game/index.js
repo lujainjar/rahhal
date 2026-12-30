@@ -11,6 +11,7 @@ import { startPhoneContacts } from './phone.js';
 import { hud } from '../ui/hud.js';
 import { makeShops } from '../shops/index.js';
 import { startAbdali } from '../abdali/play.js';
+import { makeOpening } from '../opening/index.js';
 // one mission at a time in the whole game, when src/game/desk.js is there
 const desk = Object.values(import.meta.glob('./desk.js', { eager: true }))[0]?.desk ?? null;
 
@@ -45,7 +46,8 @@ async function start(w) {
   };
   const atOffset = (at, side, offset) => { const a = path[Math.min(path.length - 1, Math.round(at / 5))]; return city.push(a.x + a.dz * offset * side, a.z - a.dx * offset * side, 0.4); };
   // the shops are real rooms in the street: you walk in through the door
-  const walkIn = makeShops(w, { quest: (id) => talking && mission?.steps[i]?.shop === id });
+  let opening = null;
+  const walkIn = makeShops(w, { quest: (id) => (talking && mission?.steps[i]?.shop === id) || opening?.at === id });
   for (const [id, s] of Object.entries(shops)) [s.x, s.z] = walkIn.get(id).door;
   startAbdali(w);
   startJobs(w, walkIn);
@@ -98,8 +100,8 @@ async function start(w) {
 
   function list() {
     hud.wasta(wasta());
-    hud.missions([...(mission ? [{ title: 'Stop this mission', note: mission.title, start: board }] : []),
-      ...all.map((m) => ({ title: m.title, note: m.steps[0].goal, result: m.title in save.done ? `Passed, +${save.done[m.title]}` : '', start: () => begin(m) }))]);
+    hud.missions([...(mission || opening?.on ? [{ title: 'Stop this mission', note: mission?.title ?? main.title, start: () => (opening?.on ? opening.stop() : board()) }] : []),
+      ...all.map((m) => ({ title: m.title, note: m === main ? 'The first mission. About five minutes' : m.steps[0].goal, result: m.title in save.done ? `Passed, +${save.done[m.title]}` : '', start: () => (m === main ? opening.begin() : begin(m)) }))]);
   }
   // no jumping to another place: you walk there, the map and the yellow light show the way
   function begin(m) {
@@ -150,7 +152,10 @@ async function start(w) {
     }]) });
   }
 
-  board();
+  // the first mission is a story of its own: src/opening
+  opening = makeOpening(w, walkIn, { list, idle: () => { list(); if (!desk?.who) hud.goal('Rainbow Street', 'Pick a mission'); }, ranks: main.ranks, title: main.title,
+    done(points) { save.done[main.title] = Math.max(points, save.done[main.title] ?? 0); store.set(save); }, get seen() { return main.title in save.done || !!save.skipped; }, skipped() { save.skipped = 1; store.set(save); } });
+  board(); opening.first();
   setInterval(() => {
     if (document.body.classList.contains('away')) return; // at the Dead Sea
     if (ballPass) {

@@ -6,9 +6,11 @@ import { hud } from '../ui/hud.js';
 import { voice } from '../game/voice.js';
 import { wallet } from '../game/wallet.js';
 import words from '../../content/gang-lines.json';
+import local from '../../content/voice-lines.json';
+import opening from '../../content/opening-lines.json';
 
-export const NAMES = { 'abu-sakhra': 'Abu Sakhra', 'nos-dinar': 'Half Dinar', doctor: 'The Doctor', kilo: 'Kilo', 'thug-a': "Kilo's man", 'thug-b': "Kilo's man" };
-const LINE = Object.fromEntries(words.map((l) => [l.id.replace(/^gang-/, ''), l]));
+export const NAMES = { 'abu-sakhra': 'Abu Sakhra', 'nos-dinar': 'Half Dinar', doctor: 'The Doctor', kilo: 'Kilo', 'thug-a': "Kilo's man", 'thug-b': "Kilo's man", raneem: 'Raneem', 'abu-laith': 'Abu Laith', 'rima-baker': 'Rima', 'um-khaled': 'Um Khaled' };
+const LINE = Object.fromEntries([...local, ...opening, ...words].map((l) => [l.id.replace(/^gang-/, ''), l]));
 class Stop extends Error {} class Fail extends Error {}
 
 export function makeKit(w, people, fight, more) {
@@ -68,7 +70,7 @@ export function makeKit(w, people, fight, more) {
       async talk(id, answers = ['Continue'], who = null) {
         const l = LINE[id]; if (!l) throw new Error(`no line ${id}`); let pick = null; const p = who ?? people.list.find((q) => q.model === l.who && !q.down && !q.hide); if (p && !p.seated) { p.go(null); p.look(pos.x, pos.z); } if (p) p.base = 'talk';
         if (p && !w.ride && !w.hold) { const f = Math.atan2(p.x - pos.x, p.z - pos.z); w.place(pos.x, pos.z, f); w.look(f + (w.rooms?.at(pos.x, pos.z) ? 0.5 : 0.62), 0.1, 2.7); } // look past the player at whoever speaks
-        voice.say(l.who, l.en); hud.say({ name: p?.title ?? NAMES[l.who], ar: voice.ar(l.who, l.en) ?? l.ar, text: l.en, answers: answers.map((t, i) => [t, () => { pick = i; }]) });
+        voice.say(l.who, l.en); hud.say({ name: l.by ? NAMES[l.by] : p?.title ?? NAMES[l.who], ar: voice.ar(l.who, l.en) ?? l.ar, text: l.en, answers: answers.map((t, i) => [t, () => { pick = i; }]) });
         try { await until(() => { if (p && !p.seated && !p.down) p.look(pos.x, pos.z); return pick !== null; }); } finally { if (p) p.base = p.rest ?? 'idle'; if (job === j) { voice.stop(); hud.quiet(); } } return pick;
       },
       // they shout it while the game goes on
