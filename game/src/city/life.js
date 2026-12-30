@@ -211,14 +211,13 @@ export function makeLife({ scene, city, low, loadModel }) {
     return c;
   }
   const road = (c, x, z) => {
-    if (!c.r.bridge) return geo.ground(x, z) + 0.05;
-    const S = along(c.r);
-    return geo.deck(c.r, c.s, S[S.length - 1]) + 0.03;
+    if (c.y === undefined && c.r.bridge) return geo.deck(c.r, c.s) + 0.03;
+    return geo.ride(x, z, Math.sin(c.yaw), Math.cos(c.yaw), c.y) + 0.04;
   };
   function pose(c) {
     c.x = (c.fx + c.bx) / 2; c.z = (c.fz + c.bz) / 2;
     c.yaw = Math.atan2(c.fx - c.bx, c.fz - c.bz);
-    const f = road(c, c.fx, c.fz), g = c.r.bridge ? f : road(c, c.bx, c.bz), y = (f + g) / 2, t = Math.atan2(f - g, BASE);
+    const f = road(c, c.fx, c.fz), g = road(c, c.bx, c.bz), y = (f + g) / 2, t = Math.atan2(f - g, BASE);
     c.y = c.y === undefined ? y : c.y + (y - c.y) * 0.3;
     c.tilt = c.tilt === undefined ? t : c.tilt + (t - c.tilt) * 0.2;
   }
@@ -232,12 +231,12 @@ export function makeLife({ scene, city, low, loadModel }) {
     const see = (x, z, len, wide) => { const ax = x - c.x, az = z - c.z, f = ax * ux + az * uz; return f > 0 && f < len && Math.abs(ax * uz - az * ux) < wide ? f : 0; };
     let blocked = 0;
     c.hold -= dt;
-    if (c.hold < 0) for (const l of [cars, others]) for (const o of l) if (o !== c) { const f = see(o.x, o.z, 16, 1.7); if (f && (Math.sin(o.yaw) * ux + Math.cos(o.yaw) * uz > -0.4 || f < 6)) { want = Math.min(want, Math.max(0, f - 6) * 0.9); blocked = 1; } }
-    for (const o of api.extra) { const f = see(o.x, o.z, 16, 1.9); if (f) { want = Math.min(want, Math.max(0, f - 6.2) * 0.9); blocked = 1; } }
+    if (c.hold < 0) for (const l of [cars, others]) for (const o of l) if (o !== c && !(Math.abs((o.y ?? c.y) - c.y) > 3)) { const f = see(o.x, o.z, 16, 1.7); if (f && (Math.sin(o.yaw) * ux + Math.cos(o.yaw) * uz > -0.4 || f < 6)) { want = Math.min(want, Math.max(0, f - 6) * 0.9); blocked = 1; } }
+    for (const o of api.extra) if (!(Math.abs(o.y - c.y) > 3)) { const f = see(o.x, o.z, 16, 1.9); if (f) { want = Math.min(want, Math.max(0, f - 6.2) * 0.9); blocked = 1; } }
     if (c.fear > 0) { c.fear -= dt; want = Math.max(want, blocked ? 0 : 13); } // somebody drives like mad here
-    const you = P.car ? 0 : see(P.x, P.z, 11, 1.6);
+    const you = P.car || Math.abs((P.y ?? c.y) - c.y) > 3 ? 0 : see(P.x, P.z, 11, 1.6);
     if (you) want = Math.min(want, Math.max(0, you - 4.6) * 0.8);
-    for (const p of people) { const f = Math.abs(p.x - c.x) < 9 && see(p.x, p.z, 8, 1.15); if (f) { want = Math.min(want, Math.max(0, f - 4.2)); blocked = 1; } }
+    for (const p of people) { const f = Math.abs(p.x - c.x) < 9 && Math.abs(p.y - c.y) < 3 && see(p.x, p.z, 8, 1.15); if (f) { want = Math.min(want, Math.max(0, f - 4.2)); blocked = 1; } }
     // traffic lights: stop at the line, and wait behind the others who wait
     c.red = false;
     if (geo.lights && !(c.fear > 0)) {
@@ -334,8 +333,9 @@ export function makeLife({ scene, city, low, loadModel }) {
       draw(dt, cam);
     },
     // keep the player out of cars, parked or moving
-    push(x, z, r) {
+    push(x, z, r, y) {
       const out = (q) => {
+        if (y !== undefined && q.y !== undefined && Math.abs(q.y - y) > 2.5) return;
         if (Math.abs(q.x - x) > 4 || Math.abs(q.z - z) > 4) return;
         const s = Math.sin(q.yaw), c = Math.cos(q.yaw), dx = x - q.x, dz = z - q.z, f = dx * s + dz * c, e = dx * c - dz * s, L = (q.hl ?? 2.2) + r, W2 = (q.hw ?? 0.88) + r;
         if (Math.abs(f) > L || Math.abs(e) > W2) return;

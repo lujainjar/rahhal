@@ -1,12 +1,11 @@
 // What the cars drive on and bump into: streets, bridges, houses, trees, poles, parked cars, traffic, people.
-import { along } from '../city/life.js';
-import { inPoly } from '../city/geo.js';
+import { inPoly, DECK } from '../city/geo.js';
 import { Body, specOf, wall, clash } from './physics.js';
 import { CARS_ } from '../city/cars.js';
 
 export function makeGround(w, on) {
   const { geo, city, life } = w;
-  const deckAt = (q) => { const S = along(q.r); return geo.deck(q.r, q.s.s0 + Math.hypot(q.x - q.s.ax, q.z - q.s.az), S[S.length - 1]) + 0.03; };
+  const deckAt = (q) => geo.level(q) + DECK;
   // the bridge under (or round) this place, if the car is on it and not below it
   function bridge(x, z, y) {
     let b = null;
@@ -15,8 +14,9 @@ export function makeGround(w, on) {
   }
   const env = {
     floor(x, z, y, o) {
-      const g = geo.foot(x, z), b = o.near ? bridge(x, z, y) : null; if (b) return Math.max(g, b.d);
-      return g > y + 0.8 ? y : g; // a terrace wall is not a ramp: hold() stops the car there
+      const g = geo.foot(x, z, y, 1);
+      if (g <= y + 0.8) return g;
+      return g < y + 2.2 && geo.street(x, z).d < -0.4 ? y + 0.45 : y; // a terrace wall is not a ramp: hold() stops the car there. In a street the car climbs over it
     },
     road(x, z, y) { const s = geo.street(x, z); return s.p < 0.4 || bridge(x, z, y) ? 1 : 0; },
   };
@@ -51,8 +51,8 @@ export function makeGround(w, on) {
       }
       // terrace walls: the ground in front is much higher
       for (const [f, l] of [[o.hl, 0.6], [o.hl, -0.6], [-o.hl, 0.6], [-o.hl, -0.6], [0, o.hw], [0, -o.hw]]) {
-        const x = o.x + si * f + co * l, z = o.z + co * f - si * l; if (geo.foot(x, z) - o.y - Math.sin(o.slope ?? 0) * f < 0.75) continue;
-        const e = 0.4; let gx = geo.foot(x - e, z) - geo.foot(x + e, z), gz = geo.foot(x, z - e) - geo.foot(x, z + e), d = Math.hypot(gx, gz); if (d < 0.3) { gx = o.x - x; gz = o.z - z; d = Math.hypot(gx, gz) || 1; }
+        const x = o.x + si * f + co * l, z = o.z + co * f - si * l; if (geo.foot(x, z, o.y, 1) - o.y - Math.sin(o.slope ?? 0) * f < (geo.street(x, z).d < -0.4 ? 2.2 : 0.75)) continue;
+        const e = 0.4; let gx = geo.foot(x - e, z, o.y, 1) - geo.foot(x + e, z, o.y, 1), gz = geo.foot(x, z - e, o.y, 1) - geo.foot(x, z + e, o.y, 1), d = Math.hypot(gx, gz); if (d < 0.3) { gx = o.x - x; gz = o.z - z; d = Math.hypot(gx, gz) || 1; }
         hurt(o, wall(o, x, z, gx / d, gz / d, 0.12), x, z, 'house');
       }
     }
@@ -111,7 +111,7 @@ export function makeGround(w, on) {
     for (const t of TRY) {
       const b = Math.max(-1.2, Math.min(1.2, A + t)), h = o.yaw + b, s = Math.sin(h), c = Math.cos(h), fx = Math.sin(o.yaw) * o.a, fz = Math.cos(o.yaw) * o.a; let run = len;
       for (const [x, z, r] of l) { const dx = x - fx, dz = z - fz, f = dx * s + dz * c, e = Math.abs(dx * c - dz * s), R = r + o.hw + 0.18; if (f > -0.5 && e < R) run = Math.min(run, Math.max(0, f - Math.sqrt(R * R - e * e) - 0.6)); }
-      if (!o.up) for (let d = 3; d < Math.min(run, 22); d += 3) if (geo.inside(o.x + fx + s * d, o.z + fz + c * d) || geo.foot(o.x + fx + s * d, o.z + fz + c * d) - o.y > 1.2 + d * 0.3) { run = Math.max(0, d - 2.5); break; }
+      if (!o.up) for (let d = 3; d < Math.min(run, 22); d += 3) if (geo.inside(o.x + fx + s * d, o.z + fz + c * d) || geo.foot(o.x + fx + s * d, o.z + fz + c * d, o.y, 1) - o.y > 1.2 + d * 0.3) { run = Math.max(0, d - 2.5); break; }
       const cost = Math.abs(t) * 0.9 + (1 - run / len) * 3.2 + Math.abs(b - (o.plan ?? b)) * 0.25; if (cost < low_) { low_ = cost; best = [b, run]; }
     }
     o.plan = best[0]; return best;

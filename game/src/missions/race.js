@@ -45,7 +45,7 @@ export async function streetRace(k, rivals) {
         const g = gates[me.next], q = course.where(mine, me.s); me.off = q.off; if (q.off < 45) me.s = q.s;
         for (const r of all) { r.s = course.where(r.o, r.s).s; if (!r.done && r.s > course.L - 14) r.done = t; // they wait a little for you, and hurry when you are far ahead
           const gap = r.s - me.s; w.drive.pace(r.o, r.v * Math.max(0.72, Math.min(1.16, 1 - gap / 900))); }
-        if (g) { const a = course.at(Math.max(1, g.s)); flag.position.set(a.x, w.geo.foot(a.x, a.z) + 3, a.z); flag.rotation.y = a.yaw; if (Math.hypot(mine.x - a.x, mine.z - a.z) < 22) { me.next++; if (gates[me.next]) hud.toast(`${g.name}: ${clockText(t)}`, 'good'); } }
+        if (g) { const a = course.at(Math.max(1, g.s)); flag.position.set(a.x, w.geo.foot(a.x, a.z, mine.y) + 3, a.z); flag.rotation.y = a.yaw; if (Math.hypot(mine.x - a.x, mine.z - a.z) < 22) { me.next++; if (gates[me.next]) hud.toast(`${g.name}: ${clockText(t)}`, 'good'); } }
         rank = 1 + all.filter((r) => (r.done ? !over : r.s > me.s)).length;
         const nx = gates[me.next]; if (!nx) { over = t; rank = 1 + all.filter((r) => r.done && r.done < t).length; return true; }
         lost = w.drive.car === mine ? 0 : lost + 1; const text = lost > 20 ? 'Get back in your car' : `${nx.name} next. Place ${rank} of 4`; if (text !== me.text) hud.goal('Four circles', (me.text = text), [nx.x, nx.z]); hud.clock(t, 'Time');

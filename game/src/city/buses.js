@@ -51,17 +51,14 @@ export async function makeBuses({ scene, city, life, low, base }) {
     if (q && to >= q[0]) { c.s = q[0]; c.hold = 11; c.next = c.next + 1 < c.w.stops.length ? c.next + 1 : -1; } else c.s = to;
     if (c.s >= c.w.len - 0.5) turnRound(c); at(c.w, c.s, a); c.x = a.x; c.z = a.z;
   }
-  const height = (w, s, o) => {
-    if (o.b) { let q = null; for (const e of geo.roadsAt(o.x, o.z)) if (e.r.bridge && (!q || e.e < q.e)) q = e; if (q) { let L = 0; const p = q.r.p; for (let i = 2; i < p.length; i += 2) L += Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]); return geo.deck(q.r, q.s.s0 + Math.hypot(q.x - q.s.ax, q.z - q.s.az), L) + 0.03; } }
-    return geo.ground(o.x, o.z) + 0.04;
-  };
+  const height = (o, c, ux, uz) => geo.ride(o.x, o.z, ux, uz, c.near && !c.fresh ? c.y : undefined, undefined, o.b) + 0.04;
   const base_ = (c) => (c.r.brt ? shapes.brt : shapes.city);
   function pose(c, dt) {
     const f = base_(c).axles, back = c.w.len < 20 ? 0 : 1;
     at(c.w, c.s + f[0], a); at(c.w, c.s + f[1], b);
     if (c.s + f[1] < 0) { at(c.w, 6, a); at(c.w, 0, b); const l = Math.hypot(a.x - b.x, a.z - b.z) || 1, ux = (a.x - b.x) / l, uz = (a.z - b.z) / l; at(c.w, 0, b); a.x = b.x + ux * (c.s + f[0]); a.z = b.z + uz * (c.s + f[0]); b.x += ux * (c.s + f[1]); b.z += uz * (c.s + f[1]); }
     if (c.s + f[0] > c.w.len && back) { const w = c.w, n = w.S.length - 1; at(w, w.len - 6, a); const l = Math.hypot(w.x[n] - a.x, w.z[n] - a.z) || 1, e = c.s + f[0] - w.len; a.x = w.x[n] + ((w.x[n] - a.x) / l) * e; a.z = w.z[n] + ((w.z[n] - a.z) / l) * e; }
-    const ya = height(c.w, 0, a), yb = height(c.w, 0, b), l = Math.hypot(a.x - b.x, a.z - b.z) || 1, k = !c.near || c.fresh ? 1 : Math.min(1, dt * 7), yaw = Math.atan2(a.x - b.x, a.z - b.z), W = f[0] - f[1], m = -f[1] / W;
+    const l = Math.hypot(a.x - b.x, a.z - b.z) || 1, ya = height(a, c, (a.x - b.x) / l, (a.z - b.z) / l), yb = height(b, c, (a.x - b.x) / l, (a.z - b.z) / l), k = !c.near || c.fresh ? 1 : Math.min(1, dt * 7), yaw = Math.atan2(a.x - b.x, a.z - b.z), W = f[0] - f[1], m = -f[1] / W;
     c.near = true; c.fresh = 0; c.px = c.x; c.pz = c.z;
     c.x = b.x + (a.x - b.x) * m; c.z = b.z + (a.z - b.z) * m; const y = yb + (ya - yb) * m, t = Math.atan2(ya - yb, l);
     c.y = c.y0 = k === 1 ? y : c.y0 + (y - c.y0) * k; c.tilt = k === 1 ? t : c.tilt + (t - c.tilt) * k;
@@ -82,8 +79,8 @@ export async function makeBuses({ scene, city, life, low, base }) {
     let block = 0;
     const see = (x, z, len, wide, r) => { const ax = x - c.x, az = z - c.z, f = ax * ux + az * uz - H - r; if (f > -1.5 && f < len && Math.abs(ax * uz - az * ux) < wide) { want = Math.min(want, Math.sqrt(2 * 1.6 * Math.max(0, f - 1.6))); block = 1; } };
     const free = (c.jam ?? 0) > 9;
-    if (!free) { for (const o of life.cars) if (Math.sin(o.yaw) * ux + Math.cos(o.yaw) * uz > -0.5 || Math.hypot(o.x - c.x, o.z - c.z) < H + 5) see(o.x, o.z, 24, 1.95, 2.3); for (const o of life.extra) see(o.x, o.z, 24, 1.95, o.hl ?? 2.3); for (const o of near) if (o !== c && Math.sin(o.yaw) * ux + Math.cos(o.yaw) * uz > -0.3 && !(o.id > c.id && Math.hypot(o.x - c.x, o.z - c.z) < 11)) see(o.x, o.z, 26, 1.9, base_(o).H); }
-    for (const p of life.people) if (Math.abs(p.x - c.x) < 22 && !p.goto) see(p.x, p.z, 12, 1.5, 0.3);
+    if (!free) { for (const o of life.cars) if (!(Math.abs(o.y - c.y) > 3)) if (Math.sin(o.yaw) * ux + Math.cos(o.yaw) * uz > -0.5 || Math.hypot(o.x - c.x, o.z - c.z) < H + 5) see(o.x, o.z, 24, 1.95, 2.3); for (const o of life.extra) if (!(Math.abs(o.y - c.y) > 3)) see(o.x, o.z, 24, 1.95, o.hl ?? 2.3); for (const o of near) if (o !== c && !(Math.abs((o.y ?? c.y) - c.y) > 3) && Math.sin(o.yaw) * ux + Math.cos(o.yaw) * uz > -0.3 && !(o.id > c.id && Math.hypot(o.x - c.x, o.z - c.z) < 11)) see(o.x, o.z, 26, 1.9, base_(o).H); }
+    for (const p of life.people) if (Math.abs(p.x - c.x) < 22 && Math.abs(p.y - c.y) < 3 && !p.goto) see(p.x, p.z, 12, 1.5, 0.3);
     if (P && api.riding !== c) see(P.x, P.z, 16, 1.6, 0.4);
     c.red = false; // traffic lights
     for (const [s, a] of c.w.lights) { const m = s - c.s - H - 0.7; if (m < -0.6) continue; if (m > 45) break; if (geo.lights.stop(a, m, c.v, 2.8, 4)) { want = Math.min(want, m < 0.2 ? 0 : Math.sqrt(2.4 * m)); c.red = m < 14; } break; }
@@ -195,7 +192,7 @@ export async function makeBuses({ scene, city, life, low, base }) {
       for (const c of list) { const d = Math.hypot(c.x - P.x, c.z - P.z); c.hl = base_(c).H; c.hw = 1.29; if (show && (d < R || api.riding === c) && c.x) near.push(c); else if (c.id % 8 === turn || !c.x) far(c, c.x ? dt * 8 : 0.01); }
       for (const c of near) drive(c, dt, P);
       // for the cars a bus is three things in a row
-      let n = 0; for (const c of near) for (const f of [base_(c).H - 2, 0, 2 - base_(c).H]) { const o = (pseudo[n] ??= {}); n++; o.x = c.x + Math.sin(c.yaw) * f; o.z = c.z + Math.cos(c.yaw) * f; o.yaw = c.yaw; o.v = c.v; o.red = c.red; } life.others.length = 0; for (let i = 0; i < n; i++) life.others.push(pseudo[i]);
+      let n = 0; for (const c of near) for (const f of [base_(c).H - 2, 0, 2 - base_(c).H]) { const o = (pseudo[n] ??= {}); n++; o.x = c.x + Math.sin(c.yaw) * f; o.z = c.z + Math.cos(c.yaw) * f; o.yaw = c.yaw; o.v = c.v; o.y = c.y; o.red = c.red; } life.others.length = 0; for (let i = 0; i < n; i++) life.others.push(pseudo[i]);
       if (Math.hypot(P.x - spotX, P.z - spotZ) > 25) placeStops(P);
       if ((tick -= dt) < 0) { tick = 0.5; crowd(P, 0.5); }
       if (show) draw(cam);

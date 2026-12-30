@@ -20,7 +20,7 @@ for (const [X, Z, , who] of places) {
         const W = S.w / 2, a0 = (X - x) * co - (Z - z) * si, b0 = (X - x) * si + (Z - z) * co, far = Math.hypot(Math.max(0, Math.abs(a0) - W), Math.max(0, b0, -S.d - b0));
         let cost = far + size * 7; if (far > 130 || (best && cost >= best.cost)) return; // not better than what we have
         // the street in front has to be straight, and no other street may cross the yard
-        const Y = []; for (let i = 0; i <= 8; i++) { const [u, v] = P((i / 8 - 0.5) * S.w, 0); let d = null; for (const q of geo.roadsAt(u, v)) if (big(q.r) && (!d || q.e < d.e)) d = q; if (!d || Math.abs(d.e) > 1.3) return; Y.push(geo.hill(d.x, d.z)); }
+        const Y = []; for (let i = 0; i <= 8; i++) { const [u, v] = P((i / 8 - 0.5) * S.w, 0); let d = null; for (const q of geo.roadsAt(u, v)) if (big(q.r) && (!d || q.e < d.e)) d = q; if (!d || Math.abs(d.e) > 1.3) return; Y.push(geo.level(d)); }
         for (let a = -W; a <= W + 0.1; a += W / 8) for (let b = -1.8; b >= -S.d - 0.5; b -= 2.2) { const [u, v] = P(a, b); if (siteAt(u, v, 14)) return; for (const q of geo.roadsAt(u, v)) { if (q.r.bridge ? q.e < 1.5 : big(q.r) ? q.e < 0.3 : q.r.c === 'steps' && q.e < 0) return; if (!big(q.r) && q.e < 0) cost += 0.04; } }
         const m = Math.max(...Y.slice(1).map((y, i) => Math.abs(y - Y[i]))) / (S.w / 8); if (m > 0.13) return; cost += m * 60;
         for (const a of [-W, 0, W]) { const [u, v] = P(a, -S.d), y = Y[Math.round((a / S.w + 0.5) * 8)]; cost += Math.max(0, Math.abs(geo.hill(u, v) - y) - 1) * 5; }

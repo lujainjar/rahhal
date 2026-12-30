@@ -70,6 +70,7 @@ function build(data) {
       for (const q of n) if (!q.r.bridge && q.r.drive) m = Math.min(m, q.e - q.r.pave);
       if (m < 0.4) y -= 0.28;
       if (!detail) y -= m < 14 ? 0.9 : 0.35;
+      if (!detail) for (const q of n) if (q.r.up && q.r.drive && !q.r.bridge) y = Math.min(y, geo.level(q) - 0.7); // far away the ground is coarse: it must not cover a street that lies low
       gp.push(x - X, y, z - Z);
       const k = {};
       for (const p of areas) if (inPoly(p.p, x, z)) k[CLASS[p.c]] = 1;
@@ -145,6 +146,7 @@ function build(data) {
   if (detail) for (const q of geo.pads) if (q.x > X - 40 && q.x < X + S + 40 && q.z > Z - 40 && q.z < Z + S + 40) { const m = (2.6 - q.d - 0.3) / 2, y = geo.padY(q, 0); space.add({ k: 'fuel', x: q.x + m * q.s, z: q.z + m * q.c, w: q.w / 2 + 0.3, d: (q.d + 2.9) / 2, t: q.yaw, y0: y - 4, y1: y + 14 }); }
   // the doors of the walk-in shops stay free
   if (detail) for (const q of geo.roomsIn(X - 40, Z - 40, X + S + 40, Z + S + 40)) { const [x, z] = roomOut(q, q.door, 0.8); if (x > X - 20 && x < X + S + 20 && z > Z - 20 && z < Z + S + 20) { const y = floorAt(geo, q); space.add({ k: 'shopdoor', x, z, w: 1.1, d: 0.7, t: q.yaw, y0: y - 1, y1: y + 3.4 }); } }
+  // a bridge takes its place too: no lamp, tree or balcony goes through it
   const seen = new Set(),
     roads = [];
   for (const r of regs)
@@ -153,6 +155,11 @@ function build(data) {
         seen.add(o.key);
         roads.push(o);
       }
+  if (detail) for (const o of roads) if (o.bridge) for (let i = 0, s = 0; i + 3 < o.p.length; i += 2) {
+    const dx = o.p[i + 2] - o.p[i], dz = o.p[i + 3] - o.p[i + 1], L = Math.hypot(dx, dz) || 1, n = Math.ceil(L / 10), t = Math.atan2(dx, dz);
+    for (let k = 0; k < n; k++) { const f = (k + 0.5) / n, x = o.p[i] + dx * f, z = o.p[i + 1] + dz * f, y = geo.deck(o, s + L * f); if (y - geo.floor(x, z) > 0.5) space.add({ k: 'bridge', x, z, w: geo.half(o, s + L * f) + 0.35, d: L / n / 2, t, y0: y - 1.6, y1: y + 4.8 }); }
+    s += L;
+  }
   const vtx = (b, x, y, z, ...r) => {
     b.a.position.v.push(x - X, y, z - Z);
     b.a.r.v.push(...r);
@@ -166,6 +173,7 @@ function build(data) {
       hw = o.w / 2,
       kind = o.c === 'steps' ? 9 : o.drive ? (geo.meta.names[o.n]?.[1] === 'Rainbow Street' ? 8 : (RK[o.c] ?? 0)) : 7,
       lift = kind === 7 || kind === 9 ? 0.05 : 0.02 + (RK[o.c] ?? 0) * 0.008;
+    for (const q of P) q.hw = geo.half(o, q.s);
     // a bridge climbs over what is below it
     const L = P[n - 1].s,
       deck = (s) => geo.deck(o, s, L);
@@ -177,6 +185,16 @@ function build(data) {
     };
     const cob = kind === 8 ? 1 : 0,
       onLand = (q) => geo.street(q.x, q.z).p > -0.1; // paths stop at the pavement
+    // where the solid ends of a bridge stop: beside the first street below it, or where it is high enough
+    let foot0 = -1, foot1 = 1e9;
+    if (o.bridge && o.drive && detail) {
+      const lowAt = (k) => { const q = P[k], y = deck(q.s); if (y - geo.floor(q.x, q.z) < 3.2) return 0; return geo.roadsAt(q.x, q.z).some((r) => r.r !== o && r.r.drive && !r.r.bridge && r.e < Math.max(0.6, r.r.pave * 0.5) + 1.2 && y - geo.level(r) > 3.2) ? 2 : 1; };
+      const joins = (k) => geo.roadsAt(P[k].x, P[k].z).some((r) => r.r !== o && r.r.bridge && r.r.drive && r.e < -r.r.w / 2 + 0.3); // goes on as another bridge
+      const run = (a, d) => { for (let i = 0; i < n; i++) { const k = a + i * d, w = lowAt(k); if (w === 2) return i ? k - d : k; if (w && i * 3 > 13) return k; } return a + d * n; };
+      if (!joins(0)) { foot0 = run(0, 1); if (lowAt(0)) foot0 = 0; }
+      if (!joins(n - 1)) { foot1 = run(n - 1, -1); if (lowAt(n - 1)) foot1 = n - 1; }
+      if (foot0 >= n) foot0 = n; if (foot1 < 0) foot1 = -1;
+    }
     let prev = null;
     // close up, the streets themselves come from streets.js; here only bridges and paths
     if (!detail || o.bridge || !o.drive) for (let k = 0; k < n; k++) {
@@ -193,25 +211,37 @@ function build(data) {
         cols = detail || o.bridge ? [-1, -0.33, 0.33, 1] : [-1, 1],
         beside = detail && !o.bridge ? 0.1 : 0;
       for (const c of cols) {
-        const x = q.x + q.nx * hw * c,
-          z = q.z + q.nz * hw * c,
+        const x = q.x + q.nx * q.hw * c,
+          z = q.z + q.nz * q.hw * c,
           y = o.bridge ? deck(q.s) : geo.ground(x, z) + lift + beside + (detail ? 0 : 0.25);
-        row.push(o.drive ? vtx(road, x, y, z, detail ? Math.abs(c) * hw - hw : -2, cob, 0, o.w) : vtx(road, x, y, z, c * hw, q.s, kind, o.w));
+        row.push(o.drive ? vtx(road, x, y, z, detail ? Math.abs(c) * q.hw - q.hw : -2, cob, 0, o.w) : vtx(road, x, y, z, c * hw, q.s, kind, o.w));
       }
       if (prev && inCell((q.x + P[k - 1].x) / 2, (q.z + P[k - 1].z) / 2)) for (let c = 0; c + 1 < row.length; c++) quad(road, prev[c], prev[c + 1], row[c + 1], row[c]);
       if (o.bridge && detail && prev && k) {
         const A = P[k - 1],
           ya = deck(A.s),
-          yb = deck(q.s);
+          yb = deck(q.s), mx = (A.x + q.x) / 2, mz = (A.z + q.z) / 2, ym = (ya + yb) / 2, up = ym - geo.floor(mx, mz), T_ = o.drive ? 0.85 : 0.4, LIGHT = [0.5, 0.475, 0.43], DARK = [0.34, 0.33, 0.31], solid = k <= foot0 || k > foot1;
         for (const s of [-1, 1]) {
-          const e = [A.x + A.nx * hw * s, A.z + A.nz * hw * s, q.x + q.nx * hw * s, q.z + q.nz * hw * s];
-          slab(extra, e[0], e[1], e[2], e[3], ya - 1.1, yb - 1.1, 2, 0.3, [0.72, 0.7, 0.66], X, Z);
+          const e = [A.x + A.nx * A.hw * s, A.z + A.nz * A.hw * s, q.x + q.nx * q.hw * s, q.z + q.nz * q.hw * s], ex = (e[0] + e[2]) / 2 + q.nx * s * 0.5, ez = (e[1] + e[3]) / 2 + q.nz * s * 0.5;
+          // no rail where another street joins at the same height
+          const open_ = geo.roadsAt(ex, ez).some((r) => r.r !== o && r.r.drive && r.e < 0.6 && Math.abs(geo.level(r) - ym) < 0.9);
+          slab(extra, e[0], e[1], e[2], e[3], ya - T_, yb - T_, T_ + (open_ ? -0.02 : o.drive ? 0.85 : 0.12), 0.28, LIGHT, X, Z);
+          if (!open_ && o.drive) slab(extra, e[0], e[1], e[2], e[3], ya + 0.85, yb + 0.85, 0.09, 0.36, DARK, X, Z);
+          if (!open_ && !o.drive) for (const h of [0.55, 1.05]) slab(extra, e[0], e[1], e[2], e[3], ya + h, yb + h, 0.06, 0.06, [0.2, 0.3, 0.42], X, Z);
+          // the low end of a bridge stands on a solid wall
+          if (o.drive && (solid || up < 1.5)) { const g0 = geo.floor(e[0], e[1]) - 0.6, g1 = geo.floor(e[2], e[3]) - 0.6; if (ya - T_ > g0 && !open_) slab2(extra, e, g0, g1, ya - T_ + 0.05, yb - T_ + 0.05, 0.2, LIGHT, X, Z); }
         }
-        if (k % 8 === 0 && ya - geo.hill(q.x, q.z) > 3) boxAt(extra, q.x, geo.hill(q.x, q.z) - 1, q.z, 1.2, yb - geo.hill(q.x, q.z), 1.2, 0, [0.66, 0.65, 0.62], X, Z);
+        // and that wall closes it in front, beside the street below
+        for (const v of o.drive ? [k === foot0 || (k === n - 1 && foot1 === n - 1) ? q : 0, k === foot1 + 1 || (k === 1 && foot0 === 0) ? A : 0] : []) if (v) { const y = (v === q ? yb : ya) - T_ + 0.05, e = [v.x - v.nx * v.hw, v.z - v.nz * v.hw, v.x + v.nx * v.hw, v.z + v.nz * v.hw]; slab2(extra, e, Math.min(geo.floor(v.x, v.z), geo.floor(e[0], e[1])) - 1, Math.min(geo.floor(v.x, v.z), geo.floor(e[2], e[3])) - 1, y, y, 0.3, LIGHT, X, Z); }
+        // its underside
+        { const id = extra.n; for (const [v, s, y] of [[A, -1, ya], [A, 1, ya], [q, 1, yb], [q, -1, yb]]) { extra.a.position.v.push(v.x + v.nx * v.hw * s - X, y - T_ + 0.04, v.z + v.nz * v.hw * s - Z); extra.a.normal.v.push(0, -1, 0); extra.a.color.v.push(...DARK); extra.n++; } extra.i.push(id, id + 1, id + 2, id, id + 2, id + 3, id, id + 2, id + 1, id, id + 3, id + 2); }
+        // pillars, never in a street below
+        const every_ = Math.floor(A.s / 21) !== Math.floor(q.s / 21);
+        if (every_ && up > 3) for (const c of hw > 4 ? [-0.55, 0.55] : [0]) { const x = q.x + q.nx * q.hw * c, z = q.z + q.nz * q.hw * c; if (geo.street(x, z).d > 1.1 && !geo.roadsAt(x, z).some((r) => r.r !== o && r.r.bridge && r.e < 0.8 && geo.level(r) < yb - 1.5) && !geo.inside(x, z)) { const g = geo.floor(x, z); boxAt(extra, x, g - 0.8, z, 0.95, yb - T_ - g + 0.8, 0.95, Math.atan2(q.nx, q.nz), LIGHT, X, Z); } }
       }
       prev = row;
     }
-    if (detail && !o.bridge && o.drive) streetLines({ geo, X, Z, inCell, P, o, rank: cob ? 0 : (RK[o.c] ?? 0), paint, lights });
+    if (detail && o.drive) streetLines({ geo, X, Z, inCell, P, o, rank: cob ? 0 : (RK[o.c] ?? 0), paint, lights, deck: o.bridge ? deck : null });
     if (!detail || !o.pave || o.bridge) continue;
 
     // ---------- pavements, and what stands on them ----------
@@ -257,7 +287,7 @@ function build(data) {
           const x = px(hw - 1.02),
             z = pz(hw - 1.02);
           if (geo.street(x, z).d < -0.9)
-            inst.car.push(x - X, geo.ground(x, z) + 0.04, z - Z, yaw + (s > 0 || o.one ? 0 : Math.PI) + (R(7) - 0.5) * 0.06, Math.floor(R(8) * 1000), Math.atan2(geo.hill(B.x, B.z) - geo.hill(A.x, A.z), B.s - A.s));
+            inst.car.push(x - X, geo.ground(x, z) + 0.04, z - Z, yaw + (s > 0 || o.one ? 0 : Math.PI) + (R(7) - 0.5) * 0.06, Math.floor(R(8) * 1000), Math.atan2(geo.ground(B.x, B.z) - geo.ground(A.x, A.z), B.s - A.s));
         }
         // garden wall where a house stands back from the street
         gap = Math.max(0, gap - 1);
@@ -949,6 +979,11 @@ function boxAt(b, x, y, z, w, h, d, yaw, c, X, Z) {
     }
     b.i.push(o, o + 1, o + 2, o, o + 2, o + 3);
   }
+}
+function slab2(b, e, g0, g1, ya, yb, t, c, X, Z) {
+  // a wall from the ground up to a sloping edge
+  const l = Math.hypot(e[2] - e[0], e[3] - e[1]) || 1, nx = (e[3] - e[1]) / l, nz = -(e[2] - e[0]) / l;
+  for (const s of [1, -1]) { const o = b.n; for (const [x, y, z] of [[e[0], g0, e[1]], [e[2], g1, e[3]], [e[2], yb, e[3]], [e[0], ya, e[1]]]) { b.a.position.v.push(x + (nx * s * t) / 2 - X, y, z + (nz * s * t) / 2 - Z); b.a.normal.v.push(nx * s, 0, nz * s); b.a.color.v.push(...c); b.n++; } s > 0 ? b.i.push(o, o + 2, o + 1, o, o + 3, o + 2) : b.i.push(o, o + 1, o + 2, o, o + 2, o + 3); }
 }
 function slab(b, x0, z0, x1, z1, ya, yb, h, t, c, X, Z) {
   // a wall that follows a sloping bridge edge, seen from both sides

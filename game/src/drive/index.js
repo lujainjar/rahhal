@@ -102,7 +102,7 @@ export function start(w) {
   }
   async function out(now = false) {
     const o = car; if (!o || act && !now) return; if (!now && (o.v > 2.5 || o.up)) { hud.toast(o.up ? 'Not on the bridge' : 'Stop the car first', 'bad'); return; }
-    let [x, z] = doorOf(o); const okay = (a, b) => { const [c, d] = city.push(a, b, 0.3); return Math.hypot(c - a, d - b) < 0.3 && Math.abs(geo.foot(a, b) - o.y) < 1 && !geo.inside(a, b); };
+    let [x, z] = doorOf(o); const okay = (a, b) => { const [c, d] = city.push(a, b, 0.3); return Math.hypot(c - a, d - b) < 0.3 && Math.abs(geo.foot(a, b, o.y) - o.y) < 1 && !geo.inside(a, b); };
     if (!okay(x, z)) { const s = Math.sin(o.yaw), c = Math.cos(o.yaw); for (const [f, l] of [[0, -(o.hw + 0.62)], [o.hl + 0.6, 0], [-o.hl - 0.6, 0], [0, o.hw + 1.2], [0, -(o.hw + 1.2)]]) { const a = o.x + s * f + c * l, b = o.z + c * f - s * l; if (okay(a, b)) { x = a; z = b; break; } } }
     act = null; car = null; o.mine = false; o.off = true; o.left = performance.now(); snd.drive(null); snd.horn(false); hud.speed(null); hud.follow(null); w.setRide(null, 3.6); w.place(x, z, o.yaw + Math.PI / 2); body.remove('incar'); keys(false); padButtons(false); lights = false; tell('leave', o); if (!now) { snd.thud(o.x, o.y + 0.6, o.z); if (hero.model) { hero.model.door.rotation.y = -0.9; o.close = 0.9; } }
   }

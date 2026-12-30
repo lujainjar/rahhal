@@ -1,0 +1,7 @@
+// After the streets got new heights: puts every stop and station on the ground again. node tools/bus/3-stop-heights.mjs
+import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { Geo } from '../../src/city/geo.js';
+const pub = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../public/'); globalThis.fetch = async (u) => { const b = fs.readFileSync(u); return { json: async () => JSON.parse(b), arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) }; };
+const geo = await new Geo(pub).open(), f = pub + 'bus/stops.json', l = JSON.parse(fs.readFileSync(f)); let moved = 0, tilt = [];
+for (const q of l) if (q.w) { await geo.need(q.x - 60, q.z - 60, q.x + 60, q.z + 60); const s = Math.sin(q.t), c = Math.cos(q.t), ys = [], n = Math.ceil(q.d / 2); for (let i = -n; i <= n; i++) for (const e of [-1, 0, 1]) ys.push(geo.ground(q.x + e * q.w * c + (q.d * i / n) * s, q.z - e * q.w * s + (q.d * i / n) * c));
+  const hi = Math.max(...ys), lo = Math.min(...ys), y = +(hi + (q.kind === 'platform' ? 0.22 : 0.12)).toFixed(2); if (hi - lo > (q.d > 4 ? 1.3 : 0.8)) tilt.push([+(hi - lo).toFixed(1), q.en, Math.round(q.x), Math.round(q.z), q.kind]); if (Math.abs(y - q.y) > 0.05) moved++; q.y = y; q.lo = +lo.toFixed(2); }
+fs.writeFileSync(f, JSON.stringify(l)); console.log('stops', l.length, 'moved', moved, 'too sloping', tilt.length, tilt.sort((a, b) => b[0] - a[0]).slice(0, 12).join(' ; '));

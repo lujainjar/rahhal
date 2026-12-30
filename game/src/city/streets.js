@@ -21,6 +21,8 @@ export function streetSurface({ geo, X, Z, S, areas, road, pave, land, ledge }) 
     const A = { park: -4, wild: -4, plaza: -4, pitch: -4, cars: -4 };
     if (q.d > -3) for (const p of areas) if (x > p.x0 - 4 && x < p.x1 + 4 && z > p.z0 - 4 && z < p.z1 + 4) { const k = CLASS[p.c]; A[k] = Math.max(A[k], geo.edge(p.p, x, z)); }
     const pc = Math.hypot(x - 40.6, z + 639.7); if (pc < 28) { A.park = Math.max(-4, Math.min(4, 9.2 - pc)); A.plaza = Math.max(A.plaza, Math.min(4, 24 - pc)); } // Paris Circle: lawn inside the wall, paved round it
+    // the banks beside ramps and underpasses are planted, not bare sand
+    if (q.p > -3) for (const r of n) if (r.r.drive && r.r.up) { const up = Math.abs(geo.level(r) - geo.hill(r.x, r.z)) * (r.r.bridge ? 0.35 : 1); if (up > 0.7) A.park = Math.max(A.park, Math.min(4, (up - 1.2) * 5, 11 - r.e)); }
     const w = geo.steep(x, z, n), yard = q.d > -3 ? geo.paved(x, z, n, q.p) : 0;
     const h = geo.tf(x, z);
     v = { x, z, y: geo.ground(x, z, n) - w * terrace(h, Math.round(h / LV)), h, w, f: 0, d: q.d, p: q.p, cob: q.cob, s: q.s, paint: q.paint, yard, ...A };
@@ -46,6 +48,7 @@ export function streetSurface({ geo, X, Z, S, areas, road, pave, land, ledge }) 
       if (fa < 0 !== fb < 0) {
         const m = a.x < b.x || (a.x === b.x && a.z < b.z) ? mix(a, b, fa / (fa - fb)) : mix(b, a, fb / (fb - fa));
         m[f] = 0;
+        if (Math.abs(a.y - b.y) > 0.45 && !m.w) m.y = geo.ground(m.x, m.z); // at the edge of a deep or a raised street the height is worked out again
         neg.push(m); pos.push(m);
         edge.push([m, fa < 0 ? 1 : 0]);
       }
@@ -150,7 +153,7 @@ export function streetSurface({ geo, X, Z, S, areas, road, pave, land, ledge }) 
     for (let i = 0; i < M; i++) {
       const x = X + (i + 0.5) * B * G, z = Z + (j + 0.5) * B * G;
       let m = 99;
-      for (const q of geo.roadsAt(x, z)) if (q.r.drive && !q.r.bridge) m = Math.min(m, q.e - q.r.pave);
+      for (const q of geo.roadsAt(x, z)) if (q.r.drive) { if (!q.r.bridge) m = Math.min(m, q.e - q.r.pave); if (q.r.up && Math.abs(geo.level(q) - geo.hill(q.x, q.z)) > 0.7) m = Math.min(m, q.e - 8); }
       fine[j * M + i] = m < B * G * 0.71 + 2 || siteAt(x, z, 12) || areas.some((p) => CLASS[p.c] !== 'wild' && x > p.x0 - 7 && x < p.x1 + 7 && z > p.z0 - 7 && z < p.z1 + 7 && Math.abs(geo.edge(p.p, x, z)) < 4) ? 1 : 0;
     }
   const isFine = (i, j) => i < 0 || j < 0 || i >= M || j >= M || fine[j * M + i];
@@ -177,20 +180,22 @@ export function streetSurface({ geo, X, Z, S, areas, road, pave, land, ledge }) 
 }
 
 // painted lines: lane lines, edge lines, zebra crossings and speed bumps, laid just above the street
-export function streetLines({ geo, X, Z, inCell, P, o, rank, paint, lights = [] }) {
+export function streetLines({ geo, X, Z, inCell, P, o, rank, paint, deck, lights = [] }) {
   const hw = o.w / 2, n = P.length, q0 = {};
   const at = (q, c, up = 0.03) => {
+    if (q.hw) c *= q.hw / hw; // the street is narrower here
     const x = q.x + q.nx * c, z = q.z + q.nz * c;
-    return [x, geo.ground(x, z) + up, z];
+    return [x, deck ? deck(q.s) + up : geo.ground(x, z) + up, z];
   };
   // clear = no other street in the way. kinds: 0 line, 1 dashed, 2 zebra, 3 speed bump
   const clear = (q) => {
     let m = 99;
-    for (const k of geo.roadsAt(q.x, q.z)) if (k.r !== o && k.r.drive && !k.r.bridge) {
+    for (const k of geo.roadsAt(q.x, q.z)) if (k.r !== o && k.r.drive && (deck ? Math.abs(geo.level(k) - deck(q.s)) < 1.2 : !k.r.bridge)) {
       const end = Math.min(Math.hypot(q.x - P[0].x, q.z - P[0].z), Math.hypot(q.x - P[n - 1].x, q.z - P[n - 1].z));
       // the same street going on under another number is not a crossing
       const l = Math.hypot(k.s.bx - k.s.ax, k.s.bz - k.s.az) || 1, cross = Math.abs(((k.s.bx - k.s.ax) * q.nx + (k.s.bz - k.s.az) * q.nz) / l);
       if (cross < 0.35 && end < 12 && k.r.w > o.w - 3) continue;
+      if (deck && cross < 0.15 && end < 3) continue;
       m = Math.min(m, k.e);
     }
     return m;
@@ -219,7 +224,7 @@ export function streetLines({ geo, X, Z, inCell, P, o, rank, paint, lights = [] 
   }
   // a crossing for people a little before each junction, and bumps on small streets
   const cross = (q, half, kind) => {
-    if (!inCell(q.x, q.z) || lit(lights, q.x, q.z, 24, 14)) return;
+    if (deck || !inCell(q.x, q.z) || lit(lights, q.x, q.z, 24, 14)) return;
     const st = 0.9, id = paint.n, m = Math.max(2, Math.round((o.w - 0.6) / st));
     for (const e of [-1, 1]) for (let c = 0; c <= m; c++) {
       const u = -hw + 0.3 + ((o.w - 0.6) * c) / m, x = q.x + q.nx * u + -q.nz * half * e, z = q.z + q.nz * u + q.nx * half * e;

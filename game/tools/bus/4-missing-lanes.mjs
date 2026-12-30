@@ -1,0 +1,16 @@
+// Where a real bus line goes on but the map has no street, this lays the bus lane that is missing. Writes a list for tools/bridges-1-split.py.
+// node tools/bus/4-missing-lanes.mjs out.json
+import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { Geo } from '../../src/city/geo.js';
+const pub = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../public/'); globalThis.fetch = async (u) => { const b = fs.readFileSync(u); return { json: async () => JSON.parse(b), arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) }; };
+const geo = await new Geo(pub).open(), m = geo.meta, lines = JSON.parse(fs.readFileSync(pub + 'bus/lines.json')); await geo.need(m.x0 * m.region, m.z0 * m.region, (m.x1 + 1) * m.region - 1, (m.z1 + 1) * m.region - 1);
+const brtName = m.names.findIndex((n) => n?.[0] === 'Bus Rapid Transport'), out = [], homes = new Map(), hyp = Math.hypot; let total = 0;
+const laid = (x, z) => out.some((l) => l.box[0] < x + 3 && l.box[1] > x - 3 && l.box[2] < z + 3 && l.box[3] > z - 3 && l.p.some((q) => hyp(q[0] - x, q[1] - z) < 2.2));
+for (const r of lines.routes) for (const w of r.ways) {
+  const p = [], P = []; for (let i = 0, a = 0, b = 0; i < w.p.length; i += 2) p.push([(a += w.p[i]) / 10, (b += w.p[i + 1]) / 10]);
+  for (let i = 0; i + 1 < p.length; i++) { const L = hyp(p[i + 1][0] - p[i][0], p[i + 1][1] - p[i][1]), n = Math.max(1, Math.round(L / 2)); for (let k = 0; k < n; k++) P.push([p[i][0] + (p[i + 1][0] - p[i][0]) * k / n, p[i][1] + (p[i + 1][1] - p[i][1]) * k / n]); }
+  const off = P.map(([x, z], i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], l = hyp(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l; if (geo.roadsAt(x, z).some((q) => q.r.bridge && q.r.drive && q.e < 0.6)) return false; return [-1.3, 0, 1.3].some((o) => geo.street(x + nx * o, z + nz * o).d > 0.35) && !laid(x, z); });
+  for (let i = 0; i < P.length; i++) { if (!off[i]) continue; let j = i; while (j + 1 < P.length && (off[j + 1] || off.slice(j + 1, j + 7).some(Boolean))) j++;
+    const a = Math.max(0, i - 4), b = Math.min(P.length - 1, j + 4), q = P.slice(a, b + 1); if (b - a > 2) { const xs = q.map((v) => v[0]), zs = q.map((v) => v[1]); out.push({ no: r.no, name: r.brt ? brtName : -1, p: q, box: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)] }); total += (b - a) * 2; for (const [x, z] of q) for (const [u, v] of [[0, 0], [2.4, 0], [-2.4, 0], [0, 2.4], [0, -2.4]]) { const h = geo.inside(x + u, z + v); if (h) homes.set(h.id, [+h.cx.toFixed(1), +h.cz.toFixed(1), h.shop, Math.round((h.x1 - h.x0) * (h.z1 - h.z0))]); } }
+    i = j; } }
+fs.writeFileSync(process.argv[2], JSON.stringify({ lanes: out.map(({ no, name, p }) => ({ no, name, p: p.map((q) => q.map((v) => +v.toFixed(1))) })), houses: [...homes.values()] }));
+console.log('missing bus lanes', out.length, 'metres', total, 'longest', out.map((l) => [l.no, l.p.length * 2, Math.round(l.p[0][0]), Math.round(l.p[0][1])]).sort((a, b) => b[1] - a[1]).slice(0, 12).join(' ; '), '| houses in the way', homes.size, JSON.stringify([...homes.values()].slice(0, 30)));

@@ -218,15 +218,16 @@ function step(dt) {
   } else {
   geo.mall?.step(pos.x, pos.y, pos.z);
   let x = pos.x + Math.sin(face) * speed * dt, z = pos.z + Math.cos(face) * speed * dt;
-  [x, z] = life.push(x, z, 0.3);
+  [x, z] = life.push(x, z, 0.3, pos.y);
   [x, z] = buses.push(x, z, 0.32);
   [x, z] = abdali.push(x, z, 0.32);
   [x, z] = city.push(x, z, 0.36);
-  let g = geo.foot(x, z);
+  if (!air && geo.rail(pos.x, pos.z, pos.y, x, z)) { if (!geo.rail(pos.x, pos.z, pos.y, x, pos.z)) z = pos.z; else if (!geo.rail(pos.x, pos.z, pos.y, pos.x, z)) x = pos.x; else { x = pos.x; z = pos.z; } } // the rail of a bridge
+  let g = geo.foot(x, z, pos.y);
   if (g - pos.y > 0.55 && !geo.inside(pos.x, pos.z)) { // a terrace wall: slide along it, the stairs lead up
-    if (geo.foot(x, pos.z) - pos.y < 0.55) z = pos.z; else if (geo.foot(pos.x, z) - pos.y < 0.55) x = pos.x; else { x = pos.x; z = pos.z; }
-    g = geo.foot(x, z);
-    if (g - pos.y > 0.55) { x = pos.x; z = pos.z; g = Math.min(geo.foot(x, z), pos.y + 0.5); }
+    if (geo.foot(x, pos.z, pos.y) - pos.y < 0.55) z = pos.z; else if (geo.foot(pos.x, z, pos.y) - pos.y < 0.55) x = pos.x; else { x = pos.x; z = pos.z; }
+    g = geo.foot(x, z, pos.y);
+    if (g - pos.y > 0.55) { x = pos.x; z = pos.z; g = Math.min(geo.foot(x, z, pos.y), pos.y + 0.5); }
   } else if (pos.y - g > 0.6 && !air) { air = 1; vy = 0; }
   if (jump && !air) { vy = 5; air = 1; }
   jump = false;
@@ -263,7 +264,7 @@ function step(dt) {
       tx = at_.x - Math.cos(y2) * side, ty = at_.y + (air2 ? 0 : ride ? 1.35 : 1.55), tz = at_.z + Math.sin(y2) * side, dy = Math.sin(p), dx = -Math.sin(y2) * Math.cos(p), dz = -Math.cos(y2) * Math.cos(p);
     let d = 0.5, m = Math.min(dist, 16);
     const walk = !air2 && !ride, room = walk && geo.rooms?.by(pos.x, pos.z);
-    const hit = (d) => { const x = tx + dx * d, z = tz + dz * d, y = ty + dy * d; if (room) { const c = geo.rooms.clear(room, x, y, z); if (c !== undefined) return !c; } if (geo.mall?.me && !air2 && !ride) return !geo.mall.clear(x, y, z); const b = geo.inside(x, z); return b ? y < topOf(b, x, z) + 0.4 : y < geo.foot(x, z) + 0.2; };
+    const hit = (d) => { const x = tx + dx * d, z = tz + dz * d, y = ty + dy * d; if (room) { const c = geo.rooms.clear(room, x, y, z); if (c !== undefined) return !c; } if (geo.mall?.me && !air2 && !ride) return !geo.mall.clear(x, y, z); const b = geo.inside(x, z); if (b) return y < topOf(b, x, z) + 0.4; if (y < geo.floor(x, z) + 0.2) return true; for (const q of geo.roadsAt(x, z)) if (q.r.bridge && q.e < 0.2) { const k = geo.level(q); if (y < k + 0.3 && y > k - 1.2) return true; } return false; }
     if (dist < 16) { while (d < m && !hit(d + 0.3)) d += 0.2; d = Math.min(d, dist); if (walk && near > 0) d = near + (d - near) * (1 - Math.exp(-dt * (d < near ? (room ? 11 : 30) : 5))); near = walk ? d : 0; } else { d = dist; near = 0; } // no sudden jumps of the camera
     cam.position.set(tx + dx * d, ty + dy * d, tz + dz * d);
     if (dist >= 14 && dist < 400) { // over the roofs, never through a house
@@ -278,7 +279,7 @@ function step(dt) {
   if (alt < 9000 || intro) {
     geo.need(at_.x - 320, at_.z - 320, at_.x + 320, at_.z + 320);
     city.update(at_.x, at_.z, cam, alt > 900 || Math.hypot(fv.x, fv.z) > 150, SR * 1.6);
-    if (alt < 350) life.update(dt, { x: at_.x, z: at_.z, speed, car: !!ride }, cam);
+    if (alt < 350) life.update(dt, { x: at_.x, y: at_.y, z: at_.z, speed, car: !!ride }, cam);
   }
   abdali.update(dt, at_, cam, time, alt);
   lights.update(dt, at_, alt < 350);
