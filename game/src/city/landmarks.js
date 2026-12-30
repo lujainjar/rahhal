@@ -4,7 +4,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { stoneMaterial } from './facade.js';
 import { greenMat } from './time.js';
 import { lampLight } from './facade.js';
-import { THEATRE, THEATRE_R, seat, SITES } from './sites.js';
+import { SITES } from './sites.js';
+import { monuments, monumentBlocks } from './monuments.js';
 
 let sd = 3;
 const rnd = () => ((sd = (sd * 16807) % 2147483647), sd / 2147483647);
@@ -48,7 +49,7 @@ function archWall(w, h, d, holes) {
 }
 const LIME = '#e9dcc2', WARM = '#d9c4a0', PALE = '#f3ead8', PINK = '#d9b5a0';
 
-export function makeLandmarks({ scene, geo, tex, extra }) {
+export function makeLandmarks({ scene, geo, tex, extra, base, low }) {
   const mats = {
     ruin: stoneMaterial(tex, 'wallA', 2.6), cut: stoneMaterial(tex, 'wallB', 2.6), paint: extra,
     lead: new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.45 }),
@@ -59,7 +60,7 @@ export function makeLandmarks({ scene, geo, tex, extra }) {
   // floodlights on the monuments at night: warm light, stronger on the sides than on top
   for (const k of ['ruin', 'cut', 'check', 'chess', 'blue']) {
     const m = mats[k], was = m.onBeforeCompile, key = m.customProgramCacheKey?.() ?? '';
-    m.onBeforeCompile = (s, r) => { was?.call(m, s, r); s.uniforms.flood = lampLight; s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform float flood;\nvoid main() {').replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * vec3(1.,.6,.27) * flood * .75;\n#include <opaque_fragment>'); };
+    m.onBeforeCompile = (s, r) => { was?.call(m, s, r); s.uniforms.flood = lampLight; s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform float flood;\nvoid main() {').replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * vec3(1.,.6,.27) * flood * ' + (k === 'ruin' || k === 'cut' ? '(vNN.y > .7 ? .3 : .75)' : '.75') + ';\n#include <opaque_fragment>'); };
     m.customProgramCacheKey = () => key + 'flood' + k;
   }
   const root = new T.Group(), done = [], green = []; let flag;
@@ -68,43 +69,8 @@ export function makeLandmarks({ scene, geo, tex, extra }) {
   const G = (x, z) => geo.hill(x, z);
   geo.hill(SITES[0].x, SITES[0].z);
 
-  /* ---- Roman Theatre: 44 rows in three tiers, faces north ---- */
-  site((B) => {
-    const t = THEATRE, y0 = SITES[0].y, yaw = Math.atan2(t.dx, t.dz), A = 1.62, N = 84, P = [], I = [];
-    const v = (r, a, y) => { P.push(t.x + Math.sin(yaw + a) * r, y0 + y, t.z + Math.cos(yaw + a) * r); return P.length / 3 - 1; };
-    const ring = (r0, y0_, r1, y1) => { let p = null; for (let k = 0; k <= N; k++) { const a = -A + (2 * A * k) / N, q = [v(r0, a, y0_), v(r1, a, y1)]; if (p) I.push(p[0], p[1], q[1], p[0], q[1], q[0]); p = q; } };
-    let r = t.orch, y = 0.6; ring(r, -0.3, r, y);
-    t.rows.forEach((n, s) => {
-      for (let k = 0; k < n; k++) { ring(r, y, r, y + t.rise); y += t.rise; ring(r, y, r + t.tread, y); r += t.tread; }
-      ring(r, y, r + t.walk, y); r += t.walk;
-      if (s < 2) { ring(r, y, r, y + t.wall); y += t.wall; } else { ring(r, y, r, y + 2.6); ring(r, y + 2.6, r + 0.9, y + 2.6); ring(r + 0.9, y + 2.6, r + 0.9, y - 3); }
-    });
-    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setIndex(I);
-    const flat = g.toNonIndexed(); flat.computeVertexNormals(); flat.setAttribute('uv', new T.BufferAttribute(new Float32Array(flat.attributes.position.count * 2), 2));
-    B.add('ruin', flat, LIME);
-    // stairs between the blocks of seats, and the two end walls
-    for (let k = 0; k <= 8; k++) { const a = -A + 0.03 + ((2 * A - 0.06) * k) / 8; for (let q = t.orch; q < THEATRE_R - 2.4; q += 0.38) B.add('ruin', box(0.85, 0.24, 0.4), '#cbbd9f', mat(t.x + Math.sin(yaw + a) * q, y0 + seat(q + 0.02), t.z + Math.cos(yaw + a) * q, yaw + a)); }
-    for (const s of [-1, 1]) for (let q = t.orch; q < THEATRE_R; q += 2) { const a = yaw + s * (A + 0.6 / q); B.add('ruin', box(1.1, seat(q + 1.9) + 1.6, 2.05), WARM, mat(t.x + Math.sin(a) * (q + 1), y0 - 0.6, t.z + Math.cos(a) * (q + 1), a)); }
-    // stage and the broken wall behind it
-    const S = (b, a, h = 0, turn = 0) => mat(t.x + t.dx * a + t.dz * b, y0 + h, t.z + t.dz * a - t.dx * b, yaw + turn);
-    B.add('ruin', box(47, 1.45, 6.5), LIME, S(0, -12.2));
-    for (let k = -4; k <= 4; k++) B.add('ruin', box(1.5, 0.9, 0.2), '#a8977a', S(k * 5, -8.9, 0.2));
-    for (const [b, w, h] of [[-19, 9, 6.5], [-9.5, 5, 3.2], [0, 5, 2.4], [9.5, 5, 3.6], [19, 9, 7.2]]) B.add('ruin', box(w, h, 1.6), WARM, S(b, -16.4));
-    for (const b of [-15, -12, -6.2, -3.2, 3.2, 6.2, 12, 15]) column(B, S(b, -14.6, 1.45), Math.abs(b) > 10 ? 6.2 : 3 + rnd() * 2, 0.36, PALE, Math.abs(b) < 10);
-    // colonnade of the old forum, on the plaza in front
-    const cx = 1113, cz = -221, ux = 0.971, uz = -0.24;
-    for (let k = -7; k <= 7; k++) { const x = cx + ux * k * 5.2 - 0.24 * 9, z = cz + uz * k * 5.2 - 0.97 * 9, m = mat(x, geo.ground(x, z), z, yaw); if (Math.abs(k) !== 3) column(B, m, k % 5 === 0 ? 4.6 : 8.2, 0.46, PALE, k % 5 === 0); }
-    for (const k of [-6, -2, 1, 5]) { const q = k + 0.5; B.add('ruin', box(5.9, 0.75, 0.9), LIME, mat(cx + ux * q * 5.2 - 2.16, geo.ground(cx, cz) + 8.2, cz + uz * q * 5.2 - 8.7, yaw)); }
-  });
-
-  /* ---- Odeon: the small covered theatre beside it ---- */
-  site((B) => {
-    const c = [1172, -259], yaw = Math.atan2(16, -4) , y = geo.ground(c[0], c[1]);
-    const N = 30, R = 19;
-    for (let k = 0; k < N; k++) { const a = yaw - 1.5 + (3 * (k + 0.5)) / N; B.add('ruin', box((3 * R) / N + 0.1, 9.5, 1.3), WARM, mat(c[0] + Math.sin(a) * R, y - 1, c[1] + Math.cos(a) * R, a)); }
-    for (let r = 0; r < 14; r++) for (let k = 0; k < N; k++) { const a = yaw - 1.45 + (2.9 * (k + 0.5)) / N, q = 6 + r * 0.85; B.add('ruin', box((2.9 * q) / N + 0.12, 0.44 * (r + 1), 0.86), LIME, mat(c[0] + Math.sin(a) * q, y, c[1] + Math.cos(a) * q, a)); }
-    B.add('ruin', archWall(40, 9, 1.5, [[0, 0, 3, 5], [-9, 0, 2.2, 3.8], [9, 0, 2.2, 3.8], [-16, 0, 2, 3.4], [16, 0, 2, 3.4]]), WARM, mat(c[0] - Math.sin(yaw) * 6, y - 0.3, c[1] - Math.cos(yaw) * 6, yaw));
-  });
+  // the Roman Theatre with its square, the Odeon and the Husseini Mosque come from Blender
+  monuments({ root, geo, mats, base, low });
 
   /* ---- the Citadel ---- */
   site((B) => {
@@ -153,29 +119,6 @@ export function makeLandmarks({ scene, geo, tex, extra }) {
       low(c[0], c[1], ya, s, h); low(c[0], c[1], ya + Math.PI / 2, s * 0.9, h);
     }
     for (let k = 0; k < 14; k++) low(660 + rnd() * 110, -580 + rnd() * 130, ya + (rnd() < 0.5 ? 0 : 1.57), 6 + rnd() * 12, 0.5 + rnd());
-  });
-
-  /* ---- Grand Husseini Mosque, Downtown ---- */
-  site((B) => {
-    const a = [651, 21], b = [691, 10], c = [703, 53], C = [677, 37], yaw = Math.atan2(11, 40) + Math.PI, y = Math.max(geo.ground(...a), geo.ground(...b)) + 0.1, w = 41.5, d = 44.6,
-      at = (s, l, h = 0, r = 0) => mat(C[0] + Math.sin(yaw) * l + Math.cos(yaw) * s, y + h, C[1] + Math.cos(yaw) * l - Math.sin(yaw) * s, yaw + r);
-    const F = d / 2 - 0.5;
-    // front: bands of pink and white stone
-    for (let k = 0; k < 13; k++) {
-      const h0 = k * 0.75, holes = []; const top = k === 12 ? 1 : 0;
-      for (const s of [-1, 1]) B.add('cut', box(w / 2 - 2.6, 0.75, 1.2), k % 2 ? PINK : PALE, at(s * (w / 4 + 1.3), F, h0));
-      if (h0 > 6) B.add('cut', box(5.4, 0.75, 1.2), k % 2 ? PINK : PALE, at(0, F, h0));
-    }
-    B.add('cut', archWall(7.4, 12.2, 1.9, [[0, 0, 4, 6.4, 1]]), PALE, at(0, F + 0.2, 0));
-    B.add('dark', box(4, 6.6, 0.2), '#1c120c', at(0, F - 0.3));
-    for (const s of [-1, 1]) for (let k = 0; k < 5; k++) for (const h of [1.1, 5.6]) { const x = s * (5.8 + k * 3.35); B.add('cut', archWall(1.9, 3.5, 0.35, [[0, 0.35, 1.1, 2.4, 1]]), PALE, at(x, F + 0.72, h - 0.35)); B.add('dark', box(1.1, 2.5, 0.1), '#16232a', at(x, F + 0.62, h)); }
-    for (let k = 0; k < 26; k++) B.add('cut', new T.ConeGeometry(0.62, 1.25, 4).translate(0, 0.6, 0), k % 2 ? PINK : PALE, at(-w / 2 + 0.8 + k * 1.596, F, 9.75, Math.PI / 4));
-    // sides, prayer hall roof and yard
-    for (let k = 0; k < 11; k++) { const c = k % 2 ? PINK : PALE; for (const s of [-1, 1]) B.add('ruin', box(1, 0.75, d), c, at(s * (w / 2 - 0.5), 0, k * 0.75 - 0.3)); B.add('ruin', box(w, 0.75, 1), c, at(0, -d / 2 + 0.5, k * 0.75 - 0.3)); }
-    for (const s of [-1, 1]) { B.add('ruin', box(1.5, 0.4, d + 0.5), PALE, at(s * (w / 2 - 0.5), 0, 7.95)); for (let k = -5; k <= 5; k++) { const m = at(s * (w / 2 + 0.02), k * 3.9, 2.6, (s * Math.PI) / 2); B.add('cut', archWall(2.1, 4.2, 0.3, [[0, 0.5, 1.2, 2.9, 1]]), PALE, m); B.add('dark', box(1.3, 3.2, 0.06), '#1a2226', m.clone().multiply(mat(0, 0.4, 0.02))); } }
-    B.add('cut', box(w - 1, 7.4, 21), '#e4d8c2', at(0, -11.4)); B.add('cut', box(w - 1, 6.5, 7), '#e4d8c2', at(0, F - 4));
-    for (const s of [-1, 0, 1]) { B.add('cut', cyl(2.6, 2.7, 1.2, 24), PALE, at(s * 9, -12, 7.4)); B.add('lead', new T.SphereGeometry(2.6, 24, 12, 0, 6.2832, 0, 1.571), '#b9bdb6', at(s * 9, -12, 8.6)); }
-    minaret(B, at(-w / 2 + 3.2, F - 1.6), 34, 1.7, [PALE, PINK], 1); minaret(B, at(w / 2 - 3.2, F - 1.6), 24, 1.5, [PALE, PINK], 0);
   });
 
   /* ---- King Abdullah I Mosque: blue dome 35 m wide, 31 m high ---- */
@@ -267,8 +210,9 @@ export function makeLandmarks({ scene, geo, tex, extra }) {
   });
   { const l = []; for (const [x, y, z, r] of green) for (let k = 0; k < 6; k++) l.push(x + Math.sin(k * 1.047) * r, y, z + Math.cos(k * 1.047) * r); const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(l, 3)); const m = new T.Points(g, greenMat); m.renderOrder = 5; m.frustumCulled = false; root.add(m); }
   for (const p of [[960.8, 923.9, 937, 931.2, 945.1, 957.5, 968.9, 950.1], [970.7, 950.9, 970.9, 955.2, 975.2, 955.1, 975.1, 950.8], [38, -642.3, 43.2, -642.3, 43.2, -637.1, 38, -637.1],
-    [712, -433, 673, -422, 679, -398, 718, -411], [648, -591, 636, -615, 614, -604, 626, -580], [651, 21, 663, 64, 703, 53, 691, 10],
-    [...Array(8)].flatMap((_, k) => [-1386 + Math.sin((k + 0.5) * 0.7854) * 24.6, -1239 + Math.cos((k + 0.5) * 0.7854) * 24.6]), [1152, -279, 1163, -238, 1181, -241, 1191, -257, 1184, -277]]) geo.block(p);
+    [712, -433, 673, -422, 679, -398, 718, -411], [648, -591, 636, -615, 614, -604, 626, -580],
+    [...Array(8)].flatMap((_, k) => [-1386 + Math.sin((k + 0.5) * 0.7854) * 24.6, -1239 + Math.cos((k + 0.5) * 0.7854) * 24.6])]) geo.block(p);
+  for (const p of monumentBlocks()) geo.block(p);
   return { root, flag };
 }
 function minaret(B, m, H, r, [c1, c2], tall, n = 8) {

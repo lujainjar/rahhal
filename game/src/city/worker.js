@@ -1,7 +1,7 @@
 // Builds the 3D shape of one square of the city, away from the page so that walking never stutters.
 import { DataUtils, ShapeUtils, Vector2 } from 'three';
 import { RISE, Geo, hash, inPoly } from './geo.js';
-import { inJail, siteAt } from './sites.js';
+import { tidy as clear, siteAt } from './sites.js';
 import { Space, rim } from './space.js';
 import { openingAt, looks, shopLook, pick, seedOf } from './openings.js';
 import { zoned, hipOf } from './zones.js';
@@ -891,7 +891,7 @@ function build(data) {
       inst.car = l;
     }
     { // empty lots: people park on them near the street, and bushes and stones fill the rest
-      const flat = areas.filter((a) => a.c > 3), other = (x, z) => inJail(x, z, 3) || flat.some((a) => inPoly(a.p, x, z)), D = 15;
+      const flat = areas.filter((a) => a.c > 3), other = (x, z) => clear(x, z) || flat.some((a) => inPoly(a.p, x, z)), D = 15;
       for (let a = 0; a < S; a += D) for (let b = 0; b < S; b += D) {
         const u = hash(X + a, Z + b, 71), x = X + a + u * D, z = Z + b + hash(X + a, Z + b, 72) * D;
         if (u > 0.6 || !inCell(x, z)) continue;

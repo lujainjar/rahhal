@@ -83,7 +83,7 @@ const hemi = new T.HemisphereLight('#dfe9f5', '#c9a57a', 0.42);
 scene.add(sun, sun.target, hemi);
 
 await city.geo.need(-1500, -1350, -1250, -1100).then(() => city.geo.need(560, -720, 1200, 120));
-makeLandmarks({ scene, geo: city.geo, tex, extra: city.mats.extra });
+makeLandmarks({ scene, geo: city.geo, tex, extra: city.mats.extra, base, low });
 const abdali = makeAbdali({ scene, city, tex, low, renderer });
 const life = makeLife({ scene, city, low, loadModel: (w) => begun.then(() => new GLTFLoader().loadAsync(`${base}people/${w}.glb`)) });
 
