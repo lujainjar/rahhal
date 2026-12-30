@@ -11,9 +11,11 @@ import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
 import { N8AOPass } from 'n8ao';
 import { makeCity } from './city.js';
 import { makeLandmarks } from './landmarks.js';
+import { makeAbdali } from '../abdali/index.js';
 import { makeLife } from './life.js';
 import { makeEarth } from './earth.js';
 import { makeBuses } from './buses.js';
+import { makeLightPosts } from './lightposts.js';
 import { makeBusUI } from './busui.js';
 import { makeSound } from './sound.js';
 import { groundAt } from './underfoot.js';
@@ -75,8 +77,10 @@ scene.add(sun, sun.target, hemi);
 
 await city.geo.need(-1500, -1350, -1250, -1100).then(() => city.geo.need(560, -720, 1200, 120));
 makeLandmarks({ scene, geo: city.geo, tex, extra: city.mats.extra });
+const abdali = makeAbdali({ scene, city, tex, low, renderer });
 const life = makeLife({ scene, city, low, loadModel: (w) => new GLTFLoader().loadAsync(`${base}people/${w}.glb`) });
 
+const lights = makeLightPosts({ scene, geo: city.geo, low });
 const buses = await makeBuses({ scene, city, life, low, base });
 
 /* ---------- the walker ---------- */
@@ -99,7 +103,8 @@ become(girl);
 const swapHero = async () => { const h = hero.now; if (h === meOf) return; try { const g = await loadHero(h); if (hero.now === h && meOf !== h) become(g); } catch (e) { console.warn('character', h.id, e); } };
 hero.on(swapHero);
 // for things that need the walker: hold = { x, y, z, face, off } keeps them in one place (a chair); pose = what to do after the walking animation; tick = every picture
-const world_ = { hold: null, pose: [], tick: [] };
+// lock(x, z): while set, says where the walker may be put (jail); slow: 1 is normal time
+const world_ = { hold: null, pose: [], tick: [], lock: null, slow: 1 };
 // the design window: it borrows the character, and the city waits
 async function designHero(start) {
   await swapHero();
@@ -109,6 +114,7 @@ async function designHero(start) {
 }
 const pos = new T.Vector3(); let yaw = 0, pitch = 0.1, dist = 3.6, face = 0, speed = 0, vy = 0, air = 0, flying = null;
 async function go(x, z, y = null) {
+  if (world_.lock && !world_.lock(x, z)) return;
   if (window.world?.buses.riding) world.buses.leave(), await 0;
   world_.hold?.off?.();
   await geo.need(x - 80, z - 80, x + 80, z + 80);
@@ -135,9 +141,9 @@ const skip = () => { if (intro) { intro = 0; distT = 3.6; document.body.classLis
 for (const e of ['pointerdown', 'wheel', 'keydown']) addEventListener(e, skip, { capture: true });
 let distT = 3.6, air2 = false, alt = 2, shown = 1;
 const fp = new T.Vector3(), fv = new T.Vector3(), lift = { up: 0 };
-function zoom(d) { distT = clamp(distT * Math.exp(d * (distT < 14 ? 0.0013 : 0.0021)), 1.8, MAXD); if (distT > 14) earth.load(); }
+function zoom(d) { distT = clamp(distT * Math.exp(d * (distT < 14 ? 0.0013 : 0.0021)), 1.8, world_.lock ? 9 : MAXD); if (distT > 14) earth.load(); }
 function setFly(on) {
-  if (on === air2 || ride || (on && buses.riding)) return;
+  if (on === air2 || ride || (on && (buses.riding || world_.lock))) return;
   air2 = on;
   if (on) { earth.load(); fp.copy(pos); fp.y += 4; fv.set(0, dist > 60 ? 0 : 16, 0); if (distT < 60) { distT = Math.max(distT, 5); pitch = Math.max(pitch, 0.25); } }
   else { go(fp.x, fp.z); distT = 3.6; pitch = 0.1; }
@@ -187,6 +193,7 @@ const list = $('places');
 places.forEach((p, i) => list.add(new Option(`${p.en} · ${p.ar}`, i)));
 list.onchange = () => { const p = places[list.value]; if (air2) { fp.set(p.x, 0, p.z); setFly(false); } distT = Math.min(distT, 3.6); go(p.x, p.z, p.yaw ?? 0); list.blur(); };
 
+let near = 0; // how far the camera is behind you now
 const each = []; // other parts of the game that move with every picture, for example src/drive
 function step(dt) {
   for (const f of each) f(dt);
@@ -209,9 +216,11 @@ function step(dt) {
     pos.set(o.x, o.y, o.z); face = o.face; speed = air = 0; jump = false; seen = touch.size ? 0 : seen + dt;
     if (o.look !== undefined && seen > 0.7) yaw += ((((o.look - yaw + Math.PI) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) - Math.PI) * Math.min(1, dt * Math.min(4.5, 0.6 + o.v * 0.3));
   } else {
+  geo.mall?.step(pos.x, pos.y, pos.z);
   let x = pos.x + Math.sin(face) * speed * dt, z = pos.z + Math.cos(face) * speed * dt;
   [x, z] = life.push(x, z, 0.3);
   [x, z] = buses.push(x, z, 0.32);
+  [x, z] = abdali.push(x, z, 0.32);
   [x, z] = city.push(x, z, 0.36);
   let g = geo.foot(x, z);
   if (g - pos.y > 0.55 && !geo.inside(pos.x, pos.z)) { // a terrace wall: slide along it, the stairs lead up
@@ -253,9 +262,9 @@ function step(dt) {
       north = ease(4.6, 6, L), y2 = yaw + (((((Math.PI - yaw + Math.PI) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) - Math.PI) * north, side = 0.35 * (1 - out) * (air2 || ride ? 0 : 1),
       tx = at_.x - Math.cos(y2) * side, ty = at_.y + (air2 ? 0 : ride ? 1.35 : 1.55), tz = at_.z + Math.sin(y2) * side, dy = Math.sin(p), dx = -Math.sin(y2) * Math.cos(p), dz = -Math.cos(y2) * Math.cos(p);
     let d = 0.5, m = Math.min(dist, 16);
-    const room = !air2 && !ride && geo.rooms?.in(pos.x, pos.z);
-    const hit = (d) => { const x = tx + dx * d, z = tz + dz * d, y = ty + dy * d; if (room) return !geo.rooms.clear(room, x, y, z); const b = geo.inside(x, z); return b ? y < topOf(b, x, z) + 0.4 : y < geo.foot(x, z) + 0.2; };
-    if (dist < 16) { while (d < m && !hit(d + 0.3)) d += 0.2; d = Math.min(d, dist); } else d = dist;
+    const walk = !air2 && !ride, room = walk && geo.rooms?.by(pos.x, pos.z);
+    const hit = (d) => { const x = tx + dx * d, z = tz + dz * d, y = ty + dy * d; if (room) { const c = geo.rooms.clear(room, x, y, z); if (c !== undefined) return !c; } if (geo.mall?.me && !air2 && !ride) return !geo.mall.clear(x, y, z); const b = geo.inside(x, z); return b ? y < topOf(b, x, z) + 0.4 : y < geo.foot(x, z) + 0.2; };
+    if (dist < 16) { while (d < m && !hit(d + 0.3)) d += 0.2; d = Math.min(d, dist); if (walk && near > 0) d = near + (d - near) * (1 - Math.exp(-dt * (d < near ? (room ? 11 : 30) : 5))); near = walk ? d : 0; } else { d = dist; near = 0; } // no sudden jumps of the camera
     cam.position.set(tx + dx * d, ty + dy * d, tz + dz * d);
     if (dist >= 14 && dist < 400) { // over the roofs, never through a house
       let need = 0; for (let k = 2; k < dist; k += Math.max(1.5, dist / 30)) { const x = tx + dx * k, z = tz + dz * k, b = geo.inside(x, z); if (b) need = Math.max(need, ((topOf(b, x, z) + 2 - ty) * dist) / k - dy * dist); }
@@ -271,6 +280,8 @@ function step(dt) {
     city.update(at_.x, at_.z, cam, alt > 900 || Math.hypot(fv.x, fv.z) > 150, SR * 1.6);
     if (alt < 350) life.update(dt, { x: at_.x, z: at_.z, speed, car: !!ride }, cam);
   }
+  abdali.update(dt, at_, cam, time, alt);
+  lights.update(dt, at_, alt < 350);
   buses.update(dt, at_, cam, alt < 350 || !!buses.riding);
   if (alt >= 350 && !buses.riding) buses.hide();
   busUI.update(dt, pos, air2 || dist > 60 || !!intro);
@@ -395,7 +406,7 @@ function frame(t) {
   const raw = (t - t0) / 1000; t0 = t;
   if (window.indoors) { window.indoors(clamp(raw, 0.001, 0.05)); requestAnimationFrame(frame); return; } // the menu is open
   const dt = clamp(raw, 0.001, 0.05);
-  step(dt);
+  step(dt * world_.slow);
   for (const f of world_.tick) f(dt);
   paint(t / 1000);
   hear(clamp(raw, 0.001, 0.1));
@@ -414,5 +425,5 @@ if (!q.has('at') && !q.has('x') && !matchMedia('(prefers-reduced-motion:reduce)'
 document.body.classList.add('ready');
 setTimeout(() => earth.load(), 6000);
 setTimeout(() => document.body.classList.add('quiet'), 25000);
-window.world = { designHero, get hold() { return world_.hold; }, set hold(v) { world_.hold = v; }, pose: world_.pose, tick: world_.tick, buses, busUI, each, get me() { return me; }, get act() { return act; }, base, low, setRide(v, d) { ride = v; seen = 9; if (d) distT = d; if (v) pitch = 0.16; }, get ride() { return ride; }, place(x, z, f) { pos.set(x, geo.foot(x, z), z); face = f; speed = 0; }, get dist() { return distT; }, get yaw() { return yaw; }, get face() { return face; }, get flying() { return air2; }, sound, hear, setTime, time, T, life, scene, cam, renderer, comp, sunRays, city, geo, pos, step, go, label, key, sun, fps: () => fps, look(y, p, d) { yaw = y; pitch = p; dist = distT = d ?? dist; }, earth, tags, paint, setFly, fp, get intro() { return intro; }, set intro(v) { intro = v; }, zoomTo(d) { dist = distT = d; }, get alt() { return alt; }, fly(v) { flying = v; me.visible = !v; } };
+window.world = { abdali, designHero, get hold() { return world_.hold; }, set hold(v) { world_.hold = v; }, pose: world_.pose, tick: world_.tick, get lock() { return world_.lock; }, set lock(v) { world_.lock = v; if (v) distT = Math.min(distT, 3.6); }, get slow() { return world_.slow; }, set slow(v) { world_.slow = v; }, speedOf: () => speed, lights, buses, busUI, each, get me() { return me; }, get act() { return act; }, base, low, setRide(v, d) { ride = v; seen = 9; if (d) distT = d; if (v) pitch = 0.16; }, get ride() { return ride; }, place(x, z, f) { pos.set(x, geo.foot(x, z), z); face = f; speed = 0; }, get dist() { return distT; }, get yaw() { return yaw; }, get face() { return face; }, get flying() { return air2; }, sound, hear, setTime, time, T, life, scene, cam, renderer, comp, sunRays, city, geo, pos, step, go, label, key, sun, fps: () => fps, look(y, p, d) { yaw = y; pitch = p; dist = distT = d ?? dist; }, earth, tags, paint, setFly, fp, get intro() { return intro; }, set intro(v) { intro = v; }, zoomTo(d) { dist = distT = d; }, get alt() { return alt; }, fly(v) { flying = v; me.visible = !v; } };
 if (!window.stopLoop) requestAnimationFrame(frame);

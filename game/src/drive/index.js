@@ -11,6 +11,7 @@ import { makeGround } from './ground.js';
 import { makeHero, sit } from './hero.js';
 import { makePolice } from './police.js';
 import { makeCarSound } from './carsound.js';
+import '../fuel/index.js'; // gas stations and the tank
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), body = document.body.classList, wrap = (a) => ((((a + Math.PI) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) - Math.PI, soft = (k) => k * k * (3 - 2 * k);
 export function start(w) {
@@ -26,7 +27,7 @@ export function start(w) {
     },
     traffic(o, q, v) { if (o === car && v > 3) { law.crime('crash', v > 9 ? 3 : 1); angry(q); } },
     parked(o, q, v) { if (o === car && v > 5) law.crime('crash'); if (v > 3 && Math.random() < 0.6) alarm(q, 9); },
-    person(o, p, v) { snd.thud(p.x, p.y + 0.5, p.z); voice.react(p.w, 'hit', p); life.scare(p.x, p.z, 22, 9); if (o === car) { law.crime(v > 9 ? 'hard' : 'person'); tell('person', p, v); } },
+    person(o, p, v) { snd.thud(p.x, p.y + 0.5, p.z); voice.react(p.w, 'hit', p); life.scare(p.x, p.z, 22, 9); if (o === car) { law.crime(v > 9 ? 'hard' : 'person'); tell('person', p, v); w.gang?.fight.run(p, v); } },
   }), hero = makeHero(w);
   const told = [], tell = (...a) => { for (const f of [...told]) f(...a); }; let shake = 0; const alarms = new Map();
   const alarm = (o, s) => { alarms.set(o, performance.now() + s * 1000); snd.alarm(o); };
@@ -58,12 +59,13 @@ export function start(w) {
 
   /* ---------- police ---------- */
   const me = () => (car ? { x: car.x, y: car.y, z: car.z, vx: car.vx, vz: car.vz, v: car.v, car } : { x: pos.x, y: pos.y, z: pos.z, vx: 0, vz: 0, v: walked, car: null }); let walked = 0, ox = pos.x, oz = pos.z;
-  const law = makePolice(w, G, { me, sound: snd, hud, lights: () => lights, lost: () => hud.toast('You lost the police', 'good'), busted });
+  const law = makePolice(w, G, { me, sound: snd, hud, lights: () => lights, lost: () => hud.toast('You lost the police', 'good'), busted, shoot: (m) => w.gang?.fight.shotAt(m) });
   const dark = document.createElement('div'); dark.id = 'dark'; document.body.append(dark);
   async function busted() {
-    if (busy) return; busy = true; tell('busted'); hud.action('car', null); hud.banner('Busted', ['The police caught you.', car?.bought ? 'Your car stays where it is.' : 'The car goes back to its owner.'], [], true); snd.horn(false); if (car) car.stopped = true;
+    if (busy) return; busy = true; tell('busted'); hud.action('car', null); hud.banner('Busted', ['The police caught you.', w.jail ? 'You are going to jail.' : car?.bought ? 'Your car stays where it is.' : 'The car goes back to its owner.'], [], true); snd.horn(false); if (car) car.stopped = true;
     await new Promise((r) => setTimeout(r, 2600)); dark.className = 'on'; await new Promise((r) => setTimeout(r, 900));
-    const old = car; if (car) await out(true); if (old && !old.bought) forget(old); if (old) old.stopped = false; law.clear(); law.remove();
+    const old = car, stars = law.stars; if (car) await out(true); if (old && !old.bought) forget(old); if (old) old.stopped = false; law.clear(); law.remove();
+    if (w.jail) { try { await w.jail.enter(stars); } finally { dark.className = ''; hud.unbanner(); busy = false; } return; } // src/fight/jail.js
     // set free on the pavement of a street not far away
     let at = null; for (let n = 0; n < 60 && !at; n++) { const a = Math.random() * 6.28, d = 60 + n * 3, q = life.place(pos.x + Math.sin(a) * d, pos.z + Math.cos(a) * d, (r) => r.pave > 0 && !r.bridge); if (!q) continue; const s = life.spot(q.r, q.s, 1, q.r.w / 2 + q.r.pave * 0.6, {}), [x, z] = city.push(s.x, s.z, 0.4); if (Math.hypot(x - s.x, z - s.z) < 0.8 && !geo.inside(x, z)) at = [x, z, Math.atan2(s.tx, s.tz)]; }
     if (at) await w.go(...at); await new Promise((r) => setTimeout(r, 500)); dark.className = ''; hud.unbanner(); hud.toast('The police let you go. Behave!', ''); busy = false;
@@ -121,9 +123,10 @@ export function start(w) {
     const o = car; if (!o) return { x: pos.x, y: pos.y, z: pos.z, face: w.face, v: 0 };
     if (act) boarding(dt); else {
       if (touch && Math.abs(f) < 0.6) f = 0; f = clamp(f + buttons.gas - buttons.back, -1, 1); const stop = o.stopped || busy;
-      gas = stop ? 0 : f; o.sleep = 0; G.move(o, dt, bots.has(o) && !stop ? robot(o, bots.get(o), dt) : { gas: stop ? (o.u > 0.5 ? -1 : 0) : f, steer: stop ? 0 : clamp(-r, -1, 1), hand: stop || key.Space || buttons.hand ? 1 : 0, off: o.hurt >= 1 });
+      gas = stop ? 0 : f; o.sleep = 0; const dry = w.fuel?.use(o, dt, gas) === false; if (dry) gas = 0; // no fuel, no engine: src/fuel
+      G.move(o, dt, bots.has(o) && !stop ? robot(o, bots.get(o), dt) : { gas: stop ? (o.u > 0.5 ? -1 : 0) : f, steer: stop ? 0 : clamp(-r, -1, 1), hand: stop || key.Space || buttons.hand ? 1 : 0, off: o.hurt >= 1 || dry });
       if (o.hurt >= 1 && !o.told) { o.told = true; tell('wrecked', o); hud.toast('The engine is broken. Find another car', 'bad'); }
-      snd.drive(o, gas); snd.horn(!!(key.KeyH || buttons.horn), /van|pickup|offroad/.test(o.k)); hud.speed(o.u * 3.6); if (key.KeyH || buttons.horn) for (const p of life.people) if (!p.flee && !p.down && Math.hypot(p.x - o.x, p.z - o.z) < 9 && (p.x - o.x) * Math.sin(o.yaw) + (p.z - o.z) * Math.cos(o.yaw) > 0) p.flee = { x: o.x, z: o.z, t: 1.6 };
+      snd.drive(dry ? null : o, gas); snd.horn(!!(key.KeyH || buttons.horn), /van|pickup|offroad/.test(o.k)); hud.speed(o.u * 3.6); if (key.KeyH || buttons.horn) for (const p of life.people) if (!p.flee && !p.down && Math.hypot(p.x - o.x, p.z - o.z) < 9 && (p.x - o.x) * Math.sin(o.yaw) + (p.z - o.z) * Math.cos(o.yaw) > 0) p.flee = { x: o.x, z: o.z, t: 1.6 };
       if (o.v > 11) { if ((tick -= dt) < 0) { tick = 0.4; const s = Math.sin(o.yaw), c = Math.cos(o.yaw); for (const p of life.people) { const dx = p.x - o.x, dz = p.z - o.z, a = dx * s + dz * c, b = Math.abs(dx * c - dz * s); if (!p.flee && !p.down && a > 0 && a < o.v * 1.3 && b < 2.2 && Math.random() < 0.75) p.flee = { x: o.x + s * a, z: o.z + c * a, t: 2, v: 4.6 }; } } } // people jump out of the way
     }
     hero.update(dt); shake *= Math.exp(-dt * 7); const j = shake > 0.02 ? (Math.random() - 0.5) * shake * 0.25 : 0;
@@ -144,7 +147,7 @@ export function start(w) {
       const d = Math.hypot(o.x - pos.x, o.z - pos.z); if (d < 60) trail(o, dt); if (o === car || o.police) continue; o.age = (o.age ?? 0) + dt;
       const b = bots.get(o); if (b) G.move(o, dt, o.hurt < 1 ? robot(o, b, dt) : { gas: 0, steer: 0, hand: 1, off: true }); else if (d < 130) G.move(o, dt, { gas: 0, steer: 0, hand: 0, off: true });
       if (hero.car === o) { if (o.close > 0) { o.close = Math.max(0, o.close - dt * 1.4); hero.model.door.rotation.y = -Math.min(0.9, o.close * 1.4); if (!o.close) snd.thud(o.x, o.y + 0.6, o.z); } hero.update(dt); if (d > 45) hero.show(null); }
-      if (o.driver && o.v < 0.1 && o.age > 3) { o.driver = false; if (d < 90) { const [x, z] = doorOf(o, 0.9), p = life.step_out(x, z); if (p) { p.yaw = o.yaw; p.flee = { x: o.x, z: o.z, t: 5, v: 1.5 }; if (d < 35) voice.react(p.w, 'hit', p); } } }
+      if (o.driver && !bots.has(o) && o.v < 0.1 && o.age > 3) { o.driver = false; if (d < 90) { const [x, z] = doorOf(o, 0.9), p = life.step_out(x, z); if (p) { p.yaw = o.yaw; p.flee = { x: o.x, z: o.z, t: 5, v: 1.5 }; if (d < 35) voice.react(p.w, 'hit', p); } } }
       if (o.keep || o.bought) continue;
       if (d > (o.own ? 420 : 170) || (!o.own && life.extra.length > (low ? 9 : 24) && d > 50 && o.age > 20)) forget(o);
     }
@@ -173,6 +176,7 @@ export function start(w) {
     on(f) { told.push(f); return () => told.splice(told.indexOf(f), 1); }, // f(what, a, b): enter, leave, crash, person, busted, wrecked
     // o drives by itself along points [[x, z], ...] at speed (metres a second); loop: again and again. null points: it stops
     bot(o, points, speed = 14, { loop = false, done } = {}) { if (!points) { bots.delete(o); o.off = true; return; } bots.set(o, { P: points, i: 0, speed, loop, done, see: 0, off: 0, free: 30, stuck: 0, back: 0 }); o.keep = true; o.off = false; },
+    pace(o, v) { const b = bots.get(o); if (b) b.speed = v; }, // a new speed for a car that follows points
     route: (x, z, tx, tz) => law.route(x, z, tx, tz), // the way over the streets, for bot()
     get car() { return car; }, get act() { return act; }, G, hero, law, getIn, out, find, snd, get near() { return near; } }; w.drive = api; w.police = { get stars() { return law.stars; }, set: law.set }; return api;
 }

@@ -10,6 +10,7 @@ import { startJobs } from './jobs.js';
 import { startPhoneContacts } from './phone.js';
 import { hud } from '../ui/hud.js';
 import { makeShops } from '../shops/index.js';
+import { startAbdali } from '../abdali/play.js';
 // one mission at a time in the whole game, when src/game/desk.js is there
 const desk = Object.values(import.meta.glob('./desk.js', { eager: true }))[0]?.desk ?? null;
 
@@ -46,6 +47,7 @@ async function start(w) {
   // the shops are real rooms in the street: you walk in through the door
   const walkIn = makeShops(w, { quest: (id) => talking && mission?.steps[i]?.shop === id });
   for (const [id, s] of Object.entries(shops)) [s.x, s.z] = walkIn.get(id).door;
+  startAbdali(w);
   startJobs(w, walkIn);
   startPhoneContacts(walkIn, shops);
 
@@ -89,7 +91,7 @@ async function start(w) {
     person('zaid-kid', scene, kidSpots[2][0], geo.foot(...kidSpots[2]), kidSpots[2][1], mixers)
   ]).catch(console.warn);
   const button = (parent, text, f) => (el('button', parent, text).onclick = f);
-  const wasta = () => Object.values(save.done).reduce((a, b) => a + b, 0), all = [main, ...side];
+  const wasta = () => Object.values(save.done).reduce((a, b) => a + b, 0) + (w.respect ?? 0), all = [main, ...side];
   // the shops, as pins on the round map
   const PIN = { bakery: 'bread', coffee: 'cup', veg: 'leaf', market: 'cart', jackets: 'hanger', falafel: 'bread', home: 'star' };
   for (const [id, s] of Object.entries(shops)) hud.blip(`shop-${id}`, { x: s.x, z: s.z, color: '#7fe0cf', icon: PIN[id] ?? 'star' });
@@ -101,6 +103,7 @@ async function start(w) {
   }
   // no jumping to another place: you walk there, the map and the yellow light show the way
   function begin(m) {
+    if (w.jail?.inside) { hud.toast('Not from jail. Get out first', 'bad'); return; }
     desk?.take('local', board); mission = m; i = 0; score = 0; list(); go();
     const d = target ? Math.hypot(target[0] - pos.x, target[1] - pos.z) : 0;
     if (d > 500) hud.toast(`It starts ${(d / 1000).toFixed(1)} km from here. Menu, Places takes you to Rainbow Street.`);
@@ -149,6 +152,7 @@ async function start(w) {
 
   board();
   setInterval(() => {
+    if (document.body.classList.contains('away')) return; // at the Dead Sea
     if (ballPass) {
       ballPass.t = Math.min(1, ballPass.t + 0.035);
       const t = ballPass.t, smooth = t * t * (3 - 2 * t);

@@ -117,7 +117,7 @@ float opening(vec2 p,vec2 c,vec2 h,float arch){float d=bx(p,c,h);if(arch>.5){flo
 }
 const FRAG = /* glsl */ `
 {
-  float u=vA.x, v=vA.y, len=max(vL.x,.1), top=vL.y, seed=vB.x, st=floor(vB.y+.5), room=step(1.5,vB.z), sign1=mod(vB.z-2.,100.), shop=room>.5&&sign1>26.5?0.:vB.z, plainW=step(.15,vB.y-floor(vB.y+.5))*step(vB.y,2.), floors=floor(vB.w+.5);
+  float u=vA.x, v=vA.y, len=max(vL.x,.1), top=vL.y, seed=vB.x, st=floor(vB.y+.5), room=step(1.5,vB.z), sign1=mod(floor(vB.z+.5)-2.,100.), shop=room>.5&&sign1>26.5?0.:vB.z, plainW=step(.15,vB.y-floor(vB.y+.5))*step(vB.y,2.), floors=floor(vB.w+.5);
   vec3 N=normalize(vWN); if(!gl_FrontFacing)N=-N;
   vec3 Tn=normalize(vec3(-N.z,0.,N.x)+vec3(1e-5,0.,0.)); if(!gl_FrontFacing)Tn=-Tn;
   vec3 V=normalize(cameraPosition-vWP);
@@ -216,7 +216,7 @@ const FRAG = /* glsl */ `
         vec3 wc; vec3 wn=N; float wr=.12, wm=0., gs=-1., gl=0.; vec3 we=vec3(0.);
         if(d2>0.){ wc=(shopHere>.5&&fk>.3?fc0:col)*.62; wr=.95; }                         // the side of the hole
         else if(shopHere>.5){
-          float kind=room>.5?floor(sign1+.5):floor(pick(seed,0.,11.)*16.), shut=(1.-room)*step(.86,pick(seed,0.,12.));
+          float kind=room>.5?floor(sign1+.5):floor(pick(seed,0.,11.)*16.), shut=1.-room;
           bool plain=kind>7.5&&(kind<9.5||abs(kind-11.)<.1||abs(kind-13.)<.1||kind>17.5);       // no picture for these: a lit room behind glass
           vec2 w=(p2-c)/h*.5+.5; w.x=1.-w.x;
           if(shut>.5){vec3 s=texture2D(shD,p2/1.6).rgb;wc=s*mix(vec3(.42,.44,.44),vec3(.34,.24,.17),step(.45,qc));wr=.6;wm=.2;}

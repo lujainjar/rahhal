@@ -3,15 +3,16 @@
 import { Kit } from './kit.js';
 import { Things as F, reseed, font, rnd, pick, DARK, OAK, WALNUT, BRASS, STEEL, BLACK } from './things.js';
 import { makeRoom, tileOf } from './kinds.js';
-import { WALL, HIGH, CEIL, DOOR } from '../city/rooms.js';
+import { WALL, HIGH, CEIL, DOOR, STEP, STEPW } from '../city/rooms.js';
 const PI = Math.PI, H = PI / 2;
 
 /* ---------- the parts every shop has ---------- */
 // sign: [arabic, english]; look: { frame, board, ink, awning: [a, b], open: no glass, sill }
 function front(k, r, sign, o) {
   const W = r.w, d = r.door, fr = o.frame, m = o.mat ?? 'paint';
-  k.box('frontStone', W, 1.3, WALL + 0.02, 0, -1.3, -WALL / 2 + 0.01, '#dedbd4'); // the base under the floor, on a sloping street
-  k.box('frontStone', 1.9, 0.6, 0.42, d, -0.602, 0.1, '#d2cfc7', { bevel: 0.01 }); // door step
+  if (!r.mall) k.box('frontStone', W, 2.4, WALL + 0.02, 0, -2.406, -WALL / 2 + 0.01, '#dedbd4'); // the base under the floor, on a sloping street
+  if (!r.mall) k.box('frontStone', STEPW * 2, 0.9, STEP, d, -0.904, STEP / 2 + 0.005, '#d2cfc7', { bevel: 0.012 }); // the step, in the middle of the door
+  k.box('frontStone', DOOR * 2, 0.03, WALL + 0.05, d, -0.018, -WALL / 2 + 0.01, '#c4bfb4', { bevel: 0.006 }); // the sill: a clean edge between tiles and street
   for (const s of [-1, 1]) k.box('frontStone', 0.34, HIGH, WALL + 0.07, s * (W / 2 - 0.17), 0, -WALL / 2 + 0.035, o.pillarColor ?? '#eeebe4');
   k.box('frontStone', W, 0.12, WALL + 0.12, 0, HIGH - 0.12, -WALL / 2 + 0.06, '#e7e4dd', { bevel: 0.01 });
   const x0 = -W / 2 + 0.34, x1 = W / 2 - 0.34, top = 2.62, sill = o.sill ?? 0.48;
@@ -74,7 +75,7 @@ function board(k, title, rows, { back = '#20231f', ink = '#f3ecdb', gold = '#e2b
   return k.print(w, h, (g, W, Hh) => {
     g.fillStyle = back; g.fillRect(0, 0, W, Hh); g.fillStyle = 'rgba(255,255,255,.03)'; for (let i = 0; i < 60; i++) g.fillRect(rnd() * W, rnd() * Hh, 90, 1.5);
     g.textAlign = 'center'; g.fillStyle = gold; font(g, 50); g.direction = 'rtl'; g.fillText(title, W / 2, 46); g.fillRect(W / 2 - 70, 82, 140, 2.5);
-    const s = (Hh - 110) / rows.length; rows.forEach(([a, e, p], i) => { const y = 104 + (i + 0.45) * s; g.textAlign = 'right'; g.direction = 'rtl'; g.fillStyle = ink; font(g, Math.min(34, s * 0.52)); g.fillText(a, W - 28, y - s * 0.13, W * 0.6); g.textAlign = 'right'; g.direction = 'ltr'; g.fillStyle = 'rgba(243,236,219,.62)'; font(g, Math.min(20, s * 0.32), 500); g.fillText(e, W - 28, y + s * 0.27, W * 0.62); g.textAlign = 'left'; g.fillStyle = gold; font(g, Math.min(32, s * 0.5), 700); g.fillText(p.toFixed(2), 28, y); });
+    const s = (Hh - 110) / rows.length; rows.forEach(([a, e, p], i) => { const y = 104 + (i + 0.45) * s; g.textAlign = 'right'; g.direction = 'rtl'; g.fillStyle = ink; font(g, Math.min(34, s * 0.52)); g.fillText(a, W - 28, y - s * 0.13, W * 0.6); g.textAlign = 'right'; g.direction = 'ltr'; g.fillStyle = 'rgba(243,236,219,.62)'; font(g, Math.min(20, s * 0.32), 500); g.fillText(e, W - 28, y + s * 0.27, W * 0.62); g.textAlign = 'left'; g.fillStyle = gold; font(g, Math.min(32, s * 0.5), 700); g.fillText(p >= 1000 ? p.toLocaleString('en-US') : p.toFixed(2), 28, y); });
   });
 }
 // simple framed pictures: hills with houses, an olive branch, stitched pattern

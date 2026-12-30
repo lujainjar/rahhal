@@ -1,0 +1,18 @@
+{
+  "_": "Real pay in Jordan, looked up 30 Dec 2026. month: what one finished work shift pays, in JD = one real month's pay. range: what the sources say. sure: good, ok or guess. Sources: car-and-job-prices/PRICES-AND-PAY.md in the project files.",
+  "jobs": {
+    "cashier": { "en": "Cashier", "ar": "كاشير", "month": 300, "range": [300, 350], "sure": "good" },
+    "barista": { "en": "Barista", "ar": "باريستا", "month": 350, "range": [300, 563], "sure": "ok" },
+    "shop": { "en": "Shop worker", "ar": "موظف مبيعات", "month": 350, "range": [350, 350], "sure": "good" },
+    "guard": { "en": "Security guard", "ar": "حارس أمن", "month": 350, "range": [350, 350], "sure": "good" },
+    "rider": { "en": "Delivery rider", "ar": "عامل توصيل", "month": 450, "range": [300, 750], "sure": "ok" },
+    "taxi": { "en": "Taxi driver", "ar": "سائق تاكسي", "month": 450, "range": [130, 700], "sure": "guess", "meter": { "open": 0.39, "openNight": 0.4, "km": 0.29, "kmNight": 0.33 } },
+    "driver": { "en": "Private driver", "ar": "سائق خاص", "month": 450, "range": [450, 500], "sure": "good" },
+    "cleaner": { "en": "Street cleaner", "ar": "عامل وطن", "month": 500, "range": [400, 500], "sure": "good" },
+    "guide": { "en": "Tour guide", "ar": "دليل سياحي", "month": 700, "range": [500, 1000], "sure": "guess", "day": 50 },
+    "developer": { "en": "Software developer", "ar": "مبرمج", "month": 717, "range": [500, 1000], "sure": "ok" },
+    "car-delivery": { "en": "Delivery driver with own car", "ar": "توصيل بسيارتك", "month": 750, "range": [450, 750], "sure": "ok" }
+  },
+  "order": 1.1,
+  "loan": { "down": 0.1, "months": 84, "rate": 0.0399, "share": 0.5, "maxAge": 20, "missed": 3 }
+}

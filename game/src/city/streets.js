@@ -3,6 +3,7 @@
 // The edge of the street is a line at distance 0 (geo.street), rounded at every corner.
 import { hash, LV, terrace, gapOf, GAP } from './geo.js';
 import { siteAt } from './sites.js';
+import { lit } from './lights.js';
 
 const G = 2, B = 4; // small squares of 2 m, checked in blocks of 4
 export const KERB = 0.15;
@@ -176,7 +177,7 @@ export function streetSurface({ geo, X, Z, S, areas, road, pave, land, ledge }) 
 }
 
 // painted lines: lane lines, edge lines, zebra crossings and speed bumps, laid just above the street
-export function streetLines({ geo, X, Z, inCell, P, o, rank, paint }) {
+export function streetLines({ geo, X, Z, inCell, P, o, rank, paint, lights = [] }) {
   const hw = o.w / 2, n = P.length, q0 = {};
   const at = (q, c, up = 0.03) => {
     const x = q.x + q.nx * c, z = q.z + q.nz * c;
@@ -208,6 +209,7 @@ export function streetLines({ geo, X, Z, inCell, P, o, rank, paint }) {
   const lanes = Math.max(1, Math.round(o.w / 3.4));
   for (let k = 0; k + 1 < n; k++) {
     if (!inCell((P[k].x + P[k + 1].x) / 2, (P[k].z + P[k + 1].z) / 2)) continue;
+    if (lights.length && lit(lights, (P[k].x + P[k + 1].x) / 2, (P[k].z + P[k + 1].z) / 2, 0.5, 7)) continue; // the crossing at a light
     const f = Math.min(free[k], free[k + 1]);
     if (rank >= 2 && f > hw * 0.4 + 2.2) {
       if (!o.one) strip(k, 0, 0.07, rank > 2 ? 0 : 1);
@@ -217,7 +219,7 @@ export function streetLines({ geo, X, Z, inCell, P, o, rank, paint }) {
   }
   // a crossing for people a little before each junction, and bumps on small streets
   const cross = (q, half, kind) => {
-    if (!inCell(q.x, q.z)) return;
+    if (!inCell(q.x, q.z) || lit(lights, q.x, q.z, 24, 14)) return;
     const st = 0.9, id = paint.n, m = Math.max(2, Math.round((o.w - 0.6) / st));
     for (const e of [-1, 1]) for (let c = 0; c <= m; c++) {
       const u = -hw + 0.3 + ((o.w - 0.6) * c) / m, x = q.x + q.nx * u + -q.nz * half * e, z = q.z + q.nz * u + q.nx * half * e;

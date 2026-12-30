@@ -8,6 +8,7 @@ const $ = (i) => document.getElementById(i), body = document.body.classList;
 const el = (tag, parent, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; e.dir = 'auto'; parent.append(e); return e; };
 const STAR = '<svg viewBox="0 0 24 24"><path d="M12 2.500l2.900 6.100 6.600.8-4.900 4.600 1.300 6.600L12 17.300l-5.900 3.300 1.300-6.600L2.500 9.400l6.600-.8z"/></svg>';
 const blips = new Map(), actions = new Map();
+const HEADS = { local: 'Live like a local', gang: "The Five O'Clock Gang" }, lists = {};
 let w = null, target = null, follow = null, answers = null, wasta = null, wantRange = null, top = 180;
 
 export const hud = {
@@ -60,7 +61,8 @@ export const hud = {
   // whom the map follows, for example a car: () => ({ x, z, face }). null: the walker again
   follow(f) { follow = f; },
   range(m) { wantRange = m; }, // metres from the middle of the map to its edge; null: chosen from the speed
-  missions(list) { menu.missions(list); }, // [{ title, note, result, now, start }]
+  // [{ title, note, result, now, start }]. group: 'local' or 'gang', each has its own heading in the menu
+  missions(list, group = 'local') { lists[group] = list; menu.missions(Object.keys(HEADS).flatMap((g) => (lists[g] ? [{ head: HEADS[g] }, ...lists[g]] : []))); },
   menu: (tab) => menu.open(tab),
 };
 function push(a) { if (!a.held) { a.held = true; a.press?.(); } }
@@ -72,7 +74,7 @@ if (hero.asks) { // who do you want to be? Asked while the city loads
   c[hero.list.indexOf(hero.now)].focus({ focusVisible: false });
 }
 
-const busy = () => body.contains('trading') || body.contains('busmap') || body.contains('intro') || !body.contains('ready');
+const busy = () => body.contains('phone') || body.contains('trading') || body.contains('busmap') || body.contains('intro') || !body.contains('ready');
 addEventListener('keydown', (e) => {
   if (designing()) { if (e.code === 'Escape') closeDesign(); e.stopImmediatePropagation(); return; }
   if (e.ctrlKey || e.metaKey || e.altKey || busy()) return;
@@ -99,7 +101,7 @@ function start(world) {
   const map = makeMinimap(document.querySelector('#map canvas'), w.geo); let yaw = 0, last = 0, ox = w.pos.x, oz = w.pos.z, v = 0;
   (function tick(t) {
     requestAnimationFrame(tick);
-    if (t - last < 40 || menu.isOpen || body.contains('indoors') || busy()) return; // 25 times a second is enough
+    if (t - last < 40 || menu.isOpen || body.contains('indoors') || body.contains('away') || busy()) return; // 25 times a second is enough
     const dt = Math.min(0.5, (t - last) / 1000); last = t;
     const far = w.alt > 5000; if (body.contains('space') !== far) body.toggle('space', far); if (far) return;
     const p = w.flying ? w.fp : w.pos, me = (!w.flying && follow?.()) || { x: p.x, z: p.z, face: w.flying ? w.yaw : w.face }, m = w.cam.matrixWorld.elements;

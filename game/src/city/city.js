@@ -219,6 +219,7 @@ export async function makeCity({ scene, renderer, cam, base, tex, low, near = lo
     const put = (q, m) => { for (let i = Math.floor((q.x - m) / 4); i <= Math.floor((q.x + m) / 4); i++) for (let j = Math.floor((q.z - m) / 4); j <= Math.floor((q.z + m) / 4); j++) { const k = bk(i, j), l = bins.get(k); l ? l.push(q) : bins.set(k, [q]); c.bins.add(k); } };
     c.bins = new Set();
     for (const [k, n, r] of [['tree', 6, 0.18], ['cypress', 6, 0.45], ['palm', 6, 0.24], ['lamp', 5, 0.14], ['pole', 5, 0.16], ['blue', 5, 0.06], ['noentry', 5, 0.06]]) for (let i = 0, a = o.inst[k]; i < a.length; i += n) put({ c, x: a[i] + o.i * S, z: a[i + 2] + o.j * S, r }, r + 0.6);
+    for (const { pole: p } of geo.lights?.near((o.i + 0.5) * S, (o.j + 0.5) * S, S) ?? []) if (p && Math.floor(p.x / S) === o.i && Math.floor(p.z / S) === o.j) put({ c, x: p.x, z: p.z, r: 0.16 }, 0.76);
     for (const q of c.cars) put({ c, x: q.x, z: q.z, s: Math.sin(q.yaw), k: Math.cos(q.yaw), hw: q.hw, hl: q.hl, car: q }, 3);
   }
   const drop = (c) => {

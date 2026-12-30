@@ -3,7 +3,7 @@
 import fs from 'node:fs'; import { fileURLToPath } from 'node:url';
 const G = fileURLToPath(new URL('..', import.meta.url)), IN = process.argv[2] + '/', OUT = G + 'public/city/rooms.json';
 globalThis.fetch = async (u) => { if (u.endsWith('rooms.json')) return { json: async () => ({}) }; const b = fs.readFileSync(u); return { json: async () => JSON.parse(b), arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) }; };
-const { Geo, inPoly } = await import(G + 'src/city/geo.js'), { roomOf, roomsOf, KINDS, into, out } = await import(G + 'src/city/rooms.js'), { ROOMS } = await import(G + 'src/city/roomlist.js'), { nameOf } = await import(G + 'src/shops/names.js');
+const { Geo, inPoly } = await import(G + 'src/city/geo.js'), { roomOf, roomsOf, KINDS, into, out, floorAt, STEP, STEPW } = await import(G + 'src/city/rooms.js'), { ROOMS } = await import(G + 'src/city/roomlist.js'), { nameOf } = await import(G + 'src/shops/names.js');
 const real = new Set(JSON.parse(fs.readFileSync(IN + 'real-names.json'))), places = JSON.parse(fs.readFileSync(IN + 'places.json'));
 const geo = await new Geo(G + 'public/').open();
 // remember where every house stands in its file
@@ -41,13 +41,15 @@ function fit(b, a, kind, seed, px, pz) {
       if (!ok) continue;
       const side = [0.5, -0.5, 0.25, -0.25, 0]; for (let j = 0; j < 5; j++) {
         const door = Math.round(side[(j + seed) % 5] * (W - 2.4) * 10) / 10, r = roomOf(b, a, k0, k0 + m, d, door, kind, seed); if (had.some((o) => over(o, r))) break;
-        const y = geo.ground(...out(r, door, 0.7)) + 0.17, g = (u, v) => geo.ground(...out(r, u, v)) + 0.17 - y;
+        const y = floorAt(geo, r), g = (u, v) => geo.walkY(...out(r, u, v)) - y;
         let hi = -9, lo = 9; for (let u = 0; u <= 6; u++) { const e = g(((u / 6) - 0.5) * W, 0.6); hi = Math.max(hi, e); lo = Math.min(lo, e); }
-        if (hi > 0.32 || lo < -1.05) continue; // too steep for one level floor
-        if (Math.abs(g(door, 1.6)) > 0.35 || Math.abs(g(door, 2.6)) > 0.7) continue;
+        if (hi > 0.45 || lo < -2.2) continue; // too steep for one level floor
+        if ([-1, 0, 1].some((u) => g(door + u * STEPW, STEP + 0.05) < -0.5) || Math.abs(g(door, 1.6)) > 0.45 || Math.abs(g(door, 2.6)) > 0.75) continue; // one step up, no more
         if (y + 3.45 > F.top - 0.25) break;
         const free = (v) => !geo.inside(...out(r, door - 0.7, v)) && !geo.inside(...out(r, door + 0.7, v)); if (![0.3, 1, 1.8, 2.6].every(free)) continue;
         const s = geo.street(...out(r, door, 0.9)); if (s.d < 0.25) continue; // the door would open on the road
+        if (geo.lights?.near(r.x, r.z, 14).some((l) => { if (!l.pole) return false; const [s, t] = into(r, l.pole.x, l.pole.z); return t < 1.6 && t > -d && Math.abs(s - door) < 1.1; })) { why['traffic light in the door'] = (why['traffic light in the door'] ?? 0) + 1; continue; }
+        if ([0.4, 1, 1.7, 2.4].some((v) => geo.pad(...out(r, door, v), 0.4))) { why['gas station wall in the door'] = (why['gas station wall in the door'] ?? 0) + 1; continue; }
         if ([0.4, 1, 1.7, 2.4].some((v) => atStop(...out(r, door, v)))) { why['behind a bus stop'] = (why['behind a bus stop'] ?? 0) + 1; continue; }
         if (!reach(...out(r, door, 0.75))) { why['closed in'] = (why['closed in'] ?? 0) + 1; continue; }
         return r;
@@ -68,6 +70,19 @@ for (const [kind, x, z] of places) {
   for (const [, b, a] of walls.slice(0, 14)) if ((r = fit(b, a, kind, seed, x, z))) { made.has(b) ? made.get(b).push(r) : made.set(b, [r]); taken.add(nameOf(kind, seed)[0]); break; }
   if (!r) skip++;
 }
+// Every other shop front in a street gets a room as well, so that a shop you see is a shop you can walk into. These are not from the map: the kind and the name are made up.
+const MIX = Object.entries({ market: 14, food: 12, cafe: 9, veg: 9, juice: 7, bakery: 7, sweets: 6, grill: 6, clothes: 7, phones: 4, pharmacy: 4, barber: 4, spices: 4, hardware: 4, butcher: 3, books: 3, shoes: 3, gifts: 3, laundry: 3, salon: 2, perfume: 2, optics: 2, gold: 1 }), ALL = MIX.reduce((t, [, n]) => t + n, 0);
+let bays = 0, open = 0, added = 0; const nearBays = [0, 0];
+for (const [key] of raw) for (const b of (await geo.regions.get(key))?.buildings ?? []) if (b.shop && b.style < 4) for (let a = 0, p = b.p, n = p.length; a < n; a += 2) {
+  const q = (a + 2) % n, L = Math.hypot(p[q] - p[a], p[q + 1] - p[a + 1]); if (L < 2.6) continue; const tx = (p[q] - p[a]) / L, tz = (p[q + 1] - p[a + 1]) / L, mx = (p[a] + p[q]) / 2, mz = (p[a + 1] + p[q + 1]) / 2;
+  if (!geo.roadsAt(mx + tz * 2, mz - tx * 2).some((k) => k.r.drive && k.e < 9) || geo.inside(mx + tz * 0.9, mz - tx * 0.9, b)) continue;
+  const c = Math.max(1, Math.floor(L / 3.3 + 0.5)), w = L / c, busy = new Set(), mark = (r) => { if (r.a === a) for (let k = r.k0; k < r.k1; k++) busy.add(k); }; [...roomsOf(b), ...(made.get(b) ?? [])].forEach(mark);
+  for (let k = 0; k < c; k++) { if (busy.has(k)) continue; const x = p[a] + tx * (k + 0.9) * w, z = p[a + 1] + tz * (k + 0.9) * w; let seed = Math.abs(Math.round(x * 13) ^ Math.round(z * 29)) % 4000, t = (seed * 7919) % ALL, kind = MIX.find(([, n]) => (t -= n) < 0)[0];
+    for (let i = 0; i < 40; i++, seed++) if (!nameOf(kind, seed).some((q) => real.has(q.toLowerCase()))) break;
+    const r = fit(b, a, kind, seed, x, z) ?? (kind !== 'veg' ? fit(b, a, 'veg', seed, x, z) : null); if (r) { made.has(b) ? made.get(b).push(r) : made.set(b, [r]); mark(r); added++; } }
+  bays += c; open += busy.size; if (Math.hypot(mx + 88, mz - 64) < 500) { nearBays[0] += c; nearBays[1] += busy.size; }
+}
+console.log('shop windows in the streets', bays, 'of them in a walk-in shop', open, 'round Rainbow Street', nearBays, 'rooms added', added);
 const file = {}, count = {}; let N = 0;
 for (const [b, l] of made) { const w = where.get(b.id); if (!w) { console.log('lost', b.id); continue; } for (const r of l) { (file[w[0]] ??= []).push([w[1], r.a, r.k0, r.k1, Math.round(r.d * 10), Math.round(r.door * 10), KINDS.indexOf(r.kind), r.seed]); count[r.kind] = (count[r.kind] ?? 0) + 1; N++; } }
 fs.writeFileSync(OUT, JSON.stringify(file)); console.log(N, 'shops; no wall found for', skip, count, why, (fs.statSync(OUT).size / 1024).toFixed(0) + ' KB');

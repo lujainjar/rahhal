@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 const at = (p) => fileURLToPath(new URL('../' + p, import.meta.url)), json = (p) => JSON.parse(fs.readFileSync(at(p), 'utf8'));
 // a line with arF is recorded twice: for a man and for a woman player
-const lines = json('content/voice-lines.json').flatMap((l) => (l.arF ? [l, { ...l, id: `${l.id}-f`, ar: l.arF }] : [l])), cast = json('content/voice-cast.json'), out = at('public/voice/'), API = process.env.VOICE_API ?? 'https://api.elevenlabs.io';
+const lines = [...json('content/voice-lines.json'), ...json('content/gang-lines.json')].flatMap((l) => (l.arF ? [l, { ...l, id: `${l.id}-f`, ar: l.arF }] : [l])), cast = json('content/voice-cast.json'), out = at('public/voice/'), API = process.env.VOICE_API ?? 'https://api.elevenlabs.io';
 const [cmd = 'check', ...only] = process.argv.slice(2), key = process.env.ELEVENLABS_API_KEY;
 const made = fs.existsSync(out + 'list.json') ? JSON.parse(fs.readFileSync(out + 'list.json', 'utf8')) : {};
 const speaker = (l) => l.by ?? l.who, words = (l) => l.ar;

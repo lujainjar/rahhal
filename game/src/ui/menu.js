@@ -13,7 +13,7 @@ export function makeMenu({ world }) {
   };
   function draw() {
     const p = parts.find((e) => e.dataset.for === 'missions'); p.innerHTML = '<h3>Missions</h3>';
-    for (const m of list) item(p, m.title, m.note, m.result, m.start);
+    for (const m of list) if (m.head) { const h = document.createElement('h4'); h.textContent = m.head; p.append(h); } else item(p, m.title, m.note, m.result, m.start);
   }
   function show(t) { tab = t; for (const b of tabs) b.setAttribute('aria-current', b.dataset.tab === t); for (const e of parts) e.classList.toggle('on', e.dataset.for === t); }
   const api = {

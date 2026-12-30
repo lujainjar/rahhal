@@ -1,0 +1,7 @@
+{
+  "about": "Official prices in Jordan for December 2026, in JD for one litre. They change on the first day of every month: only change the numbers here.",
+  "from": "2026-12-01",
+  "source": "https://dooz.com/ar/public/car-news/881E7C8",
+  "prices": { "90": 1.03, "95": 1.325, "diesel": 0.9, "power": 0.118 },
+  "power": "JD for one kWh at a public charger, the middle of the day's three prices: https://attaqa.net/2026/04/30/"
+}

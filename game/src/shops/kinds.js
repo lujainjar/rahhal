@@ -4,7 +4,7 @@ import * as T from 'three';
 import { Things as F, font, rnd, pick, DARK, OAK, WALNUT, BRASS, STEEL, BLACK } from './things.js';
 import { CEIL } from '../city/rooms.js';
 import { nameOf } from './names.js';
-import { stock, carName, priceOf } from './carstock.js';
+import { stock, carName, priceOf, yearOf } from './carstock.js';
 const PI = Math.PI, H = PI / 2;
 // [frame, sign, letters, wall, lower wall, tiles, awning or 0]
 const LOOK = {
@@ -15,7 +15,7 @@ const LOOK = {
 };
 const TYPE = { cafe: 'warm', food: 'fresh', grill: 'fresh', bakery: 'warm', sweets: 'warm', juice: 'fresh', veg: 'fresh', market: 'clean', butcher: 'clean', spices: 'warm', clothes: 'soft', shoes: 'soft', gold: 'soft', optics: 'clean', perfume: 'soft', gifts: 'soft', pharmacy: 'clean', phones: 'clean', books: 'warm', hardware: 'clean', barber: 'warm', salon: 'soft', laundry: 'clean', cars: 'clean' };
 const FITS = { butcher: [3, 0, 3, 5], market: [0, 1, 3, 4, 5], phones: [0, 2, 5, 6, 7], hardware: [6, 5, 0, 2], laundry: [0, 4, 0, 4, 7], optics: [2, 0, 4, 7], cars: [2, 0, 3, 2, 4] }; // clean fronts that suit the kind
-const lookOf = (r) => { const n = Math.floor(r.seed / 7), t = TYPE[r.kind]; if (r.kind === 'pharmacy') return LOOK.clean[1]; const f = FITS[r.kind]; if (!f) return LOOK[t][n % LOOK[t].length]; const l = LOOK.clean[f[n % f.length]]; return r.kind === 'laundry' ? Object.assign([...l], { 4: '#a9ccd6' }) : l; };
+export const lookOf = (r) => { const n = Math.floor(r.seed / 7), t = TYPE[r.kind]; if (r.kind === 'pharmacy') return LOOK.clean[1]; const f = FITS[r.kind]; if (!f) return LOOK[t][n % LOOK[t].length]; const l = LOOK.clean[f[n % f.length]]; return r.kind === 'laundry' ? Object.assign([...l], { 4: '#a9ccd6' }) : l; };
 export const tileOf = (r) => lookOf(r)[5];
 const SELLER = { men: ['faris-cashier', 'hamzeh', 'omar-student', 'yazan-coffee-seller', 'abu-samer-bus-driver', 'salem', 'abu-laith', 'abu-mahmoud-vegetables'], women: ['dana', 'leen-student', 'um-khaled', 'rima-baker'] };
 const MEN = ['Khaldoun', 'Mutaz', 'Zuhair', 'Ayman', 'Nidal', 'Saif', 'Fawzi', 'Bassam', 'Anas', 'Jamal', 'Tareq', 'Hazem'], WOMEN = ['Hadeel', 'Suha', 'Rawan', 'Maysoon', 'Abeer', 'Nisreen', 'Lubna', 'Ghada'];
@@ -176,7 +176,7 @@ export function* makeRoom(k, r, menu, B) {
     if (!xs.length) xs.push(door > 0 ? -R + 1.3 : R - 1.3);
     const list = stock(S), z = -3.35; xs.slice(0, k.low ? 2 : 3).forEach((x, i) => {
       k.box('gloss', 2.3, 0.05, 5.0, x, 0, z, '#2a2d31', { bevel: 0.02 }); for (const s of [-1, 1]) k.box('glow', 0.02, 0.012, 4.9, x + s * 1.13, 0.045, z, '#dfeaf2'); k.block(x, z, 1.95, 4.75); cars.push({ x, y: 0.05, z, yaw: 0 });
-      const n = carName(list[i].k), p = B.board(k, n.ar, [[n.ar, n.en, priceOf(list[i].k)]], { back: '#f4f4f0', ink: '#1c2024', gold: '#a3121a' }, 420, 260); // the card with the price
+      const n = carName(list[i].k), p = B.board(k, n.ar, [[n.ar, yearOf(list[i].k, list[i].used) ? `Used, ${yearOf(list[i].k, list[i].used)}` : 'New', priceOf(list[i].k, list[i].used)]], { back: '#f4f4f0', ink: '#1c2024', gold: '#a3121a' }, 420, 260); // the card with the price
       const e = Math.min(R - 0.3, x + 1.0); k.cyl('metal', 0.012, 0.012, 0.95, e, 0, z + 2.72, STEEL, { n: 8 }); k.cyl('metal', 0.13, 0.14, 0.02, e, 0, z + 2.72, STEEL, { n: 18 }); F.picture(k, p, 0.42, 0.26, e, 1.05, z + 2.74, 0, '#2a2d31'); k.post(e, z + 2.72, 0.12); });
     yield; const cx = far * Math.max(0, R - 1.7), cz = -D + 1.5; B.counter(k, cx, cz, 1.9, { color: '#33383d', top: '#e9ebea', panel: 'paint', h: 0.8, d: 0.72 }); till(k, cx + far * 0.5, 0.8, cz); k.box('cloth', 0.22, 0.012, 0.3, cx - far * 0.35, 0.8, cz + 0.05, '#f4f4f0');
     const seats = []; if (D > 8.8) for (const s of [-0.55, 0.55]) { const q = { x: cx + s, z: cz + 0.75, yaw: PI }; k.at(q.x, 0, q.z, q.yaw, () => F.chair(k, BLACK, '#3a3d42')); const o = { x: q.x, z: q.z, r: 0.18 }; k.solid.push(o); seats.push({ ...q, h: 0.47, solid: o, wait: true }); }

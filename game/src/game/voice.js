@@ -5,10 +5,12 @@
 //   voice.react(who, 'hit', at)  someone on the street shouts; also 'theft'. at = { x, y, z }
 // Arabic changes when you speak to a woman: arF is that version of a line, recorded as <id>-f.mp3. The player's choice decides.
 //   voice.stop()                 stop the mission line
-import lines from '../../content/voice-lines.json';
+import local from '../../content/voice-lines.json';
+import gang from '../../content/gang-lines.json';
 import cast from '../../content/voice-cast.json';
 import { hero } from '../ui/hero.js';
 
+const lines = [...local, ...gang];
 const base = `${import.meta.env.VITE_DATA ?? import.meta.env.BASE_URL}voice/`;
 const spoken = new Map(), street = {}, clips = new Map();
 for (const l of lines) {

@@ -1,6 +1,6 @@
 // The player's own cars: bought in a showroom, kept between visits.
 //   garage.cars            [{ id, k, color, x, z, yaw, hurt }]
-//   garage.add(k, color, [x, z])   a new car, parked at the kerb nearest to that place. false: no free place
+//   garage.add(k, color, [x, z], { price, loan })   a new car, parked at the kerb nearest to that place. false: no free place
 //   garage.bring(id, [x, z])       repairs it and parks it there       garage.remove(id)
 // If the cars' own code has drive.buy(), it makes the car; the rest is the same.
 import { hud } from '../ui/hud.js';
@@ -20,11 +20,11 @@ function kerb(X, Z, out = 60) {
   return best && { x: best[1], z: best[2], yaw: best[3] };
 }
 const native = () => !!w.drive.buy;
-function make(c) { const at = { x: c.x, z: c.z, yaw: c.yaw, color: c.color, plate: c.plate }, o = native() ? w.drive.buy(c.k, at) : w.drive.spawn(c.k, at); o.own = o.keep = true; o.free = false; live.set(c.id, o); return o; }
+function make(c) { const at = { x: c.x, z: c.z, yaw: c.yaw, color: c.color, plate: c.plate }, o = native() ? w.drive.buy(c.k, at) : w.drive.spawn(c.k, at); o.own = o.keep = true; o.free = false; if (Number.isFinite(c.fuel)) o.fuel = c.fuel; live.set(c.id, o); return o; }
 const drop = (id) => { const o = live.get(id); live.delete(id); if (o && w.drive.car !== o) w.drive.remove(o); };
 export const garage = {
-  get cars() { return cars; },
-  add(k, color, [x, z]) { const at = kerb(x, z); if (!at) return false; const c = { id: Date.now().toString(36) + cars.length, k, color, hurt: 0, plate: Math.floor(Math.random() * 240), ...at }; cars.push(c); make(c); save(); return c; },
+  get cars() { return cars; }, save,
+  add(k, color, [x, z], more = {}) { const at = kerb(x, z); if (!at) return false; const c = { id: Date.now().toString(36) + cars.length, k, color, hurt: 0, plate: Math.floor(Math.random() * 240), ...more, ...at }; cars.push(c); make(c); save(); return c; },
   bring(id, [x, z]) { const c = cars.find((c) => c.id === id), at = kerb(x, z); if (!c || !at || live.get(id) === w.drive.car && w.drive.car) return false; drop(id); Object.assign(c, at, { hurt: 0 }); make(c); save(); return true; },
   remove(id) { if (live.get(id) && live.get(id) === w.drive.car) return false; drop(id); hud.blip('car-' + id, null); cars = cars.filter((c) => c.id !== id); save(); return true; },
 };
@@ -35,7 +35,7 @@ function look() {
   for (const c of cars) {
     const o = live.get(c.id), d = Math.hypot(c.x - pos.x, c.z - pos.z);
     if (o && !w.life.extra.includes(o) && drive.car !== o) { live.delete(c.id); const at = kerb(pos.x, pos.z); if (at) Object.assign(c, at); continue; } // the police took it away: it waits near you
-    if (o) { Object.assign(c, { x: o.x, z: o.z, yaw: o.yaw, hurt: Math.min(1, o.hurt ?? 0) }); if (drive.car === o && cars.at(-1) !== c) { cars.splice(cars.indexOf(c), 1); cars.push(c); return; } if (d > 380 && drive.car !== o) drop(c.id); }
+    if (o) { Object.assign(c, { x: o.x, z: o.z, yaw: o.yaw, hurt: Math.min(1, o.hurt ?? 0), fuel: o.fuel }); if (drive.car === o && cars.at(-1) !== c) { cars.splice(cars.indexOf(c), 1); cars.push(c); return; } if (d > 380 && drive.car !== o) drop(c.id); }
     else if (d < 150 && c.hurt < 1) make(c);
     hud.blip('car-' + c.id, d > 4 ? { x: c.x, z: c.z, color: '#7fd0ff', size: 8, rim: c === cars.at(-1) } : null);
   }

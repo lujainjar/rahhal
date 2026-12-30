@@ -41,7 +41,7 @@ export function makeGround(w, on) {
       for (const [a, b] of [[0, 0], [R, R], [R, -R], [-R, R], [-R, -R]]) for (const h of geo.buildingsAt(o.x + a, o.z + b)) if (!seen.has(h)) { seen.add(h); if (o.x > h.x0 - R && o.x < h.x1 + R && o.z > h.z0 - R && o.z < h.z1 + R) close = true; }
       if (close) {
         for (const [f, l] of rim(o)) {
-          const x = o.x + si * f + co * l, z = o.z + co * f - si * l, [a, b] = geo.push(x, z, 0.06), d = Math.hypot(a - x, b - z);
+          const x = o.x + si * f + co * l, z = o.z + co * f - si * l, [a, b] = geo.push(x, z, 0.06, true), d = Math.hypot(a - x, b - z);
           if (d > 0.001) hurt(o, wall(o, x, z, (a - x) / d, (b - z) / d, Math.min(d, 0.6)), x, z, 'house');
         }
         for (const h of seen) for (let i = 0; i < h.p.length; i += 2) { // corners of houses between two points of the car
@@ -97,6 +97,7 @@ export function makeGround(w, on) {
       const dx = p.x - o.x, dz = p.z - o.z; if (Math.abs(dx) > 4 || Math.abs(dz) > 4 || Math.abs(p.y - o.y) > 1.5) continue;
       const f = dx * si + dz * co, l = dx * co - dz * si; if (Math.abs(f) > o.hl + 0.25 || Math.abs(l) > o.hw + 0.22) continue;
       if (p.down) { if (p.down.t > 0.5) { const m = (Math.sign(l || 1) * (o.hw + 0.35) - l) * 0.3; [p.x, p.z] = city.push(p.x + co * m, p.z - si * m, 0.3); } continue; } // somebody lying there is pushed to the side, never driven over
+      if (/-kid$/.test(p.w)) { const m = Math.sign(l || 1) * (o.hw + 0.7) - l; [p.x, p.z] = city.push(p.x + co * m, p.z - si * m, 0.3); p.stand = p.wait = 0; p.flee = { x: o.x, z: o.z, t: 6 }; continue; } // children always jump away in time
       const v = Math.abs(o.vx * si + o.vz * co), out = Math.sign(l || 1) * 1.6; life.knock(p, o.vx * 0.75 + co * out, o.vz * 0.75 - si * out, v > 9); o.vx *= 0.96; o.vz *= 0.96; on.person?.(o, p, v);
     }
   }

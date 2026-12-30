@@ -255,6 +255,96 @@
    "pitch": 1.2,
    "speed": 1.08,
    "stability": 0.3
+  },
+  "abu-sakhra": {
+   "voiceId": "",
+   "sex": "male",
+   "age": "old",
+   "sound": "Deep, slow, heavy; a boss who never needs to shout",
+   "find": [
+    "jordanian",
+    "palestinian",
+    "levantine",
+    "syrian"
+   ],
+   "pitch": 0.94,
+   "speed": 0.9,
+   "stability": 0.5
+  },
+  "nos-dinar": {
+   "voiceId": "",
+   "sex": "male",
+   "age": "young",
+   "sound": "Fast, cheeky, always selling something",
+   "find": [
+    "jordanian",
+    "palestinian",
+    "levantine",
+    "syrian"
+   ],
+   "pitch": 1.04,
+   "speed": 1.12,
+   "stability": 0.35
+  },
+  "doctor": {
+   "voiceId": "",
+   "sex": "male",
+   "age": "middle_aged",
+   "sound": "Dry and serious, like a tired teacher",
+   "find": [
+    "jordanian",
+    "palestinian",
+    "levantine",
+    "syrian"
+   ],
+   "pitch": 1,
+   "speed": 0.98,
+   "stability": 0.55
+  },
+  "kilo": {
+   "voiceId": "",
+   "sex": "male",
+   "age": "middle_aged",
+   "sound": "Loud, proud, a little out of breath",
+   "find": [
+    "jordanian",
+    "palestinian",
+    "levantine",
+    "syrian"
+   ],
+   "pitch": 0.96,
+   "speed": 1,
+   "stability": 0.4
+  },
+  "thug-a": {
+   "voiceId": "",
+   "sex": "male",
+   "age": "young",
+   "sound": "Rough street voice, not very clever",
+   "find": [
+    "jordanian",
+    "palestinian",
+    "levantine",
+    "syrian"
+   ],
+   "pitch": 1,
+   "speed": 1.05,
+   "stability": 0.4
+  },
+  "thug-b": {
+   "voiceId": "",
+   "sex": "male",
+   "age": "middle_aged",
+   "sound": "Hoarse, threatening, then suddenly scared",
+   "find": [
+    "jordanian",
+    "palestinian",
+    "levantine",
+    "syrian"
+   ],
+   "pitch": 0.95,
+   "speed": 1,
+   "stability": 0.4
   }
  }
 }

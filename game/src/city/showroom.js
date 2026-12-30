@@ -8,18 +8,19 @@ export const BRANDS = {
   badia: { name: 'Badia', ar: 'بادية', from: 'Mafraq', says: 'For sand, stones and long roads' },
   saqr: { name: 'Saqr', ar: 'صقر', from: 'Aqaba', says: 'Fast cars' },
 };
-// key: the kind of car in CARS_ (cars.js). price: in JD, like cars in Amman. sale false: nobody can buy it. used: second hand
+// key: the kind of car in CARS_ (cars.js). price: a new one, in JD, 0 when nobody sells it new. used: [price, year] second hand.
+// Prices are those of the closest real car in Jordan on 30 Dec 2026: new from the dealers' lists, used from OpenSooq (see car-and-job-prices/PRICES-AND-PAY.md). sale false: nobody can buy it
 export const MODELS = {
-  mini: { brand: 'zaatar', name: 'Warda', ar: 'وردة', price: 11900, sale: true },
-  classic: { brand: 'kawkab', name: 'Sultan', ar: 'سلطان', price: 4500, sale: true, used: true },
-  hybrid: { brand: 'nashmi', name: 'Reem', ar: 'ريم', price: 21500, sale: true },
-  saloon: { brand: 'nashmi', name: 'Sindyan', ar: 'سنديان', price: 22900, sale: true },
-  electric: { brand: 'noora', name: 'Barq', ar: 'برق', price: 29500, sale: true },
-  van: { brand: 'badia', name: 'Qafila', ar: 'قافلة', price: 26500, sale: true },
-  pickup: { brand: 'badia', name: 'Hamla', ar: 'حملة', price: 28900, sale: true },
-  suv: { brand: 'badia', name: 'Wadi', ar: 'وادي', price: 34900, sale: true },
-  offroad: { brand: 'badia', name: 'Sahra', ar: 'صحراء', price: 64000, sale: true },
-  coupe: { brand: 'saqr', name: 'Shaheen', ar: 'شاهين', price: 78000, sale: true },
+  mini: { brand: 'zaatar', name: 'Warda', ar: 'وردة', price: 14900, sale: true, used: [7900, 2020] },
+  classic: { brand: 'kawkab', name: 'Sultan', ar: 'سلطان', price: 0, sale: true, used: [4300, 1993] },
+  hybrid: { brand: 'nashmi', name: 'Reem', ar: 'ريم', price: 23500, sale: true, used: [14500, 2021] },
+  saloon: { brand: 'nashmi', name: 'Sindyan', ar: 'سنديان', price: 21950, sale: true, used: [11200, 2017] },
+  electric: { brand: 'noora', name: 'Barq', ar: 'برق', price: 33900, sale: true, used: [17200, 2021] },
+  van: { brand: 'badia', name: 'Qafila', ar: 'قافلة', price: 29500, sale: true, used: [7200, 2015] },
+  pickup: { brand: 'badia', name: 'Hamla', ar: 'حملة', price: 29900, sale: true, used: [16900, 2018] },
+  suv: { brand: 'badia', name: 'Wadi', ar: 'وادي', price: 35000, sale: true, used: [15000, 2018] },
+  offroad: { brand: 'badia', name: 'Sahra', ar: 'صحراء', price: 75500, sale: true, used: [41000, 2018] },
+  coupe: { brand: 'saqr', name: 'Shaheen', ar: 'شاهين', price: 145000, sale: true, used: [23500, 2010] },
   taxi: { brand: 'nashmi', name: 'Sindyan', ar: 'سنديان', price: 0, sale: false },
   police: { brand: 'nashmi', name: 'Sindyan', ar: 'سنديان', price: 0, sale: false },
   'police-suv': { brand: 'badia', name: 'Wadi', ar: 'وادي', price: 0, sale: false },

@@ -14,15 +14,16 @@ export function roomOf(b, a, k0, k1, d, door, kind, seed) {
 }
 const byHouse = new Map(); for (const r of ROOMS) byHouse.set(r.b, [...(byHouse.get(r.b) ?? []), r]);
 const none = [];
-// a number that says which room a piece of wall belongs to: 100 to 99900 in steps of 100
-export const roomKey = (r) => (1 + ((Math.abs(Math.round(r.x * 7)) * 31 + Math.abs(Math.round(r.z * 7)) * 17) % 999)) * 100;
+// a number that says which room a piece of wall belongs to: 100 to 819100 in steps of 100
+export const roomKey = (r) => (1 + ((Math.abs(Math.round(r.x * 7)) * 31 + Math.abs(Math.round(r.z * 7)) * 17) % 8191)) * 100;
 export const roomsOf = (b) => (b.rooms ? (byHouse.has(b.id) ? [...byHouse.get(b.id), ...b.rooms] : b.rooms) : byHouse.get(b.id) ?? none);
 const SQ = 24, sq = (x, z) => Math.floor(x / SQ) * 100003 + Math.floor(z / SQ);
-// where the floor is: level with the pavement at the door
+export const STEP = 0.42, STEPW = DOOR + 0.16; // the stone in front of the door: how far out, half its width
+// where the floor is: a little above the highest pavement anywhere in front of the door, so that no pavement comes up through the floor or the step
 export function floorAt(geo, r) {
   if (r.floor !== undefined) return r.floor;
-  const [x, z] = out(r, r.door, 0.7);
-  return (r.floor = geo.ground(x, z) + 0.17);
+  let y = -1e9; for (const u of [-1, 0, 1]) for (const v of [0.05, 0.45, 0.9]) y = Math.max(y, geo.walkY(...out(r, r.door + u * STEPW, v)));
+  return (r.floor = y + 0.03);
 }
 export const out = (r, x, z) => { const s = Math.sin(r.yaw), c = Math.cos(r.yaw); return [r.x + x * c + z * s, r.z - x * s + z * c]; };
 export const into = (r, x, z) => { const s = Math.sin(r.yaw), c = Math.cos(r.yaw), a = x - r.x, b = z - r.z; return [a * c - b * s, a * s + b * c]; };
@@ -40,15 +41,19 @@ export class Rooms {
     Object.assign(r, { shut: true, solid: [], tall: [], owner: null, R: Math.hypot(r.w / 2, r.d) + 3 }); this.list.push(r); this.byId.set(r.id, r);
     for (let i = Math.floor((r.x - r.R) / SQ); i <= Math.floor((r.x + r.R) / SQ); i++) for (let j = Math.floor((r.z - r.R) / SQ); j <= Math.floor((r.z + r.R) / SQ); j++) { const k = i * 100003 + j, l = this.sq.get(k); l ? l.push(r) : this.sq.set(k, [r]); }
   }
-  here(x, z) { return this.sq.get(sq(x, z)) ?? none; }
+  here(x, z) { const l = this.sq.get(sq(x, z)) ?? none; return l.length && l.some((r) => r.level !== undefined) ? l.filter((r) => this.same(r)) : l; }
+  // a shop on another floor of the mall is not here. geo.py: how high the player stands
+  same(r) { return r.level === undefined || Math.abs(r.floor - (this.geo.py ?? 0)) < 2.4; }
   // rooms with their door less than d metres away
-  round(x, z, d) { const o = new Set(); for (let i = Math.floor((x - d) / SQ); i <= Math.floor((x + d) / SQ); i++) for (let j = Math.floor((z - d) / SQ); j <= Math.floor((z + d) / SQ); j++) for (const r of this.sq.get(i * 100003 + j) ?? none) if (Math.hypot(r.x - x, r.z - z) < d) o.add(r); return o; }
+  round(x, z, d, flat = 0) { const o = new Set(); for (let i = Math.floor((x - d) / SQ); i <= Math.floor((x + d) / SQ); i++) for (let j = Math.floor((z - d) / SQ); j <= Math.floor((z + d) / SQ); j++) for (const r of this.sq.get(i * 100003 + j) ?? none) if (Math.hypot(r.x - x, r.z - z) < d && (this.same(r) || flat && Math.abs(r.floor - (this.geo.py ?? 0)) < flat)) o.add(r); return o; }
   // for missions: { door: [x, z], owner: [x, z], floor }
   get(id) {
     const r = this.byId.get(id);
     if (!r) return null;
     return { id, room: r, door: out(r, r.door, 0.9), owner: r.owner ? out(r, r.owner[0], r.owner[1]) : out(r, 0, -r.d / 2), floor: floorAt(this.geo, r), out: (x, z) => out(r, x, z) };
   }
+  // the open room round this place, with its door and a bit of the street, or null
+  by(x, z) { for (const r of this.here(x, z)) { if (r.shut) continue; const [a, b] = into(r, x, z); if (b < 5 && b > -r.d && Math.abs(a) < r.w / 2) return r; } return null; }
   // the room you are in, or null
   in(x, z) {
     for (const r of this.here(x, z)) {
@@ -59,12 +64,12 @@ export class Rooms {
     return null;
   }
   at(x, z) { return this.in(x, z)?.id ?? null; }
-  // height of the floor, null outside. In the doorway it goes gently to the pavement.
+  // height of the floor and of the step at the door, null outside
   foot(x, z) {
     for (const r of this.here(x, z)) {
       if (Math.abs(x - r.x) > r.R || Math.abs(z - r.z) > r.R) continue;
       const [a, b] = into(r, x, z);
-      if (b < 0 && b > -r.d - 0.3 && Math.abs(a) < r.w / 2) return floorAt(this.geo, r);
+      if ((b < 0 && b > -r.d - 0.3 && Math.abs(a) < r.w / 2) || (b >= 0 && b < STEP && Math.abs(a - r.door) < STEPW)) return floorAt(this.geo, r);
     }
     return null;
   }
@@ -76,10 +81,16 @@ export class Rooms {
       let [a, b] = into(o, x, z);
       const W = o.w / 2 - 0.12;
       if (b >= r || b < -o.d - 0.4 || Math.abs(a) > o.w / 2 + 0.3) continue;
-      if (b > -WALL - r) {
-        if (Math.abs(a - o.door) < DOOR) { a = Math.max(o.door - DOOR + r, Math.min(o.door + DOOR - r, a)); return out(o, a, b); }
-        if (b > -0.1) return null; // outside, at the window
-        b = -WALL - r;
+      const q = Math.min(r, 0.28); // a little slimmer in the door
+      if (b > -WALL - q) {
+        const e = a - o.door, side = Math.sign(e) || 1, off = Math.abs(e);
+        if (off < DOOR) { // in the door: the two corners are round, so you slide past them
+          const t = b > 0 ? b : b < -WALL ? -WALL - b : 0, dx = DOOR - off, l = Math.hypot(dx, t);
+          if (l < q) { if (t && l > 1e-3) { const m = q / l; a = o.door + side * (DOOR - dx * m); b = b > 0 ? t * m : -WALL - t * m; } else a = o.door + side * (DOOR - q); }
+          return out(o, a, b);
+        }
+        if (b > -0.1) return off < DOOR + 0.32 ? out(o, a - side * 0.014, r) : null; // outside: beside the door you slide in, at the window you stop
+        b = -WALL - q;
       }
       for (let k = 0; k < 3; k++) {
         for (const s of o.solid) {
@@ -91,16 +102,18 @@ export class Rooms {
           if (e > 1e-4) { a += (ex / e) * (r - e); b += (ez / e) * (r - e); } else { const px = s.w + r - Math.abs(dx), pz = s.d + r - Math.abs(dz); if (px < pz) a += Math.sign(dx || 1) * px; else b += Math.sign(dz || 1) * pz; }
         }
         a = Math.max(-W + r, Math.min(W - r, a)); b = Math.max(-o.d + 0.1 + r, b);
-        if (b > -WALL - r && Math.abs(a - o.door) > DOOR - r) b = -WALL - r;
+        if (b > -WALL - q && Math.abs(a - o.door) > DOOR - q) b = -WALL - q;
       }
       return out(o, a, b);
     }
     return null;
   }
-  // may the camera be here? Only inside the same room, under the ceiling and not in a tall shelf
+  // may the camera be here? In the room, under the ceiling and not in a tall shelf, or in the open door. undefined: in front of the shop
   clear(r, x, y, z) {
     const [a, b] = into(r, x, z), h = y - floorAt(this.geo, r);
-    if (Math.abs(a) > r.w / 2 - 0.32 || b > -WALL - 0.12 || b < -r.d + 0.28 || h < 0.2 || h > CEIL - 0.18) return false;
+    if (b > 0.12) return undefined;
+    if (b > -WALL - 0.12) return Math.abs(a - r.door) < DOOR - 0.12 && h > 0.2 && h < 2.2;
+    if (Math.abs(a) > r.w / 2 - 0.32 || b < -r.d + 0.28 || h < 0.2 || h > CEIL - 0.18) return false;
     for (const t of r.tall) if (h < t.h && Math.abs(a - t.x) < t.w + 0.15 && Math.abs(b - t.z) < t.d + 0.15) return false;
     return true;
   }
@@ -120,7 +133,7 @@ export function cutFloor(b, rooms, X, Z) {
     if (!got.size) { keep.push(idx[q], idx[q + 1], idx[q + 2]); continue; }
     let polys = [[read(idx[q]), read(idx[q + 1]), read(idx[q + 2])]], cut = false;
     for (const r of got) {
-      const W = r.w / 2 - 0.02, side = [(l) => -W - l[0], (l) => l[0] - W, (l) => l[1], (l) => -r.d - 0.05 - l[1]], next = [], loc = (p) => into(r, p.v[at][0] + X, p.v[at][2] + Z);
+      const W = r.w / 2 - 0.02, side = r.poly ? r.poly.map(([ax, az], i) => { const [bx, bz] = r.poly[(i + 1) % r.poly.length], L = Math.hypot(bx - ax, bz - az); return (l) => ((l[0] - ax) * (bz - az) - (l[1] - az) * (bx - ax)) / L; }) : [(l) => -W - l[0], (l) => l[0] - W, (l) => l[1], (l) => -r.d - 0.05 - l[1]], next = [], loc = r.poly ? (p) => [p.v[at][0] + X, p.v[at][2] + Z] : (p) => into(r, p.v[at][0] + X, p.v[at][2] + Z);
       for (let poly of polys) {
         const L = poly.map(loc); if (side.some((f) => L.every((l) => f(l) >= 0))) { next.push(poly); continue; }
         cut = true;

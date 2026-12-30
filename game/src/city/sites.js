@@ -32,6 +32,8 @@ const level = (cx, cz, r, R, from) =>
     const t = smooth(r, R, d);
     return (this.y ??= geo.hill(...from())) * (1 - t) + h * t;
   };
+// The jail: where the real prison of south Amman stands. Its walls and inside are invented, see src/fight/jail.js
+export const JAIL = { x: 718, z: 6332, yaw: 2.34, w: 46, d: 44 };
 export const SITES = [
   {
     id: 'theatre', x: 1115, z: -186, r: 58,
@@ -60,7 +62,11 @@ export const SITES = [
   { id: 'darwish', x: 953, z: 941, r: 11, ground: level(953, 941, 21, 40, () => [953, 941]) },
   { id: 'paris', x: 40.6, z: -639.7, r: 15 },
   { id: 'kamosque', x: -1381, z: -1237, r: 14, ground: level(-1386, -1239, 30, 78, () => [-1370, -1222]) },
+  { id: 'jail', x: JAIL.x, z: JAIL.z, r: 72, ground: level(JAIL.x, JAIL.z, 66, 90, () => [JAIL.x, JAIL.z]),
+    foot(x, z) { return inJail(x, z, 1) ? this.y + 0.16 : null; } },
 ];
+// inside the jail walls, with m metres around: nothing wild grows there and nobody parks there
+export const inJail = (x, z, m = 0) => { const s = Math.sin(JAIL.yaw), c = Math.cos(JAIL.yaw), a = x - JAIL.x, b = z - JAIL.z; return Math.abs(a * c - b * s) < JAIL.w + m && Math.abs(a * s + b * c) < JAIL.d + m; };
 export const siteAt = (x, z, m = 0) => SITES.find((s) => Math.hypot(x - s.x, z - s.z) < s.r + m);
 export const dropped = (b) => {
   const s = siteAt(b.cx, b.cz);

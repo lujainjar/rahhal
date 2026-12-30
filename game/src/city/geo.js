@@ -4,6 +4,9 @@
 import { SITES, dropped } from './sites.js';
 import { ROOMS } from './roomlist.js';
 import { roomOf, KINDS } from './rooms.js';
+import { Lights } from './lights.js';
+import { SIZES } from '../fuel/brands.js';
+import { own, streetRooms, MALL, onStreet } from '../abdali/plan.js';
 const HC = 32; // size of the squares used to find nearby things quickly
 const hk = (i, j) => (i + 4096) * 8192 + (j + 4096);
 export const smooth = (a, b, v) => {
@@ -30,6 +33,14 @@ export function gapOf(a, c) {
   const g = Math.abs((c.x - a.x) * a.tz - (c.z - a.z) * a.tx) - (a.r.w + c.r.w) / 2;
   return g > -1.2 && g < 9 ? g : null;
 }
+export const PAD = 8, SLAB = 0.2, RAMP = 0.6; // gas stations: metres until the ground is the hill again, height of the yard over the street, length of the ramp up to it
+// does the outline p reach into the yard q?
+export function padHits(q, p, m = 0.4) {
+  const W = q.w / 2 - m, to = (x, z) => { const dx = x - q.x, dz = z - q.z; return [dx * q.c - dz * q.s, dx * q.s + dz * q.c]; };
+  for (let i = 0; i < p.length; i += 2) { const [a, b] = to(p[i], p[i + 1]); if (Math.abs(a) < W && b < 0 && b > -q.d + m) return true; }
+  for (let a = -W; a <= W + 0.01; a += W / 10) for (let b = -m; b > -q.d + m; b -= 1.4) if (inPoly(p, q.x + a * q.c + b * q.s, q.z - a * q.s + b * q.c)) return true;
+  return false;
+}
 export const YARD = 14; // so many metres round every house are paved
 export const terrace = (h, n) => (LV * n - h) * 0.75;
 export class Geo {
@@ -42,12 +53,15 @@ export class Geo {
     this.found = []; // walk-in shops of the regions loaded so far
   }
   async open() {
-    const [m, g, rooms] = await Promise.all([
+    const [m, g, rooms, lights, fuel] = await Promise.all([
       fetch(this.base + 'city/city.json').then((r) => r.json()),
       fetch(this.base + 'city/ground.bin').then((r) => r.arrayBuffer()),
       fetch(this.base + 'city/rooms.json').then((r) => r.json()).catch(() => ({})),
+      Promise.resolve().then(() => fetch(this.base + 'city/lights.json')).then((r) => r.json()).catch(() => null),
+      Promise.resolve().then(() => fetch(this.base + 'city/fuel.json')).then((r) => r.json()).catch(() => []),
     ]);
-    this.meta = m; this.shops = rooms;
+    this.meta = m; this.shops = rooms; this.lights = lights && new Lights(lights);
+    this.setPads(fuel);
     const d = new Int16Array(g),
       H = (this.H = new Float32Array(d.length));
     for (let j = 0, k = 0; j < m.nz; j++) for (let i = 0, s = 0; i < m.nx; i++, k++) H[k] = (s += d[k]) / 10;
@@ -91,6 +105,7 @@ export class Geo {
       const o = { c: C[c], w: w / 10, n, bridge: f & 1, one: f & 2, p: dec(p), pave: 0, id: 0 };
       o.pave = f & 1 ? 0 : (PAVE[o.c] ?? 0);
       o.drive = !/footway|path|steps|track|cycleway/.test(o.c);
+      { const n = o.p.length / 2, at = (t) => { const i = Math.min(n - 2, Math.floor(t * (n - 1))), f = t * (n - 1) - i; return onStreet(o.p[i * 2] + (o.p[i * 2 + 2] - o.p[i * 2]) * f, o.p[i * 2 + 1] + (o.p[i * 2 + 3] - o.p[i * 2 + 1]) * f); }; o.walk = n > 1 && at(0.5) && (at(0.25) || at(0.75)); } // the Boulevard: no cars
       o.id = Math.round(o.p[0] * 10) * 31 + Math.round(o.p[1] * 10) * 17 + o.p.length;
       // the same street sits in two files when it crosses their border: keep one
       o.key = `${o.p[0].toFixed(1)},${o.p[1].toFixed(1)},${o.p[2].toFixed(1)},${o.p[3].toFixed(1)},${o.p.length}`;
@@ -114,7 +129,7 @@ export class Geo {
         z1 = Math.max(z1, o.p[i + 1]);
       }
       Object.assign(o, { x0, x1, z0, z1, cx: (x0 + x1) / 2, cz: (z0 + z1) / 2 });
-      if (dropped(o)) return;
+      if (dropped(o) || this.underPad(o)) return;
       o.id = (Math.round(o.cx * 10) * 7919 + Math.round(o.cz * 10) * 104729) | 0;
       for (let i = Math.floor((x0 - 1) / HC); i <= Math.floor((x1 + 1) / HC); i++)
         for (let j = Math.floor((z0 - 1) / HC); j <= Math.floor((z1 + 1) / HC); j++) {
@@ -122,6 +137,10 @@ export class Geo {
             l = this.bh.get(k);
           l ? l.push(o) : this.bh.set(k, [o]);
         }
+      if (own(o.id)) { // Abdali Mall and the Boulevard are drawn by src/abdali; here they are only outlines
+        o.own = true; o.h = o.id === MALL ? 27 : 26; if (o.id !== MALL) for (const q of streetRooms(o)) { (o.rooms ??= []).push(q); this.found.push(q); this.onRoom?.(q); }
+        (this.mine ??= []).push(o); return;
+      }
       out.buildings.push(o); kept[no] = o;
     });
     for (const [no, a, k0, k1, d, door, kind, seed] of this.shops[`${ri},${rj}`] ?? []) {
@@ -216,9 +235,35 @@ export class Geo {
       w += k;
       m = Math.min(m, q.e - q.r.pave);
     }
-    if (!w) return this.ter(x, z, h, h, near);
-    const t = smooth(2, 10, m); // level with the street for the first metres, so that shops and doors stand on flat paving
-    return this.ter(x, z, (s / w) * (1 - t) + h * t, h, near);
+    const t = w ? smooth(2, 10, m) : 1; // level with the street for the first metres, so that shops and doors stand on flat paving
+    let y = w ? (s / w) * (1 - t) + h * t : h;
+    const k = this.pad(x, z, PAD);
+    if (k) { const e = this.padEdge(near); if (e.d >= 0) { const u = 1 - (1 - smooth(0, PAD, k.o)) * (k.o ? smooth(0, 3, e.p) : 1); y = this.padY(k.q, k.a) * (1 - u) + y * u; } }
+    return this.ter(x, z, y, h, near);
+  }
+  // ---- gas stations: public/city/fuel.json, made by tools/fuel-2-pads.mjs. Each is a level yard beside a street; the ground round it goes back to the hill in PAD metres.
+  // One there: [x, z, yaw, size, company, real x, real z]. x, z: middle of its street side. Inside, a goes to the right when you look out to the street, b = 0 is the street and gets smaller to the back.
+  setPads(list) {
+    this.pads = list.map(([x, z, yaw, size, brand], id) => ({ id, x, z, yaw, size, brand, ...SIZES[size], s: Math.sin(yaw), c: Math.cos(yaw) })); this.ph = new Map();
+    for (const q of this.pads) { const R = Math.hypot(q.w / 2, q.d) + PAD + 2; for (let i = Math.floor((q.x - R) / HC); i <= Math.floor((q.x + R) / HC); i++) for (let j = Math.floor((q.z - R) / HC); j <= Math.floor((q.z + R) / HC); j++) { const k = hk(i, j), l = this.ph.get(k); l ? l.push(q) : this.ph.set(k, [q]); } }
+  }
+  // the station whose yard is here, or less than m metres away: { q, a, b, o: metres outside it }
+  pad(x, z, m = 0) {
+    const l = this.ph?.get(hk(Math.floor(x / HC), Math.floor(z / HC))); if (!l) return null; let best = null;
+    for (const q of l) { const dx = x - q.x, dz = z - q.z, a = dx * q.c - dz * q.s, b = dx * q.s + dz * q.c, o = Math.hypot(Math.max(0, Math.abs(a) - q.w / 2), Math.max(0, b - 3, -q.d - b)); if (o <= m && (!best || o < best.o)) best = { q, a, b, o }; }
+    return best;
+  }
+  // metres to the edge of the real streets (the small service lanes of the station itself do not count), and to the edge of their pavement
+  padEdge(near) { let d = 99, p = 99; for (const e of near) if (e.r.drive && !e.r.bridge && e.r.c !== 'service') { d = Math.min(d, e.e); p = Math.min(p, e.e - e.r.pave); } return { d, p }; }
+  // the yard follows the street in front of it, and is level from there to the back
+  padY(q, a) {
+    if (q.n !== this.regions.size || !q.ys) { q.n = this.regions.size; q.ys = Array.from({ length: 9 }, (_, i) => { const u = (i / 8 - 0.5) * q.w, x = q.x + u * q.c, z = q.z - u * q.s; let b = null; for (const e of this.roadsAt(x, z)) if (e.r.drive && !e.r.bridge && e.r.c !== 'service' && (!b || e.e < b.e)) b = e; return b ? this.hill(b.x, b.z) : this.hill(x, z); }); }
+    const t = Math.max(0, Math.min(7.999, (a / q.w + 0.5) * 8)), i = Math.floor(t); return q.ys[i] + (q.ys[i + 1] - q.ys[i]) * (t - i);
+  }
+  // a house of the map that stands in the yard is the station's own: src/fuel draws that
+  underPad(o) {
+    const l = new Set(); for (let i = Math.floor(o.x0 / HC); i <= Math.floor(o.x1 / HC); i++) for (let j = Math.floor(o.z0 / HC); j <= Math.floor(o.z1 / HC); j++) for (const q of this.ph?.get(hk(i, j)) ?? []) l.add(q);
+    for (const q of l) if (padHits(q, o.p)) return true; return false;
   }
   // Terraces. On a steep hill, away from the streets, the ground goes up in steps of LV metres with a stone wall at each.
   // Nobody builds along a perfect line, so the lines wander a little: tf is the hill with that added.
@@ -230,6 +275,7 @@ export class Geo {
     if (m < 2.5) return 0;
     const a = (this.bare(x + 5, z) - this.bare(x - 5, z)) / 10, b = (this.bare(x, z + 5) - this.bare(x, z - 5)) / 10;
     let w = smooth(0.15, 0.23, Math.hypot(a, b)) * smooth(2.5, 6, m);
+    if (w) { const k = this.pad(x, z, PAD); if (k) w *= smooth(0, PAD, k.o); }
     // and some of the hill is left as it is
     if (w) w *= smooth(-0.42, -0.12, Math.sin(x * 0.031 + 1.9 * Math.sin(z * 0.023 + 1)) * Math.cos(z * 0.037 + 1.6 * Math.sin(x * 0.019)));
     if (w) for (const s of SITES) { const d = Math.hypot(x - s.x, z - s.z) - s.r; if (d < 45) w *= smooth(8, 45, d); }
@@ -325,8 +371,11 @@ export class Geo {
     out.paint = b && /trunk|primary|secondary/.test(b.r.c) ? 1 : 0;
     return out;
   }
+  // the height of the pavement, without rooms, stations and stairs
+  walkY(x, z) { const n = this.roadsAt(x, z), q = this.street(x, z, n), d = q.d, p = q.p; return this.ground(x, z, n) + (d < 0 ? 0.02 : 0.15 * Math.max(0, Math.min(1, p < 0 ? 1 : (d - p) / 0.8))); }
   // where feet stand
   foot(x, z) {
+    if (this.mall) { const r = this.rooms?.foot(x, z) ?? null, y = r ?? this.mall.foot(x, z); if (y !== null) return y; } // Abdali Mall, all floors
     if (this.rooms) { const y = this.rooms.foot(x, z); if (y !== null) return y; } // inside a shop
     if (this.raised) { const y = this.raised(x, z); if (y !== null) return y; } // bus stations
     for (const s of SITES)
@@ -336,7 +385,8 @@ export class Geo {
         if (y !== null) return y;
       }
     const n = this.roadsAt(x, z),
-      g = this.ground(x, z, n);
+      g = this.ground(x, z, n), k = this.pad(x, z);
+    if (k) { const d = this.padEdge(n).d; if (d >= -RAMP) return g + 0.02 + (SLAB - 0.02) * Math.min(1, d / RAMP + 1); } // the yard of a gas station, with a ramp up from the street
     const q = this.street(x, z, n);
     if (q.p > 0.6) { const s = this.onStair(x, z); if (s !== null) return s; }
     return g + (q.d < 0 ? 0.02 : 0.15 * Math.max(0, Math.min(1, q.p < 0 ? 1 : (q.d - q.p) / 0.8)));
@@ -350,6 +400,7 @@ export class Geo {
         const k = hk(i, j), l = this.bh.get(k);
         l ? l.push(o) : this.bh.set(k, [o]);
       }
+    return o;
   }
   // How a house stands on its slope. y: the floor level at its front, by the street. top: the roof edge.
   // lo and hi: lowest and highest ground round it. The uphill side is cut into the hill, the downhill side gets a stone base and lower floors.
@@ -409,9 +460,10 @@ export class Geo {
         }
     return d;
   }
-  // keep a person (circle) out of the houses
-  push(x, z, r) {
-    if (this.rooms) { const q = this.rooms.push(x, z, r); if (q) return q; } // rooms you can walk into
+  // keep a person (circle) out of the houses. solid: for cars, a shop you can walk into is a house like any other
+  push(x, z, r, solid) {
+    if (this.rooms && !solid) { const q = this.rooms.push(x, z, r); if (q) return q; } // rooms you can walk into
+    if (this.mall && !solid) { const q = this.mall.push(x, z, r); if (q) return q; }
     for (let k = 0; k < 3; k++)
       for (const b of this.buildingsAt(x, z)) {
         if (x < b.x0 - r || x > b.x1 + r || z < b.z0 - r || z > b.z1 + r) continue;

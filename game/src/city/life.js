@@ -75,7 +75,7 @@ export function makeLife({ scene, city, low, loadModel }) {
   /* ---------- people ---------- */
   const KID = /-kid$/;
   const walkable = (r) => !r.bridge && (r.pave > 0 || FOOT.test(r.c));
-  const side = (p) => (p.r.pave ? p.r.w / 2 + p.r.pave * 0.8 : Math.min(0.7, p.r.w / 4)) * p.side;
+  const side = (p) => (p.r.walk ? 1.7 * p.side : p.r.pave ? p.r.w / 2 + p.r.pave * 0.8 : Math.min(0.7, p.r.w / 4)) * p.side;
   let who = [];
   (async () => {
     const names = low ? ['hamzeh', 'dana', 'omar-student', 'leen-student', 'salem', 'um-khaled'] : Object.keys(cast.models);
@@ -169,6 +169,9 @@ export function makeLife({ scene, city, low, loadModel }) {
     // walk towards a point a little further along the pavement
     const alongIt = spot(p.r, p.s, p.d, side(p), a), gap = Math.hypot(alongIt.x - p.x, alongIt.z - p.z);
     if (gap < 1.6 && !advance(p, (p.speed + 0.2) * dt, walkable, 0.25)) { p.d *= -1; p.side *= -1; }
+    // at a light people wait on the pavement until the cars have red
+    if (geo.lights && (p.look = (p.look ?? Math.random() * 0.3) - dt) < 0) { p.look = 0.3; p.red = (p.waited ?? 0) < 50 && geo.lights.wait(p.x, p.z, p.x + Math.sin(p.yaw) * 1.3, p.z + Math.cos(p.yaw) * 1.3, (x, z) => geo.street(x, z)); p.waited = p.red ? (p.waited ?? 0) + 0.3 : 0; }
+    if (p.red) { p.speed = 0; play(p, 'idle'); return; }
     let gx = alongIt.x - p.x + alongIt.tx * 0.9, gz = alongIt.z - p.z + alongIt.tz * 0.9;
     if (d < 1.6) { gx -= dx * 1.4; gz -= dz * 1.4; }
     p.yaw += turn(p.yaw, Math.atan2(gx, gz)) * Math.min(1, dt * 5);
@@ -190,7 +193,7 @@ export function makeLife({ scene, city, low, loadModel }) {
     const mk = (g, n) => { const m = new T.InstancedMesh(g, K[k].parts[0][1], n); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.count = 0; m.setColorAt(0, new T.Color(1, 1, 1)); scene.add(m); return m; };
     shape[k] = [mk(K[k].parts[0][0], NEAR), mk(K[k].lod[0], room)];
   }
-  const drivable = (r, d = 1) => !!SPEED[r.c] && r.w >= 4.5 && !(r.one && d < 0) && !(r.w < 7.6 && !r.one && cars.some((c) => c.r === r && c.d !== d));
+  const drivable = (r, d = 1) => !!SPEED[r.c] && !r.walk && r.w >= 4.5 && !(r.one && d < 0) && !(r.w < 7.6 && !r.one && cars.some((c) => c.r === r && c.d !== d));
   const lane = (c) => (c.r.one ? c.r.w * (c.r.w > 6.5 ? c.pick : 0) : c.r.w < 7.6 ? (c.r.w > 5.9 ? -0.62 * c.d : 0) : c.r.w > 9.4 ? c.r.w / 4 : Math.max(1, c.r.w / 2 - 3.05));
   const BASE = 2.7;
   const colour = (c) => { c.color = colourOf(c.k, Math.random() * 1e3); c.plate = newPlate(); };
@@ -235,10 +238,17 @@ export function makeLife({ scene, city, low, loadModel }) {
     const you = P.car ? 0 : see(P.x, P.z, 11, 1.6);
     if (you) want = Math.min(want, Math.max(0, you - 4.6) * 0.8);
     for (const p of people) { const f = Math.abs(p.x - c.x) < 9 && see(p.x, p.z, 8, 1.15); if (f) { want = Math.min(want, Math.max(0, f - 4.2)); blocked = 1; } }
+    // traffic lights: stop at the line, and wait behind the others who wait
+    c.red = false;
+    if (geo.lights && !(c.fear > 0)) {
+      const l = geo.lights.ahead(c.r, S, c.s, c.d, 34, (x, z) => geo.nodes.get(nodeKey(x, z)) ?? []), m = l ? l.m - 1.5 : 0;
+      if (l && (geo.lights.stop(l.a, m, c.v, 3.5, 8) || (c.v < 1.5 && geo.lights.stop(l.a, l.m, 0, 1, 1)))) { want = Math.min(want, m < 0.25 ? 0 : Math.sqrt(5 * m)); c.red = m < 12; }
+      if (!c.red && c.v < 3) c.red = [cars, others].some((k) => k.some((o) => o !== c && o.red && see(o.x, o.z, 10, 1.7)));
+    }
     c.brake = want < c.v - 0.35 || c.v < 0.2;
     c.v += clamp(want - c.v, -9 * dt, 2.6 * dt);
     c.still = c.v < 0.3 ? (c.still ?? 0) + dt : 0;
-    c.jam = c.v < 0.4 && !you ? (c.jam ?? 0) + dt : Math.max(0, (c.jam ?? 0) - dt);
+    c.jam = c.red ? 0 : c.v < 0.4 && !you ? (c.jam ?? 0) + dt : Math.max(0, (c.jam ?? 0) - dt);
     if (c.jam > 2.5 && Math.hypot(P.x - c.x, P.z - c.z) > 14 && cars.some((o) => o !== c && !o.gone && Math.hypot(o.x - c.x, o.z - c.z) < 2.6)) c.gone = true;
     if (c.jam > (Math.hypot(P.x - c.x, P.z - c.z) > 30 ? 7 : 13) + c.calm * 4) c.gone = true; // never drive through another car
     if (!advance(c, c.v * dt, drivable, 0.3)) c.gone = true;

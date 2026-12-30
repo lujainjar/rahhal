@@ -1,0 +1,11 @@
+/* the fuel line under the speed, and the counter while the tank fills */
+#tank{display:flex;align-items:center;justify-content:flex-end;gap:9px;margin:5px 0 3px}
+#tank u{order:-1;text-decoration:none;font-size:13px;line-height:1;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+#speed #tank span{position:relative;width:104px;height:7px;margin:0;border-radius:4px;background:rgba(12,15,17,.6);box-shadow:0 0 0 1px rgba(255,255,255,.35)}
+#tank i{position:absolute;inset:0;border-radius:4px;background:#f3efe4;transform-origin:left}
+#tank.low i{background:#ff6a3c}#tank.low u{color:#ff9a6e}
+#pump{position:absolute;left:50%;top:19vh;transform:translateX(-50%);padding:10px 22px 12px;border-radius:12px;background:rgba(12,15,17,.86);color:#b9f3c6;text-align:center;font-variant-numeric:tabular-nums}
+#pump[hidden]{display:none}#pump b{display:block;font-size:34px;line-height:1.15;font-weight:600}#pump span{font-size:14px;color:#dfe5e2}
+@media(pointer:coarse){#speed #tank span{width:52px}
+  @media(orientation:portrait){#tank{justify-content:center}.driving #prompts{bottom:322px}} /* above the round driving buttons */
+  @media(orientation:landscape){#tank{justify-content:flex-start}}}

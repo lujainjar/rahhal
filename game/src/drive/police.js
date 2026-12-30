@@ -1,5 +1,5 @@
 // The police. Do something wrong and stars light up; the more stars, the more cars come.
-// They drive the real streets to where you were last seen. Get out of their sight long enough and they give up. If they reach you, you are arrested. Nobody has a weapon.
+// They drive the real streets to where you were last seen. Get out of their sight long enough and they give up. If they reach you, you are arrested. From 3 stars on they shoot (src/missions/fight.js).
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
@@ -7,7 +7,7 @@ import { nodeKey } from '../city/geo.js';
 import { along } from '../city/life.js';
 
 export const STARS = [10, 30, 60, 100, 160]; // points for 1 to 5 stars
-const POINTS = { parked: 14, driver: 22, person: 24, hard: 34, police: 34, policeCar: 50, crash: 5 }, FAST = { motorway: 28, trunk: 25, primary: 21, secondary: 19, tertiary: 16, residential: 12, living_street: 7, unclassified: 13 };
+const POINTS = { parked: 14, driver: 22, person: 24, hard: 34, police: 34, policeCar: 50, crash: 5, blow: 7, kill: 46, shot: 12, cop: 34, copKill: 60 }, FAST = { motorway: 28, trunk: 25, primary: 21, secondary: 19, tertiary: 16, residential: 12, living_street: 7, unclassified: 13 };
 const wrap = (a) => ((((a + Math.PI) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) - Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 // the quickest way over the streets from one place to another: a list of points, or null
@@ -52,6 +52,11 @@ export function makePolice(w, G, D) { // G: ground.js. D: { me(): { x, y, z, car
   }
   const HP = new T.Vector3(), HQ = new T.Quaternion();
   function walk(m, dt, P) {
+    if (m.down || m.daze > 0) { // hit: takes a step back, or lies there
+      m.daze -= dt; m.fall = m.down ? Math.min(1, (m.fall ?? 0) + dt * 3.2) : 0; m.v = 0; const k = m.down ? (1 - m.fall) * 2.4 : 1.2; [m.x, m.z] = w.city.push(m.x + Math.sin(m.push) * k * dt, m.z + Math.cos(m.push) * k * dt, 0.3); m.y = geo.foot(m.x, m.z); for (const a in m.act) m.act[a].setEffectiveWeight(a === 'idle' ? 1 : 0);
+      m.o.rotation.order = 'YXZ'; m.o.position.set(m.x, m.y + 0.13 * m.fall, m.z); m.o.rotation.set(-1.5 * m.fall, m.yaw, 0); if (!m.down) m.mx.update(dt); m.o.updateMatrixWorld(true); m.head.getWorldPosition(HP); m.cap.position.copy(HP); if (m.down) { m.cap.position.set(HP.x + Math.sin(m.push) * 0.35, m.y + 0.05, HP.z + Math.cos(m.push) * 0.35); } else m.cap.position.y += 0.158; m.gun?.hide();
+      if (m.down && t - m.down > 25 && Math.hypot(m.x - P.x, m.z - P.z) > 30) gone(m); return;
+    }
     const back = m.back || P.car && P.v > 4 && Math.hypot(P.x - m.x, P.z - m.z) > 14 || !stars, to = back ? { x: m.car.o.x + Math.cos(m.car.o.yaw) * (m.car.o.hw + 0.5), z: m.car.o.z - Math.sin(m.car.o.yaw) * (m.car.o.hw + 0.5) } : last ?? P;
     const dx = to.x - m.x, dz = to.z - m.z, d = Math.hypot(dx, dz), near = back ? 0.7 : P.car ? P.car.hw + 0.75 : 0.85; m.back = back;
     if (back && d < 1.1) { gone(m); return; }
@@ -59,9 +64,9 @@ export function makePolice(w, G, D) { // G: ground.js. D: { me(): { x, y, z, car
     const x = m.x + Math.sin(m.yaw) * m.v * dt, z = m.z + Math.cos(m.yaw) * m.v * dt; let [a, b] = w.city.push(...life.push(x, z, 0.3), 0.3); const g = geo.foot(a, b); if (g - m.y < 0.6) { m.x = a; m.z = b; } m.y += (geo.foot(m.x, m.z) - m.y) * Math.min(1, dt * 14);
     if (Math.hypot(m.x - x, m.z - z) > m.v * dt * 0.6 && want) { m.stuck += dt; m.turn = (m.turn ?? 0) + (m.way ??= Math.random() < 0.5 ? 1 : -1) * dt * 3; if (m.stuck > 6) { m.stuck = 0; m.way *= -1; if (back) { gone(m); return; } } } else { m.turn = (m.turn ?? 0) * Math.exp(-dt * 1.5); m.stuck = Math.max(0, m.stuck - dt); }
     const r = clamp((m.v - 1.8) / 1.4, 0, 1), k = clamp(m.v / 1.1, 0, 1); m.act.idle?.setEffectiveWeight(1 - k); m.act.walk?.setEffectiveWeight(k * (1 - r)); m.act.run?.setEffectiveWeight(r); m.act.talk?.setEffectiveWeight(0);
-    m.o.position.set(m.x, m.y, m.z); m.o.rotation.y = m.yaw; m.o.visible = Math.hypot(m.x - w.cam.position.x, m.z - w.cam.position.z) < 150; if (m.o.visible) { m.mx.update(dt); m.o.updateMatrixWorld(true); m.head.getWorldPosition(HP); m.cap.position.copy(HP); m.cap.position.y += 0.158; m.cap.rotation.set(0.06, m.yaw, 0); m.cap.position.x += Math.sin(m.yaw) * 0.025; m.cap.position.z += Math.cos(m.yaw) * 0.025; } m.cap.visible = m.o.visible;
+    m.o.position.set(m.x, m.y, m.z); m.o.rotation.y = m.yaw; m.o.visible = Math.hypot(m.x - w.cam.position.x, m.z - w.cam.position.z) < 150; if (m.o.visible) { m.mx.update(dt); m.o.updateMatrixWorld(true); m.head.getWorldPosition(HP); m.cap.position.copy(HP); m.cap.position.y += 0.158; m.cap.rotation.set(0.06, m.yaw, 0); m.cap.position.x += Math.sin(m.yaw) * 0.025; m.cap.position.z += Math.cos(m.yaw) * 0.025; } m.cap.visible = m.o.visible; if (m.after) m.after(dt);
   }
-  function gone(m) { scene.remove(m.o, m.cap); const i = men.indexOf(m); if (i >= 0) men.splice(i, 1); m.car.man = null; m.o.traverse((q) => q.isSkinnedMesh && q.skeleton.dispose()); }
+  function gone(m) { scene.remove(m.o, m.cap); m.gun?.free(); const i = men.indexOf(m); if (i >= 0) men.splice(i, 1); m.car.man = null; m.o.traverse((q) => q.isSkinnedMesh && q.skeleton.dispose()); }
 
   /* ---------- their cars ---------- */
   const unseen = (x, z) => { const c = w.cam, m = c.matrixWorld.elements, ax = x - c.position.x, az = z - c.position.z, d = Math.hypot(ax, az); return d > 170 || (d > 45 && -(ax * m[8] + az * m[10]) < 0) || (d > 45 && !free(c.position.x, c.position.z, x, z, c.position.y, geo.foot(x, z) + 1)); };
@@ -112,6 +117,9 @@ export function makePolice(w, G, D) { // G: ground.js. D: { me(): { x, y, z, car
     set(n) { if (n <= 0) { api.clear(); return; } n = Math.min(5, n); heat = STARS[n - 1] + 1; stars = n; dress(); const P = D.me(); last = { x: P.x, y: P.y, z: P.z }; hidden = calm = since = 0; },
     clear() { heat = stars = hidden = held = 0; last = null; for (const m of [...men]) gone(m); for (const c of cars) { c.siren = false; c.plan = 0; } },
     remove() { for (const c of [...cars]) leave(c); },
+    dress, get uniform() { return model?.mat; }, cap: () => { const c = new T.Group(), up = new T.Mesh(capA, CAP), peak = new T.Mesh(capB, CAP); peak.position.set(0, -0.035, 0.055); c.add(up, peak); return c; },
+    // somebody hits an officer
+    hurt(m, n, push) { m.hp = (m.hp ?? 90) - n; m.push = push; m.daze = 0.7; held = 0; if (m.hp <= 0 && !m.down) m.down = t; },
     stole(o) { const c = cars.find((q) => q.o === o); if (c) { c.stolen = true; if (c.man) c.man.back = false; cars.splice(cars.indexOf(c), 1); if (c.man) c.man.car = c; } o.police = false; },
     update(dt) {
       t += dt; const P = D.me(); D.sound.siren(stars ? cars.filter((c) => c.siren && !c.o.hero && c.o.hurt < 1).map((c) => c.o) : []); w.city.siren.value = stars || (P.car && /^police/.test(P.car.k) && D.lights?.()) ? 1 + ((t * 1.9) % 1) * 0.98 : 0;
@@ -119,15 +127,15 @@ export function makePolice(w, G, D) { // G: ground.js. D: { me(): { x, y, z, car
       if (stars && (tick -= dt) < 0) { tick = 0.6; const n = Math.min(MAX, stars); if (cars.length < n) come(last ?? P); }
       let seen = false;
       for (const c of [...cars]) {
-        const d = Math.hypot(P.x - c.o.x, P.z - c.o.z); if ((c.eye = (c.eye ?? 0) - dt) < 0) { c.eye = 0.2; const e = c.man ?? c.o; c.sees = Math.hypot(P.x - e.x, P.z - e.z) < (c.man ? 45 : 75) && free(e.x, e.z, P.x, P.z, e.y, P.y); }
+        const d = Math.hypot(P.x - c.o.x, P.z - c.o.z); if ((c.eye = (c.eye ?? 0) - dt) < 0) { c.eye = 0.2; const e = c.man && !c.man.down ? c.man : c.o; c.sees = Math.hypot(P.x - e.x, P.z - e.z) < (c.man ? 45 : 75) && free(e.x, e.z, P.x, P.z, e.y, P.y); }
         if (c.sees) seen = true; if (stars && calmNow() && (c.look ? c.done : c.done || Math.hypot(c.o.x - (last ?? P).x, c.o.z - (last ?? P).z) < 18)) { const a = Math.random() * 6.28, r = 25 + Math.random() * 70, l = last ?? P; c.look = { x: l.x + Math.sin(a) * r, z: l.z + Math.cos(a) * r }; c.plan = 0; c.done = false; } if (c.sees) c.look = null;
         if (!stars && !c.look) { const a = Math.random() * 6.28; c.look = { x: c.o.x + Math.sin(a) * 220, z: c.o.z + Math.cos(a) * 220 }; c.plan = 0; }
         G.move(c.o, dt, c.o.hurt < 1 ? chase(c, dt, P, c.sees) : { gas: 0, steer: 0, hand: 1, off: true }); c.o.siren = c.siren;
-        const hid = unseen(c.o.x, c.o.z); if (hid && !c.man && (d > 260 || (!stars && d > 90) || (c.bad > 3 && d > 60) || c.o.hurt >= 1) || (d > 420)) leave(c); else if (!stars && d > 60 && hid && t % 5 < 0.05) leave(c);
+        const hid = unseen(c.o.x, c.o.z); if (hid && (!c.man || c.man.down) && (d > 260 || (!stars && d > 90) || (c.bad > 3 && d > 60) || c.o.hurt >= 1) || (d > 420)) leave(c); else if (!stars && d > 60 && hid && t % 5 < 0.05) leave(c);
       }
-      for (const m of [...men]) walk(m, dt, P);
+      for (const m of [...men]) { walk(m, dt, P); if (stars > 2 && !m.down && !(m.daze > 0) && !m.back) { const d = Math.hypot(m.x - P.x, m.z - P.z); m.armed = true; if (m.car.sees && d < 28 && d > 1.6 && (m.wait = (m.wait ?? 1) - dt) < 0) { m.wait = 1 + Math.random() * 0.9; D.shoot?.(m); } } else m.armed = false; }
       // caught?
-      const arm = stars && men.some((m) => !m.back && Math.hypot(m.x - P.x, m.z - P.z) < (P.car ? P.car.hw + 1.5 : 1.35) && Math.abs(m.y - P.y) < 1.5) && P.v < (P.car ? 1.6 : 6); held = arm ? held + dt : Math.max(0, held - dt * 1.5);
+      const arm = stars && men.some((m) => !m.back && !m.down && !(m.daze > 0) && Math.hypot(m.x - P.x, m.z - P.z) < (P.car ? P.car.hw + 1.5 : 1.35) && Math.abs(m.y - P.y) < 1.5) && P.v < (P.car ? 1.6 : 6); held = arm ? held + dt : Math.max(0, held - dt * 1.5);
       if (stars && held > (P.car ? 1.8 : 0.9)) { held = 0; D.busted(); return; }
       if (stars) { if (seen) { since = 0; hidden = 0; calm = 0; last = { x: P.x, y: P.y, z: P.z }; } else { since += dt; if (since > 28 || calmNow() || cars.some((c) => Math.hypot(c.o.x - last.x, c.o.z - last.z) < 60)) hidden += dt; if (calmNow() && (calm += dt) > 7 + stars * 6) { heat = 0; stars = 0; calm = 0; hidden = 0; last = null; for (const c of cars) { c.siren = false; c.look = null; } D.lost(); } } }
       const h = stars > 0 && calmNow(); if (shown !== stars || shownHunt !== h) { shown = stars; shownHunt = h; D.hud.wanted(stars, h); }

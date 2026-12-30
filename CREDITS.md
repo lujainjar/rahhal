@@ -8,6 +8,7 @@ Keep the credits line on the screen. These are the terms of what is inside:
 - **Bus lines (`game/public/bus`):** lines, numbers, fares, stops, stop names and times follow the public route map (https://ammanbus.jo/ar/routes) and trip site (https://online.ammanbus.jo) of the operator, Vision City Bus, read on 29 and 30 Dec 2026, laid on our OpenStreetMap streets. A few more stops: OpenStreetMap contributors, through Overture Maps (ODbL). Some English station names: Wikipedia, "Amman Bus Rapid Transit" (CC BY-SA). This is not an official app of the bus company. Its name and logo are protected: do not put them on the buses without written permission.
 - **How the streets look:** compared by eye with Mapillary street photos (CC BY-SA). No Mapillary or Google picture is inside the game.
 - **Hills of street.html:** SRTM data courtesy of the U.S. Geological Survey.
+- **Dead Sea road (`game/public/deadsea`):** road (c) OpenStreetMap contributors via Overture Maps (ODbL); heights Copernicus GLO-30, (c) DLR, Airbus, ESA. The drift lot is made up. The gang (6 men) is built on Microsoft Rocketbox like the other people.
 - **People:** built on Microsoft Rocketbox, MIT. See `LICENSE-rocketbox.md`.
 - **Cars:** our own models, made in Blender with `game/tools/cars`. The makers, logos and model names are invented. Number plates follow the layout used in Jordan, drawn by our own code, with made-up numbers.
 - **Objects and surfaces:** Poly Haven, CC0. Asphalt: asphalt_02 by Rob Tuytel.

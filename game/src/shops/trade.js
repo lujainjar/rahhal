@@ -8,7 +8,7 @@ import { care } from './care.js';
 const { goods, sells, buys } = data, sold = new Map(); // sold: how much this shop has already bought today
 const num = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); h ^= h >>> 15; return ((h >>> 0) % 1000) / 1000; };
 const round = (n) => (n < 3 ? Math.max(0.05, Math.round(n * 20) / 20) : n < 30 ? Math.round(n * 4) / 4 : Math.round(n));
-const show = (n) => `${n.toFixed(2)} JD`;
+const show = (n) => `${n >= 1000 ? Math.round(n).toLocaleString('en-US') : n.toFixed(2)} JD`;
 export const stockOf = (kind) => (sells[kind] ?? []).flatMap((q) => (goods[q] ? [q] : Object.keys(goods).filter((i) => goods[i].cat === q)));
 export const trades = (kind) => !!(sells[kind] || buys[kind]);
 const full = (r, id) => goods[id].price * (0.78 + 0.5 * num(r.id + id)); // what this shop asks
