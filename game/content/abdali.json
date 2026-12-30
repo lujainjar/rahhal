@@ -1,0 +1,90 @@
+{
+ "arcade": {
+  "name": {
+   "ar": "صالة البلبل",
+   "en": "BULBUL ARCADE",
+   "checked": false
+  },
+  "prizes": {
+   "ar": "الجوايز",
+   "en": "PRIZES",
+   "checked": false
+  },
+  "change": {
+   "ar": "فراطة",
+   "en": "CHANGE",
+   "checked": false
+  },
+  "games": {
+   "kite": {
+    "ar": "طيارة ورق",
+    "en": "PAPER KITE",
+    "checked": false
+   },
+   "stars": {
+    "ar": "مطر نجوم",
+    "en": "STAR RAIN",
+    "checked": false
+   },
+   "gazelle": {
+    "ar": "نطة الغزال",
+    "en": "GAZELLE HOP",
+    "checked": false
+   },
+   "hoops": {
+    "ar": "سلّة",
+    "en": "HOOPS",
+    "checked": false
+   },
+   "racer": {
+    "ar": "سباق الوادي",
+    "en": "WADI RUN",
+    "checked": false
+   }
+  },
+  "price": {
+   "jd": 1,
+   "check": "invented: no real price was found"
+  },
+  "counter": {
+   "ar": "أهلين! شو بدك تاخد؟",
+   "en": "Hello! What would you like?",
+   "checked": false
+  },
+  "congrats": {
+   "ar": "مبروك",
+   "en": "Congratulations",
+   "checked": false
+  },
+  "prizeList": [
+   {
+    "ar": "ستيكر",
+    "en": "A sticker",
+    "checked": false,
+    "id": "sticker",
+    "points": 60
+   },
+   {
+    "ar": "طابة",
+    "en": "A small ball",
+    "checked": false,
+    "id": "ball",
+    "points": 180
+   },
+   {
+    "ar": "كاسة",
+    "en": "A cup",
+    "checked": false,
+    "id": "cup",
+    "points": 350
+   },
+   {
+    "ar": "دبدوب",
+    "en": "A teddy bear",
+    "checked": false,
+    "id": "bear",
+    "points": 700
+   }
+  ]
+ }
+}

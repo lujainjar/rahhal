@@ -1,13 +1,15 @@
 // The mall inside: floors round the open middle, glass rails, escalators, two round lifts, the water wall, palms, kiosks, the open café, the food court.
 // Built a little in every picture once the player comes near (a generator).
 import * as T from 'three';
-import { halls, DOOR, ROW, TURN, lane, SIDE, WALLS, BLOCKS, HOLES, STAIRS, GATES, FLOORS, shops, plate, inPoly, nearest } from './plan.js';
+import { halls, inHall, DOOR, ROW, TURN, lane, SIDE, WALLS, BLOCKS, HOLES, STAIRS, GATES, FLOORS, shops, plate, inPoly, nearest } from './plan.js';
 import { sheet, SKY } from './front.js';
 import { rnd } from './make.js';
+import { arcade } from './arcade.js';
 
 export const LIFTS = [[58.2, 104.5], [58.6, 109.2]].map(([a, b]) => ({ a, b, r: 1.75 }));
 const W = '#f3f1ec', CREAM = '#e9dfcd', GREEN = '#7fc9ad', SLAB = 0.62;
 export function* inside({ mall, k, fronts, words }) {
+  halls(); // first of all: it decides which window of a big place holds the door
   const Y = mall.Y, solid = mall.solid, put = (a, b, f, r) => solid.push({ a, b, f, r }), blocks = Object.values(BLOCKS), seats = [], palms = [], tops = [Y[1] - SLAB, Y[2] - SLAB, Y[3] - SLAB, mall.roof - 0.4];
   const well = (s, k) => { const m = lane(s, k); return [[m - s.w, s.b], [m - s.w, s.b - s.len], [m + s.w, s.b - s.len], [m + s.w, s.b]]; }; // the opening over the escalator that starts on floor k
   const pole = (a, b, y0, y1, r, m = 'white', c = W, n = 14, r2 = r) => k.geo(m, new T.CylinderGeometry(r2, r, y1 - y0, n), c, a, (y0 + y1) / 2, b);
@@ -29,7 +31,8 @@ export function* inside({ mall, k, fronts, words }) {
       if (!e.kind) { k.wall('white', at(-half), at(half), y, tops[f], CREAM); if (e.L > 5 && (e.i + f) % 2 && plate(...at(0, 1.5), f, 0.6)) { const [a, b] = at(0, 0.05); k.box('wood', e.L * 0.6, 2.4, 0.08, a, y + 0.4, b, '#9a6c45', yaw); } continue; }
       k.wall('white', at(-half), at(half), y + 3.4, tops[f], W); for (const s of [-1, 1]) { const p = (half - w / 2), [a, b] = at(s * (half - p / 2), 0.03); k.box('white', p + 0.02, 3.42, 0.24, a, y, b, CREAM, yaw); }
       { const [a, b] = at(0, 0.12); k.box('metal', e.L, 0.1, 0.2, a, y + 3.42, b, '#b9bfc1', yaw); k.box('glow', e.L * 0.92, 0.04, 0.05, a + e.na * 0.1, y + 3.55, b + e.nb * 0.1, '#fff1d0', yaw); }
-      if (e.kind === 'big') { const c = { CINEMA: ['#1c0d18', '#e2506a'], FOOTBALL: ['#0f2a1c', '#5fd07a'], CLIMB: ['#2a2016', '#f0a03c'] }[e.big]; if (e.main) { k.wall('dark', at(-half, 0.05), at(-DOOR, 0.05), y, y + 3.4, c[0]); k.wall('dark', at(DOOR, 0.05), at(half, 0.05), y, y + 3.4, c[0]); k.wall('dark', at(-DOOR, 0.05), at(DOOR, 0.05), y + 2.7, y + 3.4, c[0]); for (const s of [-1, 1]) { const [p, q] = at(s * (DOOR + 0.06), 0.05); k.box('gold', 0.14, 2.8, 0.2, p, y, q, c[1], yaw); } } else k.wall('dark', at(-half, 0.05), at(half, 0.05), y, y + 3.4, c[0]); const [a, b] = at(0, 0.1); k.box('glow', e.L * 0.9, 0.07, 0.06, a, y + 3.1, b, c[1], yaw); if (e.main) words.push({ a: at(0, 0.32)[0], b: at(0, 0.32)[1], y: y + 3.6, yaw, w: 8.2, h: 1, big: e.big, ink: c[1] }); else if (e.i % 2) { k.box('white', 2.1, 2.5, 0.08, a, y + 0.35, b, '#e8e2d6', yaw); k.box('dark', 1.9, 2.3, 0.1, a, y + 0.45, b, ['#7a2f3f', '#22465e', '#5b4a7a', '#3c5a34'][e.i % 4], yaw); } }
+      if (e.big === 'ARCADE') { if (e.main) { const [a, b] = at(0, 0.32); words.push({ a, b, y: y + 3.6, yaw, w: 8.2, h: 1, big: e.big, ink: '#8deaf4', back: '#141b2c', fit: 0.86 }); } } // its front: arcade.js
+      else if (e.kind === 'big') { const c = { CINEMA: ['#1c0d18', '#e2506a'], FOOTBALL: ['#0f2a1c', '#5fd07a'], CLIMB: ['#2a2016', '#f0a03c'] }[e.big]; if (e.main) { k.wall('dark', at(-half, 0.05), at(-DOOR, 0.05), y, y + 3.4, c[0]); k.wall('dark', at(DOOR, 0.05), at(half, 0.05), y, y + 3.4, c[0]); k.wall('dark', at(-DOOR, 0.05), at(DOOR, 0.05), y + 2.7, y + 3.4, c[0]); for (const s of [-1, 1]) { const [p, q] = at(s * (DOOR + 0.06), 0.05); k.box('gold', 0.14, 2.8, 0.2, p, y, q, c[1], yaw); } } else k.wall('dark', at(-half, 0.05), at(half, 0.05), y, y + 3.4, c[0]); const [a, b] = at(0, 0.1); k.box('glow', e.L * 0.9, 0.07, 0.06, a, y + 3.1, b, c[1], yaw); if (e.main) words.push({ a: at(0, 0.32)[0], b: at(0, 0.32)[1], y: y + 3.6, yaw, w: 8.2, h: 1, big: e.big, ink: c[1] }); else if (e.i % 2) { k.box('white', 2.1, 2.5, 0.08, a, y + 0.35, b, '#e8e2d6', yaw); k.box('dark', 1.9, 2.3, 0.1, a, y + 0.45, b, ['#7a2f3f', '#22465e', '#5b4a7a', '#3c5a34'][e.i % 4], yaw); } }
       else { const [a, b] = at(0); fronts.add({ x: a, y, z: b, yaw, w, kind: e.kind, seed: e.seed, id: e.r?.id }); }
     }
     yield;
@@ -38,6 +41,7 @@ export function* inside({ mall, k, fronts, words }) {
   }
   const play = {}; // what moves in the halls: see play.js
   for (const h of halls()) {
+    if (h.name === 'ARCADE') { play.arcade = yield* arcade({ mall, h, words, out: k }); continue; }
     const y = Y[3], y1 = mall.roof - 0.45, { u0, u1, d } = h, yaw = Math.atan2(h.e.ta, h.e.tb) - Math.PI / 2, C = h.name === 'CINEMA', F = h.name === 'FOOTBALL', dark = C ? '#241019' : F ? '#dfe8df' : '#efe6d6', m = C ? 'cloth' : 'white', P = (u, v, yy) => { const [a, b] = h.at(u, v); return [a, yy, b]; }, box = (mt, w, hh, dp, u, yy, v, c, t = 0) => { const [a, b] = h.at(u, v); k.box(mt, w, hh, dp, a, yy, b, c, yaw + t); }, V = 0.35;
     const flat = (mt, a, b, c, e, yy, col, up) => { const q = [P(a, c, yy), P(b, c, yy), P(b, e, yy), P(a, e, yy)], s = (q[1][0] - q[0][0]) * (q[2][2] - q[0][2]) - (q[1][2] - q[0][2]) * (q[2][0] - q[0][0]); if (s > 0 === up) q.reverse(); k.quad(mt, ...q, col, q.map((p) => [p[0], p[2]]), [0, up ? 1 : -1, 0]); };
     const wall = (a, b, ya, yb, col = dark, mt = m) => { const p = h.at(...a), q = h.at(...b); k.wall(mt, p, q, ya, yb, col); k.wall(mt, q, p, ya, yb, col); };
@@ -80,7 +84,7 @@ export function* inside({ mall, k, fronts, words }) {
   // tables: the open café on the first floor and the food court on top
   const table = (a, b, f, c) => { const y = Y[f]; k.geo('wood', new T.CylinderGeometry(0.42, 0.42, 0.04, 14), c, a, y + 0.75, b); k.bar('dark', [a, y, b], [a, y + 0.74, b], 0.045, '#2a2a2a', 6); put(a, b, f, 0.42); for (let i = 0; i < 4; i++) { const t = (i / 4) * Math.PI * 2 + 0.5, x = a + Math.sin(t) * 0.86, z = b + Math.cos(t) * 0.86, w = t + Math.PI; k.box('wood', 0.44, 0.05, 0.44, x, y + 0.45, z, '#c9a27a', w); k.box('wood', 0.44, 0.42, 0.05, x + Math.sin(t) * 0.21, y + 0.5, z + Math.cos(t) * 0.21, '#c9a27a', w); for (const [p, q] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) k.box('dark', 0.035, 0.45, 0.035, x + p * 0.18, y, z + q * 0.18, '#33302d'); seats.push({ a: x, b: z, f, yaw: w, h: 0.5 }); } };
   for (let a = 84; a < 100; a += 3.2) for (let b = 60; b < 70; b += 3.2) if (free(a, b, 1, 1.5)) table(a, b, 1, '#7c5636');
-  for (let a = 8; a < 184; a += 3.6) for (let b = 32; b < 200; b += 3.6) { const near = shops().some((e) => e.floor === 3 && /food|grill|cafe|sweets|juice/.test(e.kind ?? '') && Math.hypot(e.x - a, e.z - b) < 13); if (near && free(a, b, 3, 2.1) && !GATES.some((g) => Math.hypot(g.a - a, g.b - b) < 5)) table(a, b, 3, '#d9c3a2'); }
+  for (let a = 8; a < 184; a += 3.6) for (let b = 32; b < 200; b += 3.6) { const near = shops().some((e) => e.floor === 3 && /food|grill|cafe|sweets|juice/.test(e.kind ?? '') && Math.hypot(e.x - a, e.z - b) < 13); if (near && free(a, b, 3, 2.1) && !halls().some((h) => { if (h.name !== 'ARCADE') return false; const [u, v] = inHall(h, a, b); return Math.abs(u) < 3 && v > -6 && v < 0; }) && !GATES.some((g) => Math.hypot(g.a - a, g.b - b) < 5)) table(a, b, 3, '#d9c3a2'); }
   yield;
   // the little train on the ground floor, round a hill of coloured blocks
   { const o = { a: 24, b: 108.2, ra: 8, rb: 5, L: 41.4, cars: [] }, y = Y[0]; if (plate(o.a, o.b, 0, 6)) { for (const e of [-0.32, 0.32]) for (let i = 0; i < 60; i++) { const s = (i / 60) * Math.PI * 2, t = ((i + 1) / 60) * Math.PI * 2; k.bar('metal', [o.a + Math.cos(s) * (o.ra + e), y + 0.03, o.b + Math.sin(s) * (o.rb + e)], [o.a + Math.cos(t) * (o.ra + e), y + 0.03, o.b + Math.sin(t) * (o.rb + e)], 0.035, '#8a9094', 4); } const col = ['#e2506a', '#f0c03c', '#3fa7d6', '#5fc07a', '#8a5ad0']; for (let i = 0; i < 26; i++) { const t = i * 2.4, r = Math.sqrt(i / 26); k.box('cloth', 0.9, 0.5 + (1 - r) * 1.6, 0.9, o.a + Math.cos(t) * r * 5, y, o.b + Math.sin(t) * r * 2.6, col[i % 5], t); } for (const q of [-3.4, -1.2, 1.2, 3.4]) put(o.a + q, o.b, 0, 2.5);

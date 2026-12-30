@@ -110,11 +110,13 @@ export class Geo {
       o.id = Math.round(o.p[0] * 10) * 31 + Math.round(o.p[1] * 10) * 17 + o.p.length;
       // the same street sits in two files when it crosses their border: keep one
       o.key = `${o.p[0].toFixed(1)},${o.p[1].toFixed(1)},${o.p[2].toFixed(1)},${o.p[3].toFixed(1)},${o.p.length}`;
-      if (!(this.seen ??= new Set()).has(o.key)) {
-        this.seen.add(o.key);
+      // (the same object in both lists: with two copies, one would stand in the way of the other and the street got no lamps, trees or cars)
+      const twin = (this.seen ??= new Map()).get(o.key);
+      if (!twin) {
+        this.seen.set(o.key, o);
         this.addRoad(o);
       }
-      out.roads.push(o);
+      out.roads.push(twin ?? o);
     });
     const kept = [];
     r.buildings.forEach(([s, f, b, h, p], no) => {

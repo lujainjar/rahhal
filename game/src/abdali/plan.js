@@ -3,6 +3,7 @@
 // The outline comes from the open map. The order of the blocks, gates and floors follows the mall's own public floor maps, drawn again by hand
 // in simple shapes. Every name in it is invented.
 // Inside the mall we measure from its north-west corner: a = metres along the north wall, b = metres to the south.
+import { SIZE, furnish } from './arcade-plan.js';
 export const MALL = -1730332432; // the mall in public/city
 const PH = 0.12217, C = Math.cos(PH), S = Math.sin(PH), OX = -1868.68, OZ = -1624.93;
 export const TURN = -PH, ORIGIN = [OX, OZ];
@@ -56,13 +57,13 @@ const gateAt = (g, a, b) => { const p = a - g.a, q = b - g.b; return [p * g.ia +
 
 /* ---------- the shops ---------- */
 // what is where, block by block, floor by floor; the same mix as in the real one. A number: so many windows of the shop before it.
-// Words in capitals are the big places, see play.js
+// Words in capitals are the big places, see play.js. They take the whole row, or, further down a row, only their own windows
 const MIX = {
   N: ['clothes 2 gifts optics gifts perfume gifts clothes 1', 'perfume food phones clothes shoes 1 gifts optics clothes', 'clothes 2 shoes clothes gifts shoes clothes', 'CINEMA'],
   NE: ['clothes 3 clothes', 'clothes gifts clothes clothes', 'clothes 3', 'FOOTBALL'],
   W: ['shoes shoes optics clothes gifts optics', 'phones 1 gifts perfume clothes 1 clothes', 'gifts clothes laundry sweets clothes 1', 'food grill food food grill food food food'],
   E: ['cafe perfume clothes 1 clothes food sweets phones clothes 1', 'shoes clothes shoes 1 clothes 1 shoes clothes', 'shoes 1 clothes clothes shoes 1 clothes', 'CLIMB'],
-  SW: ['market 1 perfume gifts clothes 1 shoes', 'clothes shoes gifts 1 clothes', 'clothes gifts clothes shoes', 'food cafe 1 food'],
+  SW: ['market 1 perfume gifts clothes 1 shoes', 'clothes shoes gifts 1 clothes', 'clothes gifts clothes shoes', 'food cafe 1 food food ARCADE 1 cafe food cafe 1 food'],
   S: ['bakery phones clothes 1 shoes gold', 'clothes barber gifts gifts salon clothes', 'clothes 1 books gifts clothes', 'sweets grill food food juice'],
 };
 const DEEP = { market: 10, cafe: 9, food: 7.5, grill: 7, clothes: 8, barber: 7, salon: 7 };
@@ -76,11 +77,13 @@ export function shops() {
       l.push(e); e.see = [1.6, 3].every((d) => plate(x + na * d, z + nb * d, f, 0.8)) && !STAIRS.some((s) => f && Math.abs(strip(s, x + na * 2, z + nb * 2)[1]) < 1.6 && Math.abs(strip(s, x + na * 2, z + nb * 2)[0] - 5.5) < 5);
     }
     // start where the seen part begins
-    let k = l.findIndex((e, i) => e.see && !l[(i + n - 1) % n].see); if (k < 0) k = 0; const row = l.map((_, i) => l[(i + k) % n]).filter((e) => e.see), mix = MIX[name][f].split(' '); let kind = null, more = 0, q = 0, seed = 0, first = null;
+    let k = l.findIndex((e, i) => e.see && !l[(i + n - 1) % n].see); if (k < 0) k = 0; const row = l.map((_, i) => l[(i + k) % n]).filter((e) => e.see), mix = MIX[name][f].split(' '); let kind = null, more = 0, big = 0, q = 0, seed = 0, first = null;
     if (/^[A-Z]/.test(mix[0])) { for (const e of row) { e.kind = 'big'; e.big = mix[0]; } row[Math.floor(row.length / 2)].main = true; }
     else for (const e of row) {
       if (more) { more--; e.kind = 'window'; e.of = first; e.seed = seed; continue; }
+      if (big) { big--; e.kind = 'big'; e.big = first; continue; }
       kind = mix[q % mix.length]; q++; if (+mix[q % mix.length]) { more = +mix[q % mix.length]; q++; }
+      if (/^[A-Z]/.test(kind)) { e.kind = 'big'; e.big = first = kind; big = more; more = 0; continue; }
       seed = 211 + units.length * 97 + f * 13 + q * 31; e.kind = kind; e.seed = seed; first = e;
       for (let d = DEEP[kind] ?? 7; d >= 5 && !e.room; d -= 0.5) { // the room behind it
         const th = Math.min(0.5, (Math.PI * 2) / n), w = Math.min(9, e.L - 2 * Math.min(d, 6) * Math.tan(th / 2) - 0.3), at = (u, v) => [e.x + e.ta * u - e.na * v, e.z + e.tb * u - e.nb * v]; let ok = w > 4.6;
@@ -105,7 +108,7 @@ export function plate(a, b, f, m = 0) {
 
 /* ---------- the big places on the top floor: real halls behind their doors ---------- */
 // name, the edge with the door, from u0 to u1 along it, d deep. u: along the front, v: metres behind it
-let big = null; const WANT = { CINEMA: { w: 23, d: 15, left: 7 }, FOOTBALL: { w: 30, d: 20 }, CLIMB: { w: 24, d: 18 } };
+let big = null; const WANT = { CINEMA: { w: 23, d: 15, left: 7 }, FOOTBALL: { w: 30, d: 20 }, CLIMB: { w: 24, d: 18 }, ARCADE: SIZE };
 export const DOOR = 1.6;
 export const inHall = (h, a, b) => { const p = a - h.e.x, q = b - h.e.z; return [p * h.e.ta + q * h.e.tb, -(p * h.e.na + q * h.e.nb)]; };
 export function halls() {
@@ -117,7 +120,7 @@ export function halls() {
       if (ok && (!best || w * d > best.w * best.d)) best = { name, e, u0, u1: u0 + w, w, d, at, in: Math.atan2(-e.na, -e.nb) + TURN };
     }
     for (const e of shops()) if (e.big === name) e.main = e === best?.e;
-    if (best) { best.solid = []; if (name === 'CLIMB') best.pads = [-1, 0, 1].map((i) => [(best.u0 + best.u1) / 2 + i * 3.4 + (best.w > 16 ? best.w / 4 : 0), 6.2]).filter((p) => p[0] < best.u1 - 1.6); big.push(best); }
+    if (best) { best.solid = []; if (name === 'CLIMB') best.pads = [-1, 0, 1].map((i) => [(best.u0 + best.u1) / 2 + i * 3.4 + (best.w > 16 ? best.w / 4 : 0), 6.2]).filter((p) => p[0] < best.u1 - 1.6); if (name === 'ARCADE') furnish(best); big.push(best); }
   }
   return big;
 }
@@ -185,7 +188,7 @@ export class Mall {
   // may the camera be here?
   clear(x, y, z) {
     const [a, b] = toLocal(x, z), k = this.level(this.geo.py), g = this.gate(a, b, this.geo.py); if (g && g[1] < 1) return y > g[0].y + 0.2 && y < g[0].y + 4;
-    if (k === 3) { const h = hallAt(...toLocal(this.px, this.pz), 3); if (h) { const [u, v] = inHall(h, a, b); return u > h.u0 + 0.2 && u < h.u1 - 0.2 && v > 0.5 && v < h.d - 0.2 && y > this.Y[3] + tier(h, u) + 0.2 && y < this.roof - 0.9; } }
+    if (k === 3) { const h = hallAt(...toLocal(this.px, this.pz), 3); if (h) { const [u, v] = inHall(h, a, b); return u > h.u0 + 0.2 && u < h.u1 - 0.2 && v > 0.5 && v < h.d - 0.2 && y > this.Y[3] + tier(h, u) + 0.2 && y < (h.top ? this.Y[3] + h.top - 0.2 : this.roof - 0.9); } }
     if (!inPoly(WALLS, a, b) || nearest(WALLS, a, b)[0] < 0.4 || y < this.Y[k] + 0.2) return false;
     for (const p of Object.values(BLOCKS)) if (inPoly(p, a, b) || nearest(p, a, b)[0] < 0.3) return false;
     for (let f = k + 1; f < FLOORS; f++) if (y > this.Y[f] - 0.8 && plateHole(a, b, f)) return false;
