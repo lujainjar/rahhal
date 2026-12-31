@@ -7,9 +7,6 @@ A 3D walk through almost all of Amman, 22 km by 21 km: walk, run, fly, or zoom o
 
 ![The city from above](screenshot.jpg)
 
-## Start here (31 December 2026)
-
-The game now lives on GitHub. Ahmad is resting and Lujain carries on from here. Nobody else changes it in the meantime, and the zip files used before get no new work.
 
  **The public page** https://lujainjar.github.io/rahhal/
 
