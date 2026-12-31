@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { PLATE_TURNS, badgeAt, nameAt, plateOf } from './plates.js';
+import { PLATE_TURNS, badgeAt, nameAt, outline, plateOf } from './plates.js';
 
 // mass kg, power kW, top km/h, t100: seconds from 0 to 100 km/h, drive: driven wheels, grip: tyres, cd: drag area m2, tall: height of the middle of the weight, rough: how well it goes off the road (0 to 1)
 // part: how many of 100 parked cars, go: how many of 100 moving cars. Long cars do not fit in the parking places, so they only drive.
@@ -51,6 +51,7 @@ export function melt(meshes, root, kind) {
       v.fromBufferAttribute(Q, i).applyMatrix3(N).normalize(); nor.push(v.x, v.y, v.z);
       if (k === 9) col.push(...plateOf(kind), 0); else col.push(c.r, c.g, c.b); part.push(k); uv.push(0, 0);
     }
+    if (k === 10) shape(pos, at, kind);
     if (k > 8) onPicture(pos, uv, at, k === 10 ? badgeAt(kind) : k === 11 ? nameAt(kind) : [0, 0, 1, 1]);
     for (let i = 0; i < g.index.count; i++) idx.push(at + g.index.getX(i));
   }
@@ -58,6 +59,17 @@ export function melt(meshes, root, kind) {
   g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3));
   g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setAttribute('part', new T.Float32BufferAttribute(part, 1)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
   return g;
+}
+// the round plates for the logo, front and back, get the outline of the maker's badge
+const LIFT = { electric: 0.022, coupe: 0.045 }; // metres up at the front: the number plate covered a part
+function shape(pos, at, kind) {
+  for (const s of [1, -1]) {
+    const l = []; for (let i = at; i < pos.length / 3; i++) if (pos[i * 3 + 2] * s > 0) l.push(i * 3); if (l.length < 5) continue;
+    const mid = (k) => (Math.min(...l.map((i) => pos[i + k])) + Math.max(...l.map((i) => pos[i + k]))) / 2, C = [0, 1, 2].map(mid), hi = l.reduce((a, i) => (pos[i + 1] > pos[a + 1] ? i : a)), lo = l.reduce((a, i) => (pos[i + 1] < pos[a + 1] ? i : a));
+    let uy = pos[hi + 1] - pos[lo + 1], uz = pos[hi + 2] - pos[lo + 2]; const h = Math.hypot(uy, uz); uy /= h; uz /= h; const R = Math.max(...l.map((i) => Math.abs(pos[i] - C[0]))), X_ = (i) => ((pos[i] - C[0]) / R) * s, Y_ = (i) => ((pos[i + 1] - C[1]) * uy + (pos[i + 2] - C[2]) * uz) / R;
+    const round = l.filter((i) => Math.hypot(X_(i), Y_(i)) > 0.9).map((i) => Math.atan2(Y_(i), X_(i))).sort((a, b) => a - b), n = round.filter((a, i) => !i || a - round[i - 1] > 0.1).length, to = outline(kind, n), up = s > 0 ? LIFT[kind] ?? 0 : 0;
+    for (const [i, x, y] of l.map((i) => [i, X_(i), Y_(i)])) { const [X, Y] = to(x, y), d = (Y - y) * R + up; pos[i] = C[0] + X * R * s; pos[i + 1] += d * uy; pos[i + 2] += d * uz; }
+  }
 }
 // lay a picture over the plates and logos at the front (z > 0) and at the back
 function onPicture(pos, uv, at, [u0, v0, w, h]) {

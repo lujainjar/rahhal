@@ -1,7 +1,7 @@
 // The ground of one 400 m square, close up: street, kerb, pavement and land cut out of ONE surface.
 // Because it is one surface, land can never show through the street and there are no cracks.
 // The edge of the street is a line at distance 0 (geo.street), rounded at every corner.
-import { hash, LV, terrace, gapOf, GAP, apart } from './geo.js';
+import { beside, hash, LV, terrace, gapOf, GAP, apart } from './geo.js';
 import { siteAt } from './sites.js';
 import { C1, nearCircle } from './firstcircle.js';
 import { lit } from './lights.js';
@@ -10,7 +10,7 @@ const G = 2, B = 4; // small squares of 2 m, checked in blocks of 4
 export const KERB = 0.15;
 
 export const CLASS = { 1: 'park', 2: 'wild', 3: 'wild', 4: 'plaza', 5: 'pitch', 6: 'plaza', 7: 'cars' };
-export function streetSurface({ geo, X, Z, S, areas, road, pave, land, ledge }) {
+export function streetSurface({ geo, X, Z, S, areas, road, pave, land, ledge, plan }) {
   for (const p of areas) if (p.x0 === undefined) { p.x0 = p.z0 = 1e9; p.x1 = p.z1 = -1e9; for (let k = 0; k < p.p.length; k += 2) { p.x0 = Math.min(p.x0, p.p[k]); p.x1 = Math.max(p.x1, p.p[k]); p.z0 = Math.min(p.z0, p.p[k + 1]); p.z1 = Math.max(p.z1, p.p[k + 1]); } }
   const N = S / G, V = new Map(), near = new Map(), out = {};
   const vert = (i, j) => {
@@ -21,12 +21,15 @@ export function streetSurface({ geo, X, Z, S, areas, road, pave, land, ledge }) 
     // how far inside each kind of ground this point is, in metres (below 0: outside). The edge is cut exactly at 0.
     const A = { park: -4, wild: -4, plaza: -4, pitch: -4, cars: -4 };
     if (q.d > -3) for (const p of areas) if (x > p.x0 - 4 && x < p.x1 + 4 && z > p.z0 - 4 && z < p.z1 + 4) { const k = CLASS[p.c]; A[k] = Math.max(A[k], geo.edge(p.p, x, z)); }
+    // the thin end of an island, too narrow for a kerb on both sides, is street. A strip between two lanes is drawn by between()
+    if (geo.thin(x, z, q.d, n)) { q.d = -0.05; q.p = Math.min(q.p, -0.05); }
     const pc = Math.hypot(x - 40.6, z + 639.7); if (pc < 28) { A.park = Math.max(-4, Math.min(4, 9.2 - pc)); A.plaza = Math.max(A.plaza, Math.min(4, 24 - pc)); } // Paris Circle: lawn inside the wall, paved round it
     // the banks beside ramps and underpasses are planted, not bare sand
     if (q.p > -3) for (const r of n) if (r.r.drive && r.r.up) { const up = Math.abs(geo.level(r) - geo.hill(r.x, r.z)) * (r.r.bridge ? 0.35 : 1); if (up > 0.7) A.park = Math.max(A.park, Math.min(4, (up - 1.2) * 5, 11 - r.e)); }
     const y0 = geo.ground(x, z, n), w = geo.tw, h = geo.th, sw = geo.sw, l0 = geo.l0, bk = geo.bk, raw = geo.r0; // bk: a wall between a high and a low street
     if (bk && bk.w > 0.3 && bk.f < 0.2) { A.park = -4; A.plaza = Math.max(A.plaza, Math.min(4, 0.6 - bk.f)); } // the strip at the foot of the wall is paved
     let yard = q.d > -3 ? geo.paved(x, z, n, q.p, sw) : 0;
+    if (plan && q.d > -3) { const w = plan.w(x, z); if (w > 0) { const l = Math.min(plan.lawn(x, z), q.p - 0.6), m = (a, b) => a + (b - a) * w; A.park = m(A.park, bk && bk.w > 0.3 && bk.f < 0.2 ? -4 : l); A.wild = m(A.wild, -4); if (A.cars > -4) A.cars = Math.min(A.cars, Math.max(-4, plan.round(x, z))); yard = m(yard, 4); A.plaza = m(A.plaza, 4); } }
     { // First Circle: every corner is one clean pavement, and the garden between Rainbow Street and Al-Farabi one clean lawn behind it
       const X = x - C1.x, Z = z - C1.z, fc = Math.hypot(X, Z), an = Math.atan2(Z, X), g = an > 0.36 && an < 2.05;
       if (fc < (g ? 66 : 44)) { const lawn = g && q.d > -3 ? Math.max(-4, Math.min(4, fc - 31.5, q.p - 0.2, geo.wallDist(x, z, 6) - 2.4, 62 - fc)) : -4; A.pitch = A.cars = A.wild = -4; A.park = lawn; A.plaza = Math.max(-4, Math.min(4, -lawn)); yard = -lawn; }
@@ -34,7 +37,7 @@ export function streetSurface({ geo, X, Z, S, areas, road, pave, land, ledge }) 
     v = { x, z, y: y0 - w * terrace(h, geo.stepNo(x, z, h)), bf: bk ? bk.f : 1, bs: bk ? (bk.f > 0 ? 0 : bk.up - bk.lo) : 0, bt: bk ? (bk.f > 0 ? bk.lo - bk.up : 0) : 0, bw: bk ? bk.w : 0, h, w, f: 0, lm: geo.dbl(x, z), d: q.d, p: q.p, cob: q.cob, s: q.s, paint: q.paint, yard, ...A };
     V.set(k, v);
     let b = null; for (const r of n) if (r.tx !== undefined && r.r.drive && !r.r.bridge && (!b || r.e < b.e)) b = r;
-    near.set(v, { n, b, l0, raw, c: bk?.c, x, z });
+    near.set(v, { n, b, l0, raw, c: bk?.c, x, z, q: v.d, r: v.p });
     return v;
   };
   const STRIP = ['e0', 'e1', 'g', 'm']; // only in between()
@@ -86,6 +89,10 @@ export function streetSurface({ geo, X, Z, S, areas, road, pave, land, ledge }) 
       (fa < 0 ? neg : pos).push(a);
       if (fa < 0 !== fb < 0) {
         const cut = wall || l !== undefined, u = wall ? zero(a, b) : cut ? zeroH(a, b, l) : 0, m = cut ? (a.x < b.x || (a.x === b.x && a.z < b.z) ? mix(a, b, u) : mix(b, a, 1 - u)) : a.x < b.x || (a.x === b.x && a.z < b.z) ? mix(a, b, fa / (fa - fb)) : mix(b, a, fb / (fb - fa));
+        if (!cut && (f === 'd' || f === 'p') && near.has(a) && near.has(b)) { // the distance to a street is not even on the way round a corner: look once more where the kerb really is
+          const v0 = f === 'd' ? near.get(a).q : near.get(a).r, v1 = f === 'd' ? near.get(b).q : near.get(b).r, q = geo.street(m.x, m.z, geo.roadsAt(m.x, m.z), {})[f];
+          if (v0 === fa && v1 === fb && Math.abs(q) > 0.03 && Math.abs(q) < 1) { const t0 = Math.hypot(m.x - a.x, m.z - a.z) / Math.hypot(b.x - a.x, b.z - a.z), t = Math.max(0.02, Math.min(0.98, q < 0 === fa < 0 ? t0 + (1 - t0) * (q / (q - fb)) : t0 * (fa / (fa - q)))); Object.assign(m, a.x < b.x || (a.x === b.x && a.z < b.z) ? mix(a, b, t) : mix(b, a, 1 - t)); }
+        }
         m[f] = 0;
         if (l !== undefined) { m.y += m.w * (l - m.h); m.h = l; }
         if (wall) { m.y += m.bt; m.bs = Math.max(0, m.bs - m.bt); m.bt = 0; }
@@ -211,7 +218,7 @@ export function streetSurface({ geo, X, Z, S, areas, road, pave, land, ledge }) 
     const a = near.get(u), c = near.get(v);
     if (!a.b || !c.b || a.b.r === c.b.r) return null;
     const a2 = c.n.find((q) => q.r === a.b.r), c2 = a.n.find((q) => q.r === c.b.r);
-    if (!a2 || !c2 || gapOf(a.b, c2) === null || gapOf(a2, c.b) === null) return null;
+    if (!a2 || !c2 || !beside(a.b, c2) || !beside(a2, c.b) || gapOf(a.b, c2) === null || gapOf(a2, c.b) === null) return null;
     if (apart(Math.abs(geo.level(a.b) - geo.level(c2))) > 0 || apart(Math.abs(geo.level(a2) - geo.level(c.b))) > 0) return null; // at different heights there is a wall between them, not a strip of paving
     return a.b.r.id < c.b.r.id ? [a.b.r, c.b.r] : [c.b.r, a.b.r];
   };
@@ -221,6 +228,7 @@ export function streetSurface({ geo, X, Z, S, areas, road, pave, land, ledge }) 
     if (q.some((k) => !k[0] || !k[1])) return false;
     const gaps = q.map((k) => gapOf(k[0], k[1]));
     if (gaps.includes(null) || Math.max(...gaps) > 7) return false; // a wide strip has land in the middle
+    if (Math.max(...gaps) < GAP + 0.6) { fan(road, t.map((v) => ({ ...v, d: Math.min(v.d, -0.01) })), putRoad, 0); return true; } // hardly a gap: all street
     const T = t.map((v, i) => ({ ...v, e0: q[i][0].e, e1: q[i][1].e, g: gaps[i] - GAP, m: q[i][0].e - q[i][1].e, s: q[i][0].s.s0 + Math.hypot(q[i][0].x - q[i][0].s.ax, q[i][0].z - q[i][0].s.az) }));
     let rest = T;
     for (const f of ['e0', 'e1', 'g']) {
@@ -361,9 +369,10 @@ export function streetLines({ geo, X, Z, inCell, P, o, rank, paint, deck, lights
       paint.i.push(a, a + 1, b + 1, a, b + 1, b);
     }
   };
+  const seen = (paint.zebras ??= []); // where two lanes meet, one crossing is enough
   const mid = (k, t) => ({ x: P[k].x + (P[k + 1].x - P[k].x) * t, z: P[k].z + (P[k + 1].z - P[k].z) * t, nx: P[k].nx, nz: P[k].nz });
   if (rank >= 2 && rank < 6) for (let k = 1; k + 2 < n; k++) {
-    if (free[k] > 4.5 && free[k + 1] > 4.5 && (free[k - 1] < 3 || free[k + 2] < 3) && hash(o.id, k, 3) < 0.75) { cross(mid(k, 0.5), 1.5, 2); k += 6; }
+    if (free[k] > 4.5 && free[k + 1] > 4.5 && (free[k - 1] < 3 || free[k + 2] < 3) && hash(o.id, k, 3) < 0.75) { const q = mid(k, 0.5); if (!seen.some(([x, z, a, b]) => Math.hypot(x - q.x, z - q.z) < 9 && Math.abs(a * q.nz - b * q.nx) > 0.05)) { cross(q, 1.5, 2); seen.push([q.x, q.z, q.nx, q.nz]); } k += 6; }
   }
   if (rank === 1) for (let k = 3; k + 4 < n; k++) if (Math.floor(P[k].s / 70) !== Math.floor(P[k + 1].s / 70) && free[k] > 9 && hash(o.id, k, 9) < 0.6) cross(mid(k, 0.5), 0.45, 3);
   void q0;

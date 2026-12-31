@@ -4,6 +4,7 @@ import fs from 'node:fs'; import path from 'node:path';
 const game = path.resolve(process.argv[2] ?? '.');
 const EDITS = {
   'src/city/main.js': [
+    ["const b = geo.inside(x, z); if (b) return y < topOf(b, x, z) + 0.4; if (y < geo.floor(x, z) + 0.2) return true;", "if (walk && buses.lanes.blocks(pos, x, y, z)) return true; const b = geo.inside(x, z); if (b) return y < topOf(b, x, z) + 0.4; if (y < geo.floor(x, z) + 0.2) return true;"],
     ["mixer.update(0); body.pose(me);\n  if (old) {", "{ const m = move, o = me; m?.after.push(() => buses.sit(o, m)); } mixer.update(0); body.pose(me);\n  if (old) {"],
   ],
   'src/story/index.js': [
@@ -24,4 +25,7 @@ const EDITS = {
 };
 let bad = 0; const out = {};
 for (const [f, list] of Object.entries(EDITS)) { let s = fs.readFileSync(path.join(game, f), 'utf8').replace(/\r\n/g, '\n'), n = 0; for (const [a, b] of list) { if (s.includes(b)) continue; if (s.split(a).length !== 2) { bad++; console.log('NOT FOUND ONCE', f, a.slice(0, 90)); continue; } s = s.replace(a, () => b); n++; } out[f] = s; console.log(f, n, 'edits'); }
+// Arabic for the texts and names of the bus rides
+const AR = { 'Get on {} ({} JOD)': 'اركب{|ي} {} ({} دينار)', 'Wait for the fast bus {}': 'استن{ّى|ّي} الباص السريع {}', 'Wait for bus {}': 'استن{ّى|ّي} باص {}', 'Bus Rapid Transport': 'مسار الباص السريع', 'Al Mahatta Terminal': 'مجمع المحطة', 'K.Talal St': 'شارع الملك طلال' };
+{ const f = 'content/ui-ar.json', raw = fs.readFileSync(path.join(game, f), 'utf8'), U = JSON.parse(raw), add = Object.entries(AR).filter(([k]) => !(k in U)); if (add.length) out[f] = raw.replace(/\s*\}\s*$/, add.map(([k, v]) => `,\n ${JSON.stringify(k)}: ${JSON.stringify(v)}`).join('') + '\n}\n'); console.log(f, add.length, 'words'); }
 if (bad) process.exit(1); for (const f in out) fs.writeFileSync(path.join(game, f), out[f]);

@@ -4,6 +4,7 @@
 import { SITES, dropped } from './sites.js';
 import { circleStreet, circleGround, nearCircle } from './firstcircle.js';
 import { ROOMS } from './roomlist.js';
+import { onWay } from './storyway.js';
 import { roomOf, KINDS } from './rooms.js';
 import { Lights } from './lights.js';
 import { SIZES } from '../fuel/brands.js';
@@ -26,11 +27,19 @@ export const PAVE = { motorway: 0, trunk: 2, primary: 3, secondary: 2.8, tertiar
 export const nodeKey = (x, z) => Math.round(x * 10) * 1e6 + Math.round(z * 10);
 
 // terraces: LV metres of hill for each; the ground on them keeps a tenth of its slope, in car parks nothing of it
+const WIDE = [[-1042, 247, -994, 281], [-1029, 232, -1060, 249]]; // drawn 4 m wide in the map, but buses go both ways
 export const LV = 1.8;
 export const KEEP = 0.1;
 const FAR = [9, 13.5]; // a street has something to say about walls up to here. roadsAt() stops at 14 m: by then it must be nothing, or the ground jumps there
 // Two streets side by side (a road in two halves, a bus lane): the width of the strip between them. null: they are not side by side.
 export const GAP = 0.9;
+// two lanes that run side by side. Where they part, the end of the island between them is a wedge, cut like every other corner
+export const beside = (a, c) => {
+  if (a.tx === undefined || c.tx === undefined) return true; const cross = Math.abs(a.tx * c.tz - a.tz * c.tx); if (cross > 0.3) return false; if (cross < 0.02) return true;
+  const P = a.r.p, Q = c.r.p, n = P.length, m = Q.length;
+  for (const i of [0, n - 2]) for (const k of [0, m - 2]) if (Math.abs(P[i] - Q[k]) + Math.abs(P[i + 1] - Q[k + 1]) < 0.2 && Math.hypot(P[i] - a.x, P[i + 1] - a.z) < 35) return false;
+  return true;
+};
 export function gapOf(a, c) {
   if (Math.abs(a.tx * c.tz - a.tz * c.tx) > 0.35) return null;
   const g = Math.abs((c.x - a.x) * a.tz - (c.z - a.z) * a.tx) - (a.r.w + c.r.w) / 2;
@@ -115,6 +124,7 @@ export class Geo {
     r.roads.forEach(([c, w, n, f, p, up, nar], id) => {
       const o = { c: C[c], w: w / 10, n, bridge: f & 1, one: f & 2, p: dec(p), up: up || undefined, nar, pave: 0, id: 0 };
       o.pave = f & 1 ? 0 : (PAVE[o.c] ?? 0);
+      for (const [a, b, c, d] of WIDE) { const e = o.p, n = e.length, t = (i, x, z) => Math.hypot(e[i] - x, e[i + 1] - z) < 4; if ((t(0, a, b) && t(n - 2, c, d)) || (t(0, c, d) && t(n - 2, a, b))) o.w = Math.max(o.w, 6); }
       o.drive = !/footway|path|steps|track|cycleway/.test(o.c);
       { const n = o.p.length / 2, at = (t) => { const i = Math.min(n - 2, Math.floor(t * (n - 1))), f = t * (n - 1) - i; return onStreet(o.p[i * 2] + (o.p[i * 2 + 2] - o.p[i * 2]) * f, o.p[i * 2 + 1] + (o.p[i * 2 + 3] - o.p[i * 2 + 1]) * f); }; o.walk = n > 1 && at(0.5) && (at(0.25) || at(0.75)); } // the Boulevard: no cars
       o.id = Math.round(o.p[0] * 10) * 31 + Math.round(o.p[1] * 10) * 17 + o.p.length;
@@ -169,7 +179,9 @@ export class Geo {
     const p = o.p, xs = p.filter((_, i) => !(i % 2)), zs = p.filter((_, i) => i % 2), q = { p, x0: Math.min(...xs) - 4, x1: Math.max(...xs) + 4, z0: Math.min(...zs) - 4, z1: Math.max(...zs) + 4, m: 1 };
     { // its slope: on a steep one the steps are twice as high and twice as wide, so that a row of cars has room on each
       let n = 0, sx = 0, sz = 0; for (let x = q.x0 + 4; x <= q.x1 - 4; x += 8) for (let z = q.z0 + 4; z <= q.z1 - 4; z += 8) if (inPoly(p, x, z)) { n++; sx += this.bare(x + 4, z) - this.bare(x - 4, z); sz += this.bare(x, z + 4) - this.bare(x, z - 4); }
-      if (n && Math.hypot(sx, sz) / n / 8 > 0.2) q.m = 2;
+      const g = n ? Math.hypot(sx, sz) / n / 8 : 0;
+      if (g > 0.13 && onWay((q.x0 + q.x1) / 2, (q.z0 + q.z1) / 2) > 0) { o.c = 1; return; } // too steep to park: beside the way it is a garden with steps like the hill around it
+      if (g > 0.2) q.m = 2;
     }
     for (let i = Math.floor(q.x0 / HC); i <= Math.floor(q.x1 / HC); i++) for (let j = Math.floor(q.z0 / HC); j <= Math.floor(q.z1 / HC); j++) { const k = hk(i, j), l = this.lots.get(k); l ? l.push(q) : this.lots.set(k, [q]); }
   }
@@ -355,8 +367,9 @@ export class Geo {
       for (const q of l) if (q !== c && !q.b && q.v > c.v + 0.2 && q.v < hi - 0.2) k = Math.min(k, smooth(0, 3, q.e));
       if (k < 1e-3) return null; c.s *= k;
     }
+    const sw = onWay(x, z); if (sw) { const o = Math.max(0, c.e) + Math.max(0, c.t.e); c.s *= 1 - sw * Math.max(smooth(14, 16, o), inLot); if (c.s < 1e-3) return null; } // along the way a wide piece between two streets has even steps, not one wall more
     const t = c.t, dy = t.v - c.v, whole = Math.max(0, c.e) + Math.max(0, t.e), pl = room(c.p, whole), pu = room(t.p, whole), s = c.s; // pl, pu: the two pavements
-    const ec = Math.max(0, c.e - pl), g = Math.max(0.3, ec + Math.max(0, t.e - pu)), lot = this.lot(x, z), w = smooth(0.3 - 0.08 * lot, 0.42 - 0.08 * lot, dy / g), at = Math.min(0.5, g * 0.4) * (1 - lot) + g * 0.5 * lot; // between two lanes of a car park the wall stands in the middle, with level ground on both sides
+    const ec = Math.max(0, c.e - pl), g = Math.max(0.3, ec + Math.max(0, t.e - pu)), lot = this.lot(x, z), w = smooth(0.3 - 0.08 * lot, 0.42 - 0.08 * lot, dy / g) * (1 - sw * (1 - smooth(0.6, 1, dy))), at = Math.min(0.5, g * 0.4) * (1 - lot) + g * 0.5 * lot; // between two lanes of a car park the wall stands in the middle, with level ground on both sides
     // on a street, or on what is left of its pavement: that street alone gives the height
     let own = null, o = 0.02; for (const q of l) { const d = q.e - (q === c ? pl : room(q.p, whole)); if (d < o || (q.e < 0 && own && own.e > q.e)) { o = d; own = q; } }
     const on = own ? (own !== c && own.v > (c.v + t.v) / 2 ? 2 : 1) : 0, flat = own ? (own.e < 0 ? y0 : Math.min(cap, y0 + (own.v - y0) * s)) : 0, e2 = c2 ? Math.max(0, c2.e - c2.p) : 0, f0 = Math.min(ec, c.e - pl) - at - (c2 ? Math.max(0, 7 - ec - e2) * s : 0);
@@ -453,28 +466,60 @@ export class Geo {
   // Terraces. On a steep hill, away from the streets, the ground goes up in flat steps of LV metres with a stone wall at each.
   // The steps are cut out of the land as it really lies there, next to a street too, so the walls run along the street and not across it.
   // Nobody builds along a perfect line, so on open land the lines wander a little: tf is the land with that added.
-  tf(x, z) { return this.wander(x, z, this.land(x, z, this.roadsAt(x, z), 1), this.lot(x, z)); }
+  // Along the story way the land is made smooth before the steps are cut, so that the walls are long even lines. One point every 4 m, blended softly
+  softAt(i, j) { // the land at one point of that net, blended with the points round it
+    const n = this.regions.size; if (this.sfN !== n) { this.sfN = n; this.sf = new Map(); this.sl = new Map(); this.sg = new Map(); }
+    const k = i * 100003 + j; let y = this.sf.get(k); if (y !== undefined) return y;
+    const raw = (a, b) => { const q = a * 100003 + b; let v = this.sl.get(q); if (v === undefined) this.sl.set(q, (v = this.land(a * 4, b * 4, this.roadsAt(a * 4, b * 4), 1))); return v; }, cut = this.cut;
+    y = raw(i, j) / 4 + (raw(i - 1, j) + raw(i + 1, j) + raw(i, j - 1) + raw(i, j + 1)) / 8 + (raw(i - 1, j - 1) + raw(i + 1, j - 1) + raw(i - 1, j + 1) + raw(i + 1, j + 1)) / 16;
+    this.cut = cut; this.sf.set(k, y); return y;
+  }
+  soft(x, z) {
+    const u = x / 4, v = z / 4, i = Math.round(u), j = Math.round(v), a = u - i, b = v - j, a0 = 0.5 * (0.5 - a) ** 2, a1 = 0.75 - a * a, a2 = 0.5 * (0.5 + a) ** 2, b0 = 0.5 * (0.5 - b) ** 2, b1 = 0.75 - b * b, b2 = 0.5 * (0.5 + b) ** 2;
+    return b0 * (a0 * this.softAt(i - 1, j - 1) + a1 * this.softAt(i, j - 1) + a2 * this.softAt(i + 1, j - 1)) + b1 * (a0 * this.softAt(i - 1, j) + a1 * this.softAt(i, j) + a2 * this.softAt(i + 1, j)) + b2 * (a0 * this.softAt(i - 1, j + 1) + a1 * this.softAt(i, j + 1) + a2 * this.softAt(i + 1, j + 1));
+  }
+  // how steep the smooth land is. The steeper side counts, so the foot of a wall is still wholly part of it. One value every 4 m, even in between
+  rise(x, z) {
+    this.softAt(0, 0); const at = (i, j) => { const k = i * 100003 + j; let v = this.sg.get(k); if (v === undefined) { const X = i * 4, Z = j * 4, o = this.soft(X, Z), M = (a, b) => Math.max(Math.abs(a - o), Math.abs(b - o)) / 8; this.sg.set(k, (v = Math.hypot(M(this.soft(X + 8, Z), this.soft(X - 8, Z)), M(this.soft(X, Z + 8), this.soft(X, Z - 8))))); } return v; };
+    const u = x / 4, v = z / 4, i = Math.floor(u), j = Math.floor(v), s = u - i, t = v - j; return (at(i, j) * (1 - s) + at(i + 1, j) * s) * (1 - t) + (at(i, j + 1) * (1 - s) + at(i + 1, j + 1) * s) * t;
+  }
+  tf(x, z) { const w = onWay(x, z), l = w < 1 ? this.wild(x, z) : 0; return w ? l * (1 - w) + this.calm(x, z, this.roadsAt(x, z)) * w : l; }
+  // the same, but close to a street it is drawn to the middle of a step: so no wall stands half in the pavement, where the steps fade away
+  calm(x, z, near) {
+    const h = this.soft(x, z); let b = null, m = 6.5; for (const q of near) if (q.r.drive && !q.r.bridge && q.e - q.r.pave < m) { m = q.e - q.r.pave; b = q; }
+    const k = b ? 1 - smooth(4.2, 6.5, m) : 0; return b ? h + (LV * Math.round(this.level(b) / LV) - h) * k : h;
+  }
+  wild(x, z) { return this.wander(x, z, this.land(x, z, this.roadsAt(x, z), 1), this.lot(x, z)); }
   wander(x, z, y, lot) { return lot >= 1 ? y : y + (1 - lot) * 0.4 * Math.sin(x * 0.075 + 2 * Math.sin(z * 0.043)) * Math.cos(z * 0.068 + 1.7 * Math.sin(x * 0.039)); }
   // How strongly (0: natural slope, 1: full terrace). cut: metres between the street and the hill beside it, see land():
   steep(x, z, near) { this.land(x, z, near, 1); return this.steps(x, z, near, this.cut, this.lot(x, z)); }
   steps(x, z, near, cut, lot) {
     let m = 99;
-    for (const q of near) if (!q.r.bridge) m = Math.min(m, q.e - q.r.pave);
+    const sw = onWay(x, z); for (const q of near) if (!q.r.bridge && (q.r.drive || q.r.c === 'steps' || sw < 0.5)) m = Math.min(m, q.e - q.r.pave); // (a footpath on the hill beside the way does not cut the walls)
     if (m < 1.5) return 0;
-    const a = (this.bare(x + 5, z) - this.bare(x - 5, z)) / 10, b = (this.bare(x, z + 5) - this.bare(x, z - 5)) / 10, g = Math.max(Math.hypot(a, b), cut * 0.17);
+    let g = 0; if (sw < 1) { const a = (this.bare(x + 5, z) - this.bare(x - 5, z)) / 10, b = (this.bare(x, z + 5) - this.bare(x, z - 5)) / 10; g = Math.max(Math.hypot(a, b), cut * 0.17); }
+    if (sw) g += (Math.max(this.rise(x, z), cut * 0.17) - g) * sw;
     let w = smooth(0.15 - lot * 0.02, 0.23 - lot * 0.03, g) * smooth(2 - lot, 4 + lot * 2, m);
+    if (sw && w) w += (smooth(0.35, 0.75, smooth(0.15, 0.23, g)) * smooth(1.2, 4.4, m) - w) * sw; // along the way a wall is there or not: none that sinks away slowly into the paving
+    if (sw && w) { // a narrow piece between two streets has no steps: if it needs a wall, bank() builds one
+      let a = null, o = 99; for (const q of near) if (q.r.drive && !q.r.bridge && (!a || q.e < a.e)) a = q;
+      if (a) for (const q of near) if (q !== a && q.r.drive && !q.r.bridge && (q.x - x) * (a.x - x) + (q.z - z) * (a.z - z) < 0) o = Math.min(o, Math.max(0, q.e) + Math.max(0, a.e));
+      if (o < 17) w *= 1 - sw * (1 - smooth(14, 17, o));
+    }
     if (w) { const k = this.pad(x, z, PAD); if (k) w *= smooth(0, PAD, k.o); }
     // and some of the hill is left as it is, where it is not too steep and nobody parks
-    if (w) w *= Math.max(lot, smooth(0.27, 0.36, g), smooth(-0.42, -0.12, Math.sin(x * 0.031 + 1.9 * Math.sin(z * 0.023 + 1)) * Math.cos(z * 0.037 + 1.6 * Math.sin(x * 0.019))));
+    if (w) w *= 1 - lot * sw; // a car park beside the way is one even slope
+    if (w) w *= Math.max(lot, sw, smooth(0.27, 0.36, g), smooth(-0.42, -0.12, Math.sin(x * 0.031 + 1.9 * Math.sin(z * 0.023 + 1)) * Math.cos(z * 0.037 + 1.6 * Math.sin(x * 0.019))));
     if (w) for (const s of SITES) { const d = Math.hypot(x - s.x, z - s.z) - s.r; if (d < 45) w *= smooth(8, 45, d); }
     return w;
   }
   // tw, th: the weight and the height the step is worked out from, kept for streets.js, which cuts the walls out of the same numbers
   ter(x, z, y, near) {
     const lot = this.lot(x, z), w = (this.sw = this.steps(x, z, near, this.cut, lot));
-    this.th = this.wander(x, z, y, lot);
+    const sw = onWay(x, z); this.th = this.wander(x, z, y, lot);
+    if (sw) { this.th += (this.calm(x, z, near) - this.th) * sw; y += (this.th - y) * w * sw; }
     if (!w) return y;
-    this.tw = w * (1 - KEEP * (1 - lot));
+    this.tw = w * (1 - KEEP * (1 - lot) * (1 - sw));
     return y + this.tw * terrace(this.th, this.stepNo(x, z, this.th));
   }
   // is there a terrace wall within r metres?
@@ -634,6 +679,12 @@ export class Geo {
     return Object.assign(b, { y, lo, hi, door: wall, best, top: Math.max(y + tall, hi + (b.floors > 1 ? 3.2 : 2.2)) });
   }
   // metres inside the paving round the houses (below 0: open ground). On terraces, away from the street, only a narrow strip is paved.
+  // the thin end of an island, too narrow for a kerb on both sides: drawn as street. d: street(x, z).d, near: roadsAt after street() has seen it
+  thin(x, z, d, near) {
+    if (!(d >= 0 && d < 1.5) || near.some((a, i) => a.r.drive && a.e < 6 && near.some((c, k) => k > i && c.r.drive && c.e < 6 && beside(a, c) && gapOf(a, c) > GAP + 0.6))) return false;
+    for (let k = 0; k < 8; k++) { const X = x + Math.sin(k * 0.7854) * 3, Z = z + Math.cos(k * 0.7854) * 3; if (this.street(X, Z, this.roadsAt(X, Z), {}).d >= 1.5) return false; }
+    return true;
+  }
   paved(x, z, near = this.roadsAt(x, z), p = this.street(x, z, near).p, w) { // w: how strong the terraces are here, if known
     return YARD - (this.inside(x, z) ? 0 : this.wallDist(x, z, YARD + 4)) - (p > 6 ? 4 * (w ?? this.steep(x, z, near)) * smooth(6, 12, p) : 0);
   }

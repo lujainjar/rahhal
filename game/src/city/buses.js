@@ -12,7 +12,7 @@ import { hash } from './geo.js';
 import { clearWays, deep } from './solid.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), RED = '#8e1029', BLUE = '#1c659f';
-export async function makeBuses({ scene, city, life, low, base, loadModel }) {
+export async function makeBuses({ scene, city, life, low, base, loadModel, begun = Promise.resolve() }) {
   const { geo } = city, [data, stops, places, apart] = await Promise.all(['lines', 'stops', 'places', 'apart'].map((f) => fetch(`${base}bus/${f}.json`).then((r) => r.json())));
   const NEAR = low ? 170 : 330, FINE = low ? 32 : 60, tell = new Set(), say = (what, bus) => { for (const f of tell) f(what, bus); };
 
@@ -42,7 +42,7 @@ export async function makeBuses({ scene, city, life, low, base, loadModel }) {
   }
 
   { const o = {}; clearWays(city, routes.flatMap((r) => r.ways.map((w) => { if (!w.off) return w; const x = [], z = []; for (const s of w.S) { at(w, s, o); x.push(o.x); z.push(o.z); } return { x, z }; }))); } // no parked cars where a bus drives
-  const lanes = makeLanes({ scene, geo, low, routes, stops, at }), folk = makeFolk({ scene, low, base, loadModel }), traffic = makeTraffic({ life, city, low });
+  const lanes = makeLanes({ base, scene, geo, low, routes, stops, at }), folk = makeFolk({ scene, low, base, loadModel }), traffic = makeTraffic({ life, city, low });
   // nobody, the player or a walker, goes through the glass, the rails and the benches of a stop
   { const old = city.push; city.push = (x, z, r, ...more) => { const o = old.call(city, x, z, r, ...more), [a, b] = lanes.push(o[0], o[1], r ?? 0.3); o[0] = a; o[1] = b; return o; }; }
 
@@ -155,21 +155,21 @@ export async function makeBuses({ scene, city, life, low, base, loadModel }) {
   const inst = (g, m, n, sh = true) => { const q = new T.InstancedMesh(g, m, n); q.frustumCulled = false; q.count = 0; q.castShadow = sh; q.receiveShadow = true; scene.add(q); return q; };
   const F = low ? 3 : 8, A = low ? 14 : 40, I = {};
   // the models come while the city is still being built: the first bus of a kind shows when its file is there
-  for (const k of ['brt', 'city']) busMeshes(base, k, { low, night, ...shapes[k] }).then((m) => {
-    const all = (l, n, sh) => l.map(([g, mt]) => { const q = inst(g, mt, n, sh && !mt.transparent && !mt.emissiveMap); if (mt.transparent) q.renderOrder = 3; return q; }), D = F * shapes[k].doors.length;
+  for (const k of ['brt', 'city']) begun.then(() => busMeshes(base, k, { low, night, ...shapes[k] })).then((m) => {
+    const all = (l, n, sh = false) => l.map(([g, mt]) => { const q = inst(g, mt, n, sh && !mt.transparent && !mt.emissiveMap); if (mt.transparent) q.renderOrder = 3; return q; }), D = F * shapes[k].doors.length;
     const cast = new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
     // the shadow of a bus comes from its light version; only the bus you sit in throws its own, with the sun through the windows. mid: the outside with a simple inside, when the model has one
     I[k] = { mine: all(m.body, 1, true), body: all(m.body, F), mid: m.mid ? all(m.mid, F) : null, shade: all([[m.far[0][0], cast]], F, true), glass: all(m.glass, F), leafA: all(m.leafA, D), leafB: all(m.leafB, D), paneA: all(m.paneA, D), paneB: all(m.paneB, D), wheel: all(m.wheel, (F + A) * 4), far: all(m.far, A, true), steer: all(m.steer, F) };
   }).catch((e) => console.error('bus model', k, e));
   const drawn = () => [signs, ...Object.values(I).flatMap((o) => Object.values(o).flat().filter(Boolean))], more = (l, m) => { for (const q of l) if (q.count < q.instanceMatrix.count) q.setMatrixAt(q.count++, m); };
   // the signs: one picture with a line of text for every way, in amber like the real ones
-  const SW = 384, SH = 58, cv = document.createElement('canvas'); cv.width = SW; cv.height = SH * rows.length;
-  { const g = cv.getContext('2d'); g.fillStyle = '#060504'; g.fillRect(0, 0, SW, cv.height); g.fillStyle = '#ffa51f'; g.textBaseline = 'middle'; rows.forEach(([no, ar], i) => { const y = (i + 0.55) * SH; g.font = '800 48px Tajawal, sans-serif'; g.textAlign = 'right'; g.direction = 'ltr'; g.fillText(no, SW - 10, y); const w = g.measureText(no).width; g.font = '800 42px Tajawal, sans-serif'; g.textAlign = 'center'; g.direction = 'rtl'; g.fillText(ar, (SW - 22 - w) / 2, y, SW - 44 - w); }); g.fillStyle = '#0604048c'; for (let y = 0; y < cv.height; y += 3) g.fillRect(0, y, SW, 1); }
+  const SW = 384, SH = 58, cv = document.createElement('canvas'); const fit = low ? 0.5 : 1; cv.width = SW * fit; cv.height = SH * rows.length * fit;
+  { const g = cv.getContext('2d'), all = SH * rows.length; g.scale(fit, fit); g.fillStyle = '#060504'; g.fillRect(0, 0, SW, all); g.fillStyle = '#ffa51f'; g.textBaseline = 'middle'; rows.forEach(([no, ar], i) => { const y = (i + 0.55) * SH; g.font = '800 48px Tajawal, sans-serif'; g.textAlign = 'right'; g.direction = 'ltr'; g.fillText(no, SW - 10, y); const w = g.measureText(no).width; g.font = '800 42px Tajawal, sans-serif'; g.textAlign = 'center'; g.direction = 'rtl'; g.fillText(ar, (SW - 22 - w) / 2, y, SW - 44 - w); }); g.fillStyle = '#0604048c'; if (!low) for (let y = 0; y < all; y += 3) g.fillRect(0, y, SW, 1); }
   const led = new T.CanvasTexture(cv); led.colorSpace = T.SRGBColorSpace; led.anisotropy = 8; led.generateMipmaps = !low; if (low) led.minFilter = T.LinearFilter;
   const signG = (() => { const g = new T.PlaneGeometry(1, 0.24); return g; })(), signM = new T.MeshBasicMaterial({ map: led, toneMapped: false }), signN = (F + A) * 3, signs = inst(signG, signM, signN, false), row = new T.InstancedBufferAttribute(new Float32Array(signN), 1); signG.setAttribute('row', row); signs.receiveShadow = false;
   signM.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float row;').replace('#include <uv_vertex>', `#include <uv_vertex>\nvMapUv.y=1.-(row+1.-uv.y)/${rows.length.toFixed(1)};`); };
 
-  const G = furniture(), few = (g, m, n, sh) => inst(g, m, n, sh), n0 = low ? 26 : 60, X = { slab: few(G.slab, dull, n0), shelter: few(G.shelter, dull, n0), pane: few(G.pane, clear, n0, false), pole: few(G.pole, dull, n0) };
+  const G = furniture(), few = (g, m, n, sh) => inst(g, m, n, sh), n0 = low ? 26 : 60, X = { slab: few(G.slab, dull, n0), shelter: few(G.shelter, dull, n0), top: few(G.top, dull, n0), pane: few(G.pane, clear, n0, false), pole: few(G.pole, dull, n0) };
   // name boards of the stops near you
   const boards = Array.from({ length: low ? 4 : 8 }, () => { const c = document.createElement('canvas'); c.width = 512; c.height = 320; const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; const m = new T.Mesh(new T.BoxGeometry(1.12, 0.7, 0.1), new T.MeshStandardMaterial({ map: t, roughness: 0.5, emissiveMap: t, emissive: '#ffffff', emissiveIntensity: 0.12 })); m.castShadow = true; m.visible = false; scene.add(m); return { m, c, t, q: null }; });
   stops.forEach((q, i) => { q.i = i; if (q.w) { q.s = Math.sin(q.t); q.c = Math.cos(q.t); } });
@@ -184,14 +184,21 @@ export async function makeBuses({ scene, city, life, low, base, loadModel }) {
   const M = new T.Matrix4(), M2 = new T.Matrix4(), M3 = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), V = new T.Vector3(), U = new T.Vector3(1, 1, 1), col = new T.Vector3();
   const put = (m, x, y, z, yaw, sx = 1, sy = 1, sz = 1) => { if (m.count < m.instanceMatrix.count) m.setMatrixAt(m.count++, M.compose(V.set(x, y, z), Q.setFromEuler(E.set(0, yaw, 0)), col.set(sx, sy, sz))); };
   let close = [], spotX = 1e9, spotZ = 0;
+  // the small roof over you turns to glass when the camera looks down on it (the big ones: bus-lane.js)
+  const lid = new T.Mesh(G.top, Object.assign(dull.clone(), { transparent: true, opacity: 0.13, depthWrite: false })); lid.visible = false; lid.renderOrder = 4; scene.add(lid); let under = null;
+  function seeThrough(P, cam) {
+    let hit = null; const hy = P.y + 1.5, cy = cam.position.y; if (cy > hy) for (const q of close) { if (q.kind !== 'shelter' || q.h || Math.abs(q.x - P.x) > 12 || Math.abs(q.z - P.z) > 12) continue; const t = (q.y + 2.5 - hy) / (cy - hy); if (!(t > 0 && t < 1)) continue; const x = P.x + (cam.position.x - P.x) * t - q.x, z = P.z + (cam.position.z - P.z) * t - q.z; if (Math.abs(x * q.c - z * q.s - 0.1) < 1.1 && Math.abs(x * q.s + z * q.c) < 2.3) hit = q; }
+    if (hit === under) return; const show = (q, on) => { if (q && close.includes(q) && q.lid !== undefined) { X.top.setMatrixAt(q.lid, M.compose(V.set(q.x, q.y, q.z), Q.setFromEuler(E.set(0, q.t, 0)), col.setScalar(on ? 1 : 0))); X.top.instanceMatrix.needsUpdate = true; } };
+    show(under, true); show(hit, false); under = hit; lid.visible = !!hit; if (hit) { lid.position.set(hit.x, hit.y, hit.z); lid.rotation.y = hit.t; }
+  }
   function placeStops(P) {
     spotX = P.x; spotZ = P.z; const R = low ? 240 : 480; close = stops.filter((q) => Math.hypot(q.x - P.x, q.z - P.z) < R).sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z)).slice(0, n0);
-    for (const k in X) X[k].count = 0; lanes.extra.length = 0;
+    for (const k in X) X[k].count = 0; lanes.extra.length = 0; under = null; lid.visible = false;
     for (const q of close) {
       if (!q.w || q.h) continue; const { s, c } = q, off = (u, v) => [q.x + u * c + v * s, q.z - u * s + v * c]; // u: to the left, towards the road; v: along
       if (q.kind === 'pole') { put(X.pole, q.x, q.lo, q.z, q.t); continue; }
       put(X.slab, q.x, q.y, q.z, q.t, q.w * 2, q.y - q.lo + 0.45, q.d * 2);
-      put(X.shelter, q.x, q.y, q.z, q.t); put(X.pane, q.x, q.y, q.z, q.t); const e = off(0.35, q.d - 0.12); put(X.pole, e[0], q.y, e[1], q.t);
+      put(X.shelter, q.x, q.y, q.z, q.t); q.lid = X.top.count; put(X.top, q.x, q.y, q.z, q.t); put(X.pane, q.x, q.y, q.z, q.t); const e = off(0.35, q.d - 0.12); put(X.pole, e[0], q.y, e[1], q.t);
       for (const [u, v0, v1, w] of [[-0.6, -1.9, 1.9, 0.08], [-0.3, -1.35, 0.65, 0.2]]) lanes.extra.push([...off(u, v0), ...off(u, v1), w]); // the glass and the bench
     }
     for (const k in X) { X[k].visible = X[k].count > 0; X[k].instanceMatrix.needsUpdate = true; }
@@ -224,7 +231,7 @@ export async function makeBuses({ scene, city, life, low, base, loadModel }) {
   }
 
   /* ---------- the player and a friend inside ---------- */
-  const N0 = new T.Matrix4(), N1 = new T.Matrix4(), riders = [], AT = new T.Vector3(), QT = new T.Quaternion();
+  const N0 = new T.Matrix4(), N1 = new T.Matrix4(), riders = [], AT = new T.Vector3(), POLE0 = new T.Vector3(), POLE1 = new T.Vector3(), QT = new T.Quaternion();
   const frameOf = (c, m) => m.compose(V.set(c.x, c.y, c.z), Q.setFromEuler(E.set(-c.tilt, c.yaw, 0, 'YXZ')), U);
   // two seats side by side, the window for the player; in a full bus two places at a pole: [x, y, z, the way they look]
   function spotOf(c, who) { const s = base_(c); if (!c.full) { const q = s.pair[who === 'me' ? 0 : 1]; return [q.x, q.y, q.z, 0]; } const q = s.stand[who]; return [q.x, q.y, q.z, q.yaw]; }
@@ -246,7 +253,7 @@ export async function makeBuses({ scene, city, life, low, base, loadModel }) {
       if (on && riders.length) { frameOf(on, N1).multiply(N0); QT.setFromRotationMatrix(N1); for (const o of riders) { o.position.applyMatrix4(N1); o.quaternion.premultiply(QT); } } riders.length = 0;
       // for the cars a bus is three things in a row
       let n = 0; for (const c of near) for (const f of [base_(c).H - 2, 0, 2 - base_(c).H]) { const o = (pseudo[n] ??= {}); n++; o.x = c.x + Math.sin(c.yaw) * f; o.z = c.z + Math.cos(c.yaw) * f; o.yaw = c.yaw; o.v = c.v; o.y = c.y; o.red = c.red; } life.others.length = 0; for (let i = 0; i < n; i++) life.others.push(pseudo[i]);
-      if (show) traffic.step(dt, P, cam, near); lanes.step();
+      if (show) traffic.step(dt, P, cam, near); lanes.step(dt, P, cam); seeThrough(P, cam);
       if (Math.hypot(P.x - spotX, P.z - spotZ) > 25) placeStops(P);
       if ((tick -= dt) < 0) { tick = 0.5; crowd(P, 0.5); }
       if (show) draw(cam, dt);
@@ -277,7 +284,7 @@ export async function makeBuses({ scene, city, life, low, base, loadModel }) {
       const c = api.riding; if (!m?.b?.Pelvis) return false;
       if (!c) { if (m.bus) { m.bus = 0; m.seat = null; m.drape = false; m.hands.L = m.hands.R = null; } return false; }
       const [x, y, z, f] = spotOf(c, who), face = c.yaw + f; api.outside(c, AT.set(x, y, z)); m.bus = 1;
-      if (c.full) { const h = base_(c).hold, s = (h.x - x) * Math.cos(f) - (h.z - z) * Math.sin(f) > 0 ? 'L' : 'R', g = api.outside(c, new T.Vector3(h.x, y, h.z)); /* the hand on the side of the pole */ m.hands[s] = 'fist'; m.seat = null; m.drape = false; holdOn(m.b, root, AT, face, [g.x, g.z], s, who === 'me' ? 1.36 : 1.5); }
+      if (c.full) { const h = base_(c).hold, s = (h.x - x) * Math.cos(f) - (h.z - z) * Math.sin(f) > 0 ? 'L' : 'R', high = y + (who === 'me' ? 1.36 : 1.5), low = api.outside(c, POLE0.set(h.x, y, h.z)), g = api.outside(c, POLE1.set(h.x, high, h.z)); low.subVectors(g, low).normalize(); /* the hand on the side of the pole. On a hill the bus leans, and the pole with it */ m.hands[s] = 'fist'; m.seat = null; m.drape = false; holdOn(m.b, root, AT, face, g, low, s); }
       else { sitOn(m.b, root, AT, face, { hands: 'lap', turn: who === 'me' ? -0.22 : 0.26, wide: 0.1 }); m.drape = true; const e = (m.seat = m.seat ?? {}); e.x = AT.x - Math.sin(face) * 0.02; e.z = AT.z - Math.cos(face) * 0.02; e.face = face; e.front = 0.24; e.arms = 0; e.y = AT.y + CUSHION + 0.015; }
       api.carry(root); return true;
     },

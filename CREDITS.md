@@ -13,6 +13,7 @@ Keep the credits line on the screen. These are the terms of what is inside:
 - **Cars:** our own models, made in Blender with `game/tools/cars`. Abu Laith's taxi with its inside is our own work too: photos of real Amman taxis were only looked at, and no ready model or picture was used. The makers, logos and model names are invented. Number plates follow the layout used in Jordan, drawn by our own code, with made-up numbers.
 - **Objects and surfaces:** Poly Haven, CC0. Asphalt: asphalt_02 by Rob Tuytel.
 - **Letters:** Aref Ruqaa, Tajawal and Mulish, loaded from Google Fonts (SIL Open Font License).
+- **Letters on the shop signs at the First Circle and Rainbow Street (`game/src/shops/fonts`):** Rakkas, Lalezar, Marhey, Lemonada and Reem Kufi, from the @fontsource packages, all SIL Open Font License 1.1.
 - **Code:** three.js, postprocessing, n8ao, Rapier, Vite, Express, compression. All free to use in this game.
 - **Skills named `threejs-*` (`game/.agents/skills`):** Majid Manzarpour, MIT. Copied unchanged on 25 Dec 2026 from https://github.com/majidmanzarpour/threejs-game-skills
 

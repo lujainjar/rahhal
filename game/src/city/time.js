@@ -39,6 +39,8 @@ export function makeTime({ renderer, scene, earthScene, hdr, rot, sun, hemi, sun
   const az = Math.atan2(sunDir.z, sunDir.x), U = Object.fromEntries(['zen', 'hor', 'lit', 'shade', 'glow'].map((k) => [k, { value: new T.Color() }]));
   Object.assign(U, { map: { value: hdr }, rot: { value: rot }, own: { value: 1 }, disc: { value: 0 }, stars: { value: 0 }, sun: { value: sunDir } });
   const rt = new T.WebGLCubeRenderTarget(low ? 512 : 1024, { type: T.HalfFloatType, generateMipmaps: false }), box = new T.Scene(), cube = new T.CubeCamera(0.1, 10, rt), pm = new T.PMREMGenerator(renderer);
+  // what things reflect is made from a smaller sky than the one you look at: a quarter of the memory
+  const rs = new T.WebGLCubeRenderTarget(low ? 256 : 512, { type: T.HalfFloatType, generateMipmaps: false }), soft = new T.CubeCamera(0.1, 10, rs);
   box.add(new T.Mesh(new T.SphereGeometry(5, 48, 32), new T.ShaderMaterial({ uniforms: U, vertexShader: DIR, fragmentShader: SKY, side: T.BackSide, depthWrite: false, toneMapped: false })));
   for (const s of [scene, earthScene]) { s.background = rt.texture; s.backgroundRotation.set(0, 0, 0); }
   scene.environmentRotation.set(0, 0, 0);
@@ -53,8 +55,8 @@ export function makeTime({ renderer, scene, earthScene, hdr, rot, sun, hemi, sun
       sunDir.set(Math.cos(az) * Math.cos(el), Math.sin(el), Math.sin(az) * Math.cos(el));
       for (const k of ['zen', 'hor', 'lit', 'shade', 'glow']) if (o[k]) U[k].value.set(o[k]);
       U.own.value = o.own; U.disc.value = o.disc ?? 0; U.stars.value = o.stars ?? 0;
-      cube.update(renderer, box);
-      const e = pm.fromCubemap(rt.texture); env?.dispose(); env = e; scene.environment = e.texture;
+      cube.update(renderer, box); soft.update(renderer, box); U.map.value.dispose(); // the picture of the sky goes back to the graphics memory by itself when it is needed again
+      const e = pm.fromCubemap(rs.texture); pm.dispose(); env?.dispose(); env = e; scene.environment = e.texture;
       scene.environmentIntensity = o.env; scene.backgroundIntensity = o.back;
       sun.color.set(o.sun); sun.intensity = o.power; hemi.intensity = o.hemi;
       hemi.color.set({ night: '#7f93c4', gold: '#ffe9d2', drive: '#e9ecf2', day: '#dfe9f5' }[name]);

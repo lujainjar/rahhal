@@ -1,5 +1,6 @@
 // How each walk-in shop looks: its front on the street and the room behind it. One function for each.
 // x to the right when you look out, z = 0 the front wall, smaller z = further inside, y = 0 the floor. See rooms.js.
+import { streetFront, special } from './fronts.js';
 import { Kit } from './kit.js';
 import { Things as F, reseed, font, rnd, pick, DARK, OAK, WALNUT, BRASS, STEEL, BLACK } from './things.js';
 import { makeRoom, tileOf } from './kinds.js';
@@ -10,14 +11,15 @@ const PI = Math.PI, H = PI / 2;
 /* ---------- the parts every shop has ---------- */
 // sign: [arabic, english]; look: { frame, board, ink, awning: [a, b], open: no glass, sill }
 function front(k, r, sign, o) {
+  if (!o.only && streetFront(k, r, sign, o, (q) => front(k, r, null, { ...o, ...q, only: true, awning: null }))) return; // First Circle and Rainbow Street: fronts.js
   const W = r.w, d = r.door, fr = o.frame, m = o.mat ?? 'paint';
   if (!r.mall) k.box('frontStone', W, 2.4, WALL + 0.02, 0, -2.406, -WALL / 2 + 0.01, '#dedbd4'); // the base under the floor, on a sloping street
   if (!r.mall) k.box('frontStone', STEPW * 2, 0.9, STEP, d, -0.904, STEP / 2 + 0.005, '#d2cfc7', { bevel: 0.012 }); // the step, in the middle of the door
   k.box('frontStone', DOOR * 2, 0.03, WALL + 0.05, d, -0.018, -WALL / 2 + 0.01, '#c4bfb4', { bevel: 0.006 }); // the sill: a clean edge between tiles and street
-  for (const s of [-1, 1]) k.box('frontStone', 0.34, HIGH, WALL + 0.07, s * (W / 2 - 0.17), 0, -WALL / 2 + 0.035, o.pillarColor ?? '#eeebe4');
-  k.box('frontStone', W, 0.12, WALL + 0.12, 0, HIGH - 0.12, -WALL / 2 + 0.06, '#e7e4dd', { bevel: 0.01 });
+  if (!o.only) for (const s of [-1, 1]) k.box('frontStone', 0.34, HIGH, WALL + 0.07, s * (W / 2 - 0.17), 0, -WALL / 2 + 0.035, o.pillarColor ?? '#eeebe4');
+  if (!o.only) k.box('frontStone', W, 0.12, WALL + 0.12, 0, HIGH - 0.12, -WALL / 2 + 0.06, '#e7e4dd', { bevel: 0.01 });
   const x0 = -W / 2 + 0.34, x1 = W / 2 - 0.34, top = 2.62, sill = o.sill ?? 0.48;
-  k.box(m, x1 - x0, HIGH - 0.12 - top, 0.16, 0, top, -0.1, fr); k.box(m, x1 - x0, 0.05, 0.24, 0, top - 0.02, -0.04, fr, { bevel: 0.012 }); k.box(m, x1 - x0, 0.05, 0.22, 0, HIGH - 0.17, -0.03, fr, { bevel: 0.012 });
+  if (!o.only) k.box(m, x1 - x0, HIGH - 0.12 - top, 0.16, 0, top, -0.1, fr); if (!o.only) k.box(m, x1 - x0, 0.05, 0.24, 0, top - 0.02, -0.04, fr, { bevel: 0.012 }); if (!o.only) k.box(m, x1 - x0, 0.05, 0.22, 0, HIGH - 0.17, -0.03, fr, { bevel: 0.012 });
   if (sign) {
     const w = Math.min(x1 - x0 - 0.1, o.board ?? 5.2), p = k.print(1000, Math.round((1000 * 0.52) / w), (g, a, b) => { g.fillStyle = o.back; g.fillRect(0, 0, a, b); g.textAlign = 'center'; g.fillStyle = o.ink; font(g, b * 0.6); g.direction = 'rtl'; const q = sign[1] ? 0.7 : 0.5; g.fillText(sign[0], a * q, b * 0.54, a * (sign[1] ? 0.46 : 0.9)); g.direction = 'ltr'; if (sign[1]) { font(g, b * 0.36, 700); g.fillText(sign[1], a * 0.235, b * 0.54, a * 0.4); g.fillRect(a * 0.465, b * 0.24, 2.5, b * 0.52); } });
     k.box(m, w + 0.08, 0.6, 0.05, 0, top + 0.06, 0.0, o.frame2 ?? fr, { bevel: 0.01 }); k.card(p, w, 0.52, 0, top + 0.1, 0.028, 0, 0, '#ffffff', o.glow ? 'glowprint' : 'print');
@@ -33,7 +35,7 @@ function front(k, r, sign, o) {
     for (let i = 0; i <= n; i++) k.box(m, 0.055, top - sill, 0.1, a + i * c + (i ? (i === n ? -0.0275 : 0) : 0.0275), sill, -0.1, fr);
     if (o.bars) k.box(m, L, 0.05, 0.08, (a + b) / 2, 2.12, -0.1, fr);
   };
-  panes(x0, d - DOOR - 0.06); panes(d + DOOR + 0.06, x1);
+  if (!o.only) { panes(x0, d - DOOR - 0.06); panes(d + DOOR + 0.06, x1); }
   // the open door: two leaves folded inwards
   for (const s of [-1, 1]) {
     k.box(m, 0.1, top, WALL, d + s * (DOOR + 0.05), 0, -WALL / 2, fr);
@@ -320,7 +322,7 @@ export function squeezeTo(r, p) {
 // Builds a shop in small steps, so that the game does not stop: call .next() until it is done. After the first step out.front is there, at the end the rest.
 export function* buildShop(r, U, stone, menu = [], low = false, out = {}) {
   const TILE = { coffee: '#d9cfbb #2c4a44 #b98a4e #7a2f26', falafel: '#e9e2d0 #1f5a4a #c9a24b #b23a24', bakery: '#ecdcbc #a8402a #d9a441 #5a4632', veg: '#cfc8b4 0 0 0', market: '#dfe1de 0 0 0', jackets: '#e6d6c4 #5b2036 #c79a4b #33476b', home: '#e4d8c0 #6d1a20 #c9a24b #2f4a5d', hideout: '#9a917f #5d6660 #83796a #6b3a2c' }[r.id];
-  const k = new Kit({ U, stone, tile: TILE ?? tileOf(r), size: (low ? 1024 : 2048) / (SHOPS[r.id] ? 1 : 2) }); k.low = low; out.mats = k;
+  const k = new Kit({ U, stone, tile: TILE ?? tileOf(r), size: ((low ? 1024 : 2048) / (SHOPS[r.id] ? 1 : 2)) * (special(r) ? 1.5 : 1) }); if (special(r)) k.k /= 1.5; k.low = low; k.name = r.id; out.mats = k;
   reseed(r.seed ?? 5); k.squeeze = out.squeeze ?? null;
   const g = SHOPS[r.id] ? SHOPS[r.id](k, r, menu) : makeRoom(k, r, menu, { front, shell, counter, board, art, packs, vitrine, tray, pastry, bowl });
   let q = g.next(); while (!q.done) { if (q.value === 'front') { out.front = k.outside; yield 'front'; } else yield; q = g.next(); }

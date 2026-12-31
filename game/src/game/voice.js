@@ -86,6 +86,7 @@ export const voice = {
       await p.done;
     }
   },
+  load(l, who) { list.then(() => ready() && clip({ ...l, who })).catch(() => {}); }, // so that it starts at once later
   line(l, who) {
     voice.stop(); const mine = turn; let p = null, over = false;
     const length = list.then(() => (ready() ? clip({ ...l, who }) : null)).then((b) => { if (!b || mine !== turn || !ready()) return 0; p = start({ ...l, who }, b); playing = [p]; p.done.then(() => (over = true)); quietUntil = performance.now() + b.duration * 1000 + 1500; return b.duration; }).catch(() => 0);

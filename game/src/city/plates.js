@@ -27,21 +27,44 @@ function plate(g, what, code, number) {
   g.strokeStyle = '#111'; g.lineWidth = 23; g.lineJoin = 'round';
   for (const c of text) { g.save(); g.translate(x, 45); g.scale(k, 1); if (c === '.') { g.fillStyle = '#111'; g.fillRect(9, 44, 25, 25); } else { g.translate(c === '1' ? 6 : 19, 0); g.stroke(new Path2D(DIGIT[+c])); } g.restore(); x += W(c) * k; }
 }
-const LOGO = { // drawn in a square from -100 to 100
-  nashmi(g) { g.beginPath(); for (let i = 0; i < 14; i++) { const a = (i / 14) * 6.2832 - 1.5708, r = i % 2 ? 31 : 72; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.fill(); }, // the star with seven points
-  zaatar(g) { g.lineWidth = 9; g.beginPath(); g.moveTo(0, 74); g.lineTo(0, -40); g.stroke(); for (const [x, y, a, s] of [[0, -58, 0, 1], [26, -14, 0.95, 1.05], [-26, -14, -0.95, 1.05], [28, 32, 1.05, 1.15], [-28, 32, -1.05, 1.15]]) { g.beginPath(); g.ellipse(x, y, 13 * s, 26 * s, a, 0, 6.2832); g.fill(); } }, // a twig of thyme
-  kawkab(g) { g.beginPath(); g.arc(-26, 26, 30, 0, 6.2832); g.fill(); g.lineCap = 'round'; for (const [w, l, o] of [[13, 88, 0], [9, 64, 25], [9, 64, -25]]) { g.lineWidth = w; g.beginPath(); const x = -26 + o * 0.7 + 32, y = 26 + o * 0.7 - 32; g.moveTo(x, y); g.lineTo(x + l * 0.62, y - l * 0.62); g.stroke(); } }, // a star with a tail
-  noora(g) { g.beginPath(); g.moveTo(0, -74); g.bezierCurveTo(58, -18, 52, 66, 0, 66); g.bezierCurveTo(-52, 66, -58, -18, 0, -74); g.moveTo(0, -14); g.bezierCurveTo(-26, 16, -20, 44, 0, 44); g.bezierCurveTo(20, 44, 26, 16, 0, -14); g.fill('evenodd'); }, // a flame
-  badia(g) { g.beginPath(); g.arc(22, -30, 23, 0, 6.2832); g.fill(); g.lineWidth = 14; g.lineCap = 'round'; for (const y of [18, 48]) { g.beginPath(); g.moveTo(-64 + y * 0.35, y + 6); g.bezierCurveTo(-28, y - 34, -8, y - 10, 8, y); g.bezierCurveTo(26, y + 12, 46, y + 4, 64 - y * 0.35, y - 12); g.stroke(); } }, // sun over sand
-  saqr(g) { for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(-66 + i * 12, -46 + i * 32); g.quadraticCurveTo(6, -40 + i * 30, 66 - i * 17, -58 + i * 34); g.quadraticCurveTo(34 - i * 10, -8 + i * 27, -44 + i * 14, -22 + i * 32); g.closePath(); g.fill(); } }, // three feathers
+// The makers are invented, and so are their badges. No round badge, no ring round a disc, no star with three points, no shield, wings or diamond: those belong to real makers.
+// edge: the outline, 1 is 57 mm on the car. back: the colour behind the picture. The car model gets the same outline (cars.js, melt)
+const arc = (n, f) => Array.from({ length: n }, (_, i) => f(i / (n - 1)));
+export const BADGE = {
+  nashmi: { edge: [[-1.45, 0], [-0.8, 0.8], [0.8, 0.8], [1.45, 0], [0.8, -0.8], [-0.8, -0.8]], back: '#8e1626', // a wide board with six corners, the star with seven points
+    pic(g) { g.beginPath(); for (let i = 0; i < 14; i++) { const a = (i / 14) * 6.2832 - 1.5708, r = i % 2 ? 26 : 60; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.fill(); } },
+  zaatar: { edge: [...arc(8, (t) => [Math.sin(t * 3.1416) * 0.85, 1.3 - t * 2.6]), ...arc(8, (t) => [-Math.sin(t * 3.1416) * 0.85, -1.3 + t * 2.6]).slice(1, 7)], back: '#2f6b34', // a leaf with a twig of thyme
+    pic(g) { g.lineWidth = 8; g.beginPath(); g.moveTo(0, 88); g.lineTo(0, -40); g.stroke(); for (const [x, y, a, z] of [[0, -58, 0, 0.9], [24, -18, 0.95, 0.9], [-24, -18, -0.95, 0.9], [25, 26, 1.05, 1], [-25, 26, -1.05, 1]]) { g.beginPath(); g.ellipse(x, y, 12 * z, 24 * z, a, 0, 6.2832); g.fill(); } } },
+  kawkab: { edge: [[-1.6, 0.62], [1.25, 0.62], [1.6, 0], [1.25, -0.62], [-1.6, -0.62], [-1.25, 0]], back: '#1d4f63', // a pennant, a star that flies and leaves three lines
+    pic(g) { g.beginPath(); for (let i = 0; i < 16; i++) { const a = (i / 16) * 6.2832, r = i % 2 ? 17 : 44; g.lineTo(62 + Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.fill(); g.lineWidth = 10; g.lineCap = 'round'; for (const [y, l] of [[-24, 78], [0, 102], [24, 78]]) { g.beginPath(); g.moveTo(6, y); g.lineTo(6 - l, y); g.stroke(); } } },
+  noora: { edge: [[0, 1.45], ...arc(11, (t) => { const a = 0.35 - t * 3.84; return [Math.cos(a) * 0.92, Math.sin(a) * 0.92 - 0.4]; })], back: '#d9651a', // a drop of light, the flame in it
+    pic(g) { g.translate(0, 22); g.scale(0.8, 0.95); g.beginPath(); g.moveTo(0, -92); g.bezierCurveTo(58, -18, 52, 66, 0, 66); g.bezierCurveTo(-52, 66, -58, -18, 0, -92); g.moveTo(0, -14); g.bezierCurveTo(-26, 16, -20, 44, 0, 44); g.bezierCurveTo(20, 44, 26, 16, 0, -14); g.fill('evenodd'); } },
+  badia: { edge: [[-1.35, -0.7], ...arc(9, (t) => [-Math.cos(t * 3.1416) * 1.35, 0.1 + Math.sin(t * 3.1416) * 0.95]), [1.35, -0.7]], back: '#b5762a', // half a sun over sand
+    pic(g) { g.beginPath(); g.arc(0, 10, 34, 3.1416, 6.2832); g.fill(); g.lineWidth = 9; g.lineCap = 'round'; for (let i = 1; i < 6; i++) { const a = 3.1416 + (i * 3.1416) / 6; g.beginPath(); g.moveTo(Math.cos(a) * 46, 10 + Math.sin(a) * 46); g.lineTo(Math.cos(a) * 66, 10 + Math.sin(a) * 66); g.stroke(); } for (const y of [28, 50]) { g.beginPath(); g.moveTo(-100, y); g.quadraticCurveTo(-50, y - 18, 0, y); g.quadraticCurveTo(50, y + 18, 100, y); g.stroke(); } } },
+  saqr: { edge: [[-1.0, 0.85], [1.6, 0.85], [1.0, -0.85], [-1.6, -0.85]], back: '#4a2a66', // a slanted board with three feathers
+    pic(g) { for (let i = 0; i < 3; i++) { g.save(); g.translate(-52 + i * 48, 4); g.rotate(0.34); g.beginPath(); g.moveTo(0, -62); g.quadraticCurveTo(26, -10, 5, 58); g.lineTo(-5, 58); g.quadraticCurveTo(-26, -10, 0, -62); g.fill(); g.restore(); } } },
 };
+const span = (b) => { const X = BADGE[b].edge.map((p) => p[0]), Y = BADGE[b].edge.map((p) => p[1]); return [Math.min(...X), Math.max(...X), Math.min(...Y), Math.max(...Y)]; };
+// the badge in its own measure: 100 is 57 mm, the middle of the car's badge is 0, 0
+function badge(g, b) {
+  const { edge, back, pic } = BADGE[b], [x0, x1, y0, y1] = span(b), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, way = (k) => { g.beginPath(); for (const [x, y] of edge) g.lineTo((cx + (x - cx) * k) * 100, -(cy + (y - cy) * k) * 100); g.closePath(); };
+  g.fillStyle = '#cfd3d6'; way(1); g.fill(); g.fillStyle = back; way(0.88); g.fill(); g.fillStyle = g.strokeStyle = '#f2efe6'; g.save(); pic(g); g.restore();
+}
+// the round plate of the car model (part 10) gets the outline of its maker. to: where point (x, y) of the plate, 1 at its rim, goes
+export function outline(kind, n) {
+  const e = BADGE[MODELS[kind].brand].edge, A = e.map(([x, y]) => Math.atan2(y, x)), off = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+  return (x, y) => {
+    const r = Math.hypot(x, y); if (r < 0.2) return [x, y]; let a = Math.atan2(y, x), at = -1, least = Math.PI / n + 0.01; A.forEach((b, i) => { const d = off(a, b); if (d < least) { least = d; at = i; } });
+    if (at >= 0) return [e[at][0] * r, e[at][1] * r]; const ux = Math.cos(a), uy = Math.sin(a); let far = 1;
+    e.forEach(([px, py], i) => { const [qx, qy] = e[(i + 1) % e.length], dx = qx - px, dy = qy - py, D = ux * dy - uy * dx; if (Math.abs(D) < 1e-6) return; const t = (px * dy - py * dx) / D, u = (px * uy - py * ux) / D; if (t > 0 && u > -1e-6 && u < 1 + 1e-6) far = t; });
+    return [ux * far * r, uy * far * r];
+  };
+}
 function draw(c) {
   const g = c.getContext('2d'), k = c.width / 2048; let r = 71; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647, cell = (x, y, sx, sy, f) => { g.save(); g.setTransform(k * sx, 0, 0, k * sy, x * k, y * k); f(); g.restore(); };
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height);
   for (const what in PLATES) { const [a, n] = PLATES[what], [lo, hi] = CODES[what]; for (let i = a; i < a + n; i++) { const code = lo + Math.floor(rnd() * (hi - lo + 1)), number = String(Math.floor(1000 + rnd() ** 0.6 * 98000)); cell((i % 4) * 512, Math.floor(i / 4) * 128, 512 / 936, 128 / 200, () => plate(g, what, code, number)); } }
-  brands.forEach((b, i) => cell(i * 256 + 128, 12 * 128 + 128, 1.28, 1.28, () => {
-    g.fillStyle = '#cfd3d6'; g.fillRect(-100, -100, 200, 200); g.fillStyle = '#14181c'; g.beginPath(); g.arc(0, 0, 86, 0, 6.2832); g.fill(); g.fillStyle = g.strokeStyle = '#eef1f3'; LOGO[b](g);
-  }));
+  brands.forEach((b, i) => { const [x0, x1, y0, y1] = span(b), w = 256 / (x1 - x0), h = 256 / (y1 - y0); cell(i * 256 - x0 * w, 12 * 128 + y1 * h, w / 100, h / 100, () => { g.fillStyle = '#cfd3d6'; g.fillRect(x0 * 100, -y1 * 100, (x1 - x0) * 100, (y1 - y0) * 100); badge(g, b); }); });
   names.forEach((n, i) => cell((i % 4) * 512 + 256, 14 * 128 + Math.floor(i / 4) * 64 + 34, 1, 1, () => { g.fillStyle = '#e8ebed'; g.font = '800 50px Changa,Tajawal,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.letterSpacing = '12px'; g.fillText(n.toUpperCase(), 6, 0, 480); }));
 }
 export function plateTexture(low) {
@@ -51,4 +74,4 @@ export function plateTexture(low) {
   return t;
 }
 // the logo alone, for a shop sign or a menu
-export function logo(brand, size = 256) { const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d'), k = size / 200; g.setTransform(k, 0, 0, k, size / 2, size / 2); g.fillStyle = '#cfd3d6'; g.beginPath(); g.arc(0, 0, 99, 0, 6.2832); g.fill(); g.fillStyle = '#14181c'; g.beginPath(); g.arc(0, 0, 86, 0, 6.2832); g.fill(); g.fillStyle = g.strokeStyle = '#eef1f3'; LOGO[brand](g); return c; }
+export function logo(brand, size = 256) { const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d'), [x0, x1, y0, y1] = span(brand), k = (size * 0.96) / Math.max(x1 - x0, y1 - y0) / 100; g.setTransform(k, 0, 0, k, size / 2 - ((x0 + x1) / 2) * 100 * k, size / 2 + ((y0 + y1) / 2) * 100 * k); badge(g, brand); return c; }

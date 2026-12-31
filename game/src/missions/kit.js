@@ -65,7 +65,7 @@ export function makeKit(w, people, fight, more) {
         show(null);
       },
       async streetAt(x, z) { await k.load(x, z); const p = lot(x, z); return [p.x, p.z]; }, // the street nearest to a place on the map
-      async npc(model, x, z, yaw = 0, more = {}) { await k.load(x, z, 40); const p = await people.add(model, x, z, yaw, { title: NAMES[model], ...more }); if (job !== j || j.dead) { p.remove(); throw j.dead ?? new Stop(); } j.clean.push(() => p.remove()); return p; },
+      async npc(model, x, z, yaw = 0, more = {}) { await k.load(x, z, 40); const p = await people.add(model, x, z, yaw, { title: NAMES[model], near: true, ...more }); if (job !== j || j.dead) { p.remove(); throw j.dead ?? new Stop(); } j.clean.push(() => p.remove()); return p; },
       async car(kind, at, color) { await k.load(at.x, at.z, 60); await until(() => w.drive); const o = w.drive.spawn(kind, { ...at, color }); j.clean.push(() => { if (inCar() !== o) w.drive.remove(o); else { o.keep = false; } }); return o; }, // you may keep the one you sit in
       async enter(o, text) { goal(text, [o.x, o.z], 2); let t = 0; await until(() => { if ((t = (t + 1) % 20) === 0 && !inCar()) hud.goal(m.title, text, [o.x, o.z]); return inCar() === o && !w.drive.act; }); show(null); },
       // someone speaks. answers: what you can say; gives back which one was picked

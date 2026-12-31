@@ -23,6 +23,8 @@ import { makeMirror } from './mirror.js';
 import { hud as onScreen } from '../ui/hud.js';
 import { lightPicture } from './lightpicture.js';
 import { low, phone, makeQuality } from './quality.js';
+import { smallPictures, lightShadows } from './lighter.js';
+import { story as saved } from '../story/state.js';
 import { groundAt } from './underfoot.js';
 import { makeTags } from './tags.js';
 import { hero } from '../ui/hero.js';
@@ -39,6 +41,7 @@ const renderer = new T.WebGLRenderer({ antialias: false, powerPreference: 'high-
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.autoUpdate = false;
 renderer.shadowMap.type = low ? T.PCFShadowMap : T.PCFSoftShadowMap;
+lightShadows(renderer); if (low) smallPictures(1024);
 renderer.toneMapping = T.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.92;
 document.body.prepend(renderer.domElement);
@@ -91,7 +94,7 @@ const abdali = makeAbdali({ scene, city, tex, low, renderer });
 const life = makeLife({ scene, city, low, loadModel: (w) => begun.then(() => new GLTFLoader().loadAsync(`${base}people/${w}.glb`)) });
 
 const lights = makeLightPosts({ scene, geo: city.geo, low });
-const buses = await makeBuses({ scene, city, life, low, base });
+const buses = await makeBuses({ scene, city, life, low, base, begun });
 
 /* ---------- the walker ---------- */
 const { geo } = city; let me, mixer, act, meOf, move, leap = jumper();
@@ -277,7 +280,7 @@ function step(dt) {
       tx = at_.x - Math.cos(y2) * side, ty = at_.y + (air2 ? 0 : ride ? 1.35 : 1.55), tz = at_.z + Math.sin(y2) * side, dy = Math.sin(p), dx = -Math.sin(y2) * Math.cos(p), dz = -Math.cos(y2) * Math.cos(p);
     let d = 0.5, m = Math.min(dist, 16);
     const walk = !air2 && !ride, room = walk && geo.rooms?.by(pos.x, pos.z);
-    const hit = (d) => { const x = tx + dx * d, z = tz + dz * d, y = ty + dy * d; if (room) { const c = geo.rooms.clear(room, x, y, z); if (c !== undefined) return !c; } if (geo.mall?.me && !air2 && !ride) return !geo.mall.clear(x, y, z); const b = geo.inside(x, z); if (b) return y < topOf(b, x, z) + 0.4; if (y < geo.floor(x, z) + 0.2) return true; for (const q of geo.roadsAt(x, z)) if (q.r.bridge && q.e < 0.2) { const k = geo.level(q); if (y < k + 0.3 && y > k - 1.2) return true; } return false; }
+    const hit = (d) => { const x = tx + dx * d, z = tz + dz * d, y = ty + dy * d; if (room) { const c = geo.rooms.clear(room, x, y, z); if (c !== undefined) return !c; } if (geo.mall?.me && !air2 && !ride) return !geo.mall.clear(x, y, z); if (walk && buses.lanes.blocks(pos, x, y, z)) return true; const b = geo.inside(x, z); if (b) return y < topOf(b, x, z) + 0.4; if (y < geo.floor(x, z) + 0.2) return true; for (const q of geo.roadsAt(x, z)) if (q.r.bridge && q.e < 0.2) { const k = geo.level(q); if (y < k + 0.3 && y > k - 1.2) return true; } return false; }
     if (dist < 16) { while (d < m && !hit(d + 0.3)) d += 0.2; d = Math.min(d, dist); if (walk && near > 0) d = near + (d - near) * (1 - Math.exp(-dt * (d < near ? (room ? 11 : 30) : 5))); near = walk ? d : 0; } else { d = dist; near = 0; } // no sudden jumps of the camera
     cam.position.set(tx + dx * d, ty + dy * d, tz + dz * d);
     if (dist >= 14 && dist < 400) { // over the roofs, never through a house
@@ -336,9 +339,10 @@ float hs(vec2 p){return fract(sin(dot(p,vec2(12.98,78.2)))*43758.5);}
 void main(){vec4 s=texture2D(sky,v);if(night>0.){vec4 q=inv*vec4(v*2.-1.,1.,1.);vec3 d=normalize(q.xyz/q.w-eye);vec3 L=vec3(0.);if(d.y<-.02){vec2 w=eye.xz+d.xz*(gy-eye.y)/d.y,t=vec2((w.x+14000.)/26000.,1.-(w.y+12000.)/24000.);if(t.x>0.&&t.x<1.&&t.y>0.&&t.y<1.){vec3 c=texture2D(lights,t).rgb;float g=hs(floor(w/14.));L=vec3(1.,.56,.2)*c.r*1.5+vec3(1.,.74,.42)*c.g*(.3+1.3*step(.72,g));vec2 e=min(t,1.-t)*vec2(26.,24.);L*=smoothstep(2.,5.5,min(e.x,e.y)+1.6*sin(w.x*.0009)*sin(w.y*.0011));}}s.rgb=mix(s.rgb,s.rgb*vec3(.055,.075,.15)+L,night);}float k=all;if(k<1.){float d=texture2D(depth,v).r;vec4 p=inv*vec4(vec3(v,d)*2.-1.,1.);p/=p.w;float e=d>=.99999?1.:smoothstep(far.x,far.y,length(p.xz-at.xz));k=max(k,e*part);}gl_FragColor=vec4(k<1.?mix(texture2D(tDiffuse,v).rgb,s.rgb,k):s.rgb,1.);}`,
 });
 if (!lite) comp.addPass(swap);
+let high = 1; // when the satellite pictures were last on the screen, seconds
 function paint(t) {
   const on = mix > 0 || all > 0, u = swap.uniforms;
-  swap.enabled = on; ao.enabled = all < 1;
+  swap.enabled = on; ao.enabled = all < 1; if (on) high = t; else if (high && t - high > 15 && !intro) { high = 0; earth.rest(); }
   if (on) {
     cam.updateMatrixWorld(); earth.draw(cam, t);
     u.sky.value = earth.rt.texture; u.depth.value = ao.beautyRenderTarget.depthTexture; u.inv.value.multiplyMatrices(cam.matrixWorld, cam.projectionMatrixInverse);
@@ -435,14 +439,15 @@ function frame(t) {
 }
 if (hero.asks) document.getElementById('note').textContent = 'Amman is ready';
 begin(); city.fineCars();
-if (hero.asks) earth.load();
+const lands = q.has('arrival') || (hero.asks && !saved.state.arrived && !saved.state.left); // a new player starts at the airport, not in space: no need to wait for the pictures of the Earth
+if (hero.asks && !lands) earth.load();
 await hero.picked; await swapHero(); if (hero.asks) await designHero(true);
-if (!q.has('at') && !q.has('x') && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
+if (!lands && !q.has('at') && !q.has('x') && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
   await Promise.race([earth.load(), new Promise((r) => setTimeout(r, 9000))]);
   if (earth.ready) { step(0.01); intro = performance.now() + 700; document.body.classList.add('intro'); }
 }
 document.body.classList.add('ready');
-setTimeout(() => earth.load(), 6000);
+if (!low) setTimeout(() => earth.load(), lands ? 60000 : 6000); // on a phone they come when you fly or zoom out
 setTimeout(() => document.body.classList.add('quiet'), 25000);
 window.world = { mirror, abdali, designHero, get hold() { return world_.hold; }, set hold(v) { world_.hold = v; }, pose: world_.pose, tick: world_.tick, get lock() { return world_.lock; }, set lock(v) { world_.lock = v; if (v) distT = Math.min(distT, 3.6); }, get slow() { return world_.slow; }, set slow(v) { world_.slow = v; }, speedOf: () => speed, get move() { return move; }, get pace() { return world_.pace; }, set pace(v) { world_.pace = v; }, shift(dx, dz, f) { if (dx || dz) { const [x, z] = city.push(pos.x + dx, pos.z + dz, 0.36), g = geo.foot(x, z, pos.y); if (Math.abs(g - pos.y) < 0.55) { pos.x = x; pos.z = z; } } if (f !== undefined) face = f; }, lights, buses, busUI, each, get me() { return me; }, get act() { return act; }, base, low, setRide(v, d) { ride = v; seen = 9; if (d) distT = d; if (v) pitch = 0.16; }, get ride() { return ride; }, place(x, z, f) { pos.set(x, geo.foot(x, z), z); face = f; speed = 0; }, get dist() { return distT; }, get yaw() { return yaw; }, get face() { return face; }, get flying() { return air2; }, sound, hear, setTime, time, T, life, scene, cam, renderer, comp, sunRays, city, geo, pos, step, go, label, key, sun, fps: () => quality.fps, quality, look(y, p, d) { yaw = y; pitch = p; dist = distT = d ?? dist; }, earth, tags, paint, setFly, fp, get intro() { return intro; }, set intro(v) { intro = v; }, zoomTo(d) { dist = distT = d; }, get alt() { return alt; }, fly(v) { flying = v; me.visible = !v; } };
 if (!window.stopLoop) requestAnimationFrame(frame);

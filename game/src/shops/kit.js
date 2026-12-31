@@ -2,6 +2,7 @@
 import * as T from 'three';
 import { BOUNCE } from '../city/facade.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { pattern, isPattern } from './patterns.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 export const LAMPS = 6;
@@ -76,7 +77,8 @@ export class Kit {
   }
   // a box standing on y. bevel: rounded edges. Pictures on it are in real size, one metre for one picture
   box(mat, w, h, d, x, y, z, color, { bevel = 0, rot, up = false } = {}) {
-    const ge = bevel ? new RoundedBoxGeometry(w, h, d, 2, Math.min(bevel, w / 2.01, h / 2.01, d / 2.01)) : new T.BoxGeometry(w, h, d), P = ge.attributes.position, N = ge.attributes.normal, V = ge.attributes.uv, o = rnd();
+    const seg = (l) => (this.squeeze && l > 1 ? Math.ceil(l / 0.5) : 1); // long walls bend with the house, together with what hangs on them
+    const ge = bevel ? new RoundedBoxGeometry(w, h, d, 2, Math.min(bevel, w / 2.01, h / 2.01, d / 2.01)) : new T.BoxGeometry(w, h, d, seg(w), 1, seg(d)), P = ge.attributes.position, N = ge.attributes.normal, V = ge.attributes.uv, o = rnd();
     if (mat !== 'print') for (let i = 0; i < P.count; i++) {
       const nx = Math.abs(N.getX(i)), ny = Math.abs(N.getY(i)), nz = Math.abs(N.getZ(i)); let u, v;
       if (ny > nx && ny > nz) { u = P.getX(i); v = P.getZ(i); } else if (nx > nz) { u = P.getZ(i); v = P.getY(i); } else { u = P.getX(i); v = P.getY(i); }
@@ -86,15 +88,15 @@ export class Kit {
     return this.add(mat, ge, color, x, y + h / 2, z, rot);
   }
   cyl(mat, r0, r1, h, x, y, z, color, { n = 16, rot, open = false } = {}) { return this.add(mat, new T.CylinderGeometry(r1, r0, h, n, 1, open), color, x, y + h / 2, z, rot); }
-  ball(mat, r, x, y, z, color, sy = 1, n = 12) { return this.add(mat, new T.SphereGeometry(r, n, Math.ceil(n * 0.7)).scale(1, sy, 1), color, x, y, z); }
+  ball(mat, r, x, y, z, color, sy = 1, n = 12) { if (this.low) n = Math.max(5, Math.ceil(n * 0.7)); return this.add(mat, new T.SphereGeometry(r, n, Math.ceil(n * 0.7)).scale(1, sy, 1), color, x, y, z); }
   // a turned shape: [[radius, height], ...]
   turn(mat, pts, x, y, z, color, n = 18) { return this.add(mat, new T.LatheGeometry(pts.map((p) => new T.Vector2(...p)), n), color, x, y, z); }
-  tube(mat, pts, r, color, n = 24, m = 7) { return this.add(mat, new T.TubeGeometry(new T.CatmullRomCurve3(pts.map((p) => new T.Vector3(...p))), n, r, m), color); }
+  tube(mat, pts, r, color, n = 24, m = 7) { if (this.low) { n = Math.ceil(n / 2); m = Math.min(m, 5); } return this.add(mat, new T.TubeGeometry(new T.CatmullRomCurve3(pts.map((p) => new T.Vector3(...p))), n, r, m), color); }
   // draw a picture once; returns its place in the shared sheet
   print(w, h, f) {
     const k = this.k, W = Math.ceil(w * k) + 4, H = Math.ceil(h * k) + 4, S = this.c.width;
     if (this.px + W > S) { this.px = 0; this.py += this.ph; this.ph = 0; }
-    if (this.py + H > S) { console.warn('the picture sheet of this shop is full'); return [0, 0, 0.01, 0.01]; }
+    if (this.py + H > S) { console.warn('the picture sheet of this shop is full', this.name ?? ''); return [0, 0, 0.01, 0.01]; }
     const g = this.g, x = this.px, y = this.py; g.save(); g.beginPath(); g.rect(x, y, W, H); g.clip(); g.translate(x + 2, y + 2); g.scale(k, k); f(g, w, h); g.restore();
     this.px += W; this.ph = Math.max(this.ph, H); return [(x + 3) / S, 1 - (y + H - 3) / S, (x + W - 3) / S, 1 - (y + 3) / S];
   }
@@ -113,7 +115,7 @@ export class Kit {
       case 'metal': return S({ roughness: 0.28, metalness: 0.9 }, 0.9);
       case 'wood': return S({ map: wood(), roughness: 0.55 });
       case 'plaster': return S({ map: plaster(), roughness: 0.92 }, 0.1);
-      case 'floor': return S({ map: (() => { const t = tiles(this.tile); t.repeat.set(2, 2); return t; })(), roughness: 0.32 }, 0.3);
+      case 'floor': return S({ map: (() => { if (isPattern(this.tile)) return pattern(this.tile); const t = tiles(this.tile); t.repeat.set(2, 2); return t; })(), roughness: 0.32 }, 0.3);
       case 'glaze': return S({ map: glaze(), roughness: 0.2 }, 0.3);
       case 'frontStone': {
         const material = S({ map: this.stone, roughness: 0.9 }, 0.2);
@@ -137,6 +139,7 @@ ${BOUNCE}`);
       case 'glass': return new T.MeshStandardMaterial({ vertexColors: true, transparent: true, opacity: 0.13, roughness: 0.04, metalness: 0, depthWrite: false });
       case 'case': return lit(new T.MeshStandardMaterial({ vertexColors: true, transparent: true, opacity: 0.16, roughness: 0.05, depthWrite: false }), U, 0.6);
     }
+    if (k.startsWith('p:')) return S({ map: pattern(k.slice(2)), roughness: /zellige|terrazzo/.test(k) ? 0.3 : 0.85 }, /zellige|terrazzo/.test(k) ? 0.3 : 0.1); // a drawn surface, see patterns.js
     throw new Error('no material ' + k);
   }
   // what was built so far is the outside of the shop

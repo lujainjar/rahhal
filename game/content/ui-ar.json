@@ -1138,6 +1138,7 @@
  "The road to Amman": "الطريق على عمّان",
  "Talk to Abu Laith": "احك{ِ|ي} مع أبو ليث",
  "Skip the ride": "تخطّ{ِ|ي} المشوار",
+ "Off at the next stop, and back": "بننزل عالمحطة الجاية، وبنرجع",
  "Downtown Amman": "وسط البلد",
  "Downtown": "وسط البلد",
  "Step back from the road, the bus wants to stop": "ارجع{|ي} عن الشارع، الباص بدّه يوقّف",
@@ -1345,5 +1346,11 @@
  "Post: {}": "انشر{|ي}: {}",
  "Abdoun-عبدون": "عبدون",
  "Airport": "المطار",
- "Airport road": "طريق المطار"
+ "Airport road": "طريق المطار",
+ "Get on {} ({} JOD)": "اركب{|ي} {} ({} دينار)",
+ "Wait for the fast bus {}": "استن{ّى|ّي} الباص السريع {}",
+ "Wait for bus {}": "استن{ّى|ّي} باص {}",
+ "Bus Rapid Transport": "مسار الباص السريع",
+ "Al Mahatta Terminal": "مجمع المحطة",
+ "K.Talal St": "شارع الملك طلال"
 }

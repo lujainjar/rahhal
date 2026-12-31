@@ -1,6 +1,7 @@
 // The moving city: people on the pavements and cars on the streets, only around the player.
 // They follow the real streets from the map. At a corner they pick one of the streets that meet there.
 import * as T from 'three';
+import { shadowShape } from './lighter.js';
 import { bake, frame } from '../street/people.js';
 import { crowd, stride } from '../moves/feet.js';
 import { tick as readGround, top, use } from '../moves/ground.js';
@@ -198,7 +199,7 @@ export function makeLife({ scene, city, low, loadModel }) {
   const room = low ? 16 : 44; // moving cars, and the ones that were stolen, hit or belong to the police
   for (const k of KINDS) {
     const mk = (g, n) => { const m = new T.InstancedMesh(g, K[k].parts[0][1], n); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.count = 0; m.setColorAt(0, new T.Color(1, 1, 1)); scene.add(m); return m; };
-    shape[k] = [mk(K[k].parts[0][0], NEAR), mk(K[k].lod[0], room)];
+    shape[k] = [shadowShape(mk(K[k].parts[0][0], NEAR), K[k].lod[0]), mk(K[k].lod[0], room)];
   }
   const drivable = (r, d = 1) => !!SPEED[r.c] && !r.walk && r.w >= 4.5 && !(r.one && d < 0) && !(r.w < 7.6 && !r.one && cars.some((c) => c.r === r && c.d !== d));
   const lane = (c) => (c.r.one ? c.r.w * (c.r.w > 6.5 ? c.pick : 0) : c.r.w < 7.6 ? (c.r.w > 5.9 ? -0.62 * c.d : 0) : c.r.w > 9.4 ? c.r.w / 4 : Math.max(1, c.r.w / 2 - 3.05));

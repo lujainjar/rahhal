@@ -90,9 +90,11 @@ void main(){vec2 p=vW.xz*.11+t;float q=f(p+f(p*.7)*1.3),r=length(vW.xz);float a=
       t.colorSpace = T.SRGBColorSpace; t.anisotropy = low ? 4 : 12; mats[k].uniforms.map.value = t; mats[k].uniforms.has.value = 1; renderer.initTexture(t);
     })).then(() => { ready = true; }));
   }
+  // back on the ground: the photos leave the graphics memory, and come back by themselves when they are drawn again
+  const rest = () => { for (const k in mats) mats[k].uniforms.map.value?.dispose(); };
   const ease = (a, b, v) => { v = Math.max(0, Math.min(1, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
   return {
-    scene, rt, load, mats, get ready() { return ready; },
+    scene, rt, load, rest, mats, get ready() { return ready; },
     size(w, h) { rt.setSize(w, h); },
     draw(c, t) {
       cam.position.copy(c.position).multiplyScalar(0.001); cam.position.y -= SEA / 1000;

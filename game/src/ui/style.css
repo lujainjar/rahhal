@@ -276,7 +276,13 @@ body:not(.driving):not(.incar) #hold{margin-bottom:68px}
 .film::before{top:0}.film::after{bottom:0}
 @media (max-aspect-ratio:1/1){.film::before,.film::after{display:none}}
 @keyframes bars{from{height:0}}
-.film :is(#info,#tr,#credit){visibility:hidden}
+.film :is(#info,#tr,#credit,#tl,#high,#time),.film #hold{visibility:hidden}.film #prompts{display:none}
+/* while somebody talks there is only the talk: no task, money, map or buttons */
+.talking :is(#goal,#tr,#br,#credit,#pad,#touch,#keys){visibility:hidden}
+/* scenes of Amman during the ride, between the black bars */
+#clip{position:fixed;left:0;right:0;--bar:min(12vh,max(0px,calc((100vh - 100vw / 2.35) / 2)));top:var(--bar);bottom:var(--bar);z-index:1;background:#000;opacity:0;pointer-events:none;overflow:hidden}#clip.on{opacity:1}#clip video{width:100%;height:100%;object-fit:cover;display:block}
+@media (max-aspect-ratio:1/1){#clip{top:0;bottom:0;display:grid;place-items:center}#clip video{height:auto;aspect-ratio:1/1}}
+#filmSkip{position:fixed;z-index:8;top:max(10px,env(safe-area-inset-top));inset-inline-end:14px;min-height:44px;padding:0 14px;font-size:15px;color:var(--dim);background:#1014168c;border-radius:8px}#filmSkip:hover{color:var(--text)}
 /* the words stand low like in a film, so the faces stay free */
 .film #say{padding:46px 20px 16px;background:linear-gradient(#10141600,#101416b8 45%)}
 @media(min-aspect-ratio:1/1){.film #say>div{width:min(1040px,96%)}.film #say h4{font-size:15px;text-align:center}.film #say .ar{font-size:clamp(19px,2.9vh,26px);text-align:center;line-height:1.3;text-shadow:0 1px 6px #000a}.film #say p{font-size:clamp(14px,2.1vh,18px);text-align:center;margin:0 0 9px;text-shadow:0 1px 6px #000a}

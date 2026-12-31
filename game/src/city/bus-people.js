@@ -2,7 +2,7 @@
 // Close by they are real people (their skin is put in a sitting pose once and then copied), farther away one cheap figure stands for each of them.
 //   const F = makeFolk({ scene, low, base })      F.crew(bus, shape) -> { seats: [...], full }      F.begin(), F.draw(bus, shape, matrix, real), F.end()
 //   sitOn(b, root, at, face, { floor, hands, turn })      puts a skeleton on a seat: hips on the cushion, knees bent, feet on the floor
-//   holdOn(b, root, at, face, pole, side)                 stands and grips a pole
+//   holdOn(b, root, at, face, pole, up, side)                 stands and grips a pole
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -26,12 +26,12 @@ export function sitOn(b, root, at, face, { hands = 'lap', turn = 0, k = 1, wheel
   if (hands === 'wheel') for (const [s, e] of SIDES) { const g = bar(b, s, 0.0165); hold(b, s, wheel[s].at, wheel[s].up, 1, g, { face, pole: C.copy(S).multiplyScalar(e * 0.6).addScaledVector(UP, -1) }); shut(b, s, g.shape); }
   else if (hands) for (const [s, e] of SIDES) {
     b[s + 'Thigh'].getWorldPosition(A); b[s + 'Calf'].getWorldPosition(B); if (hands === 'phone') { A.copy(HIP.copy(b.Pelvis.getWorldPosition(HIP))).addScaledVector(F, 0.33).addScaledVector(S, e * 0.045); A.y += 0.27; grasp(b, s, A, B.copy(UP).multiplyScalar(0.55).addScaledVector(F, 0.5).addScaledVector(S, -e * 0.1), 1, { fwd: C.copy(S).multiplyScalar(-e).addScaledVector(F, 0.6), face }); curl(b, s, 0.45); continue; }
-    A.lerp(B, hands === 'fold' ? 0.42 : 0.62); A.y += 0.088 * scale; if (hands === 'fold') { A.addScaledVector(S, -e * 0.085); if (e > 0) A.y += 0.035; } // the palm lies on the thigh, or on the other hand
-    grasp(b, s, A, B.copy(S).multiplyScalar(-e), 1, { fwd: C.copy(F).addScaledVector(S, -e * (hands === 'fold' ? 0.9 : 0.15)).addScaledVector(UP, -0.12), face, pole: D.copy(S).multiplyScalar(e * 0.7).addScaledVector(UP, -1).addScaledVector(F, -0.35).clone() }); shut(b, s, EASY, 0.7);
+    A.lerp(B, hands === 'fold' ? 0.62 : 0.64); A.y += 0.088 * scale; if (hands === 'fold') { A.addScaledVector(S, -e * 0.075); if (e > 0) { A.y += 0.03; A.addScaledVector(F, -0.02); } } // the palm lies on the thigh, or on the other hand
+    grasp(b, s, A, B.copy(S).multiplyScalar(-e), 1, { fwd: C.copy(F).addScaledVector(S, -e * (hands === 'fold' ? 1.7 : 0.2)).addScaledVector(UP, -0.5), face, pole: D.copy(S).multiplyScalar(e * 0.7).addScaledVector(UP, -1).addScaledVector(F, -0.35).clone() }); shut(b, s, EASY, hands === 'fold' ? 1 : 0.6);
   }
 }
-export function holdOn(b, root, at, face, pole, side = 'L', high = 1.42) { // pole: [x, z] in the world
-  root.position.copy(at); root.rotation.set(0, face, 0); root.updateWorldMatrix(true, true); const g = bar(b, side, POLE_R), e = side === 'L' ? 1 : -1; dirs(face); hold(b, side, A.set(pole[0], at.y + high, pole[1]), UP, 1, g, { face, pole: C.copy(S).multiplyScalar(e * 0.5).addScaledVector(UP, -1) }); if (b.hands) b.hands[side] = g.shape; else shut(b, side, g.shape);
+export function holdOn(b, root, at, face, pole, up = UP, side = 'L') { // pole: the place of the hand on it, in the world; up: along the pole, which leans with the bus on a hill
+  root.position.copy(at); root.rotation.set(0, face, 0); root.updateWorldMatrix(true, true); const g = bar(b, side, POLE_R), e = side === 'L' ? 1 : -1; dirs(face); hold(b, side, pole, up, 1, g, { face, pole: C.copy(S).multiplyScalar(e * 0.5).addScaledVector(UP, -1) }); if (b.hands) b.hands[side] = g.shape; else shut(b, side, g.shape);
 }
 
 // a real person in a pose, as an ordinary shape
@@ -55,7 +55,7 @@ function figure() {
 
 const CLOTHES = ['#d8d4c8', '#7c2f35', '#2f4d73', '#49604a', '#c9a35a', '#5b5470', '#e7e7e4', '#38424d', '#8a5a3c', '#9fb2bf'];
 export function makeFolk({ scene, low, base, loadModel = (m) => new GLTFLoader().loadAsync(`${base}people/${m}.glb`) }) {
-  const RIDERS = low ? [['um-khaled', 'fold'], ['salem', 'lap'], ['leen-student', 'phone']] : [['um-khaled', 'fold'], ['salem', 'lap'], ['leen-student', 'phone'], ['hamzeh', 'lap'], ['dana', 'fold'], ['omar-student', 'phone']], DRIVERS = low ? ['abu-samer-bus-driver'] : ['abu-samer-bus-driver', 'hamzeh'];
+  const RIDERS = low ? [['um-khaled', 'lap'], ['salem', 'lap'], ['leen-student', 'phone']] : [['um-khaled', 'lap'], ['salem', 'lap'], ['leen-student', 'phone'], ['hamzeh', 'lap'], ['dana', 'fold'], ['omar-student', 'phone']], DRIVERS = low ? ['abu-samer-bus-driver'] : ['abu-samer-bus-driver', 'hamzeh'];
   const real = [], men = [], MAX = low ? 6 : 12, M = new T.Matrix4(), X = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), V = v(), U = v(), col = new T.Color(); let asked = false, t = 0, left = 0;
   const inst = (list, max) => list.map(([g, m]) => { const q = new T.InstancedMesh(g, m, max); q.frustumCulled = false; q.count = 0; q.castShadow = false; q.receiveShadow = true; scene.add(q); return q; });
   const wheel = (s) => { const a = s > 0 ? -0.15 : Math.PI + 0.15, r = DRIVER.r, k = DRIVER.tilt, z = DRIVER.ahead - 0.07, y = DRIVER.up, p = (c, n) => new T.Vector3(c, n * Math.cos(k), n * Math.sin(k)); return { at: p(Math.cos(a) * r, Math.sin(a) * r).add(new T.Vector3(0, y, z)), up: p(-Math.sin(a) * s, Math.cos(a) * s) }; };

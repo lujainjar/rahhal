@@ -8,13 +8,17 @@ import { top } from '../moves/ground.js';
 import { oldLook } from '../city/oldlook.js';
 
 const turn = (a, b) => ((((b - a + Math.PI) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) - Math.PI;
+// Who has a second model for close by (<name>-near.glb, made by tools/people/near.py): real cloth and buttons, twice the triangles. The crowd keeps the small one
+const NEAR = new Set(['um-khaled', 'abu-laith', 'rima-baker', 'yazan-coffee-seller', 'abu-mahmoud-vegetables', 'hamzeh', 'faris-cashier', 'salem', 'dana', 'abu-samer-bus-driver']);
+export const closeUp = (m) => (NEAR.has(m) ? `${m}-near` : m);
+
 export function makePeople(w) {
   const { geo, city, scene } = w, models = new Map(), list = [];
   const load = (m) => models.get(m) ?? models.set(m, new GLTFLoader().loadAsync(`${w.base}people/${m}.glb`).then((g) => { models.get(m).ok = true; return g; }).catch((e) => { models.delete(m); throw e; })).get(m);
   // tree: a model that hangs on the hand or stands on the ground
   const thing = (m) => load(`../props/${m}`).then((g) => { const o = g.scene.clone(); o.traverse((q) => { if (q.isMesh) q.castShadow = q.receiveShadow = true; }); return o; });
-  async function add(model, x, z, yaw = 0, more = {}) {
-    const g = await load(model), root = clone(g.scene), mixer = new T.AnimationMixer(root), acts = {};
+  async function add(model, x, z, yaw = 0, { near = false, ...more } = {}) { // near: somebody you stand in front of and talk to
+    const g = await (near ? load(closeUp(model)).catch(() => load(model)) : load(model)), root = clone(g.scene), mixer = new T.AnimationMixer(root), acts = {};
     root.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.frustumCulled = false; } });
     for (const a of g.animations) acts[a.name.toLowerCase()] = mixer.clipAction(a);
     const p = { model, name: model, x, z, y: geo.foot(x, z), yaw, root, mixer, acts, hp: 60, max: 60, foe: false, v: 0, to: null, fast: false, fall: 0, down: false, clip: null, base: 'idle', ...more };

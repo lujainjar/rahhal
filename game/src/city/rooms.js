@@ -79,6 +79,7 @@ export class Rooms {
       if (o.shut) continue;
       if (Math.abs(x - o.x) > o.R || Math.abs(z - o.z) > o.R) continue;
       let [a, b] = into(o, x, z);
+      if (o.outs && b > 0 && b < 2.4) for (const s of o.outs) { const dx = a - s.x, dz = b - s.z, d = Math.hypot(dx, dz) || 0.01, m = s.r + r - d; if (m > 0) return out(o, a + (dx / d) * m, Math.max(b + (dz / d) * m, r)); } // tables, plants and crates outside
       const W = o.w / 2 - 0.12;
       if (b >= r || b < -o.d - 0.4 || Math.abs(a) > o.w / 2 + 0.3) continue;
       const q = Math.min(r, 0.28); // a little slimmer in the door
@@ -120,7 +121,8 @@ export class Rooms {
 }
 
 // Cuts the ground away under the rooms. b: a Buf from worker.js, X and Z: the corner of its square
-export function cutFloor(b, rooms, X, Z) {
+// top(r): what lies higher than this over the room stays
+export function cutFloor(b, rooms, X, Z, top = null) {
   if (!rooms.length) return;
   const G = 8, grid = new Map(), names = Object.keys(b.a), P = b.a.position.v, idx = b.i, keep = [], got = new Set();
   for (const r of rooms) { const R = Math.hypot(r.w / 2, r.d) + 0.1; for (let i = Math.floor((r.x - R) / G); i <= Math.floor((r.x + R) / G); i++) for (let j = Math.floor((r.z - R) / G); j <= Math.floor((r.z + R) / G); j++) { const k = i * 100003 + j, l = grid.get(k); l ? l.push(r) : grid.set(k, [r]); } }
@@ -133,6 +135,7 @@ export function cutFloor(b, rooms, X, Z) {
     if (!got.size) { keep.push(idx[q], idx[q + 1], idx[q + 2]); continue; }
     let polys = [[read(idx[q]), read(idx[q + 1]), read(idx[q + 2])]], cut = false;
     for (const r of got) {
+      if (top && Math.min(P[a + 1], P[c + 1], P[e + 1]) > top(r)) continue;
       const W = r.w / 2 - 0.02, side = r.poly ? r.poly.map(([ax, az], i) => { const [bx, bz] = r.poly[(i + 1) % r.poly.length], L = Math.hypot(bx - ax, bz - az); return (l) => ((l[0] - ax) * (bz - az) - (l[1] - az) * (bx - ax)) / L; }) : [(l) => -W - l[0], (l) => l[0] - W, (l) => l[1], (l) => -r.d - 0.05 - l[1]], next = [], loc = r.poly ? (p) => [p.v[at][0] + X, p.v[at][2] + Z] : (p) => into(r, p.v[at][0] + X, p.v[at][2] + Z);
       for (let poly of polys) {
         const L = poly.map(loc); if (side.some((f) => L.every((l) => f(l) >= 0))) { next.push(poly); continue; }

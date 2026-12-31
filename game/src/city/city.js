@@ -12,6 +12,7 @@ import { oldLook } from './oldlook.js';
 import { dress, loadParts, useParts } from './parts.js';
 import { makeOcclusion } from './occlusion.js';
 import { rough as coarse } from './rough.js';
+import { lightKinds, shadowShape, noShadowShape } from './lighter.js';
 
 // upright iron bars with two rails, drawn once and repeated
 function railing() {
@@ -48,7 +49,7 @@ export async function makeCity({ scene, renderer, cam, base, tex, low, near = lo
     cells = new Map(),
     root = new T.Group(),
     stats = { made: 0, ms: 0, busy: 0 };
-  scene.add(root); Object.assign(K, kit); const pool = P0 && useParts({ K, P: P0, fine: kit.fine, low, tex, scene }); delete K.fine;
+  scene.add(root); Object.assign(K, kit); const pool = P0 && useParts({ K, P: P0, fine: kit.fine, low, tex, scene }); delete K.fine; if (!old) lightKinds(K, low);
   const flat = makeImpostors({ K, low }), occ = makeOcclusion({ renderer, cam }), TREE = low ? 70 : 150;
   flat.bake(renderer);
   const w = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
@@ -67,14 +68,15 @@ export async function makeCity({ scene, renderer, cam, base, tex, low, near = lo
   // object pool: when a square of the city is left behind, its lists of trees, cars and tanks go back on a shelf and are filled again
   const shelf = new Map(), CARS = low ? 32 : 90, STEP = low ? 6 : 12,
     SMALL = /^(boug|shrub|trough|lantern|seats|bed|bin|post|board|crates|bench|vine|plate|leaf|roller|cooler|baluster|rainpipe|juliet|grille|sign|rock|bush|blue|noentry|nose|shutter)$/; // their shadows are only seen close by, and mirrors leave them out
+  const shade = new Map(); for (const k in K) K[k].light?.parts.forEach(([g], i) => shade.set(K[k].parts[i][0], g)); // the shadow of a thing close by comes from its light shape
   function take(ge, mt, n) {
-    const cap = 2 ** Math.ceil(Math.log2(Math.max(n, 8))), key = ge.uuid + cap, l = shelf.get(key), m = l?.pop() ?? new T.InstancedMesh(ge, mt, cap);
+    const cap = 2 ** Math.ceil(Math.log2(Math.max(n, 8))), key = ge.uuid + cap, l = shelf.get(key), m = l?.pop() ?? shadowShape(new T.InstancedMesh(ge, mt, cap), shade.get(ge));
     m.userData = { key, n }; m.count = n; m.visible = true; m.boundingSphere = m.boundingBox = null; m.instanceMatrix.clearUpdateRanges(); m.instanceColor?.clearUpdateRanges(); m.instanceMatrix.needsUpdate = true;
     if (mt.userData.depth) m.customDepthMaterial = mt.userData.depth;
     api.pool[l && m.parent === null && m.used ? 'again' : 'made']++; m.used = true;
     return m;
   }
-  function give(m) { const l = shelf.get(m.userData.key) ?? shelf.set(m.userData.key, []).get(m.userData.key); if (l.length < 12) l.push(m); else m.dispose(); }
+  function give(m) { const l = shelf.get(m.userData.key) ?? shelf.set(m.userData.key, []).get(m.userData.key); if (l.length < 12) l.push(m); else { noShadowShape(m); m.dispose(); } }
   // things that have a full shape for close by: remember where they stand
   function keep(g, kind, list, set) {
     const m = new Float32Array(list.length * 16), c = list[0].color ? new Float32Array(list.length * 3) : null;
@@ -116,8 +118,8 @@ export async function makeCity({ scene, renderer, cam, base, tex, low, near = lo
       add(flat.geo[kind], hi ? pool.far(flat.mat) : flat.mat, g.userData.detail && !hi ? TREE : 0, low ? 900 : 2200, false, false);
     } else {
       const sh = K[kind].shadow ?? kind !== 'dish', hi = g.userData.detail && K[kind].hi; // hi: close by, the full shape is drawn by the pool in parts.js and this simple one steps aside
-      const cut = K[kind].plain?.[1]; // plain: a lighter shape from that distance on
-      if (cut) add(K[kind].plain[0], K[kind].parts[0][1], cut, K[kind].far, sh);
+      const light = g.userData.detail && !hi ? K[kind].light : null, cut = light?.at ?? K[kind].plain?.[1]; // plain, light: a lighter shape from that distance on
+      if (light) for (const [ge, mt] of light.parts) add(ge, mt, cut, K[kind].far, sh); else if (cut) add(K[kind].plain[0], K[kind].parts[0][1], cut, K[kind].far, sh);
       for (const [ge, mt] of K[kind].parts) add(ge, hi ? pool.far(mt) : mt, 0, cut ?? K[kind].far, sh && !(hi && kit[kind] && kind !== 'cornice'), true, !!cut); // the shadow of a window frame is only seen close by
       if (hi) keep(g, kind, list, set);
     }
@@ -142,8 +144,8 @@ export async function makeCity({ scene, renderer, cam, base, tex, low, near = lo
     };
     const gg = geom(o.ground, [['position', 3], ['kind', 4], ['yd', 4], ['ao', 1]]);
     gg.computeVertexNormals();
-    mesh(gg, mats.ground);
-    { const rg = geom(o.road, [['position', 3], ['r', 4]]); rg.computeVertexNormals(); mesh(rg, mats.road); }
+    for (const t of o.detail ? tiles(gg, S) : [gg]) mesh(t, mats.ground); // cut in parts, so what is behind you costs nothing
+    { const rg = geom(o.road, [['position', 3], ['r', 4]]); rg.computeVertexNormals(); if (rg.index.count) for (const t of o.detail ? tiles(rg, S) : [rg]) mesh(t, mats.road); }
     for (const [ge, mt] of [[geom(o.paint, [['position', 3], ['r', 4]]), mats.paint], [geom(o.pave, [['position', 3], ['r', 4], ['ao', 1]]), mats.pave]]) {
       if (!ge.index.count) continue;
       ge.setAttribute('normal', new T.BufferAttribute(new Int8Array(ge.attributes.position.count * 4).map((_, i) => (i % 4 === 1 ? 127 : 0)), 4, true)); // flat, shared by all parts
@@ -220,7 +222,7 @@ export async function makeCity({ scene, renderer, cam, base, tex, low, near = lo
   let recount = false, seenAt = [1e9, 0];
   const HERO = low ? 6 : 16, shown = new Set(), hero = Object.fromEntries(KINDS.map((k) => {
     const m = new T.InstancedMesh(K[k].parts[0][0], K[k].parts[0][1], HERO);
-    m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.count = 0; scene.add(m);
+    m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.count = 0; scene.add(shadowShape(m, K[k].lod?.[0]));
     return [k, m];
   }));
   // hide or show the simple car, so two shapes never stand in one place

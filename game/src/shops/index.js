@@ -3,6 +3,7 @@
 //   shops.get(id)                 { door, owner, floor, room } in world metres, see src/city/rooms.js
 //   shops.carry('togo', '#24120a') / shops.carry(null)   something in the player's hand while walking
 //   shops.on((what, id, data) => ...)   'in', 'out', 'sit', 'stand', 'order', 'served', 'finished'
+import { closeUp } from '../missions/people.js';
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Rooms, into, out, floorAt, roomKey, CEIL } from '../city/rooms.js';
@@ -22,6 +23,7 @@ import { hero } from '../ui/hero.js';
 import { wallet } from '../game/wallet.js';
 import { bag } from '../game/bag.js';
 import { sellerOf } from './kinds.js';
+import { cafesFrom } from './cafes.js';
 import { care } from './care.js';
 import { garage, startGarage } from '../game/garage.js';
 import { carName, carTitle, priceOf, yearOf, tint } from './carstock.js';
@@ -38,7 +40,7 @@ const DAY = { day: ['#fff1dc', 1.0], gold: ['#ffc78a', 1.05], night: ['#6f86c0',
 
 export function makeShops(w, { quest = () => false } = {}) {
   const { scene, geo, pos, city } = w, low = w.low,
-    rooms = (geo.rooms = w.rooms = new Rooms(geo)), live = new Map(), heard = [], say = (...a) => { for (const f of heard) f(...a); },
+    rooms = (geo.rooms = w.rooms = new Rooms(geo)), live = new Map(cafesFrom(() => geo.found) && []), heard = [], say = (...a) => { for (const f of heard) f(...a); },
     stone = city.mats.wall.userData.U.bD.value.clone(); stone.repeat.set(0.385, 0.385); stone.needsUpdate = true;
   // the light on the player: that of the room they are in
   const mine = lights(), dressed = new WeakMap();
@@ -48,8 +50,8 @@ export function makeShops(w, { quest = () => false } = {}) {
     q.onBeforeCompile = both; q.customProgramCacheKey = () => key; dressed.set(q, both); q.needsUpdate = true; } });
 
   /* ---------- people ---------- */
-  async function person(s, who, x, z, yaw) {
-    const g = await loader.loadAsync(`${base}people/${who}.glb`), root = g.scene;
+  async function person(s, who, x, z, yaw, near = !low) { // near: with the clothes for close by (the seller always)
+    const g = await loader.loadAsync(`${base}people/${near ? closeUp(who) : who}.glb`), root = g.scene;
     if (!live.has(s.r.id)) return null;
     dress(root, s.U); root.traverse((m) => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = true; m.frustumCulled = false; } });
     const mixer = new T.AnimationMixer(root), act = Object.fromEntries(g.animations.map((a) => [a.name.toLowerCase(), mixer.clipAction(a)])), p = { who, root, mixer, act, x, z, yaw, b: bones(root), now: null, seat: null, t: Math.random() * 9,
@@ -74,13 +76,13 @@ export function makeShops(w, { quest = () => false } = {}) {
     const t0 = performance.now(), { r, U, b } = s; let q; do q = s.gen.next(); while (!q.done && performance.now() - t0 < ms); s.ms += performance.now() - t0; if (!q.done) return; s.gen = null;
     b.inside.traverse((m) => { if (m.isMesh) m.castShadow = false; }); s.inside.add(b.inside); s.inside.updateMatrixWorld(true);
     if (b.lamps.length > LAMPS && info[r.id]) console.warn(r.id, 'has more lamps than fit');
-    b.lamps.slice(0, LAMPS).forEach(([x, y, z, p], i) => { V.set(x, y, z).applyMatrix4(s.g.matrixWorld); U.rl.value[i].set(V.x, V.y, V.z, p * 0.5); }); if (b.cool) { U.rc.value.set('#f2f4f2'); U.ra.value.set('#eef1f0'); }
+    b.lamps.slice(0, LAMPS).forEach(([x, y, z, p], i) => { V.set(x, y, z).applyMatrix4(s.g.matrixWorld); U.rl.value[i].set(V.x, V.y, V.z, p * 0.5); }); if (b.light) { U.rc.value.set(b.light[0]); U.ra.value.set(b.light[1]); } if (b.cool) { U.rc.value.set('#f2f4f2'); U.ra.value.set('#eef1f0'); }
     r.solid = b.solid; r.tall = b.tall; r.owner = b.owner; w.city.changed = true; s.ready = true; if (b.cars) showCars(s, b.cars, b.list, { base, low, carM: w.city.carM, ok: () => live.get(r.id) === s }).then(() => (w.city.changed = true)).catch(console.warn);
-    if (!info[r.id] && b.guests?.length) s.info = { ...s.info, guests: b.guests.map((_, i) => ['omar-student', 'leen-student', 'hamzeh', 'salem'].filter((p) => p !== s.info.owner)[(r.seed + i) % 3]) };
+    if (!info[r.id] && b.guests?.length) s.info = { ...s.info, guests: b.guests.map((_, i) => (b.who ?? ['omar-student', 'leen-student', 'hamzeh', 'salem']).filter((p) => p !== s.info.owner)[(r.seed + i) % 2]) };
   }
   async function people(s) {
     s.full = true; const { b, r } = s;
-    if (s.info?.owner) person(s, s.info.owner, b.owner[0], b.owner[1], b.owner[2] ?? 0).then((p) => { if (!p) return; s.owner = p; p.home = b.owner; r.solid.splice(r.solid.indexOf(p.block), 1); }).catch(console.warn);
+    if (s.info?.owner) person(s, s.info.owner, b.owner[0], b.owner[1], b.owner[2] ?? 0, true).then((p) => { if (!p) return; s.owner = p; p.home = b.owner; r.solid.splice(r.solid.indexOf(p.block), 1); }).catch(console.warn);
     const G = s.info?.guests ?? (s.info?.guest ? [s.info.guest] : []);
     G.forEach((who, i) => { const g = b.guests[i]; if (!g) return; if (b.seats && typeof g[0] === 'number' && g.length === 2) { const q = b.seats[g[0]]; q.taken = who; person(s, who, q.x, q.z, q.yaw).then((p) => { if (!p) return; p.seat = q; p.does = g[1]; r.solid.splice(r.solid.indexOf(p.block), 1); if (g[1]) { p.meal = meal(g[1] === 'eat' ? 'sandwich' : 'cup', g[1] === 'eat' ? '#8a5420' : '#24120a', s.U); s.inside.add(p.meal.group); } s.guest ??= p; }).catch(console.warn); } else person(s, who, g[0], g[1], g[2]).then((p) => { if (p) s.guest ??= p; }).catch(console.warn); });
     if (b.items) fruit(s, b.items).catch(console.warn);

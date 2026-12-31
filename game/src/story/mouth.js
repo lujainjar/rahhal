@@ -31,9 +31,10 @@ export function speak(w, who, { text, sound = null }) {
 }
 // somebody who sits: the hands leave the knees while they speak. Call it after the seat has placed the body
 export function gesture(w, who, body, { hands = ['L', 'R'], face = 0, size = 1 } = {}) {
-  const s = talking.get(who ?? w), b = (who ? who.m : w.move)?.b; if (!s || !b || s.k < 0.02) return;
+  const s = talking.get(who ?? w), mv = who ? who.m : w.move, b = mv?.b; if (!s || !b || s.k < 0.02) return;
   body.updateWorldMatrix(true, true); right.set(Math.cos(face), 0, -Math.sin(face)); fwd.set(Math.sin(face), 0, Math.cos(face));
-  for (const h of hands) {
+  const held = mv.bus && mv.hands ? (mv.hands.L === 'fist' ? 'L' : mv.hands.R === 'fist' ? 'R' : null) : null; // standing in the bus: that hand stays on the pole, the other one talks
+  for (const h of held ? [held === 'L' ? 'R' : 'L'] : hands) {
     const d = h === 'L' ? 1 : -1, t = s.t + (h === 'L' ? 0 : 0.9), up = Math.max(0, Math.sin(t * 2.1) * 0.6 + Math.sin(t * 3.7 + 1) * 0.4), k = s.k * (0.8 + 0.2 * up) * size;
     b.Spine1.getWorldPosition(target).addScaledVector(right, d * (0.25 + 0.06 * Math.sin(t * 1.7))).addScaledVector(fwd, 0.3 + 0.05 * Math.sin(t * 2.6)); target.y += 0.1 + 0.11 * up; // chest height, below the chin: the camera in front sees the hands and the face
     limb(b[h + 'UpperArm'], b[h + 'Forearm'], b[h + 'Hand'], target, k); // the palm looks a little up and to the middle, the wrist goes on in the line of the arm and turns with the words; the fingers open and close loosely

@@ -4,6 +4,7 @@ import * as T from 'three';
 import { Things as F, font, rnd, pick, DARK, OAK, WALNUT, BRASS, STEEL, BLACK } from './things.js';
 import { CEIL } from '../city/rooms.js';
 import { nameOf } from './names.js';
+import { cafe, cafeLook, barista, skinOf, Seats as M } from './cafes.js';
 import { stock, carName, priceOf, yearOf } from './carstock.js';
 const PI = Math.PI, H = PI / 2;
 // [frame, sign, letters, wall, lower wall, tiles, awning or 0]
@@ -15,13 +16,26 @@ const LOOK = {
 };
 const TYPE = { cafe: 'warm', food: 'fresh', grill: 'fresh', bakery: 'warm', sweets: 'warm', juice: 'fresh', veg: 'fresh', market: 'clean', butcher: 'clean', spices: 'warm', clothes: 'soft', shoes: 'soft', gold: 'soft', optics: 'clean', perfume: 'soft', gifts: 'soft', pharmacy: 'clean', phones: 'clean', books: 'warm', hardware: 'clean', barber: 'warm', salon: 'soft', laundry: 'clean', cars: 'clean' };
 const FITS = { butcher: [3, 0, 3, 5], market: [0, 1, 3, 4, 5], phones: [0, 2, 5, 6, 7], hardware: [6, 5, 0, 2], laundry: [0, 4, 0, 4, 7], optics: [2, 0, 4, 7], cars: [2, 0, 3, 2, 4] }; // clean fronts that suit the kind
-export const lookOf = (r) => { const n = Math.floor(r.seed / 7), t = TYPE[r.kind]; if (r.kind === 'pharmacy') return LOOK.clean[1]; const f = FITS[r.kind]; if (!f) return LOOK[t][n % LOOK[t].length]; const l = LOOK.clean[f[n % f.length]]; return r.kind === 'laundry' ? Object.assign([...l], { 4: '#a9ccd6' }) : l; };
-export const tileOf = (r) => lookOf(r)[5];
+export const lookOf = (r) => { if (r.kind === 'cafe' && r.x !== undefined) return cafeLook(r); const n = Math.floor(r.seed / 7), t = TYPE[r.kind]; if (r.kind === 'pharmacy') return LOOK.clean[1]; const f = FITS[r.kind]; if (!f) return LOOK[t][n % LOOK[t].length]; const l = LOOK.clean[f[n % f.length]]; return r.kind === 'laundry' ? Object.assign([...l], { 4: '#a9ccd6' }) : l; };
+// Surfaces of the other shops. floor, wall (0: plaster in the colour of the look), lower wall (0: as it is), back wall
+const EAT = [
+  { floor: 'check #cfc8b6 #7d8f86', low: 'p:zellige #4f8a7c #e6e0d0', chair: 'school' },
+  { floor: '#d8cdb8 #7a3b22 #c99a4b #2f4a4a', wall: 'p:stones #cdb78f #a8946e', chair: 'rush' },
+  { floor: 'boards #7d5c40', back: 'p:brick #94523c #cfc0a8', chair: 'iron' },
+  { floor: 'terrazzo #d6cebf #a8694e #5a7a6a #c9a24b', low: 'p:zellige #c98a4a #efe4cc', chair: 'shell' },
+  { floor: 'check #d6cdb8 #9a5a42', low: 'p:zellige #dcd8cc #b8b0a0', back: 'p:zellige #2f5d7a #d6d9d6', chair: 'bent' },
+  { floor: 'cement #a8a49c', back: 'p:slats #a87a4e #3a2a1c', chair: 'iron' },
+];
+const SELL = [{}, { floor: 'boards #8a6a4c' }, { floor: 'terrazzo #d3cbbd #7a6a58 #b08a5a #6f8a80', back: 'p:slats #a8845c #4a3828' }, { floor: 'check #d2ccbe #8a8478', back: 'p:brick #a5684c #d0c2ac' }, { floor: '#d6d0c0 #4a6470 #b89a6a #7a4a3a', wall: 'p:stones #cfbd9a #ac9a76' }, { floor: 'boards #5f4634', back: 'p:zellige #5f8a84 #dcd8cc' }];
+const EATS = /food|grill|juice/, SELLS = /clothes|shoes|gifts|perfume|books|spices|sweets|bakery|barber|salon/;
+const skin = (r) => (EATS.test(r.kind) ? EAT[skinOf(r, EAT.length)] : SELLS.test(r.kind) ? SELL[skinOf(r, SELL.length)] : {});
+export const tileOf = (r) => skin(r).floor ?? lookOf(r)[5];
 const SELLER = { men: ['faris-cashier', 'hamzeh', 'omar-student', 'yazan-coffee-seller', 'abu-samer-bus-driver', 'salem', 'abu-laith', 'abu-mahmoud-vegetables'], women: ['dana', 'leen-student', 'um-khaled', 'rima-baker'] };
 const MEN = ['Khaldoun', 'Mutaz', 'Zuhair', 'Ayman', 'Nidal', 'Saif', 'Fawzi', 'Bassam', 'Anas', 'Jamal', 'Tareq', 'Hazem'], WOMEN = ['Hadeel', 'Suha', 'Rawan', 'Maysoon', 'Abeer', 'Nisreen', 'Lubna', 'Ghada'];
 // who works there: the same person every time you come back
 export function sellerOf(r) {
   const woman = r.kind === 'salon' || (/clothes|perfume|gifts|pharmacy|books|bakery|sweets|optics/.test(r.kind) && r.seed % 5 < 2), l = woman ? SELLER.women : SELLER.men, n = Math.floor(r.seed / 3);
+  if (r.kind === 'cafe') { const owner = barista(r), w = SELLER.women.includes(owner), m = w ? WOMEN : MEN; return { owner, name_owner: m[n % m.length] }; }
   const owner = r.kind === 'bakery' && woman ? 'rima-baker' : r.kind === 'veg' ? 'abu-mahmoud-vegetables' : r.kind === 'cafe' && r.seed % 3 === 0 ? 'yazan-coffee-seller' : l[n % (r.kind === 'salon' ? 2 : l.length - (woman ? 1 : 0))];
   return { owner, name_owner: (woman ? WOMEN : MEN)[n % (woman ? WOMEN : MEN).length] };
 }
@@ -51,16 +65,17 @@ function wallShelves(k, x, z, yaw, w, goods, color, { h = 2.1, d = 0.34, rows = 
 }
 const lampsOn = (k, l, kind, color) => l.slice(0, 6).forEach(([x, z, p = 2.5]) => k.at(x, 0, z, 0, () => { if (kind === 'tube') { k.box('paint', 1.25, 0.05, 0.16, 0, CEIL - 0.05, 0, '#ffffff'); k.box('glow', 1.2, 0.012, 0.12, 0, CEIL - 0.062, 0, '#f4f8ff'); k.lamp(0, CEIL - 0.35, 0, p); } else if (kind === 'spot') F.spot(k, CEIL, p); else F.pendant(k, 2.2, CEIL, color, 0.17, p); }));
 // a table with chairs; seats go into the list
-function eatery(k, seats, x, z, { round = false, top = '#f2ece0', chair = DARK, seat = '#8a5a36', side = false } = {}) {
+function eatery(k, seats, x, z, { round = false, top = '#f2ece0', chair = DARK, seat = '#8a5a36', side = false, make = null } = {}) {
   const t = { x, z, h: 0.74 }; k.at(x, 0, z, 0, () => F.table(k, { w: 0.68, d: 0.68, round, top })); if (round) k.post(x, z, 0.24); else k.block(x, z, 0.56, 0.56);
-  for (const s of [1, -1]) { const q = side ? { x: x + s * 0.64, z, yaw: -s * H } : { x, z: z + s * 0.64, yaw: s > 0 ? PI : 0 }; k.at(q.x, 0, q.z, q.yaw, () => F.chair(k, chair, seat)); const o = { x: q.x, z: q.z, r: 0.18 }; k.solid.push(o); seats.push({ ...q, h: 0.47, table: t, solid: o }); }
+  for (const s of [1, -1]) { const q = side ? { x: x + s * 0.64, z, yaw: -s * H } : { x, z: z + s * 0.64, yaw: s > 0 ? PI : 0 }; k.at(q.x, 0, q.z, q.yaw, () => (make ? make() : F.chair(k, chair, seat))); const o = { x: q.x, z: q.z, r: 0.18 }; k.solid.push(o); seats.push({ ...q, h: 0.47, table: t, solid: o }); }
 }
 
 /* ---------- the rooms ---------- */
 export function* makeRoom(k, r, menu, B) {
+  if (r.kind === 'cafe') return yield* cafe(k, r, menu, { ...B, name: nameOf(r.kind, r.seed) });
   const W = r.w - 0.24, D = r.d, R = W / 2, L = lookOf(r), [frame, back, ink, wall, low, , awning] = L, S = r.seed, kind = r.kind, name = nameOf(kind, S), door = r.door, wood = pick2(S, [WALNUT, OAK, '#5b3a25', '#8a5a3a']);
   const open = kind === 'veg'; B.front(k, r, name, { frame, back, ink, panel: frame, awning: awning || (open ? ['#3f7a34', '#f3ecd6'] : null), mat: L === LOOK.warm[1] ? 'wood' : 'paint', frame2: awning ? undefined : pick2(S >> 2, [undefined, BRASS, '#e6e8ea']), bars: S % 2 === 0, glow: TYPE[kind] === 'clean', open, noleaf: open, solid: open, pillarColor: pick2(S >> 1, ['#e3d8c1', '#cbbfa8', '#e6dcc6', '#d8cdb6']) }); k.cut(); yield 'front';
-  B.shell(k, r, { wall, low: low ? [kind === 'cafe' ? 1.05 : 1.3, L === LOOK.warm[0] || L === LOOK.warm[1] ? 'wood' : 'glaze', low] : null, ceil: '#f3eee3', skirt: low ? '#8d7a5c' : '#9aa3a8', beams: TYPE[kind] === 'warm' && S % 3 ? '#4b3020' : null });
+  const K = skin(r); B.shell(k, r, { wall: K.wall ? '#ffffff' : wall, wallMat: K.wall ?? 'plaster', backMat: K.back, backColor: K.back ? '#ffffff' : undefined, low: K.wall ? null : K.low ? [1.35, K.low, '#ffffff'] : low ? [kind === 'cafe' ? 1.05 : 1.3, L === LOOK.warm[0] || L === LOOK.warm[1] ? 'wood' : 'glaze', low] : null, ceil: '#f3eee3', skirt: low ? '#8d7a5c' : '#9aa3a8', beams: TYPE[kind] === 'warm' && S % 3 ? '#4b3020' : null });
   // which side of the room is away from the door
   const far = door > 0 ? -1 : 1, out = { solid: k.solid };
   yield;
@@ -100,6 +115,7 @@ export function* makeRoom(k, r, menu, B) {
     B.counter(k, cx, cz, cw, { color: wood, top: '#efe9dd', h: H0, panel: kind === 'butcher' ? 'glaze' : 'wood' }); B.vitrine(k, cx - 0.3, H0, cz, cw - 0.75, 0.46, 0.54, kind === 'gold' ? 1 : 2); till(k, cx + cw / 2 - 0.3, H0, cz); yield;
     const l = cx - 0.3 - (cw - 0.75) / 2 + 0.12, n = cw - 0.99, c = kind === 'sweets' ? ['baklawa', 'maamoul'] : ['kaak', 'maamoul'];
     if (kind === 'bakery' || kind === 'sweets') { const s = k.low ? 0.2 : 0.13; for (let x = 0; x < n; x += s) for (const z of [-0.15, -0.02, 0.11]) B.pastry(k, x < n / 2 ? c[0] : c[1], l + x, H0 + 0.035, cz + z); for (let x = 0; x < n; x += s * 1.5) for (const z of [-0.09, 0.07]) B.pastry(k, x < n / 2 ? c[1] : 'baklawa', l + x, H0 + 0.24, cz + z); }
+    if (kind === 'sweets') { const q = 2; k.at(-far * (R - 0.4), 0, -1.55, far * H, () => { k.box('wood', q * 0.86 + 0.1, 0.8, 0.74, 0, 0, 0, wood); k.box('metal', q * 0.86 + 0.14, 0.03, 0.78, 0, 0.8, 0, '#cfd3d5'); for (let i = 0; i < q; i++) M.knafeh(k, (i - (q - 1) / 2) * 0.86, 0.83, 0, 0.36); k.block(0, 0, q * 0.86 + 0.14, 0.78); }); }
     if (kind === 'butcher') { for (let x = 0; x < n; x += 0.34) { B.tray(k, l + x + 0.1, H0 + 0.03, cz, 0.3, 0.42, '#e8eaea'); for (let i = 0; i < 5; i++) k.box('gloss', 0.1 + rnd() * 0.06, 0.045, 0.09 + rnd() * 0.05, l + x + 0.04 + rnd() * 0.12, H0 + 0.045 + (i > 2 ? 0.03 : 0), cz - 0.13 + (i % 3) * 0.13, pick(['#9b2f2a', '#a83c34', '#b5564a', '#c98a78']), { bevel: 0.02, rot: [0, rnd() * 3, 0] }); }
       k.tube('metal', [[-R + 0.5, 2.25, -D + 0.6], [R - 0.5, 2.25, -D + 0.6]], 0.016, STEEL, 2, 6); for (let x = -R + 0.8; x < R - 0.6; x += 0.42) { k.tube('metal', [[x, 2.25, -D + 0.6], [x, 2.12, -D + 0.62]], 0.006, STEEL, 2, 4); for (let i = 0; i < 6; i++) k.ball('gloss', 0.034, x + Math.sin(i * 1.4) * 0.012, 2.08 - i * 0.055, -D + 0.62, pick(['#a8483a', '#9b3a30']), 1.1, 8); } }
     if (kind === 'gold') { for (let x = 0.06; x < n; x += 0.28) { k.box('cloth', 0.2, 0.02, 0.36, l + x + 0.05, H0 + 0.03, cz, '#2a1a30'); for (let i = 0; i < 6; i++) k.add('metal', new T.TorusGeometry(0.018, 0.004, 6, 14), '#e2b64a', l + x + (i % 3) * 0.055, H0 + 0.056, cz - 0.08 + (i > 2 ? 0.14 : 0), [H, 0, 0]); }
@@ -112,7 +128,7 @@ export function* makeRoom(k, r, menu, B) {
     const side = -far; if (kind === 'sweets' && D > 6.4) { const seats = []; eatery(k, seats, far * (R - 0.62), -2.0, { round: true }); out.seats = seats; } else if (kind === 'bakery') k.at(far * (R - 0.45), 0, -1.9, -far * H, () => { F.table(k, { w: 1.5, d: 0.7, h: 0.82, top: '#b98a57', mat: 'wood' }); k.block(0, 0, 1.55, 0.74); for (const x of [-0.36, 0.36]) { B.tray(k, x, 0.82, 0, 0.62, 0.52); for (const a of [-0.15, 0.15]) B.pastry(k, 'manakish', x + a, 0.832, 0); } }); else if (kind === 'gold') k.at(far * (R - 0.5), 0, -1.8, -far * H, () => { F.sofa(k, 1.5, '#5b2036'); k.block(0, 0, 1.5, 0.84); });
     F.picture(k, (S % 2 ? B.art.hills : B.art.olive)(k), S % 2 ? 0.9 : 0.5, 0.64, side * (R - 0.01), 1.55, -D * 0.45, -side * H, wood);
     yield; lampsOn(k, [[-R * 0.45, -1.3], [R * 0.45, -1.3], [cx - cw * 0.3, cz + 0.05, 2], [cx + cw * 0.25, cz + 0.05, 2]], kind === 'butcher' ? 'tube' : 'pendant', frame);
-    return { ...out, owner: [cx, cz - 0.66, 0], order: [cx, cz + 0.85], serve: [[-far * (R - 0.42), cz - 0.66], [-far * (R - 0.42), cz + 0.8]], aisle: -far * (R - 0.6), cool: kind === 'butcher' };
+    return { ...out, owner: [cx, cz - 0.66, 0], order: [cx, cz + 0.85], serve: [[-far * (R - 0.42), cz - 0.66], [-far * (R - 0.42), cz + 0.8]], aisle: kind === 'sweets' ? 0 : -far * (R - 0.6), cool: kind === 'butcher' };
   }
 
   function* clothes() {
@@ -143,11 +159,12 @@ export function* makeRoom(k, r, menu, B) {
     });
     if (menu.length) { const p = B.board(k, drink ? 'القائمة' : 'المنيو', menu.map((m) => [m.ar, m.en, m.price]), drink ? {} : { back: '#f6eeda', ink: '#24372f', gold: '#b23a24' }, 560, 520); F.picture(k, p, 1.35, 1.2, far * (R - 0.01), 1.45, cz + 1.25, -far * H, wood); }
     yield; // tables along both walls, the way to the counter stays free
-    const o = { round: S % 2 === 0, top: drink ? '#e9e4da' : '#f2ece0', chair: pick2(S >> 2, [DARK, '#7a4a2a', '#2f4f4a', '#1c1c20']), seat: pick2(S >> 3, ['#8a5a36', '#b07a48', '#7a2f38']) };
-    for (const s of [-1, 1]) for (let z = -1.55; z > cz + 1.35; z -= 2.0) if (Math.abs(s * (R - 0.6) - door) > 1.0 || z < -2.2) eatery(k, seats, s * (R - 0.6), z, o);
+    const o = { round: S % 2 === 0, top: drink ? '#e9e4da' : '#f2ece0', make: { school: () => M.school(k, wood, frame), rush: () => M.rush(k, wood), iron: () => M.iron(k, '#1c1e20', wood), shell: () => M.shell(k, pick2(S >> 3, ['#c98a3a', '#3f7a72', '#a8604c', '#d8cfbc'])) }[K.chair], chair: pick2(S >> 2, [DARK, '#7a4a2a', '#2f4f4a', '#1c1c20']), seat: pick2(S >> 3, ['#8a5a36', '#b07a48', '#7a2f38']) };
+    for (const s of [-1, 1]) for (let z = -1.55; z > cz + (s === far ? 1.35 : 1.95); z -= 2.0) if (Math.abs(s * (R - 0.6) - door) > 1.0 || z < -2.2) eatery(k, seats, s * (R - 0.6), z, o);
+    const mid = W > 8.6, dw = door * far; if (mid) for (let z = Math.abs(1.0 - dw) > 1.75 ? -1.9 : -2.6; z > cz + 1.35; z -= 2.0) eatery(k, seats, far * 1.0, z, o); // wide rooms get a row in the middle
     F.picture(k, B.art.hills(k), 0.9, 0.64, -far * (R - 0.01), 1.55, -2.6, far * H, wood); if (D > 7) F.picture(k, B.art.olive(k), 0.44, 0.58, -far * (R - 0.01), 1.55, -3.9, far * H, wood); if (drink && W > 5.5) k.at(far * (R - 0.4), 0, -0.62, 0, () => F.plant(k, 1.3));
     yield; lampsOn(k, [[-R + 0.7, -1.8], [R - 0.7, -1.8], [-R + 0.7, -3.8], [R - 0.7, -3.8], [cx - cw * 0.25, cz, 2], [cx + cw * 0.25, cz, 2]].filter(([, z], i) => i > 3 || z > cz + 1), 'pendant', frame);
-    return { ...out, seats, owner: [cx, cz - 0.7, 0], order: [cx, cz + 0.85], serve: [[gap, cz - 0.7], [gap, cz + 0.85]], aisle: 0, guests: seats.length > 3 && S % 3 ? [[3, S % 3 === 1 ? (drink ? 'sip' : 'eat') : null]] : [] };
+    return { ...out, seats, owner: [cx, cz - 0.7, 0], order: [cx, cz + 0.85], serve: [[gap, cz - 0.7], [gap, cz + 0.85]], aisle: mid ? (far * (0.6 - (R - 1.05))) / 2 : 0, guests: seats.length > 3 && S % 3 ? [[3, S % 3 === 1 ? (drink ? 'sip' : 'eat') : null]] : [] };
   }
 
   // mirrors and big chairs on one side, people waiting on the other

@@ -34,7 +34,7 @@ export async function meet(k, air, { low }) {
       return; } const z = () => (b.Spine2.getWorldPosition(A).y - p.y) / 1.3;
     if (q.has === 'case') { const c = roller(CASES[i % 2], { hand: 'R' }); w.scene.add(c.group); made.push({ dispose: () => c.free() }); p.m.hands.R = 'fist'; let was = performance.now(); p.after = () => { const now = performance.now(), dt = Math.min(0.05, (now - was) / 1000); was = now; c.group.visible = p.root.visible; p.root.updateMatrixWorld(true); c.step(b, { x: p.x, z: p.z, face: p.yaw, speed: p.v }, dt, air.foot); }; } else if (q.has) { const h = THINGS[q.has](p); made.push({ dispose: () => h.o.removeFromParent() }); Object.assign(p.m.hands, h.hands); let was = performance.now(); p.after = () => { const now = performance.now(), dt = Math.min(0.05, (now - was) / 1000); was = now; h.o.visible = p.root.visible; p.root.updateMatrixWorld(true); h.pose(b, p.yaw, z(), dt); }; }
   }
-  const come = async (q, i) => { const p = await k.npc(q.m, ...air.at(q.x, q.z), q.f, { title: '', hp: 9999, max: 9999 }); if (!on) { p.remove(); return; } dress(p, q, i); air.folk = list; };
+  const come = async (q, i) => { const p = await k.npc(q.m, ...air.at(q.x, q.z), q.f, { title: '', hp: 9999, max: 9999, near: false }); if (!on) { p.remove(); return; } dress(p, q, i); air.folk = list; };
   const all = (low ? FOLK.filter((q, i) => i < 7 || q.phone) : FOLK), first = all.slice(0, low ? 3 : 6); await Promise.all(first.map(come)); // the rest come while you already walk
   (async () => { for (let i = first.length; i < all.length && on; i++) await come(all[i], i); })().catch(() => {});
   return {

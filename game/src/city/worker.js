@@ -11,6 +11,8 @@ import { KIND_SIGN } from './facade-kinds.js';
 import { streetSurface, streetLines, KERB, CLASS } from './streets.js';
 import { lightPaint, lit } from './lights.js';
 import { makeWalls } from './walls.js';
+import { planGround } from './planned.js';
+import { onWay } from './storyway.js';
 import { CUT, STRIP, onStreet, WEST, EAST } from '../abdali/plan.js';
 let geo, ready, busStops = [];
 const FH = 3.4; // floor height
@@ -82,6 +84,7 @@ function build(data) {
       for (const p of areas) if (inPoly(p.p, x, z)) k[CLASS[p.c]] = 1;
       let yard = -4;
       for (const b of geo.buildingsAt(x, z)) yard = Math.max(yard, 12 - Math.hypot(Math.max(b.x0 - x, 0, x - b.x1), Math.max(b.z0 - z, 0, z - b.z1)));
+      if (yard < 0 && !k.plaza && !k.pitch && !k.cars && onWay(x, z) > 0.5) k.park = 1;
       gk.push(k.park ? 4 : -4, Math.min(4, yard), k.pitch ? 4 : -4, k.cars ? 4 : -4);
       gy.push(14, k.wild ? 4 : -4, k.plaza ? 4 : -4, 0);
     }
@@ -119,9 +122,10 @@ function build(data) {
       p = q;
     }
   };
+  const plan = detail && !OLD ? planGround({ geo, X, Z, S, areas }) : null, planned = (x, z) => !!plan && plan.w(x, z) > 0.5; // the ground along the story way
   if (detail) {
     const walls = makeWalls({ geo, X, Z, wall, extra });
-    streetSurface({ geo, X, Z, S, areas, road, pave, land, ledge: walls.add });
+    streetSurface({ geo, X, Z, S, areas, road, pave, land, ledge: walls.add, plan });
     walls.done();
     for (const b of [wall, extra]) cutFloor(b, [...geo.roomsIn(X - 30, Z - 30, X + S + 30, Z + S + 30), ...STRIP.filter((s) => boxHit(s.poly.flat(), X, Z, S))], X, Z); // no terrace wall inside a walk-in shop (only terrace walls are in here so far)
     for (let p = Math.floor(X / 17) - 1; p <= Math.ceil((X + S) / 17); p++) for (let q = Math.floor(Z / 17) - 1; q <= Math.ceil((Z + S) / 17); q++) {
@@ -802,7 +806,7 @@ function build(data) {
       for (let k = 0; k < n; k++) { const id = paint.n; for (const [t, d] of [[k / n, -1], [k / n, 1], [(k + 1) / n, 1], [(k + 1) / n, -1]]) { const [x, z] = at(u0 + (u1 - u0) * t + pu * d, v0 + (v1 - v0) * t + pv * d); paint.a.position.v.push(x - X, geo.ground(x, z) + 0.045, z - Z); paint.a.r.v.push(d * 0.06, t * l, 0, 0.06); paint.n++; } paint.i.push(id, id + 2, id + 1, id, id + 3, id + 2); }
     };
     for (const [i, v, d] of rows) { // the bay number i, its middle v, d: the side of its lane
-      const u = (i + 0.5) * W, [x, z] = at(u, v); if (!inCell(x, z)) continue;
+      const u = (i + 0.5) * W, [x, z] = at(u, v); if (!inCell(x, z) || (plan && plan.round(x, z) < 3)) continue;
       const back = v - d * 2.5, front = v + d * 2.5, h = hash(Math.round(x * 5), Math.round(z * 5), 61);
       line(u - W / 2, back, u - W / 2, front); line(u + W / 2, back, u + W / 2, front); line(u - W / 2, back, u + W / 2, back);
       if ((i % 9 + 9) % 9 === 4) { // an island with a tree
@@ -818,7 +822,7 @@ function build(data) {
   // Everything that stands on the ground finds its place here, the most important first. No free place: it is left out.
   if (detail) {
     const each = (k, f) => { const a = inst[k], l = []; for (let q = 0; q < a.length; q += 5) { const v = f(a[q] + X, a[q + 1], a[q + 2] + Z, a[q + 3], a[q + 4]); if (v) l.push(a[q], a[q + 1], a[q + 2], a[q + 3], ...v); } inst[k] = l; };
-    const ok = (x, z) => geo.street(x, z).d > 0.2, post = (k, x, y, z, r, h) => ok(x, z) && geo.wallDist(x, z, r + 0.2) > r + 0.1 && space.take({ k, x, z, w: r, d: r, t: 0, y0: y, y1: y + h });
+    const ok = (x, z) => { const n = geo.roadsAt(x, z), d = geo.street(x, z, n).d; return d > 0.2 && !geo.thin(x, z, d, n) && !(plan?.station(x, z)) && !areas.some((a) => a.c === 5 && inPoly(a.p, x, z)); }, post = (k, x, y, z, r, h) => ok(x, z) && geo.wallDist(x, z, r + 0.2) > r + 0.1 && space.take({ k, x, z, w: r, d: r, t: 0, y0: y, y1: y + h });
     // poles in rows, then the wires between the ones that are really there
     for (const l of lines) {
       let last = null;
@@ -843,7 +847,7 @@ function build(data) {
     each('palm', (x, y, z, t, s) => ok(x, z) && geo.wallDist(x, z, 2.8) > 2.2 * s && space.take({ k: 'palm', x, z, w: 1.7 * s, d: 1.7 * s, t: 0, y0: y + 6.4 * s, y1: y + 10 * s }) && post('palmfoot', x, y, z, 0.3, 6.3 * s) && [s, s]);
     // a tree in paving stands in a square bed: level with the pavement, or a low stone box in a yard
     const bed = (x, y, z, q, h) => {
-      const g = geo.ground(x, z), box = q.p > 0.9 && geo.paved(x, z) > 0, w = box ? 0.62 : 0.45;
+      const g = geo.ground(x, z), box = q.p > 0.9 && (planned(x, z) ? plan.lawn(x, z) < -0.9 : geo.paved(x, z) > 0), w = box ? 0.62 : 0.45;
       if (!other_(x, z) && (q.p < 0 || box) && geo.wallDist(x, z, 1) > w + 0.2 && geo.street(x, z).d > w + 0.25 && space.take({ k: 'trunk', x, z, w, d: w, t: 0, y0: y, y1: y + h })) {
         if (box) { boxAt(extra, x, g - 0.7, z, 1.24, 1.0, 1.24, 0, [0.5, 0.47, 0.41], X, Z); boxAt(extra, x, g + 0.2, z, 0.96, 0.12, 0.96, 0, [0.085, 0.062, 0.042], X, Z); }
         else { const nr = geo.roadsAt(x, z).filter((r) => r.r.drive).sort((a, b) => a.e - b.e)[0], t = nr ? Math.atan2(nr.x - x, nr.z - z) : 0; boxAt(extra, x, g - 0.3, z, 0.9, 0.3 + 0.175, 0.9, t, [0.085, 0.062, 0.042], X, Z); }
@@ -855,7 +859,7 @@ function build(data) {
     // a tree grows as wide as the space it has: s wide, h high
     each('tree', (x, y, z, t, s) => {
       const q = geo.street(x, z), h = Math.max(s, q.d < 2.6 ? 0.92 : 0.6);
-      if (q.d < 0.2) return null;
+      if (!ok(x, z)) return null;
       const w = Math.min(s, (geo.wallDist(x, z, 3.4) - 0.15) / 2.45, h * 1.25);
       if (w < 0.42) return null;
       for (const f of [1, 0.75, 0.55]) {
@@ -882,7 +886,7 @@ function build(data) {
       const flat = areas.filter((a) => a.c > 3), other = (x, z) => clear(x, z) || flat.some((a) => inPoly(a.p, x, z)), D = 15;
       for (let a = 0; a < S; a += D) for (let b = 0; b < S; b += D) {
         const u = hash(X + a, Z + b, 71), x = X + a + u * D, z = Z + b + hash(X + a, Z + b, 72) * D;
-        if (u > 0.6 || !inCell(x, z)) continue;
+        if (u > 0.6 || !inCell(x, z) || planned(x, z)) continue;
         const n = geo.roadsAt(x, z), q = geo.street(x, z, n);
         if (q.p < 2.8 || q.p > 13 || geo.wallDist(x, z, 4.5) < 4.4 || other(x, z)) continue;
         const nr = n.filter((r) => r.r.drive).sort((e, f) => e.e - f.e)[0];
@@ -901,7 +905,7 @@ function build(data) {
         const stand = (kind, x, z, w, d, t, h) => {
           if (!inCell(x, z)) return false;
           const o = { k: 'yard', x, z, w, d, t, y0: 0, y1: 0 }, R = rim(o), g = geo.ground(x, z), gs = R.map(([p, r]) => geo.ground(p, r));
-          if (Math.max(...gs) - Math.min(...gs) > 0.22 || !R.every(([p, r]) => geo.street(p, r).p > 0.5 && geo.paved(p, r) > 0.1 && !geo.inside(p, r)) || geo.ledge(x, z, w + 0.4) || doors.some(([p, r]) => Math.hypot(p - x, r - z) < w + 1.5)) return false;
+          if (Math.max(...gs) - Math.min(...gs) > 0.22 || !R.every(([p, r]) => geo.street(p, r).p > 0.5 && (planned(p, r) ? plan.lawn(p, r) < -0.4 : geo.paved(p, r) > 0.1) && !geo.inside(p, r)) || geo.ledge(x, z, w + 0.4) || doors.some(([p, r]) => Math.hypot(p - x, r - z) < w + 1.5)) return false;
           o.y0 = Math.min(...gs); o.y1 = g + h; if (!space.take(o)) return false;
           inst.yard.push(x - X, Math.min(...gs), z - Z, t, kind); return true;
         };
@@ -910,7 +914,7 @@ function build(data) {
           if (!inCell(x, z) || other(x, z)) continue;
           if (geo.street(x, z).p < 1.2) continue;
           const pv = geo.paved(x, z), W = geo.wallDist(x, z, 17);
-          if (pv < 1.5 && pv > -2.5) for (let k = 0; k < 9; k++) { const p = x + Math.sin(k * 2.4 + u * 6) * Math.sqrt(k) * 0.95, r = z + Math.cos(k * 2.4 + u * 6) * Math.sqrt(k) * 0.95, s = 0.45 + hash(p * 10 | 0, r * 10 | 0, 177) * 0.4; if (geo.paved(p, r) < -0.8 * s && geo.street(p, r).p > s + 0.3 && !geo.ledge(p, r, s + 0.8) && inCell(p, r) && space.take({ k: 'bush', x: p, z: r, w: 0.6 * s, d: 0.6 * s, t: 0, y0: geo.ground(p, r), y1: geo.ground(p, r) + s })) inst.bush.push(p - X, geo.ground(p, r) - 0.06, r - Z, u * 40 + k, s); }
+          if (pv < 1.5 && pv > -2.5 && !planned(x, z)) for (let k = 0; k < 9; k++) { const p = x + Math.sin(k * 2.4 + u * 6) * Math.sqrt(k) * 0.95, r = z + Math.cos(k * 2.4 + u * 6) * Math.sqrt(k) * 0.95, s = 0.45 + hash(p * 10 | 0, r * 10 | 0, 177) * 0.4; if (geo.paved(p, r) < -0.8 * s && geo.street(p, r).p > s + 0.3 && !geo.ledge(p, r, s + 0.8) && inCell(p, r) && space.take({ k: 'bush', x: p, z: r, w: 0.6 * s, d: 0.6 * s, t: 0, y0: geo.ground(p, r), y1: geo.ground(p, r) + s })) inst.bush.push(p - X, geo.ground(p, r) - 0.06, r - Z, u * 40 + k, s); }
           if (c > 0.62 || pv < 0.5 || W > 16 || W < 0.3) continue;
           const nx = geo.wallDist(x + 0.3, z, 17) - geo.wallDist(x - 0.3, z, 17), nz = geo.wallDist(x, z + 0.3, 17) - geo.wallDist(x, z - 0.3, 17), l = Math.hypot(nx, nz); // away from the nearest wall
           if (l < 0.45) continue;
@@ -923,7 +927,7 @@ function build(data) {
         const small = (kind, x, z, w, d, t, h, q) => {
           if (!inCell(x, z) || geo.inside(x, z)) return false;
           const o = { k: 'yard', x, z, w, d, t, y0: 0, y1: 0 }, R = rim(o), gs = R.map(([p, r]) => geo.ground(p, r)), lo = Math.min(...gs), hi = Math.max(...gs);
-          if (hi - lo > q || !R.every(([p, r]) => geo.street(p, r).d > 0.12 && !geo.inside(p, r))) return false;
+          if (hi - lo > q || !R.every(([p, r]) => { const n = geo.roadsAt(p, r), d = geo.street(p, r, n).d; return d > 0.12 && !geo.thin(p, r, d, n) && !geo.inside(p, r); })) return false;
           o.y0 = lo; o.y1 = hi + h; if (!space.take(o)) return false;
           inst.yard.push(x - X, lo, z - Z, t, kind); return true;
         };
@@ -943,6 +947,15 @@ function build(data) {
           if (v > 0.35) { const [x, z] = roomOut(r, r.door - g * 1.25, 0.75); small(5, x, z, 0.3, 0.25, a + 0.25 * g, 1, 0.12); }
         }
       }
+      // low hedges just inside the kerb of a planned lawn
+      if (plan) for (let a = 0.5; a < S; a++) for (let b = 0.5; b < S; b++) {
+        let x = X + a, z = Z + b; const l = plan.lawn(x, z); if (l < 0.4 || l > 1.6 || !planned(x, z)) continue;
+        if (hash(Math.floor(x / 14), Math.floor(z / 14), 311) > 0.5) continue;
+        const gx = plan.lawn(x + 0.5, z) - plan.lawn(x - 0.5, z), gz = plan.lawn(x, z + 0.5) - plan.lawn(x, z - 0.5), m = Math.hypot(gx, gz); if (m < 0.4) continue;
+        x += (gx / m) * ((0.95 - l) / m); z += (gz / m) * ((0.95 - l) / m);
+        if (!inCell(x, z) || Math.abs(plan.lawn(x, z) - 0.95) > 0.2 || other(x, z) || geo.wallDist(x, z, 1) < 0.95 || geo.ledge(x, z, 1)) continue;
+        const y = geo.ground(x, z), s = 0.62; if (space.take({ k: 'bush', x, z, w: 0.42, d: 0.42, t: 0, y0: y, y1: y + s })) inst.bush.push(x - X, y - 0.05, z - Z, hash(x * 10 | 0, z * 10 | 0, 312) * 40, s);
+      }
       const G = 4.2;
       for (let a = 0; a < S; a += G) for (let b = 0; b < S; b += G) {
         const u = hash((X + a) * 10, (Z + b) * 10, 74), v = hash((X + a) * 10, (Z + b) * 10, 75), x = X + a + u * G, z = Z + b + v * G;
@@ -951,7 +964,7 @@ function build(data) {
         if (hash((X + a) * 10, (Z + b) * 10, 76) > grp * 0.8 || !inCell(x, z)) continue;
         const q = geo.street(x, z), s = 0.55 + v * 0.75;
         if (q.p < 0.9 * s + 0.3) continue;
-        if (geo.paved(x, z) > -0.8 * s || geo.wallDist(x, z, 1.8) < 0.8 * s + 0.65 || other(x, z)) continue; // nothing wild grows out of paving
+        if (planned(x, z) || geo.paved(x, z) > -0.8 * s || geo.wallDist(x, z, 1.8) < 0.8 * s + 0.65 || other(x, z)) continue; // nothing wild grows out of paving
         if (geo.ledge(x, z, 0.8 * s + 0.8)) continue;
         const y = geo.ground(x, z), rock = u < 0.28;
         if (space.take({ k: rock ? 'rock' : 'bush', x, z, w: 0.75 * s, d: 0.75 * s, t: 0, y0: y, y1: y + 1.2 * s })) (rock ? inst.rock : inst.bush).push(x - X, y - (geo.steep(x, z, geo.roadsAt(x, z)) ? 0.16 : 0.06), z - Z, u * 40, s);
@@ -963,6 +976,7 @@ function build(data) {
     return true;
   }
   { const l = detail ? geo.roomsIn(X - 30, Z - 30, X + S + 30, Z + S + 30) : []; if (boxHit(CUT.poly.flat(), X, Z, S)) l.push(CUT); for (const s of STRIP) if (boxHit(s.poly.flat(), X, Z, S)) l.push(s); if (l.length) for (const b of [land, pave, road, paint]) cutFloor(b, l, X, Z); } // the mall has its own floors
+  if (detail) { const l = geo.roomsIn(X - 12, Z - 12, X + S + 12, Z + S + 12); if (l.length) cutFloor(roof, l, X, Z, (r) => floorAt(geo, r) + 3.12); } // the roof of a low house must not hang inside its shop
   if (detail) settle(inst, [land, pave, road], onBox);
   tidy(inst, wire, X, Z, S, detail);
   const wires = new Float32Array(wire);

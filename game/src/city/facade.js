@@ -14,11 +14,12 @@ const SIGNS = [
   ['مقهى', 'Café', '#1f2a2c', 1], ['ملحمة', 'Butcher', '#7a1d1d', 2], ['أحذية', 'Shoes', '#3b2a4a', 4], ['مجوهرات', 'Jewellery', '#6b4d12', 4], ['نظارات', 'Optics', '#14506b', 4], ['عطور', 'Perfumes', '#4a2345', 4],
   ['موبايلات', 'Phones', '#123a7a', 4], ['عدد ودهانات', 'Hardware and paint', '#8a4b12', 4], ['صالون سيدات', 'Beauty salon', '#7d2f55', 4], ['مصبغة', 'Laundry', '#0f5f86', 4], ['شاي', 'Tea', '#7d2a1e', 4], ['', '', '#2b2b30', 4], ['معرض سيارات', 'Cars', '#16324f', 4],
 ];
-function signs() {
+function signs(low) {
   const k = document.createElement('canvas');
-  k.width = 1024;
-  k.height = 4096; // 32 signs
-  const g = k.getContext('2d');
+  const z = low ? 0.5 : 1; // a phone gets half the size: 6 MB instead of 22
+  k.width = 1024 * z;
+  k.height = 4096 * z; // 32 signs
+  const g = k.getContext('2d'); g.scale(z, z);
   // how real shop signs are made: printed plastic, a light box, wood with metal letters, or letters on a dark plate
   const LOOK = ['print', 'wood', 'print', 'plate', 'plate', 'print', 'print', 'box', 'box', 'plate', 'wood', 'plate', 'print', 'box', 'wood', 'plate', 'plate', 'print', 'plate', 'plate', 'box', 'plate', 'box', 'print', 'box', 'box', 'wood'];
   SIGNS.forEach(([a, e, c], i) => {
@@ -75,7 +76,7 @@ export function facadeMaterial(tex, low) {
     aD: { value: tex('wallA_d', 1) }, aN: { value: tex('wallA_n') },
     bD: { value: tex('wallB_d', 1) }, bN: { value: tex('wallB_n') },
     gD: { value: tex('wallG_d', 1) }, gN: { value: tex('wallG_n') },
-    shD: { value: tex('shut_d', 1) }, shops: { value: tex('shops', 1) }, signT: { value: signs() }, trimT: { value: trimSheet() },
+    shD: { value: tex('shut_d', 1) }, shops: { value: tex('shops', 1) }, signT: { value: signs(low) }, trimT: { value: trimSheet() },
     night: { value: 0 }, footY: { value: 0 }, opened: { value: new Float32Array(12).fill(-1) }, // the walk-in shops that are really there now
   };
   const real = !low && !oldLook; // real reflections, see mirror.js
@@ -413,8 +414,8 @@ export function surfaceMaterials(tex) {
 { vec2 p=vWP.xz; float k=vR.z; vec3 c,n=vec3(0.,0.,1.); fRough=.92; vec3 N=normalize(cross(dFdx(vWP),dFdy(vWP)));
   if(k<.5){c=calm(texture2D(walkD,p/2.).rgb);n=texture2D(walkN,p/2.).xyz*2.-1.;if(N.y<0.)N=-N;
     float kb=smoothstep(.02,0.,vR.x-.24);c=mix(c,vec3(.40,.39,.37)*(.75+.45*no(p*6.))*kerb(vR.y,max(length(fwidth(p)),step(length(fwidth(p))*2.5,fwidth(vR.y)))),kb);n.xy*=1.-kb;c*=1.-.35*smoothstep(.02,0.,abs(vR.x-.24)-.008);c*=.86+.28*no(p*.5);
-    if(vR.w>.5)c=mix(c,(fract(vR.y/2.)<.5?vec3(.75):vec3(.07)),kb*.85);}
-  else if(k<1.5){c=vec3(.40,.39,.37)*(.7+.45*no(vWP.xz*5.))*kerb(vR.y,max(length(fwidth(p)),step(length(fwidth(p))*2.5,fwidth(vR.y))));if(vR.w>.5)c=fract(vR.y/2.)<.5?vec3(.72):vec3(.06);}
+    if(vR.w>.5)c=mix(c,(fract(vR.y/2.)<.5||length(fwidth(p))*1.7<fwidth(vR.y)?vec3(.75):vec3(.07)),kb*.85);}
+  else if(k<1.5){c=vec3(.40,.39,.37)*(.7+.45*no(vWP.xz*5.))*kerb(vR.y,max(length(fwidth(p)),step(length(fwidth(p))*2.5,fwidth(vR.y))));if(vR.w>.5)c=fract(vR.y/2.)<.5||length(fwidth(vWP))*1.7<fwidth(vR.y)?vec3(.72):vec3(.06);}
   else c=vec3(.5,.45,.36);
   if(dot(N,cameraPosition-vWP)<0.)N=-N;
   fN=normalize(N+(k<.5?vec3(n.x,0.,n.y)*.8:vec3(0.)));diffuseColor.rgb=c*vAO; }`, 'citypave');

@@ -28,7 +28,7 @@ const SHOTS = {
 const HIM = ['both', 'himclose', 'himshoulder', 'himwindow', 'himclose', 'road'], ME = ['meclose', 'meshoulder', 'meclose', 'mewindow'];
 
 export function makeFilm(w, { taxi, model, him, me }) {
-  let name = 'drone', t = 0, clock = 0, ran = 0, v = 0, who = null, iHim = -1, iMe = -1, hold = 0; const fov = w.cam.fov, heads = { him: new T.Vector3(0.37, 1.18, -0.08), me: new T.Vector3(-0.37, 1.18, -0.08) }, turned = new Map();
+  let own = 0, name = 'drone', t = 0, clock = 0, ran = 0, v = 0, who = null, iHim = -1, iMe = -1, hold = 0; const fov = w.cam.fov, heads = { him: new T.Vector3(0.37, 1.18, -0.08), me: new T.Vector3(-0.37, 1.18, -0.08) }, turned = new Map();
   const cut = (n) => { if (n === name) return; name = n; t = 0; ran = 0; };
   // glass you can look through, and soft light on the two faces, as if a white cloth stood outside the window
   const undo = []; model.body.traverse((o) => { const m = o.material; if (m?.transparent && !undo.some((u) => u.m === m)) { undo.push({ m, opacity: m.opacity }); m.opacity = 0.16; } });
@@ -43,9 +43,10 @@ export function makeFilm(w, { taxi, model, him, me }) {
     get shot() { return name; },
     speaks(k) { const change = k !== who; who = k; hold = 0; if (!change && t < 3) return; if (k === 'me') cut(ME[(iMe = (iMe + 1) % ME.length)]); else cut(HIM[(iHim = (iHim + 1) % HIM.length)]); },
     show(n) { who = null; cut(n); },
+    talks(n) { who = /^him|both|road/.test(n) ? 'him' : /^me/.test(n) ? 'me' : null; hold = -99; own = 1; }, // the script chose this picture: heads turn, but no cut of its own
     step(dt, speed) { v = speed; t += dt; clock += dt; ran += speed * dt; hold += dt;
       // a long line: another picture of the same man, and once in a while the one who listens
-      if (who && t > 6.5) { if (who === 'him') cut(hold > 11 && hold < 14 ? 'meclose' : HIM[(iHim = (iHim + 1) % HIM.length)]); else cut(ME[(iMe = (iMe + 1) % ME.length)]); }
+      if (who && !own && t > 6.5) { if (who === 'him') cut(hold > 11 && hold < 14 ? 'meclose' : HIM[(iHim = (iHim + 1) % HIM.length)]); else cut(ME[(iMe = (iMe + 1) % ME.length)]); }
     },
     pose(dt = 1 / 60) {
       // who listens looks at the other; the driver looks back at the road again and again

@@ -12,7 +12,8 @@ export function makeWalls({ geo, X, Z, wall, extra }) {
   const knot = (v) => { const k = Math.round(v.x * 20) + ',' + Math.round(v.z * 20); let o = knots.get(k); if (!o) knots.set(k, (o = { x: v.x, z: v.z, to: [] })); return o; };
   // a to b: the foot of the wall. dir: to the upper side. street: between two streets, with a low wall on top where it is high
   function add(a, b, low, up, dir, street) {
-    const l = Math.hypot(a.x - b.x, a.z - b.z), h = Math.max(up(a) - low(a), up(b) - low(b)); if (l < 0.02 || h < 0.12) return;
+    const l = Math.hypot(a.x - b.x, a.z - b.z), h = Math.max(up(a) - low(a), up(b) - low(b)); if (l < 0.02 || h < 0.005) return;
+    if (h < 0.12) { const o = extra.n; for (const [v, y] of [[a, low(a) - 0.05], [b, low(b) - 0.05], [b, up(b)], [a, up(a)]]) { extra.a.position.v.push(v.x - X, y + (v.d > 0.05 ? 0.14 : 0), v.z - Z); extra.a.normal.v.push(0, 1, 0); extra.a.color.v.push(0.3, 0.28, 0.25); extra.n++; } extra.i.push(o, o + 1, o + 2, o, o + 2, o + 3, o, o + 2, o + 1, o, o + 3, o + 2); return; } // hardly a step: only closed
     if ((b.x - a.x) * dir[1] - (b.z - a.z) * dir[0] > 0) [a, b] = [b, a]; // the upper side is always on the same hand
     const p = { a: knot(a), b: knot(b), l, street, h: [low(a), low(b), up(a), up(b)] }; if (p.a === p.b) return;
     list.push(p); p.a.to.push(p); p.b.to.push(p);
@@ -41,12 +42,12 @@ export function makeWalls({ geo, X, Z, wall, extra }) {
   function build(P, street) {
     let s = 0; const n = P.length; P.forEach((p, i) => { if (i) s += Math.hypot(p.x - P[i - 1].x, p.z - P[i - 1].z); p.s = s; });
     // the top: level with the upper ground and a little over it; beside a street with a drop, a wall to lean on. Smooth, without teeth
-    for (const p of P) { const h = p.up - p.lo; p.t = Math.max(p.up + 0.02, under(p.x, p.z, p.up + (street && s > 3 ? 0.14 + 0.7 * Math.max(0, Math.min(1, h - 1)) : 0.14 * Math.min(1, h * 2)))); }
-    if (street) for (let r = 0; r < 4; r++) { const t = P.map((p, i) => (i && i < n - 1 ? (P[i - 1].t + 2 * p.t + P[i + 1].t) / 4 : p.t)); P.forEach((p, i) => { p.t = Math.max(p.up + 0.02, Math.min(p.t + 0.3, t[i])); }); }
+    for (const p of P) { const h = p.up - p.lo; p.t = Math.max(p.up + 0.02, under(p.x, p.z, p.up + (street && s > 3 ? 0.14 + 0.7 * Math.max(0, Math.min(1, h - 1)) : 0.24 * Math.min(1, h * 1.5)))); }
+    for (let r = 0; r < 4; r++) { const t = P.map((p, i) => (i && i < n - 1 ? (P[i - 1].t + 2 * p.t + P[i + 1].t) / 4 : p.t)); P.forEach((p, i) => { p.t = Math.max(p.up + 0.02, Math.min(p.t + 0.3, t[i])); }); }
     // sideways direction at each point, to the lower side; at a corner both walls meet
     const N = P.slice(1).map((p, i) => { const q = P[i], l = Math.hypot(p.x - q.x, p.z - q.z) || 1; return [-(p.z - q.z) / l, (p.x - q.x) / l]; }), loop = n > 3 && Math.hypot(P[0].x - P[n - 1].x, P[0].z - P[n - 1].z) < 0.06;
     P.forEach((p, i) => { const a = N[i - 1] ?? (loop ? N[n - 2] : N[i]), b = N[i] ?? (loop ? N[0] : N[i - 1]), x = a[0] + b[0], z = a[1] + b[1], l = Math.hypot(x, z) || 1, c = Math.max(0.6, (x * a[0] + z * a[1]) / l); p.m = [x / l / c, z / l / c]; });
-    const crumb = s < 4 && P.every((p) => p.up - p.lo < 0.6); if (crumb) for (const p of P) p.t = p.up; // a short low piece only closes the ground: no wall that stands about
+    const high = P.reduce((m, p) => Math.max(m, p.up - p.lo), 0), crumb = high < 0.32 || (s < 7 && high < 0.9); if (crumb) for (const p of P) p.t = p.up; // a short low piece only closes the ground: no wall that stands about
     const seed = SEEDS[Math.floor(hash(Math.round(P[0].x / 60), Math.round(P[0].z / 60), 17) * SEEDS.length)];
     const E = (x, y, z, m, c) => { extra.a.position.v.push(x - X, y, z - Z); extra.a.normal.v.push(...m); extra.a.color.v.push(...c); return extra.n++; }, quad = (b, o) => b.i.push(o, o + 1, o + 2, o, o + 2, o + 3);
     for (let i = 0; i + 1 < n; i++) {
