@@ -287,7 +287,13 @@ export async function makeCity({ scene, renderer, cam, base, tex, low, near = lo
     m.instanceMatrix.clearUpdateRanges(); m.instanceMatrix.addUpdateRange(0, n * 16); m.instanceMatrix.needsUpdate = true;
     if (C) { m.instanceColor.clearUpdateRanges(); m.instanceColor.addUpdateRange(0, n * 3); m.instanceColor.needsUpdate = true; }
   }
+  // the place you will be next (the story sets it while a film plays): its near squares are made too, and stay until you are there
+  let next = null, asked = 0; const away = low ? 620 : 1100, off = (i, j, x, z) => Math.hypot(Math.max(i * S - x, 0, x - (i + 1) * S), Math.max(j * S - z, 0, z - (j + 1) * S));
+  const around = (x, z, f) => { for (let i = Math.floor((x - away) / S); i <= Math.floor((x + away) / S); i++) for (let j = Math.floor((z - away) / S); j <= Math.floor((z + away) / S); j++) { const d = off(i, j, x, z); if (d < away) f(i, j, d, d < near * 0.6 ? 2 : 1); } };
   const api = {
+    ahead(x, z) { next = x === undefined ? null : [x, z]; },
+    // how many squares are still missing around a place, without the ones on the horizon
+    missing(x, z) { let n = 0; around(x, z, (i, j, d, want) => { if ((cells.get(i + ',' + j)?.is ?? 0) < want) n++; }); return n; },
     fineCars: carShapes.later,
     occ, pool: { made: 0, again: 0 },
     geo, K, mats, root, stats, cells, changed: false,
@@ -338,7 +344,7 @@ export async function makeCity({ scene, renderer, cam, base, tex, low, near = lo
           const key = i + ',' + j;
           let c = cells.get(key);
           if (!c) cells.set(key, (c = { i, j, is: 0, g: null }));
-          const want = rough ? (c.is || 1) : d < near * 0.6 ? 2 : c.is === 2 && d < near * 0.9 ? 2 : 1;
+          const want = rough ? (c.is || 1) : d < near * 0.6 ? 2 : c.is === 2 && d < near * 0.9 ? 2 : next && off(i, j, ...next) < near * 0.6 ? 2 : 1;
           c.d = d;
           if (c.is !== want && !(c.asked === want)) {
             left++;
@@ -348,6 +354,11 @@ export async function makeCity({ scene, renderer, cam, base, tex, low, near = lo
           }
         }
       api.left = left;
+      // four a second at most, so the film on the screen does not stutter; what is close to you goes first
+      if (next && !stats.busy && (!best || bd > 400) && performance.now() - asked > 250) {
+        let to = null, nd = 1e9; around(...next, (i, j, d, want) => { const key = i + ',' + j, c = cells.get(key); if (c && (c.is >= want || c.asked >= want)) return; if (d < nd) { nd = d; to = [i, j, key, want]; } });
+        if (to) { const [i, j, key, want] = to; let c = cells.get(key); if (!c) cells.set(key, (c = { i, j, is: 0, g: null, d: off(i, j, x, z) })); best = [c, want]; asked = performance.now(); }
+      }
       if (!stats.busy && best) {
         stats.busy = 1;
         best[0].asked = best[1];
@@ -358,8 +369,8 @@ export async function makeCity({ scene, renderer, cam, base, tex, low, near = lo
       const qx = Math.round(x / STEP) * STEP, qz = Math.round(z / STEP) * STEP, here = qx + ',' + qz; // all lists are counted from the same place, so a car is never in two of them
       for (const [k, c] of cells) {
         const d = Math.hypot(Math.max(c.i * S - x, 0, x - (c.i + 1) * S), Math.max(c.j * S - z, 0, z - (c.j + 1) * S));
-        if (d > far + S) { drop(c); cells.delete(k); continue; }
-        if (!c.g) continue;
+        if (d > far + S) { if (next && off(c.i, c.j, ...next) < away + S) { if (c.g) c.g.visible = false; } else { drop(c); cells.delete(k); } continue; }
+        if (!c.g) continue; c.g.visible = true;
         const gx = c.i * S - x, gz = c.j * S - z;
         // never hide what stands inside the shadow box: its shadow can be seen when the house is not
         for (const p of c.parts) if (p) p.it.never = p.it.box.distanceToPoint(P.set(x, p.it.box.min.y, z)) < shade;

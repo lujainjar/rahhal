@@ -38,6 +38,12 @@ export const FROM = ['Dubai', 'America', 'Germany'];
 export function makeStory(w, { after, list }) {
   let on = false, air = null, pose = null, lens = null;
   w.pose.push((me, dt) => { pose?.(me, dt); lens?.(me, dt); });
+  // the place after a cut: black for a moment, and if the city there is not ready yet, scenes of Amman instead of a black screen
+  const arrive = async (k, clips, x, z, shows, wait, until) => {
+    await wait(1); const t = performance.now(), ready = () => !w.city.missing(x, z), late = () => performance.now() - t > 16000; await until(() => ready() || performance.now() - t > 1500);
+    for (let i = 0, e = 0, on = false; !ready() && !late(); ) { if (clips.show(shows[i % shows.length])) { if (!on) { light(); on = true; } i++; } e = performance.now() + (on ? 4400 : 400); await until(() => ready() || late() || performance.now() > e); }
+    if (clips.now) { words(''); await wait(0.9); clips.hide(); } await wait(0.3); w.city.ahead();
+  };
   const words = (text) => { const d = $('dark'); d.className = 'on words'; d.textContent = text; }, light = () => { const d = $('dark'); d.className = ''; d.textContent = ''; };
 
   async function run(k) {
@@ -46,7 +52,7 @@ export function makeStory(w, { after, list }) {
     let clips = null, button = null; const swallow = (e) => { if (e.key === 'Escape' || e.ctrlKey || e.metaKey || (/^(Digit|Numpad)[1-3]$|Enter$/.test(e.code) && document.querySelector('#say li button'))) return; e.stopImmediatePropagation(); if (e.type === 'keydown' && e.code === 'KeyK' && button) skip = true; else if (/Arrow|Space/.test(e.code)) e.preventDefault(); };
     const cinema = (on) => { document.body.classList.toggle('film', on); for (const n of ['keydown', 'keyup']) (on ? addEventListener : removeEventListener)(n, swallow, true); if (on) for (const n in w.key) w.key[n] = 0; w.lock = on ? () => true : null; };
     const offer = (on) => { skip = false; button?.remove(); button = null; if (!on) return; button = document.createElement('button'); button.id = 'filmSkip'; button.textContent = 'Skip'; button.onclick = () => (skip = true); document.body.append(button); };
-    k.own(() => { pose = lens = null; w.calm = false; w.hold = null; w.fly(false); offer(false); cinema(false); clips?.free(); clips = null; light(); air?.free(); air = null; });
+    k.own(() => { w.city.ahead(); pose = lens = null; w.calm = false; w.hold = null; w.fly(false); offer(false); cinema(false); clips?.free(); clips = null; light(); air?.free(); air = null; });
     const B = w.buses; w.calm = true; w.intro = 0; document.body.classList.remove('intro'); w.zoomTo(3.6);
 
     /* ---------- 1. the airport ---------- */
@@ -79,12 +85,13 @@ export function makeStory(w, { after, list }) {
       C.position.copy(eye); C.up.set(0, 1, 0); C.lookAt(L); const f = C.aspect < 1 ? Math.min(74, view.f * 1.4) : view.f; if (Math.abs(C.fov - f) > 0.01) { C.fov = f; C.updateProjectionMatrix(); }
     };
     await wait(1.6); light(); goal(''); const test = new URLSearchParams(location.search).get('arrival'), quick = test === 'bus' || test === 'fast'; // for tests: straight to the bus
+    const stop = (id) => B.stops[id], s1 = stop(411), s2 = stop(46); if (quick) w.city.ahead(s1.x, s1.z);
     if (!quick) {
     { const t = k.t, f = 0; await until(() => { const q = Math.min(1, (k.t - t) / 4.5), e = q * q * (3 - 2 * q); w.look(f + 2.5 * (1 - e), 0.2 - 0.1 * e, 7 - 3.4 * e); return q >= 1; }); }
     await k.go([abu.x, abu.z], touch ? 'Somebody is waving. Walk to him' : 'Somebody is waving. Walk to him with W A S D', { r: 2.5 }); abu.rest = 'idle';
     // he finds you, asks the first of the two questions and takes the bag
     const S = story.state; clips = makeClips(w); forget(); cinema(true); await tell(k, abu, [['arr-sign']], { shot: over }); const from = await converse(k, abu, 'ride-where', { shot: over }); S.from = FROM[from];
-    own = false; pose = null; drop(); uncut(); offer(true); await handover(k, w, { abu, bag, air, taxi, stop: () => skip }); offer(false); cinema(true);
+    k.load(s1.x, s1.z, 200).catch(() => {}); w.city.ahead(s1.x, s1.z); own = false; pose = null; drop(); uncut(); offer(true); await handover(k, w, { abu, bag, air, taxi, stop: () => skip }); offer(false); cinema(true);
     // the second question ends with your grandfather's name, and with his answer the film begins
     S.why = await converse(k, abu, 'ride-why', { shot: over }); story.save(); } else { own = false; pose = null; drop(); }
 
@@ -104,16 +111,16 @@ export function makeStory(w, { after, list }) {
     const roll = k.rule((dt) => { if (w.drive.hero.car !== taxi) w.drive.hero.show(taxi); v += (25 - v) * Math.min(1, dt * 0.7); air?.step(dt, v); taxi.spin += (v * dt) / 0.32; bob += dt; taxi.dive = 0.006 * Math.sin(bob * 7) ; taxi.lean = 0.006 * Math.sin(bob * 3.1); taxi.steer = 0.03 * Math.sin(bob * 0.9); for (const c of mates) { const there = c.lane < 0; c.z += (there ? v + c.speed : v - c.speed) * dt; c.spin += dt * 80; if (there ? c.z > ZR + 120 : c.z < ZR - 900) c.z += there ? -1150 : 1010; c.x = X + (there ? -LANES[c.lane + 3] : LANES[c.lane]); c.y = air.Y; c.vx = c.vz = 0; } film.step(dt, v); return null; });
     goal(''); await wait(0.8); film.show('drone'); light(); offer(true); if (quick) skip = true; clips ??= makeClips(w);
     const cue = (n) => { if (n[0] === '#') { if (!clips.show(n.slice(1))) { clips.hide(); film.show('far'); } } else { clips.hide(); film.show(n); film.talks(n); } }, begun = k.t; k.until(() => { air && (air.near = Math.min(1, (k.t - begun) / 75)); return w.film !== film; }).catch(() => {});
-    if (!skip) await wait(1.2); await tell(k, abu, RIDE, { cue, stop: () => skip }); clips.free(); clips = null;
+    if (!skip) await wait(1.2); await tell(k, abu, RIDE, { cue, stop: () => skip }); clips.hide();
     const smoke = makeSmoke(w, taxi); let blown = 9; const fume = k.rule((dt) => { smoke.step(dt, blown); return null; }); k.own(() => smoke.free());
     if (!skip) { film.show('nose'); const e = k.t + 2.8; await until(() => skip || k.t > e); } offer(false); w.film = null;
 
     /* ---------- 3. downtown: the taxi "rests" ---------- */
     words('Downtown Amman'); await wait(1); roll(); pose = null; abu.after = null; w.fly(false); film.free(); w.setTime('day'); w.hold = null; for (const c of mates) w.drive.remove(c); await w.drive.hero.show(null); air.hide();
-    const stop = (id) => B.stops[id], s1 = stop(411); await k.load(s1.x, s1.z, 200);
+    await k.load(s1.x, s1.z, 200);
     const park = k.lot(s1.x - Math.sin(s1.t) * 20, s1.z - Math.cos(s1.t) * 20); Object.assign(taxi, { x: park.x, z: park.z, yaw: park.yaw, y: w.geo.foot(park.x, park.z), spin: 0, dive: 0, lean: 0, steer: 0, sleep: 0, slope: undefined });
     for (const c of B.near) { c.s = Math.max(0, c.s - 600); c.fresh = 1; c.hold = 0; c.next = c.w.stops.findIndex((q) => q[0] > c.s + 0.5); } const spot = k.free(...k.pave(s1.x - Math.sin(s1.t) * 9, s1.z - Math.cos(s1.t) * 9)); await w.go(...spot, Math.atan2(park.x - spot[0], park.z - spot[1])); abu.held = abu.seated = false; [abu.x, abu.z] = k.free(spot[0] + 1.6, spot[1] + 1); abu.root.rotation.set(0, 0, 0); abu.y = w.geo.foot(abu.x, abu.z);
-    { const t = performance.now(); await wait(1.4); await until(() => performance.now() - t > 15000 || !(w.city.left > 0 || w.city.stats.busy)); } goal('');
+    await arrive(k, clips, s1.x, s1.z, ['downtown', 'hills', 'stairs', 'theatre'], wait, until); goal('');
     blown = 0; const inside = busCamera(w), stopAt = {}; let bus = null; k.own(() => { inside.end(); abu.after = null; abu.seated = abu.held = false; });
     pose = (me, dt) => { if (B.riding) { gesture(w, null, me, { hands: ['R'], face: B.riding.yaw, size: 0.8 }); inside.step(dt, me, abu); } };
     abu.after = () => { B.sit(abu.root, abu.m, 'him'); if (B.riding) gesture(w, abu, abu.root, { hands: ['L'], face: B.riding.yaw, size: 0.8 }); };
@@ -139,14 +146,14 @@ export function makeStory(w, { after, list }) {
     const wait_ = async (c, s) => { const e = k.t + s; await until(() => skip || k.t > e || (c.hold > 0 && c.door > 0.6)); };
 
     if (test !== 'fast') {
-      w.place(w.pos.x, w.pos.z, Math.atan2(abu.x - w.pos.x, abu.z - w.pos.z)); Object.assign(stopAt, { q: s1, no: '36', i: 411, back: 34, called: 0 }); offer(true); street('taxi'); await wait(0.15); light(); await scene(DOWN);
+      w.place(w.pos.x, w.pos.z, Math.atan2(abu.x - w.pos.x, abu.z - w.pos.z)); Object.assign(stopAt, { q: s1, no: '36', i: 411, back: 34, called: 0 }); offer(true); street('taxi'); await wait(0.15); light(); k.load(s2.x, s2.z, 200).catch(() => {}); w.city.ahead(s2.x, s2.z); await scene(DOWN);
       /* ---------- 4. the city bus, and the stop you miss ---------- */
       if (!skip) await wait_(bus, 1.6); offer(true); bus ??= call('36', 411, 0); bus.s = Math.max(bus.s, bus.w.stops.find((q) => q[1] === 411)[0] + 2); get(bus); inside.show('chase'); await scene(BUS);
     }
     /* ---------- 5. the fast bus, back ---------- */
     offer(false); words('Off at the next stop, and back'); await wait(0.5); uncut(); inside.end(); if (B.riding) B.leave(); bus = null; abu.held = abu.seated = false;
-    const s2 = stop(46); await k.load(s2.x, s2.z, 200); await w.go(s2.x, s2.z, s2.t); { const [x, z] = [w.pos.x - Math.sin(s2.t) * 1.2, w.pos.z - Math.cos(s2.t) * 1.2]; abu.x = x; abu.z = z; abu.y = w.geo.foot(x, z, w.pos.y); abu.root.rotation.set(0, 0, 0); }
-    { const t = performance.now(); await wait(1); await until(() => performance.now() - t > 12000 || !(w.city.left > 0 || w.city.stats.busy)); }
+    await k.load(s2.x, s2.z, 200); await w.go(s2.x, s2.z, s2.t); { const [x, z] = [w.pos.x - Math.sin(s2.t) * 1.2, w.pos.z - Math.cos(s2.t) * 1.2]; abu.x = x; abu.z = z; abu.y = w.geo.foot(x, z, w.pos.y); abu.root.rotation.set(0, 0, 0); }
+    await arrive(k, clips, s2.x, s2.z, ['citadel', 'abdali', 'hills', 'theatre'], wait, until);
     w.place(w.pos.x, w.pos.z, Math.atan2(abu.x - w.pos.x, abu.z - w.pos.z)); Object.assign(stopAt, { q: s2, no: '99', i: 46, back: 38, called: 0 }); offer(true); fume(); smoke.free(); line('bus'); await wait(0.15); light(); await scene(STOP);
     if (!skip) await wait_(bus, 1.2); offer(true); get(bus); await scene(FAST); offer(false);
     words('214 steps later. Rainbow Street.'); await wait(0.6); uncut(); inside.end(); if (B.riding) B.leave(); await wait(1.6);
@@ -160,5 +167,5 @@ export function makeStory(w, { after, list }) {
   }
   function stop() { if (!on) return; on = false; story.state.left = 1; story.save(); // the player stopped it: it does not start by itself again
     w.mission = null; w.gang.kit.stop(); if (w.buses.riding) w.buses.leave(); desk.free('arrival'); const lost = w.pos.z > 13000; if (lost) w.go(-388, -62, 1.1); list(); }
-  return { get on() { return on; }, begin, stop, title: 'Welcome home' };
+  return (w.arrival = { get on() { return on; }, begin, stop, title: 'Welcome home' }); // on w for test scripts
 }
