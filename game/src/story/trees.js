@@ -14,7 +14,7 @@ export function makeGreens({ keep, canvas, low }) {
     for (let i = 0; i < 900; i++) { const [x, y] = blob(), c = pick(['#22301d', '#2b3b24', '#33452a', '#3d5130']); for (let j = 0; j < 5; j++) blade(512 + x, y + 10, -Math.PI / 2 + (r() - 0.5) * 1.3, 18 + r() * 22, 4.5, c); }
     for (let i = 0; i < 1100; i++) { const [x, y, a] = blob(); g.fillStyle = pick(['#46572f', '#566a38', '#677b44', '#788a52', '#3b4a29']); g.beginPath(); g.ellipse((1024 + x) * k, y * k, (9 + r() * 7) * k, (5 + r() * 3) * k, a + r() * 2, 0, TAU); g.fill(); }
     g.save(); g.beginPath(); g.rect(1540 * k, 0, 504 * k, h); g.clip();
-    for (let i = 0; i < 300; i++) { const x = 256 + (r() - 0.5) * 300; blade(1536 + x, 508, -Math.PI / 2 + (r() - 0.5) * 0.9 + (x - 256) / 700, 160 + r() * 270, 4.4, pick(['#b9a377', '#a58f64', '#c9b68c', '#8f7a52', '#d3c39d'])); }
+    for (let i = 0; i < 170; i++) { const q = (r() + r() + r()) / 1.5 - 1, x = 256 + q * 60 + (r() - 0.5) * 60, a = -Math.PI / 2 + q * 1.15 + (r() - 0.5) * 0.35, len = (150 + r() ** 1.5 * 330) * (1 - 0.35 * Math.abs(q)), c = pick(['#b9a377', '#a58f64', '#c9b68c', '#8f7a52', '#d3c39d', '#9a9468']); blade(1536 + x, 510, a, len * 0.62, 5, c); blade(1536 + x + Math.cos(a) * len * 0.6, 510 + Math.sin(a) * len * 0.6, a + (r() - 0.5) * 0.7 + q * 0.25, len * 0.4, 3, c); } // from a narrow foot outwards, uneven at the top
     g.restore();
   }); pic.anisotropy = low ? 2 : 8; pic.premultiplyAlpha = false;
   const leaf = keep(new T.MeshStandardMaterial({ map: pic, vertexColors: true, alphaTest: 0.38, side: T.DoubleSide, roughness: 0.95 }));
@@ -33,7 +33,7 @@ export function makeGreens({ keep, canvas, low }) {
     young: [[crown(3, low ? 5 : 9, (k, r, i) => { const a = i * 2.4; return card(2, 1.25, 1.1, Math.cos(a) * 0.32, 1.75 + (r() - 0.4) * 0.6, Math.sin(a) * 0.32, -a + Math.PI / 2, (r() - 0.5) * 0.9, C(0, 1.5, 0), 0.85 + 0.25 * r()); }), leaf], [keep(trunk(0.035, 0.025, 1.6, '#6d5a47', 4)), wood]],
     olive: [[crown(8, low ? 5 : 10, (k, r, i) => { const a = i * 2.4; return card(2, 2.7, 2.2, Math.cos(a) * 0.85, 2 + (r() - 0.4) * 0.9, Math.sin(a) * 0.85, -a + Math.PI / 2, (r() - 0.5) * 0.8, C(0, 1.4, 0), 0.72 + 0.3 * r()); }), leaf], [keep(trunk(0.16, 0.1, 1.5, '#5e5040', 5)), wood]],
     bush: [[crown(6, low ? 4 : 7, (k, r, i) => { const a = i * 2.4; return card(2, 1.3, 1, Math.cos(a) * 0.35, 0.42, Math.sin(a) * 0.35, -a + Math.PI / 2, (r() - 0.5) * 0.6, C(0, 0.1, 0), 0.8 + 0.25 * r()); }), leaf]],
-    tuft: [[crown(4, 3, (k, r, i) => card(3, 0.95, 0.62, 0, 0.3, 0, (i * Math.PI) / 3, 0, C(0, -1.5, 0), 1)), leaf]],
+    tuft: [[crown(4, 3, (k, r, i) => card(3, 1.05, 0.72, 0, 0.34, 0, (i * Math.PI) / 3, 0, C(0, -1.5, 0), 1)), leaf]],
   };
   return kinds;
 }

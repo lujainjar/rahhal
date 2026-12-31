@@ -55,7 +55,7 @@ export function makeKit(w, people, fight, more) {
       rule(f) { j.rules.push(f); return () => { const i = j.rules.indexOf(f); if (i >= 0) j.rules.splice(i, 1); }; }, // f() gives a reason to fail, or nothing
       fail(why) { settle(new Fail(why)); throw j.dead; },
       stop() { settle(new Stop()); throw j.dead; },
-      mark(n) { j.from = Math.max(j.from, n); }, // "Try again" starts here
+      mark(n) { j.from = Math.max(j.from, n); j.marked?.(j.from); }, // "Try again" starts here
       wait: (s) => { const e = j.t + s; return until(() => j.t >= e); },
       async load(x, z, r) { await load(x, z, r); alive(j); },
       // walk or drive there. o.r: how close; o.car: only in this car; o.foot: only on foot; o.when: something else that must be true
@@ -106,8 +106,8 @@ export function makeKit(w, people, fight, more) {
   return {
     get now() { return job; }, load, pave, lot, road, far, show, inCar,
     // gives back { how: 'done' | 'failed' | 'stopped', why, won, from }
-    async run(m, from = 0) {
-      if (job) { settle(new Stop()); clean(job); } const j = (job = make(m, from)); let how = 'done', why = '';
+    async run(m, from = 0, marked = null) {
+      if (job) { settle(new Stop()); clean(job); } const j = (job = make(m, from)); j.marked = marked; let how = 'done', why = '';
       try { await m.run(j.k); alive(j); } catch (e) { how = e instanceof Fail ? 'failed' : 'stopped'; why = e.message; if (!(e instanceof Fail || e instanceof Stop)) { console.error(e); how = 'failed'; why = 'Something broke in this mission'; } }
       if (job === j) { clean(j); job = null; } return { how, why, won: j.won ?? 0, from: j.from };
     },

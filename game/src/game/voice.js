@@ -49,6 +49,7 @@ function clip(l) {
     .then((b) => sound().context.decodeAudioData(b))
     .then((b) => level(b))
     .catch((e) => { console.warn('voice', id, e); clips.delete(id); return null; }));
+  { const c = clips.get(id); clips.delete(id); clips.set(id, c); if (clips.size > 12) clips.delete(clips.keys().next().value); } // spoken words take much memory: only the last ones stay
   return clips.get(id);
 }
 // through the game's own sound, so Mute works for voices too

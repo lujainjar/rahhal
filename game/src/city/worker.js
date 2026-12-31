@@ -12,7 +12,7 @@ import { streetSurface, streetLines, KERB, CLASS } from './streets.js';
 import { lightPaint, lit } from './lights.js';
 import { makeWalls } from './walls.js';
 import { planGround } from './planned.js';
-import { onWay } from './storyway.js';
+import { byWay, onWay } from './storyway.js';
 import { CUT, STRIP, onStreet, WEST, EAST } from '../abdali/plan.js';
 let geo, ready, busStops = [];
 const FH = 3.4; // floor height
@@ -84,9 +84,9 @@ function build(data) {
       for (const p of areas) if (inPoly(p.p, x, z)) k[CLASS[p.c]] = 1;
       let yard = -4;
       for (const b of geo.buildingsAt(x, z)) yard = Math.max(yard, 12 - Math.hypot(Math.max(b.x0 - x, 0, x - b.x1), Math.max(b.z0 - z, 0, z - b.z1)));
-      if (yard < 0 && !k.plaza && !k.pitch && !k.cars && onWay(x, z) > 0.5) k.park = 1;
+      const park = k.park; if (yard < 0 && !k.plaza && !k.pitch && !k.cars && onWay(x, z) > 0.5) k.park = 1;
       gk.push(k.park ? 4 : -4, Math.min(4, yard), k.pitch ? 4 : -4, k.cars ? 4 : -4);
-      gy.push(14, k.wild ? 4 : -4, k.plaza ? 4 : -4, 0);
+      gy.push(14, k.wild ? 4 : -4, k.plaza ? 4 : -4, !park && k.park ? 1 - byWay(x, z) : 0);
     }
   if (!detail) for (let b = 0; b < N; b++)
     for (let a = 0; a < N; a++) {
@@ -953,7 +953,7 @@ function build(data) {
         if (hash(Math.floor(x / 14), Math.floor(z / 14), 311) > 0.5) continue;
         const gx = plan.lawn(x + 0.5, z) - plan.lawn(x - 0.5, z), gz = plan.lawn(x, z + 0.5) - plan.lawn(x, z - 0.5), m = Math.hypot(gx, gz); if (m < 0.4) continue;
         x += (gx / m) * ((0.95 - l) / m); z += (gz / m) * ((0.95 - l) / m);
-        if (!inCell(x, z) || Math.abs(plan.lawn(x, z) - 0.95) > 0.2 || other(x, z) || geo.wallDist(x, z, 1) < 0.95 || geo.ledge(x, z, 1)) continue;
+        if (!inCell(x, z) || Math.abs(plan.lawn(x, z) - 0.95) > 0.2 || other(x, z) || geo.wallDist(x, z, 1) < 0.95 || geo.street(x, z).p < 0.7 || geo.ledge(x, z, 1.7)) continue;
         const y = geo.ground(x, z), s = 0.62; if (space.take({ k: 'bush', x, z, w: 0.42, d: 0.42, t: 0, y0: y, y1: y + s })) inst.bush.push(x - X, y - 0.05, z - Z, hash(x * 10 | 0, z * 10 | 0, 312) * 40, s);
       }
       const G = 4.2;
@@ -964,7 +964,7 @@ function build(data) {
         if (hash((X + a) * 10, (Z + b) * 10, 76) > grp * 0.8 || !inCell(x, z)) continue;
         const q = geo.street(x, z), s = 0.55 + v * 0.75;
         if (q.p < 0.9 * s + 0.3) continue;
-        if (planned(x, z) || geo.paved(x, z) > -0.8 * s || geo.wallDist(x, z, 1.8) < 0.8 * s + 0.65 || other(x, z)) continue; // nothing wild grows out of paving
+        if (planned(x, z) && (plan.lawn(x, z) < 1.5 || plan.dry(x, z, geo.street(x, z).p) < 0.7) || geo.paved(x, z) > -0.8 * s || geo.wallDist(x, z, 1.8) < 0.8 * s + 0.65 || other(x, z)) continue; // nothing wild grows out of paving
         if (geo.ledge(x, z, 0.8 * s + 0.8)) continue;
         const y = geo.ground(x, z), rock = u < 0.28;
         if (space.take({ k: rock ? 'rock' : 'bush', x, z, w: 0.75 * s, d: 0.75 * s, t: 0, y0: y, y1: y + 1.2 * s })) (rock ? inst.rock : inst.bush).push(x - X, y - (geo.steep(x, z, geo.roadsAt(x, z)) ? 0.16 : 0.06), z - Z, u * 40, s);

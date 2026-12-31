@@ -9,4 +9,9 @@ export function toWay(x, z) {
 // how much a place belongs to the way: 1 up to 100 m from it, 0 from 125 m on, soft in between
 export const NEAR = 100, SOFT = 25;
 const box = WAY.reduce((b, p) => { for (let i = 0; i < p.length; i += 2) { b[0] = Math.min(b[0], p[i]); b[1] = Math.min(b[1], p[i + 1]); b[2] = Math.max(b[2], p[i]); b[3] = Math.max(b[3], p[i + 1]); } return b; }, [1e9, 1e9, -1e9, -1e9]);
-export function onWay(x, z) { const R = NEAR + SOFT; if (x < box[0] - R || z < box[1] - R || x > box[2] + R || z > box[3] + R) return 0; return Math.max(0, Math.min(1, (R - toWay(x, z)) / SOFT)); }
+// since 31 Dec all of Amman is planned like the way
+// (only the Abdali mall and the Boulevard keep the ground they were built on)
+const KEEP = [-2330, -1740, -1620, -1350];
+export const onWay = (x, z) => { const u = Math.max(KEEP[0] - x, x - KEEP[2]), v = Math.max(KEEP[1] - z, z - KEEP[3]); return u > 25 || v > 25 ? 1 : Math.max(0, Math.min(1, Math.max(u, v) / 25)); };
+// 1 on the way itself, where every bank is a green lawn
+export function byWay(x, z) { const R = NEAR + SOFT; if (x < box[0] - R || z < box[1] - R || x > box[2] + R || z > box[3] + R) return 0; return Math.max(0, Math.min(1, (R - toWay(x, z)) / SOFT)); }

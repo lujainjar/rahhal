@@ -23,8 +23,9 @@ import { makeMirror } from './mirror.js';
 import { hud as onScreen } from '../ui/hud.js';
 import { lightPicture } from './lightpicture.js';
 import { low, phone, makeQuality } from './quality.js';
-import { smallPictures, lightShadows } from './lighter.js';
-import { story as saved } from '../story/state.js';
+import { smallPictures, lightShadows, picture, makeSweeper } from './lighter.js';
+import { safe } from '../game/safe.js';
+import { story as saved, where } from '../story/state.js';
 import { groundAt } from './underfoot.js';
 import { makeTags } from './tags.js';
 import { hero } from '../ui/hero.js';
@@ -38,6 +39,7 @@ import { stride } from '../moves/feet.js';
 const $ = (i) => document.getElementById(i), q = new URLSearchParams(location.search), 
   base = import.meta.env.VITE_DATA ?? import.meta.env.BASE_URL, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const renderer = new T.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+safe.watch(renderer);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.autoUpdate = false;
 renderer.shadowMap.type = low ? T.PCFShadowMap : T.PCFSoftShadowMap;
@@ -46,9 +48,9 @@ renderer.toneMapping = T.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.92;
 document.body.prepend(renderer.domElement);
 const scene = new T.Scene(), cam = new T.PerspectiveCamera(55, 1, 0.12, 9000);
-scene.fog = new T.Fog('#c9d3dc', 250, low ? 1500 : 3900);
-const TL = new T.TextureLoader(), tex = (f, srgb) => {
-  const t = TL.load(base + 'tex/' + f + '.webp');
+scene.fog = new T.Fog('#c9d3dc', 250, low ? 1050 : 3900);
+const tex = (f, srgb) => {
+  const t = picture(`${base}tex/${f}.webp`, low ? (f === 'shops' ? 1024 : 512) : 0);
   t.wrapS = t.wrapT = T.RepeatWrapping;
   t.anisotropy = low ? 4 : 12;
   if (srgb) t.colorSpace = T.SRGBColorSpace;
@@ -62,7 +64,7 @@ await Promise.all([document.fonts.load('800 80px Tajawal', 'مخبز')]).catch((
 const [hdr, girl, city] = await Promise.all([
   new HDRLoader().loadAsync(base + 'tex/sky.hdr'),
   loadHero(hero.now),
-  makeCity({ scene, renderer, cam, base, tex, low }),
+  makeCity({ scene, renderer, cam, base, tex, low, ...(safe.light ? { near: 200, far: 700 } : {}) }),
 ]);
 hdr.mapping = T.EquirectangularReflectionMapping;
 let skyRot = 0;
@@ -79,10 +81,10 @@ let skyRot = 0;
 }
 const sun = new T.DirectionalLight('#ffdcae', 4.7);
 sun.castShadow = true;
-sun.shadow.mapSize.setScalar(low ? 2048 : 4096);
+sun.shadow.mapSize.setScalar(low ? 1536 : 4096);
 sun.shadow.bias = -0.0004;
 sun.shadow.normalBias = 0.06;
-const SR = low ? 60 : 105, FOG = { near: oldLook ? 250 : 45, far: low ? 1500 : 3900 };
+const SR = low ? 60 : 105, FOG = { near: oldLook ? 250 : 45, far: low ? 1050 : 3900 };
 const earth = makeEarth({ renderer, geo: city.geo, base, low, sunDir, fog: scene.fog, sky: { hdr, rot: skyRot } });
 Object.assign(sun.shadow.camera, { left: -SR, right: SR, top: SR, bottom: -SR, near: 1, far: 420 });
 const hemi = new T.HemisphereLight('#dfe9f5', '#c9a57a', 0.42);
@@ -408,8 +410,8 @@ function sunRays() {
   rays.enabled = u.power.value > 0;
 }
 if (!lite) for (const p of [new UnrealBloomPass(new T.Vector2(4, 4), 0.16, 0.6, 1.05), new OutputPass(), new SMAAPass(4, 4)]) comp.addPass(p);
-let pr = Math.min(devicePixelRatio, low ? 1.25 : 1.5);
-const quality = makeQuality((s) => { pr = Math.min(devicePixelRatio, s.sharp); if (s.ao) ao.setQualityMode(s.ao); size(); }, () => onScreen.toast('The game is slow here. In Settings, set Picture to Light', 'bad'));
+let pr = Math.min(devicePixelRatio, safe.light ? 1 : low ? 1.25 : 1.5);
+const quality = makeQuality((s) => { pr = Math.min(devicePixelRatio, safe.light ? 1 : s.sharp); if (s.ao) ao.setQualityMode(s.ao); size(); }, () => onScreen.toast('The game is slow here. In Settings, set Picture to Light', 'bad'));
 { const a = $('picture'), b = $('showSpeed'), draw = () => { a.textContent = { auto: 'Automatic', best: 'Always best', light: 'Light' }[quality.pick]; b.textContent = quality.shows ? 'Hide' : 'Show'; }; if (phone) a.parentElement.hidden = true; a.onclick = () => { quality.next(); draw(); }; b.onclick = () => { quality.show(!quality.shows); draw(); }; draw(); }
 const size = () => { renderer.setPixelRatio(pr); comp.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight); comp.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < 1 ? 68 : 55; cam.updateProjectionMatrix(); earth.size(innerWidth * pr, innerHeight * pr); glowMat.uniforms.px.value = innerHeight * pr; };
 addEventListener('resize', size);
@@ -427,21 +429,20 @@ function label() {
 let t0 = performance.now(), n = 0;
 function frame(t) {
   const raw = (t - t0) / 1000; t0 = t;
-  if (window.indoors) { window.indoors(clamp(raw, 0.001, 0.05)); requestAnimationFrame(frame); return; } // the menu is open
+  requestAnimationFrame(frame); // first of all: an error further down must not stop the game for good
+  if (safe.gone) return;
+  if (window.indoors) { safe.run(() => window.indoors(clamp(raw, 0.001, 0.05)), 'indoors'); return; } // the menu is open
   const dt = clamp(raw, 0.001, 0.05);
-  step(dt * world_.slow);
-  for (const f of world_.tick) f(dt);
-  paint(t / 1000);
-  hear(clamp(raw, 0.001, 0.1));
-  if (n++ % 30 === 0) label();
-  quality.frame(raw, city.left > 0);
-  requestAnimationFrame(frame);
+  safe.run(() => step(dt * world_.slow), 'step');
+  for (const f of [...world_.tick]) safe.run(() => f(dt), 'tick');
+  safe.run(() => paint(t / 1000), 'picture');
+  safe.run(() => { hear(clamp(raw, 0.001, 0.1)); if (n++ % 30 === 0) label(); quality.frame(raw, city.left > 0); }, 'sound');
 }
 if (hero.asks) document.getElementById('note').textContent = 'Amman is ready';
 begin(); city.fineCars();
-const lands = q.has('arrival') || (hero.asks && !saved.state.arrived && !saved.state.left); // a new player starts at the airport, not in space: no need to wait for the pictures of the Earth
+const lands = q.has('arrival') || (hero.asks && ((!saved.state.arrived && !saved.state.left) || low || !!where())); // a new player starts at the airport, not in space: no need to wait for the pictures of the Earth
 if (hero.asks && !lands) earth.load();
-await hero.picked; await swapHero(); if (hero.asks) await designHero(true);
+await hero.picked; await swapHero(); if (hero.asks && !hero.same) await designHero(true);
 if (!lands && !q.has('at') && !q.has('x') && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
   await Promise.race([earth.load(), new Promise((r) => setTimeout(r, 9000))]);
   if (earth.ready) { step(0.01); intro = performance.now() + 700; document.body.classList.add('intro'); }
@@ -449,5 +450,6 @@ if (!lands && !q.has('at') && !q.has('x') && !matchMedia('(prefers-reduced-motio
 document.body.classList.add('ready');
 if (!low) setTimeout(() => earth.load(), lands ? 60000 : 6000); // on a phone they come when you fly or zoom out
 setTimeout(() => document.body.classList.add('quiet'), 25000);
+if (low) world_.tick.push(makeSweeper(scene)); // phones: what is no longer in the game leaves the graphics memory
 window.world = { mirror, abdali, designHero, get hold() { return world_.hold; }, set hold(v) { world_.hold = v; }, pose: world_.pose, tick: world_.tick, get lock() { return world_.lock; }, set lock(v) { world_.lock = v; if (v) distT = Math.min(distT, 3.6); }, get slow() { return world_.slow; }, set slow(v) { world_.slow = v; }, speedOf: () => speed, get move() { return move; }, get pace() { return world_.pace; }, set pace(v) { world_.pace = v; }, shift(dx, dz, f) { if (dx || dz) { const [x, z] = city.push(pos.x + dx, pos.z + dz, 0.36), g = geo.foot(x, z, pos.y); if (Math.abs(g - pos.y) < 0.55) { pos.x = x; pos.z = z; } } if (f !== undefined) face = f; }, lights, buses, busUI, each, get me() { return me; }, get act() { return act; }, base, low, setRide(v, d) { ride = v; seen = 9; if (d) distT = d; if (v) pitch = 0.16; }, get ride() { return ride; }, place(x, z, f) { pos.set(x, geo.foot(x, z), z); face = f; speed = 0; }, get dist() { return distT; }, get yaw() { return yaw; }, get face() { return face; }, get flying() { return air2; }, sound, hear, setTime, time, T, life, scene, cam, renderer, comp, sunRays, city, geo, pos, step, go, label, key, sun, fps: () => quality.fps, quality, look(y, p, d) { yaw = y; pitch = p; dist = distT = d ?? dist; }, earth, tags, paint, setFly, fp, get intro() { return intro; }, set intro(v) { intro = v; }, zoomTo(d) { dist = distT = d; }, get alt() { return alt; }, fly(v) { flying = v; me.visible = !v; } };
 if (!window.stopLoop) requestAnimationFrame(frame);

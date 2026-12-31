@@ -51,11 +51,11 @@ export function makeWalls({ geo, X, Z, wall, extra }) {
     const seed = SEEDS[Math.floor(hash(Math.round(P[0].x / 60), Math.round(P[0].z / 60), 17) * SEEDS.length)];
     const E = (x, y, z, m, c) => { extra.a.position.v.push(x - X, y, z - Z); extra.a.normal.v.push(...m); extra.a.color.v.push(...c); return extra.n++; }, quad = (b, o) => b.i.push(o, o + 1, o + 2, o, o + 2, o + 3);
     for (let i = 0; i + 1 < n; i++) {
-      const a = P[i], b = P[i + 1], [nx, nz] = N[i], ref = Math.floor(Math.min(a.lo, b.lo) / 5.17) * 5.17, u0 = a.s % ROW, u1 = u0 + b.s - a.s, top = Math.max(a.t, b.t) - ref, o = wall.n;
-      for (const [p, y, u] of [[a, a.lo - 0.3, u0], [b, b.lo - 0.3, u1], [b, crumb ? b.t : b.t - COPE + 0.01, u1], [a, crumb ? a.t : a.t - COPE + 0.01, u0]]) {
+      const a = P[i], b = P[i + 1], [nx, nz] = N[i], ref = Math.floor(Math.min(a.lo, b.lo) / 5.17) * 5.17, u0 = a.s % ROW, u1 = u0 + b.s - a.s, top = Math.max(a.t, b.t) - ref, o = wall.n, flat = crumb || (a.up - a.lo < 0.22 && b.up - b.lo < 0.22); // where a wall runs out into the ground it has no flat stone on top
+      for (const [p, y, u] of [[a, a.lo - 0.3, u0], [b, b.lo - 0.3, u1], [b, flat ? b.up : b.t - COPE + 0.01, u1], [a, flat ? a.up : a.t - COPE + 0.01, u0]]) {
         wall.a.position.v.push(p.x - X, y, p.z - Z); wall.a.normal.v.push(nx, 0, nz); wall.a.fa.v.push(u, y - ref, 60, top); wall.a.fb.v.push(seed, 9, 0, 1); wall.a.fg.v.push(a.lo - ref, b.lo - ref, u0, u1); wall.n++;
       }
-      quad(wall, o); if (crumb) continue;
+      quad(wall, o); if (flat) continue;
       const at = (p, d) => [p.x + p.m[0] * d, p.z + p.m[1] * d], [ax, az] = at(a, OVER), [bx, bz] = at(b, OVER), [cx, cz] = at(b, -DEEP), [dx, dz] = at(a, -DEEP), up = [0, 1, 0], f = [nx, 0, nz], k = [-nx, 0, -nz];
       { const q = E(ax, a.t - COPE, az, f, LIP); E(bx, b.t - COPE, bz, f, LIP); E(bx, b.t, bz, f, LIP); E(ax, a.t, az, f, LIP); quad(extra, q); }
       { const q = E(ax, a.t, az, up, TOP); E(bx, b.t, bz, up, TOP); E(cx, b.t, cz, up, TOP); E(dx, a.t, dz, up, TOP); quad(extra, q); }

@@ -4,19 +4,47 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { rough } from './rough.js';
 
-// phones: every picture inside a model is made at most `max` dots wide while it loads, wherever in the game the model is asked for
+// one picture from a file, however many materials ask for it: they share it, so it is in the memory once. max: phones make it this wide (0: as it is)
+const files = new Map();
+export function picture(url, max) {
+  const t = new T.Texture(), had = files.get(url);
+  if (had) { t.source = had.source; if (had.done) t.needsUpdate = true; else had.wait.push(t); return t; }
+  const o = { source: t.source, wait: [t], done: false }; files.set(url, o);
+  new T.ImageLoader().load(url, (i) => {
+    const k = max / Math.max(i.width, i.height); let d = i;
+    if (max && k < 1) { d = document.createElement('canvas'); d.width = Math.round(i.width * k); d.height = Math.round(i.height * k); const g = d.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(i, 0, 0, d.width, d.height); }
+    o.source.data = d; o.done = true; for (const q of o.wait) q.needsUpdate = true; o.wait = null;
+  }, undefined, () => { files.delete(url); console.warn('picture', url); });
+  return t;
+}
+
+// phones: every picture inside a model is made smaller while it loads, wherever in the game the model is asked for: colours at most `max` dots wide, bumps and shine half of that
+const models = new Set();
 export function smallPictures(max) {
   const parse = GLTFLoader.prototype.parse, small = async (g) => {
-    const all = new Set(), jobs = [];
-    for (const s of g.scenes ?? []) s.traverse((o) => { for (const m of [o.material].flat()) if (m) for (const k in m) if (m[k]?.isTexture) all.add(m[k].source); });
-    for (const s of all) {
-      const i = s.data, k = max / Math.max(i?.width ?? 0, i?.height ?? 0); if (!(k < 1)) continue;
+    const all = new Map(), jobs = [];
+    for (const s of g.scenes ?? []) s.traverse((o) => { for (const m of [o.material].flat()) if (m) for (const k in m) if (m[k]?.isTexture) { all.set(m[k].source, Math.max(all.get(m[k].source) ?? 0, k === 'map' ? max : max / 2)); models.add(new WeakRef(m[k])); } if (o.geometry) models.add(new WeakRef(o.geometry)); });
+    for (const [s, most] of all) {
+      const i = s.data, k = most / Math.max(i?.width ?? 0, i?.height ?? 0); if (!(k < 1)) continue;
       jobs.push(createImageBitmap(i, { resizeWidth: Math.round(i.width * k), resizeHeight: Math.round(i.height * k), resizeQuality: 'high', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }).then((b) => { s.data = b; s.needsUpdate = true; i.close?.(); }, () => {})); // an old browser that cannot do this keeps the big one
     }
     await Promise.all(jobs);
   };
   GLTFLoader.prototype.parse = function (data, path, ok, no) { return parse.call(this, data, path, (g) => small(g).then(() => ok(g)), no); };
 }
+// phones: models that stood in no scene for a while (people of the airport, a bus that is gone) leave the graphics memory. If one comes back, it is sent there again by itself
+export function makeSweeper(scene) {
+  let t = 0; const out = new WeakMap();
+  return (dt) => {
+    if ((t += dt) < 6) return; t = 0; const used = new Set();
+    scene.traverse((o) => { if (o.isInstancedMesh && !o.count) return; if (o.geometry) used.add(o.geometry); for (const m of [o.material].flat()) if (m) for (const k in m) if (m[k]?.isTexture) used.add(m[k].source); });
+    for (const r of models) { const x = r.deref(); if (!x) { models.delete(r); continue; } if (used.has(x.isTexture ? x.source : x)) { out.delete(x); continue; } const n = (out.get(x) ?? 0) + 1; out.set(x, n); if (n === 2) x.dispose(); }
+  };
+}
+
+// phones: once a shape is in the graphics memory, its copy in the normal memory is thrown away. Only for shapes nobody reads or changes later
+const gone = function () { this.array = new this.array.constructor(0); };
+export const once = (g) => { for (const k in g.attributes) g.attributes[k].onUpload(gone); g.index?.onUpload(gone); return g; };
 
 // leaves are single cards of 4 points: keep one in every `n` and make it bigger, so a bush stays as full
 function cards(g, n, grow) {

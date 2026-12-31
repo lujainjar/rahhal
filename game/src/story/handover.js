@@ -5,6 +5,7 @@ import * as T from 'three';
 import { hud } from '../ui/hud.js';
 import { hero } from '../ui/hero.js';
 import { voice } from '../game/voice.js';
+import { soon } from '../game/safe.js';
 import { NAMES } from '../missions/kit.js';
 import { lean, dirTo, limb } from '../moves/ik.js';
 import { bar, hold, round } from '../moves/hold.js';
@@ -34,7 +35,7 @@ export async function handover(k, w, { abu, bag, air, taxi, stop = () => false }
   // the last steps to an exact place: other people and cars would keep him a hand's width away from it
   const glide = (x, z, yaw, s) => { const x0 = abu.x, z0 = abu.z, t = k.t; abu.go(null); done.push(k.rule(() => { const q = soft(0, 1, (k.t - t) / s); if (q < 1 || k.t - t < s + 0.05) { abu.x = x0 + (x - x0) * q; abu.z = z0 + (z - z0) * q; abu.want = yaw; } return null; })); };
   try {
-    document.body.classList.add('film'); await w.drive.hero.show(taxi); const model = w.drive.hero.model, boot = bootOf(model); done.push(() => boot.free()); const car = (x, y, z, o = v()) => model.body.localToWorld(o.set(x, y, z));
+    document.body.classList.add('film'); await soon(w.drive.hero.show(taxi), 12); const model = w.drive.hero.model; if (!model) return clear(); const boot = bootOf(model); done.push(() => boot.free()); const car = (x, y, z, o = v()) => model.body.localToWorld(o.set(x, y, z));
 
     /* ---------- 1. he comes up to the suitcase and takes the handle; you let go ---------- */
     const f = Math.atan2(abu.x - w.pos.x, abu.z - w.pos.z), F = v().set(Math.sin(f), 0, Math.cos(f)), R = v().set(-Math.cos(f), 0, Math.sin(f)), you = { x: w.pos.x, y: foot(w.pos.x, w.pos.z), z: w.pos.z, face: f }; // R: to your right, where the suitcase stands

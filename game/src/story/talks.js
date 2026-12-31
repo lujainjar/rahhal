@@ -68,12 +68,12 @@ export async function tell(k, him, script, { shot = () => {}, cue = () => {}, st
       const { l, me, said, shots } = lines[i], who = (me_) => (me_ ? 'player' : him.model); quiet(); if (lines[i + 1]) voice.load(lines[i + 1].l, who(lines[i + 1].me));
       if (said) { story.state.said[said[0]] = said[1]; }
       const v = voice.line(l, who(me)), m = (now = speak(k.w, me ? null : him, { text: ar(l), sound: v.level })), t = k.t; let spoken = m.len; v.length.then((s) => { if (s) spoken = s; });
-      if (!him.seated) him.base = me ? 'idle' : 'talk'; shot(me ? 'me' : 'him', him); let cut = 0;
+      const real = performance.now(); if (!him.seated) him.base = me ? 'idle' : 'talk'; shot(me ? 'me' : 'him', him); let cut = 0;
       const A = ar(l), E = en(l), n = Math.max(1, Math.round(Math.max(E.length, A.length) / 62)), P = pieces(A, n), Q = pieces(E, n), N = Math.max(P.length, Q.length); let shown = -1;
       await k.until(() => {
         const q = (k.t - t) / spoken, j = Math.min(N - 1, Math.floor(q * N)); if (j !== shown) { shown = j; hud.say({ name: me ? 'You' : name, me, ar: P[Math.min(P.length - 1, Math.floor((j * P.length) / N))], text: Q[Math.min(Q.length - 1, Math.floor((j * Q.length) / N))] }); }
         while (shots && cut < shots.length && q >= shots[cut][0]) cue(shots[cut++][1]);
-        if (!him.seated && !him.down && !him.held) him.look(k.w.pos.x, k.w.pos.z); if (q > 1) m.end(); return stop() || k.t - t > spoken + gap;
+        if (!him.seated && !him.down && !him.held) him.look(k.w.pos.x, k.w.pos.z); if (q > 1) m.end(); return stop() || k.t - t > spoken + gap || performance.now() - real > (spoken + 6) * 2500; // on a very slow phone the game's own clock crawls: no line may stand there for ever
       });
     }
     story.save();

@@ -30,6 +30,9 @@ export const nodeKey = (x, z) => Math.round(x * 10) * 1e6 + Math.round(z * 10);
 const WIDE = [[-1042, 247, -994, 281], [-1029, 232, -1060, 249]]; // drawn 4 m wide in the map, but buses go both ways
 export const LV = 1.8;
 export const KEEP = 0.1;
+const EVEN = [[34, -118, 17], [306, -318, 9], [-984, 285, 19]]; // small gardens that stay an even slope, looked at by hand: x, z, radius
+const LOW = [[-1001.5, 281, 6], [-1040, 253.5, 4]]; // the ends of islands where two or three metres of wall stood about: here the ground only slopes
+export const GONE = [[-1027.5, 239.4, 3.2]]; // specks of pavement in the middle of a crossing: they are street
 const FAR = [9, 13.5]; // a street has something to say about walls up to here. roadsAt() stops at 14 m: by then it must be nothing, or the ground jumps there
 // Two streets side by side (a road in two halves, a bus lane): the width of the strip between them. null: they are not side by side.
 export const GAP = 0.9;
@@ -70,7 +73,7 @@ export class Geo {
     this.bh = new Map(); // buildings by square
     this.nodes = new Map(); // which streets meet at a point
     this.lots = new Map(); // car parks by square
-    this.found = []; // walk-in shops of the regions loaded so far
+    this.doors = new Map(); this.found = []; // walk-in shops of the regions loaded so far
   }
   async open() {
     const [m, g, rooms, lights, fuel] = await Promise.all([
@@ -106,6 +109,8 @@ export class Geo {
     // four neighbouring regions share one file
     const pk = `${Math.floor(ri / 2)}_${Math.floor(rj / 2)}`,
       pack = ((this.packs ??= new Map()).get(pk) ?? this.packs.set(pk, fetch(`${this.base}city/p_${pk}.json`).then((r) => r.json())).get(pk));
+    // the raw file is only needed while its four parts are read
+    clearTimeout((this.rest ??= new Map()).get(pk)); this.rest.set(pk, setTimeout(() => this.packs.delete(pk), 15000));
     const r = (await pack)[`${ri},${rj}`],
       ox = ri * this.meta.region,
       oz = rj * this.meta.region,
@@ -162,14 +167,14 @@ export class Geo {
           l ? l.push(o) : this.bh.set(k, [o]);
         }
       if (own(o.id)) { // Abdali Mall and the Boulevard are drawn by src/abdali; here they are only outlines
-        o.own = true; o.h = o.id === MALL ? 27 : 26; if (o.id !== MALL) for (const q of streetRooms(o)) { (o.rooms ??= []).push(q); this.found.push(q); this.onRoom?.(q); }
+        o.own = true; o.h = o.id === MALL ? 27 : 26; if (o.id !== MALL) for (const q of streetRooms(o)) { (o.rooms ??= []).push(q); this.found.push(q); this.doorAt(q); this.onRoom?.(q); }
         (this.mine ??= []).push(o); return;
       }
       out.buildings.push(o); kept[no] = o;
     });
     for (const [no, a, k0, k1, d, door, kind, seed] of this.shops[`${ri},${rj}`] ?? []) {
       const o = kept[no]; if (!o || a >= o.p.length) continue;
-      const q = roomOf(o, a, k0, k1, d / 10, door / 10, KINDS[kind], seed); (o.rooms ??= []).push(q); this.found.push(q); this.onRoom?.(q);
+      const q = roomOf(o, a, k0, k1, d / 10, door / 10, KINDS[kind], seed); (o.rooms ??= []).push(q); this.found.push(q); this.doorAt(q); this.onRoom?.(q);
     }
     r.areas.forEach(([c, p]) => { const o = { c, p: dec(p) }; out.areas.push(o); if (c === 7) this.addLot(o); });
     r.walls.forEach(([c, p]) => out.walls.push({ c, p: dec(p) }));
@@ -333,6 +338,7 @@ export class Geo {
   // only: the wall above that street and no other (streets.js asks this where three streets lie at three heights)
   bank(x, z, near, y0, y, only) {
     if (nearCircle(x, z, 21)) return null; // one even ring at the First Circle, no wall in it
+    for (const [a, b, r] of LOW) if (hyp(x - a, z - b) < r) return null;
     let cap = 1e9; // nothing comes up through a bridge
     let c = null, c2 = null, best = 0, second = 0;
     const l = [];
@@ -491,6 +497,8 @@ export class Geo {
   }
   wild(x, z) { return this.wander(x, z, this.land(x, z, this.roadsAt(x, z), 1), this.lot(x, z)); }
   wander(x, z, y, lot) { return lot >= 1 ? y : y + (1 - lot) * 0.4 * Math.sin(x * 0.075 + 2 * Math.sin(z * 0.043)) * Math.cos(z * 0.068 + 1.7 * Math.sin(x * 0.039)); }
+  // the shop doors in squares of 16 m, for steps(): no wall stands in front of a door
+  doorAt(q) { const c = Math.cos(q.yaw), n = Math.sin(q.yaw), x = q.x + q.door * c, z = q.z - q.door * n, k = Math.floor((x + n * 3) / 16) * 100003 + Math.floor((z + c * 3) / 16); const l = this.doors.get(k); l ? l.push([x, z, c, n]) : this.doors.set(k, [[x, z, c, n]]); }
   // How strongly (0: natural slope, 1: full terrace). cut: metres between the street and the hill beside it, see land():
   steep(x, z, near) { this.land(x, z, near, 1); return this.steps(x, z, near, this.cut, this.lot(x, z)); }
   steps(x, z, near, cut, lot) {
@@ -500,7 +508,7 @@ export class Geo {
     let g = 0; if (sw < 1) { const a = (this.bare(x + 5, z) - this.bare(x - 5, z)) / 10, b = (this.bare(x, z + 5) - this.bare(x, z - 5)) / 10; g = Math.max(Math.hypot(a, b), cut * 0.17); }
     if (sw) g += (Math.max(this.rise(x, z), cut * 0.17) - g) * sw;
     let w = smooth(0.15 - lot * 0.02, 0.23 - lot * 0.03, g) * smooth(2 - lot, 4 + lot * 2, m);
-    if (sw && w) w += (smooth(0.35, 0.75, smooth(0.15, 0.23, g)) * smooth(1.2, 4.4, m) - w) * sw; // along the way a wall is there or not: none that sinks away slowly into the paving
+    if (sw && w) w += (smooth(0.235, 0.265, g) * smooth(1.2, 4.4, m) - w) * sw; // a wall is there or not: none that sinks away slowly into the paving. Below a slope of 1 in 4 the ground stays an even slope, that looks much cleaner than many low walls
     if (sw && w) { // a narrow piece between two streets has no steps: if it needs a wall, bank() builds one
       let a = null, o = 99; for (const q of near) if (q.r.drive && !q.r.bridge && (!a || q.e < a.e)) a = q;
       if (a) for (const q of near) if (q !== a && q.r.drive && !q.r.bridge && (q.x - x) * (a.x - x) + (q.z - z) * (a.z - z) < 0) o = Math.min(o, Math.max(0, q.e) + Math.max(0, a.e));
@@ -511,8 +519,10 @@ export class Geo {
     if (w) w *= 1 - lot * sw; // a car park beside the way is one even slope
     if (w) w *= Math.max(lot, sw, smooth(0.27, 0.36, g), smooth(-0.42, -0.12, Math.sin(x * 0.031 + 1.9 * Math.sin(z * 0.023 + 1)) * Math.cos(z * 0.037 + 1.6 * Math.sin(x * 0.019))));
     if (w) for (const s of SITES) { const d = Math.hypot(x - s.x, z - s.z) - s.r; if (d < 45) w *= smooth(8, 45, d); }
+    if (w) for (const [a, b, r] of EVEN) { const d = Math.hypot(x - a, z - b); if (d < r + 5) w *= smooth(r, r + 5, d); }
     // no wall in front of the doors of the stories (roomlist.js): you walk straight in from the street
     if (w) for (const o of ROOMS) { const c = Math.cos(o.yaw), n = Math.sin(o.yaw), dx = x - o.x, dz = z - o.z; if (dx * dx + dz * dz < 900) { const u = Math.abs(dx * c - dz * n - (o.door ?? 0)), v = Math.abs(dx * n + dz * c - 4); w *= smooth(0, 5, Math.max(u - o.w / 2 - 11, v - 6)); } }
+    if (w && sw) for (let i = Math.floor(x / 16) - 1, I = i + 2; i <= I; i++) for (let j = Math.floor(z / 16) - 1, J = j + 2; j <= J; j++) { const l = this.doors.get(i * 100003 + j); if (l) for (const [a, b, c, n] of l) { const dx = x - a, dz = z - b, u = Math.abs(dx * c - dz * n) - 3, v = Math.abs(dx * n + dz * c - 3) - 4; if (u < 4 && v < 4) w *= smooth(0, 4, Math.max(u, v)); } }
     return w;
   }
   // tw, th: the weight and the height the step is worked out from, kept for streets.js, which cuts the walls out of the same numbers
@@ -608,6 +618,7 @@ export class Geo {
       d = Math.min(d, m(a.e, c.e));
       p = Math.min(p, m(a.e - a.r.pave, c.e - c.r.pave));
     }
+    for (const [a, b, r] of GONE) { const v = hyp(x - a, z - b) - r; if (v < 0) d = Math.min(d, v); }
     out.d = d; out.p = Math.min(p, d);
     out.s = b ? b.s.s0 + hyp(b.x - b.s.ax, b.z - b.s.az) : 0;
     let rb = 9;
@@ -683,7 +694,7 @@ export class Geo {
   // metres inside the paving round the houses (below 0: open ground). On terraces, away from the street, only a narrow strip is paved.
   // the thin end of an island, too narrow for a kerb on both sides: drawn as street. d: street(x, z).d, near: roadsAt after street() has seen it
   thin(x, z, d, near) {
-    if (!(d >= 0 && d < 1.5) || near.some((a, i) => a.r.drive && a.e < 6 && near.some((c, k) => k > i && c.r.drive && c.e < 6 && beside(a, c) && gapOf(a, c) > GAP + 0.6))) return false;
+    if (!(d >= 0 && d < 1.5) || near.some((a, i) => a.r.drive && a.e < 6 && near.some((c, k) => k > i && c.r.drive && c.e < 6 && beside(a, c) && gapOf(a, c) > GAP + (Math.abs(this.level(a) - this.level(c)) > 0.25 ? -0.3 : 0.25)))) return false;
     for (let k = 0; k < 8; k++) { const X = x + Math.sin(k * 0.7854) * 3, Z = z + Math.cos(k * 0.7854) * 3; if (this.street(X, Z, this.roadsAt(X, Z), {}).d >= 1.5) return false; }
     return true;
   }

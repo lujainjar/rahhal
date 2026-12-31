@@ -19,7 +19,7 @@ kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 
 @keyframes band{to{background-position:16px 0}}
 .ready #load{opacity:0;pointer-events:none}
 
-#who h3{margin:0 0 12px;font-weight:800;font-size:24px;line-height:1.1}
+#goOn{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;min-height:60px;margin:0 0 22px;padding:10px 18px;font-size:21px}#goOn b{font-weight:800}#goOn span{font-size:15px;opacity:.8}#goOn[hidden]{display:none}@media (max-width:640px){#goOn{margin-top:58px}}#who.done #goOn{visibility:hidden}#who h3{margin:0 0 12px;font-weight:800;font-size:24px;line-height:1.1}
 #who>div:not(#askNew),#heroList{display:flex;gap:14px}#who [hidden]{display:none!important}
 #who .newrow{margin-top:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 18px}#who .newrow p{font-size:16px}#who.done .newrow{visibility:hidden}
 #newGame{border:2px solid #f5f3ec8c;font-weight:800;font-size:17px}#newGame:hover{background:#3a4349}

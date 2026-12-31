@@ -16,7 +16,8 @@ import { into, out } from '../city/rooms.js';
 import { sit } from '../drive/hero.js';
 import { card } from './card.js';
 import { makeStory } from '../story/index.js';
-import { story as saved } from '../story/state.js';
+import { story as saved, step } from '../story/state.js';
+import { safe } from '../game/safe.js';
 
 const START = [-388, -62], TOWN = 1.1, FLAT = 5, BOX = 4; // the First Circle end of Rainbow Street; the way down it; dinars
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), $ = (i) => document.getElementById(i), touch = matchMedia('(pointer:coarse)').matches;
@@ -33,11 +34,15 @@ export function makeOpening(w, shops, game) {
   const ring = () => beep([[1318, 0, 0.14], [1568, 0.14, 0.14], [1318, 0.28, 0.14], [1568, 0.42, 0.3]]), tap = () => beep([[520, 0, 0.07]], 0.04), bad = () => beep([[196, 0, 0.25]], 0.06), good = () => beep([[784, 0, 0.16], [1175, 0.1, 0.3]]);
 
   async function story(k) {
-    const S = { points: 0, spill: 0, fare: 0, bill: true, cups: 0, spoons: 0, t: performance.now() }, { until, goal, wait } = k, give = (n) => { S.points += n; if (n) hud.toast(`+${n} respect`, 'good'); };
+    const S = { points: 0, spill: 0, fare: 0, bill: true, cups: 0, spoons: 0, t: performance.now(), ...saved.state.open?.S }, { until, goal, wait } = k, give = (n) => { S.points += n; if (n) hud.toast(`+${n} respect`, 'good'); };
     const tell = async (shop, id, answers, turn = 0.5) => { const o = shops.get(shop).owner, f = Math.atan2(o[0] - w.pos.x, o[1] - w.pos.z); if (!w.hold) { w.place(w.pos.x, w.pos.z, f); w.look(f + turn, 0.1, 2.5); } return k.talk(id, answers); };
     k.own(() => { at = hand = null; w.calm = false; shops.carry(null); shops.stay = false; if (view) { view = null; w.fly(false); } document.body.classList.remove('attable'); if (shops.seated) shops.getUp(); hud.action('open', null); hud.action('open2', null); for (const b of ['full', 'spoon', 'cup', 'fare', 'bill']) hud.bar(b, null); const d = $('dark'); d.className = ''; d.textContent = ''; });
-    w.calm = true;
+    w.calm = true; S.t = performance.now();
+    // the page closed in the middle: go on at that part. Cut off there twice: the next one
+    let part = saved.state.open?.step ?? 0; if ((safe.killed || safe.go) && part < 3 && safe.next('lunch ' + part) > 2) part++; const reach_ = (n) => step({ open: { step: n, S: { points: S.points, spill: S.spill, fare: S.fare, bill: S.bill } } }); reach_(part);
+    const bakery = shops.get('bakery'); if (part >= 2) { const to = (part === 2 ? bakery : shops.get('home')).door; await k.load(...to); w.setTime('day'); if (w.intro) { w.intro = 0; document.body.classList.remove('intro'); } const put = async () => { if (w.flying) w.setFly(false); if (k.inCar()) await w.drive.leave(); const p = k.pave(...to); await w.go(...p, Math.atan2(to[0] - p[0], to[1] - p[1])); }; await k.dark(put); fresh = false; await until(() => document.body.classList.contains('ready')); }
 
+    if (part < 2) {
     /* ---------- 1. the phone rings ---------- */
     await k.load(...START); w.setTime('day');
     const me = k.pave(...START), ahead = (d, side = 0) => w.city.push(me[0] + Math.sin(TOWN) * d + Math.cos(TOWN) * side, me[1] + Math.cos(TOWN) * d - Math.sin(TOWN) * side, 0.4);
@@ -48,6 +53,7 @@ export function makeOpening(w, shops, game) {
     const taxi = await k.car('taxi', park, '#f0c22e'), side = (o, l, f = 0) => [o.x + Math.cos(o.yaw) * l + Math.sin(o.yaw) * f, o.z - Math.sin(o.yaw) * l + Math.cos(o.yaw) * f];
     const abu = await k.npc('abu-laith', ...w.city.push(...side(taxi, -(taxi.hw + 0.7), 0.6), 0.35), TOWN + Math.PI, { hp: 9999, max: 9999 }); taxi.free = false; // not before he says so
     goal(''); await until(() => !w.intro && document.body.classList.contains('ready')); await wait(0.8);
+    if (part < 1) {
     let up = false, next = 0; goal('Your phone is ringing'); hud.action('open', { key: 'KeyE', label: 'Answer: Um Khaled', press: () => (up = true) });
     await until(() => { if (k.t > next) { next = k.t + 1.7; ring(); navigator.vibrate?.(120); } return up; }); hud.action('open', null);
     await k.talk('open-call', ["I'm on the way!", 'I just woke up', 'Who is this?']);
@@ -55,7 +61,7 @@ export function makeOpening(w, shops, game) {
 
     /* ---------- 2. Raneem knows how it works ---------- */
     raneem.base = raneem.rest = 'wave'; await k.go([raneem.x, raneem.z], touch ? 'Raneem is waving. Walk to her' : 'Raneem is waving. Walk to her with W A S D', { r: 2.6 }); raneem.rest = 'idle';
-    await k.talk('open-sweets', ['But she said nothing!'], raneem); await k.talk('open-cup', ['Shake the cup. Got it'], raneem); await k.talk('open-taxi', ['The meter!'], raneem);
+    await k.talk('open-sweets', ['But she said nothing!'], raneem); await k.talk('open-cup', ['Shake the cup. Got it'], raneem); await k.talk('open-taxi', ['The meter!'], raneem); reach_(1); }
 
     /* ---------- 3. Abu Laith's taxi: you drive, he holds the coffee ---------- */
     await k.go([abu.x, abu.z], 'Go to Abu Laith, by the yellow taxi', { r: 2.6 });
@@ -73,7 +79,7 @@ export function makeOpening(w, shops, game) {
         g.body.localToWorld(cup.group.position.set(-p.x, p.y - 0.03 + j, p.z - 0.13)); g.body.getWorldQuaternion(cup.group.quaternion); const left = 1 - S.spill / 100; if (left !== old) cup.left(old = left);
       };
     }
-    const bakery = shops.get('bakery'), stop = await k.streetAt(...bakery.door); let last = -9, spills = 0, still = 0, told = {}, honk = 0, paid = 0.39;
+    const stop = await k.streetAt(...bakery.door); let last = -9, spills = 0, still = 0, told = {}, honk = 0, paid = 0.39;
     const once = (id, who = abu) => { if (!told[id]) { told[id] = 1; k.shout(id, who); } };
     const spill = (n) => { if (k.t - last < 1) return; last = k.t; S.spill = Math.min(100, S.spill + n); spills++; bad(); if (spills % 2) k.shout('open-spill', abu); else k.shout('open-spill-2', abu); };
     const unhook = k.own(w.drive.on((what, o, v) => { if (what === 'crash' && o === taxi) spill(clamp(8 + v * 2.2, 10, 40)); else if (what === 'person') spill(25); })), t0 = k.t; let v0 = 0;
@@ -92,9 +98,11 @@ export function makeOpening(w, shops, game) {
     k.show(null);
     drive(); unhook(); await k.leaveCar(); hud.bar('cup', null); hud.bar('fare', null);
     abu.after = null; abu.held = abu.seated = abu.hide = false; [abu.x, abu.z] = w.city.push(...side(taxi, -(taxi.hw + 0.8)), 0.35); abu.root.rotation.set(0, 0, 0); abu.y = w.geo.foot(abu.x, abu.z); taxi.free = taxi.own = false;
-    const fine = S.spill < 25; await k.ask('arrive', 'Abu Laith'); await k.talk(fine ? 'open-good' : 'open-bad', [`Pay ${S.fare.toFixed(2)} JD`], abu); if (wallet.jd >= S.fare) wallet.pay(S.fare, 'Taxi'); else hud.toast('You have no money. He writes it in his notebook'); give(fine ? 3 : S.spill < 60 ? 2 : 0);
+    const fine = S.spill < 25; await k.ask('arrive', 'Abu Laith'); await k.talk(fine ? 'open-good' : 'open-bad', [`Pay ${S.fare.toFixed(2)} JD`], abu); if (wallet.jd >= S.fare) wallet.pay(S.fare, 'Taxi'); else hud.toast('You have no money. He writes it in his notebook'); give(fine ? 3 : S.spill < 60 ? 2 : 0); reach_(2);
+    }
 
     /* ---------- 4. who pays at Rima's ---------- */
+    if (part < 3) {
     at = 'bakery'; await k.go(bakery.door, "Go into Rima's bakery", { r: 2.2, foot: true });
     const rima = shops.get('bakery').owner; goal('Talk to Rima', rima); await until(() => shops.at() === 'bakery' && k.far(shops.get('bakery').owner) < 2.6); k.show(null);
     if (!(await tell('bakery', 'rima-baker-for-um-khaled-take-the', ['No, I pay!', 'Oh, thank you! (take it)']))) S.points++;
@@ -110,6 +118,7 @@ export function makeOpening(w, shops, game) {
       if (!S.bill) await k.ask('lost', 'Rima');
       await tell('bakery', S.bill ? 'rima-baker-good-we-both-knew-you' : 'open-won', [S.bill ? 'Finally' : 'I will come back for this']); give(S.bill ? 2 : 0);
     }
+    reach_(3); }
     shops.carry('box', '#f4efe4');
 
     /* ---------- 5. lunch ---------- */
@@ -194,18 +203,18 @@ export function makeOpening(w, shops, game) {
     const kit = w.gang.kit; let result = null; hud.unbanner(); kit.stop(); desk.take('opening', stop); on = true; w.mission = game.title; game.list();
     const r = await kit.run({ id: 'opening', title: game.title, run: async (k) => { result = await story(k); } });
     if (r.how === 'stopped' && !on) return; on = false; w.mission = null; desk.free('opening');
-    if (r.how === 'done') { saved.state.lunch = 1; saved.save(); game.done(result.points); game.idle(); card(result, { ranks: game.ranks, again: begin, next: () => hud.menu('missions'), man: hero.id === 'man' }); return; }
+    if (r.how === 'done') { step({ lunch: 1, open: null }); game.done(result.points); game.idle(); card(result, { ranks: game.ranks, again: begin, next: () => hud.menu('missions'), man: hero.id === 'man' }); return; }
     game.idle(); if (r.how === 'failed') hud.banner('Something went wrong', [r.why], [['Try again', begin], ['Leave it', hud.unbanner]], true);
   }
-  function stop() { if (!on) return; on = false; w.mission = null; w.gang.kit.stop(); game.skipped(); desk.free('opening'); game.idle(); }
+  function stop() { if (!on) return; on = false; w.mission = null; step({ open: null }); w.gang.kit.stop(); game.skipped(); desk.free('opening'); game.idle(); }
   return {
     get on() { return on || arrival.on; }, get at() { return at; }, begin, stop() { if (arrival.on) arrival.stop(); else stop(); }, arrival,
     // right after choosing a character: the airport for everybody who has not arrived yet (also when they know the lunch from before), then the lunch for who has not
     // seen it. What the player stopped does not start by itself again. An address with ?at= or ?hero= is for tests: it needs ?opening or ?arrival
     first() {
       const q = new URLSearchParams(location.search); if (!q.has('opening') && !q.has('arrival') && !hero.asks) return;
-      const S = saved.state, next = q.has('opening') ? begin : q.has('arrival') || (!S.arrived && !S.left) ? arrival.begin : game.seen || S.lunch ? null : begin; if (!next) return;
-      hero.picked.then(() => { const t = setInterval(() => { if (!w.gang || !w.drive || !(w.intro || document.body.classList.contains('ready'))) return; if (w.jail?.inside || jailed()) return; clearInterval(t); if (!desk.who) next(); }, 100); }); // whoever is still in jail from last time sits it out first
+      const S = saved.state, next = q.has('opening') ? begin : q.has('arrival') || (!S.arrived && !S.left) ? arrival.begin : S.open ? begin : !(game.seen || S.lunch) ? begin : null, job = !next && S.job; if (!next && !job) return;
+      hero.picked.then(() => { const t = setInterval(() => { if (!w.gang || !w.drive || !(w.intro || document.body.classList.contains('ready'))) return; if (w.jail?.inside || jailed()) return; clearInterval(t); if (desk.who) return; if (next) next(); else if (hero.same) { const m = w.gang.jobs.find((j) => j.id === job.id); if (m) w.gang.begin(m, job.from); } }, 100); }); // whoever is still in jail from last time sits it out first
     },
   };
 }

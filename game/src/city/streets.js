@@ -1,7 +1,7 @@
 // The ground of one 400 m square, close up: street, kerb, pavement and land cut out of ONE surface.
 // Because it is one surface, land can never show through the street and there are no cracks.
 // The edge of the street is a line at distance 0 (geo.street), rounded at every corner.
-import { beside, hash, LV, terrace, gapOf, GAP, apart } from './geo.js';
+import { GONE, beside, hash, LV, terrace, gapOf, GAP, apart } from './geo.js';
 import { siteAt } from './sites.js';
 import { C1, nearCircle } from './firstcircle.js';
 import { lit } from './lights.js';
@@ -111,7 +111,7 @@ export function streetSurface({ geo, X, Z, S, areas, road, pave, land, ledge, pl
   const putLand = (v) => {
     land.a.ao.v.push(sky(v));
     land.a.position.v.push(v.x - X, v.y + lift(v), v.z - Z);
-    land.a.yd.v.push(Math.min(14, v.p), v.wild, v.plaza, 0);
+    land.a.yd.v.push(Math.min(14, v.p), v.wild, v.plaza, plan ? plan.dry(v.x, v.z, v.p) : 0);
     land.a.kind.v.push(v.park, v.yard, v.pitch, v.cars);
     return land.n++;
   };
@@ -228,7 +228,7 @@ export function streetSurface({ geo, X, Z, S, areas, road, pave, land, ledge, pl
     if (q.some((k) => !k[0] || !k[1])) return false;
     const gaps = q.map((k) => gapOf(k[0], k[1]));
     if (gaps.includes(null) || Math.max(...gaps) > 7) return false; // a wide strip has land in the middle
-    if (Math.max(...gaps) < GAP + 0.6) { fan(road, t.map((v) => ({ ...v, d: Math.min(v.d, -0.01) })), putRoad, 0); return true; } // hardly a gap: all street
+    if (GONE.some(([a, b, r]) => t.every((v) => Math.hypot(v.x - a, v.z - b) < r + 3)) || (Math.max(...gaps) < GAP + 0.25 && q.every((k) => Math.abs(geo.level(k[0]) - geo.level(k[1])) < 0.3))) { fan(road, t.map((v) => ({ ...v, d: Math.min(v.d, -0.01) })), putRoad, 0); return true; } // hardly a gap: all street
     const T = t.map((v, i) => ({ ...v, e0: q[i][0].e, e1: q[i][1].e, g: gaps[i] - GAP, m: q[i][0].e - q[i][1].e, s: q[i][0].s.s0 + Math.hypot(q[i][0].x - q[i][0].s.ax, q[i][0].z - q[i][0].s.az) }));
     let rest = T;
     for (const f of ['e0', 'e1', 'g']) {
@@ -326,7 +326,8 @@ export function streetLines({ geo, X, Z, inCell, P, o, rank, paint, deck, lights
       const end = Math.min(Math.hypot(q.x - P[0].x, q.z - P[0].z), Math.hypot(q.x - P[n - 1].x, q.z - P[n - 1].z));
       // the same street going on under another number is not a crossing
       const l = Math.hypot(k.s.bx - k.s.ax, k.s.bz - k.s.az) || 1, cross = Math.abs(((k.s.bx - k.s.ax) * q.nx + (k.s.bz - k.s.az) * q.nz) / l);
-      if (cross < 0.35 && end < 12 && k.r.w > o.w - 3) continue;
+      const K = k.r.p, m2 = K.length; // it must begin where this one ends. Where two streets run together into one, both stop their lines, or they cross
+      if (cross < 0.35 && end < 12 && k.r.w > o.w - 3 && Math.min(Math.hypot(k.x - K[0], k.z - K[1]), Math.hypot(k.x - K[m2 - 2], k.z - K[m2 - 1])) < 0.6) continue;
       if (deck && cross < 0.15 && end < 3) continue;
       m = Math.min(m, k.e);
     }

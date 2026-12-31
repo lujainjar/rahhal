@@ -433,7 +433,7 @@ export function surfaceMaterials(tex) {
   // open land: dry earth and dry grass, soft and even
   vec3 c=mix(vec3(dot(tx,vec3(.33))),tx,.7)*mix(vec3(.60,.545,.455),vec3(.66,.61,.52),a);
   vec3 dry=mix(vec3(.225,.205,.115),vec3(.275,.245,.145),b)*(.8+.4*mix(.5,g,near)); c=mix(c,dry,smoothstep(.35,.75,a*.6+b*.4)*.55); 
-  vec3 wild=mix(vec3(.15,.15,.072),vec3(.225,.205,.105),b*.5+a*.5)*(.72+.56*mix(.5,g,near)); c=mix(c,wild,smoothstep(-1.5,1.5,vY.y+(b-.5)*2.)); n=nE*vec3(.5,.5,1.);
+  vec3 wild=mix(vec3(.15,.15,.072),vec3(.225,.205,.105),b*.5+a*.5)*(.72+.56*mix(.5,g,near)); c=mix(c,wild,smoothstep(-1.5,1.5,vY.y+(b-.5)*2.)); n=nE*vec3(.5,.5,1.); vec3 field=mix(wild,c,.35+.3*b);
   // the paving round the houses
   vec3 tile=calm(texture2D(stD,p/2.).rgb)*(.86+.28*no(p*.5));
   vec2 sq=vec2(1.2,.8),sp=p/sq; sp.x+=.5*mod(floor(sp.y),2.); vec2 fr=(.5-abs(fract(sp)-.5))*sq; float joint=1.-smoothstep(.008,.012+aa,min(fr.x,fr.y));
@@ -447,7 +447,7 @@ export function surfaceMaterials(tex) {
   c=mix(c,pv,isY); n=mix(n,mix(vec3(0.,0.,1.),texture2D(stN,p/2.).xyz*2.-1.,isT),isY);
   float ed=max(vK.y,vY.z); c=mix(c,stone,smoothstep(.13+aa,.13,abs(ed)));                              // and at the end of the paving
   // parks, pitches and car parks, each with a stone or painted edge
-  vec3 lawn=mix(vec3(.085,.108,.045),vec3(.125,.145,.064),b*.5+a*.5)*(.72+.56*mix(.5,g,near)); float isG=smoothstep(-aa,aa,vK.x); c=mix(c,lawn,isG); n=mix(n,nE*vec3(.5,.5,1.),isG); c=mix(c,stone,smoothstep(.1+aa,.1,abs(vK.x)));
+  vec3 lawn=mix(vec3(.085,.108,.045),vec3(.125,.145,.064),b*.5+a*.5)*(.72+.56*mix(.5,g,near)); lawn=mix(lawn,field,smoothstep(.15,.85,vY.w+(b-.5)*.3)); float isG=smoothstep(-aa,aa,vK.x); c=mix(c,lawn,isG); n=mix(n,nE*vec3(.5,.5,1.),isG); c=mix(c,stone,smoothstep(.1+aa,.1,abs(vK.x)));
   float isP=smoothstep(-aa,aa,vK.z); c=mix(c,vec3(.065,.135,.06)*(.9+.2*d),isP); c=mix(c,vec3(.72),smoothstep(.05+aa,.05,abs(vK.z-.7))*.85);
   float isC=smoothstep(-aa,aa,vK.w); vec3 as=texture2D(asD,p/3.2).rgb; c=mix(c,vec3(dot(as,vec3(.33)))*vec3(.60,.595,.60)${oldLook ? '' : '*(.80+.3*a+.16*b)*(1.-.3*smoothstep(.62,.8,no(p*.8+7.)))'},isC); c=mix(c,stone,smoothstep(.1+aa,.1,abs(vK.w))); n=mix(n,vec3(0.,0.,1.),max(isP,isC));
   fRough=.95; fN=normalize(vNN+vec3(n.x,0.,n.y)*.6*near); diffuseColor.rgb=c*vAO; }`, 'cityground');

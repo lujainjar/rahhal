@@ -18,6 +18,8 @@ export const hero = {
     if (changed) for (const f of calls) f(h);
     done();
   },
+  // go on with the game you had: no design window
+  same: false, again() { hero.same = true; hero.set(now.id); },
   on(f) { calls.push(f); },
   // what the player changed in the design window, one set for the woman and one for the man: { key: value }
   get look() { return looks[now.id] ?? {}; },

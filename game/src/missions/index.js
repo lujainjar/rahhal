@@ -15,6 +15,8 @@ import { makeFight } from './fight.js';
 import { makeKit, NAMES } from './kit.js';
 import { JOBS } from './jobs.js';
 import { answer, MORE } from '../story/more.js';
+import { story, step } from '../story/state.js';
+import { safe } from '../game/safe.js';
 
 const save = { done: {}, best: {}, respect: 0, ending: null }; try { Object.assign(save, JSON.parse(localStorage.ammanGang)); } catch {}
 const keep = () => { try { localStorage.ammanGang = JSON.stringify(save); } catch {} };
@@ -81,9 +83,9 @@ async function start(w) {
   function idle() { desk.free('gang'); list(); if (!desk.who) hud.goal('Rainbow Street', 'Pick a mission'); }
   async function begin(m, from = 0) {
     if (w.jail?.inside) { hud.toast('Not from jail. Get out first', 'bad'); return; }
-    hud.unbanner(); desk.take('gang', () => { kit.stop(); list(); }); if (fight.hp <= 0) fight.hp = 100; const p = kit.run(m, from); list();
+    hud.unbanner(); desk.take('gang', () => { kit.stop(); list(); }); if (fight.hp <= 0) fight.hp = 100; step({ job: { id: m.id, from, title: m.title } }); const p = kit.run(m, from, (n) => step({ job: { id: m.id, from: n, title: m.title } })); list();
     const d = kit.far(room.door); if (d > 600 && !from) hud.toast(`It starts ${(d / 1000).toFixed(1)} km from here. Menu, Places takes you to Rainbow Street.`);
-    const r = await p; if (r.how === 'stopped') { if (!kit.now) idle(); return; }
+    const r = await p; step({ job: null }); if (r.how === 'stopped') { if (!kit.now) idle(); return; }
     if (r.how === 'done') { save.done[m.id] = (save.done[m.id] ?? 0) + 1; keep(); idle(); hud.wasta(+document.querySelector('#wasta b').textContent || 0); hud.banner('Mission passed', [m.title, `+${r.won} JD`, best(m)], [['Next job', () => { hud.unbanner(); hud.menu('missions'); }], ['Keep walking', hud.unbanner]]); return; }
     idle(); const late = Math.max(0, caught - performance.now()); const ask = () => { if (kit.now || desk.who) return; if (w.jail?.inside || !document.getElementById('banner').hidden) { setTimeout(ask, 700); return; } hud.banner('Mission failed', [m.title, r.why], [['Try again', () => begin(m, r.from)], ['Leave it', hud.unbanner]], true); }; setTimeout(ask, late + 300); // after jail, if they took you there
   }

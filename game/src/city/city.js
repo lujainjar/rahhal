@@ -12,7 +12,7 @@ import { oldLook } from './oldlook.js';
 import { dress, loadParts, useParts } from './parts.js';
 import { makeOcclusion } from './occlusion.js';
 import { rough as coarse } from './rough.js';
-import { lightKinds, shadowShape, noShadowShape } from './lighter.js';
+import { lightKinds, shadowShape, noShadowShape, once } from './lighter.js';
 
 // upright iron bars with two rails, drawn once and repeated
 function railing() {
@@ -39,7 +39,7 @@ function tiles(ge, S, box) {
     return g;
   }).filter(Boolean);
 }
-export async function makeCity({ scene, renderer, cam, base, tex, low, near = low ? 330 : 620, far = low ? 1300 : 3600 }) {
+export async function makeCity({ scene, renderer, cam, base, tex, low, near = low ? 240 : 620, far = low ? 1000 : 3600 }) {
   const old = oldLook;
   const [geo, carShapes, P0] = await Promise.all([new Geo(base).open(), loadCars(base), old ? null : loadParts(base)]),
     S = geo.meta.cell,
@@ -52,8 +52,15 @@ export async function makeCity({ scene, renderer, cam, base, tex, low, near = lo
   scene.add(root); Object.assign(K, kit); const pool = P0 && useParts({ K, P: P0, fine: kit.fine, low, tex, scene }); delete K.fine; if (!old) lightKinds(K, low);
   const flat = makeImpostors({ K, low }), occ = makeOcclusion({ renderer, cam }), TREE = low ? 70 : 150;
   flat.bake(renderer);
-  const w = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
-  w.postMessage({ open: new URL(base, location.href).href, old: oldLook });
+  // the builder of the streets runs beside the game. It leaves hundreds of MB of used-up lists behind, and a phone does not clean them up in time: there it is closed after some squares and a fresh one takes over
+  let w = null, built = 0;
+  const hire = () => {
+    w?.terminate(); built = 0; w = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
+    w.postMessage({ open: new URL(base, location.href).href, old: oldLook }); w.onmessage = got;
+  };
+  hire();
+  // directions in 4 bytes instead of 12
+  const slim = (g) => { const a = g.attributes.normal?.array; if (!a) return; const n = a.length / 3, d = new Int8Array(n * 4); for (let i = 0; i < n; i++) for (let c = 0; c < 3; c++) d[i * 4 + c] = Math.round(a[i * 3 + c] * 127); g.setAttribute('normal', new T.BufferAttribute(d, 4, true)); };
   const geom = (o, keys) => {
     const g = new T.BufferGeometry();
     for (const [k, n] of keys) { // numbers from the worker come in several sizes, see Buf.out there
@@ -76,7 +83,7 @@ export async function makeCity({ scene, renderer, cam, base, tex, low, near = lo
     api.pool[l && m.parent === null && m.used ? 'again' : 'made']++; m.used = true;
     return m;
   }
-  function give(m) { const l = shelf.get(m.userData.key) ?? shelf.set(m.userData.key, []).get(m.userData.key); if (l.length < 12) l.push(m); else { noShadowShape(m); m.dispose(); } }
+  function give(m) { const l = shelf.get(m.userData.key) ?? shelf.set(m.userData.key, []).get(m.userData.key); if (l.length < (low ? 3 : 12)) l.push(m); else { noShadowShape(m); m.dispose(); } }
   // things that have a full shape for close by: remember where they stand
   function keep(g, kind, list, set) {
     const m = new Float32Array(list.length * 16), c = list[0].color ? new Float32Array(list.length * 3) : null;
@@ -124,8 +131,8 @@ export async function makeCity({ scene, renderer, cam, base, tex, low, near = lo
       if (hi) keep(g, kind, list, set);
     }
   }
-  w.onmessage = ({ data: o }) => {
-    stats.busy = 0;
+  function got({ data: o }) {
+    stats.busy = 0; built++;
     const key = o.i + ',' + o.j, c = cells.get(key);
     if (o.error) console.error('city piece failed', key, o.error);
     if (!c || o.error) return;
@@ -143,9 +150,9 @@ export async function makeCity({ scene, renderer, cam, base, tex, low, near = lo
       return m;
     };
     const gg = geom(o.ground, [['position', 3], ['kind', 4], ['yd', 4], ['ao', 1]]);
-    gg.computeVertexNormals();
+    gg.computeVertexNormals(); slim(gg);
     for (const t of o.detail ? tiles(gg, S) : [gg]) mesh(t, mats.ground); // cut in parts, so what is behind you costs nothing
-    { const rg = geom(o.road, [['position', 3], ['r', 4]]); rg.computeVertexNormals(); if (rg.index.count) for (const t of o.detail ? tiles(rg, S) : [rg]) mesh(t, mats.road); }
+    { const rg = geom(o.road, [['position', 3], ['r', 4]]); rg.computeVertexNormals(); slim(rg); if (rg.index.count) for (const t of o.detail ? tiles(rg, S) : [rg]) mesh(t, mats.road); }
     for (const [ge, mt] of [[geom(o.paint, [['position', 3], ['r', 4]]), mats.paint], [geom(o.pave, [['position', 3], ['r', 4], ['ao', 1]]), mats.pave]]) {
       if (!ge.index.count) continue;
       ge.setAttribute('normal', new T.BufferAttribute(new Int8Array(ge.attributes.position.count * 4).map((_, i) => (i % 4 === 1 ? 127 : 0)), 4, true)); // flat, shared by all parts
@@ -202,6 +209,7 @@ export async function makeCity({ scene, renderer, cam, base, tex, low, near = lo
     c.cars = Object.entries(cars).flatMap(([k, l]) => l.map((q) => ({ k, x: q[0] + o.i * S, y: q[1], z: q[2] + o.j * S, yaw: q[3], tilt: -q[5], color: q.color, plate: q.plate, hw: K[k].dim.wide, hl: K[k].dim.long, src: q })));
     for (const k in cars) if (cars[k].length) instances(g, k, cars[k], (q) => M.compose(P.set(q[0], q[1], q[2]), Q.setFromEuler(E.set(-q[5] * (Math.cos(q[3]) < 2 ? 1 : 1), q[3], 0, 'YXZ')), V.setScalar(1)));
     g.traverse((m) => { m.matrixAutoUpdate = false; m.updateMatrix(); });
+    if (low) for (const m of g.children) if (!m.isInstancedMesh) once(m.geometry);
     drop(c);
     solids(c, o);
     c.g = g;
@@ -288,7 +296,7 @@ export async function makeCity({ scene, renderer, cam, base, tex, low, near = lo
     if (C) { m.instanceColor.clearUpdateRanges(); m.instanceColor.addUpdateRange(0, n * 3); m.instanceColor.needsUpdate = true; }
   }
   // the place you will be next (the story sets it while a film plays): its near squares are made too, and stay until you are there
-  let next = null, asked = 0; const away = low ? 620 : 1100, off = (i, j, x, z) => Math.hypot(Math.max(i * S - x, 0, x - (i + 1) * S), Math.max(j * S - z, 0, z - (j + 1) * S));
+  let next = null, asked = 0; const away = low ? 420 : 1100, off = (i, j, x, z) => Math.hypot(Math.max(i * S - x, 0, x - (i + 1) * S), Math.max(j * S - z, 0, z - (j + 1) * S));
   const around = (x, z, f) => { for (let i = Math.floor((x - away) / S); i <= Math.floor((x + away) / S); i++) for (let j = Math.floor((z - away) / S); j <= Math.floor((z + away) / S); j++) { const d = off(i, j, x, z); if (d < away) f(i, j, d, d < near * 0.6 ? 2 : 1); } };
   const api = {
     ahead(x, z) { next = x === undefined ? null : [x, z]; },
@@ -359,6 +367,7 @@ export async function makeCity({ scene, renderer, cam, base, tex, low, near = lo
         let to = null, nd = 1e9; around(...next, (i, j, d, want) => { const key = i + ',' + j, c = cells.get(key); if (c && (c.is >= want || c.asked >= want)) return; if (d < nd) { nd = d; to = [i, j, key, want]; } });
         if (to) { const [i, j, key, want] = to; let c = cells.get(key); if (!c) cells.set(key, (c = { i, j, is: 0, g: null, d: off(i, j, x, z) })); best = [c, want]; asked = performance.now(); }
       }
+      if (low && !stats.busy && (built >= 20 || (built >= 10 && !best))) hire();
       if (!stats.busy && best) {
         stats.busy = 1;
         best[0].asked = best[1];

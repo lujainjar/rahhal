@@ -8,7 +8,7 @@ import { bar, hold as grab } from '../moves/hold.js';
 import { box, rod, soft, join } from './airport-make.js';
 
 const wrap = (a) => ((((a + Math.PI) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) - Math.PI, soft_ = (k) => k * k * (3 - 2 * k), near = (dt, k) => 1 - Math.exp(-dt * k);
-const S = new T.Vector3(), E = new T.Vector3(), H = new T.Vector3(), AT = new T.Vector3(), UP = new T.Vector3(), FWD = new T.Vector3(), POLE = new T.Vector3(), ROD = 0.05;
+const S = new T.Vector3(), E = new T.Vector3(), H = new T.Vector3(), AT = new T.Vector3(), UP = new T.Vector3(), FWD = new T.Vector3(), POLE = new T.Vector3(), IN = new T.Vector3(), ROD = 0.05;
 let mat = null, shapes = new Map();
 const surface = () => (mat ??= new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.08 }));
 // the place 0,0,0 is on the ground between the wheels, on the side of the person who pulls. The case stands behind it (z minus), the handle comes out of the top
@@ -25,7 +25,7 @@ const pull = () => join([soft(0.2, 0.034, 0.03, 0, 0, 0, '#141517', 0.013, 0, 2)
 export function roller(color = '#23485c', { hand = 'R' } = {}) {
   if (!shapes.has(color)) shapes.set(color, shell(color)); if (!shapes.has('pull')) shapes.set('pull', pull());
   const group = new T.Group(), body = new T.Mesh(shapes.get(color), surface()), grip = new T.Mesh(shapes.get('pull'), surface()), sd = hand === 'L' ? 1 : -1; group.rotation.order = 'YXZ'; group.add(body, grip); for (const m of [body, grip]) m.castShadow = m.receiveShadow = true;
-  let L = 1, low = 0, a = null, r = 0, yaw = 0, lean = 0, rest = 1, k = 0, y = 0, lx = 0, lz = 0, bump = 0, last = [0, 0]; grip.position.set(0, L, -ROD);
+  let L = 1, low = 0, a = null, r = 0, yaw = 0, lean = 0, rest = 1, k = 0, y = 0, lx = 0, lz = 0, bump = 0, last = [0, 0], gx = 0, gz = 0; grip.position.set(0, L, -ROD);
   const api = {
     group, grip, slide: 0, /* metres along the handle, when two hands are on it */ handle(o, along = 0) { group.updateMatrixWorld(true); return o.set(along, grip.position.y, -ROD).applyMatrix4(group.matrixWorld); }, get held() { return k; }, get lean() { return lean; }, get length() { return L; },
     set(x, h, z, f) { group.position.set(x, h, z); group.rotation.set(0, f, 0); a = null; k = 0; lean = 0; },
@@ -43,12 +43,17 @@ export function roller(color = '#23485c', { hand = 'R' } = {}) {
       if (far) { a = A; r = R; yaw = face; y = ground; } a += wrap(A - a) * near(dt, 11); r += (R - r) * near(dt, r > 0.7 ? 3.5 : 9);
       const hx = x + Math.sin(a) * r, hz = z + Math.cos(a) * r; last = [hx, hz]; const tilt = e * Math.acos(T.MathUtils.clamp(low / L, 0.55, 1)), d = L * Math.sin(tilt) - ROD * Math.cos(tilt);
       // like a trailer: the wheels follow where the hand has been. Behind a sharp turn it swings round on the outside, never through the legs
-      if (d > 0.12 && !far) { const cx = hx - group.position.x, cz = hz - group.position.z; if (Math.hypot(cx, cz) > 0.05) yaw += wrap(Math.atan2(cx, cz) - yaw) * near(dt, 26 * e); }
+      if (d > 0.12 && !far) { const cx = hx - gx, cz = hz - gz; if (Math.hypot(cx, cz) > 0.05) yaw += wrap(Math.atan2(cx, cz) - yaw) * near(dt, 26 * e); }
       let q = wrap(yaw - face); if (sd * q > 1.1) q -= sd * Math.PI * 2; const turn = Math.abs(q) > 0.7 ? 5 : 1.1; if (speed > 0.22 || e < 0.5) yaw -= q * near(dt, turn * (e < 0.5 ? 1.4 : Math.min(1.6, 0.4 + speed * 0.5)));
-      const px = hx - Math.sin(yaw) * d, pz = hz - Math.cos(yaw) * d, g = foot(px, pz); y += (g - y) * near(dt, 18); bump += dt * speed * 9; group.position.set(px, y, pz); group.rotation.set(tilt + 0.006 * e * Math.sin(bump * 2.3), yaw, 0);
+      const px = hx - Math.sin(yaw) * d, pz = hz - Math.cos(yaw) * d, g = foot(px, pz); y += (g - y) * near(dt, 18); bump += dt * speed * 9; gx = px; gz = pz; group.position.set(px, y, pz); group.rotation.set(tilt + 0.006 * e * Math.sin(bump * 2.3), yaw, 0);
       // the hand
-      group.updateMatrixWorld(true); AT.set(api.slide, L, -ROD).applyMatrix4(group.matrixWorld); const reach = S.distanceTo(AT) - 0.115; k += ((hold && reach < arm * 1.12 ? 1 : 0) - k) * near(dt, hold ? 9 : 7); if (far && hold) k = 1;
-      if (k > 0.01) { UP.set(-sd * Math.cos(yaw), 0, sd * Math.sin(yaw)); if (UP.x * Math.cos(face) * -sd + UP.z * Math.sin(face) * sd < 0) UP.negate(); dirTo(face, -1, -0.3, -sd * -0.3, POLE); grab(b, hand, AT, UP, soft_(Math.min(1, k)), bar(b, hand, 0.0155), { face, pole: POLE }); }
+      group.updateMatrixWorld(true); AT.set(api.slide, L, -ROD).applyMatrix4(group.matrixWorld);
+      // in a very sharp turn the arm is a few centimetres too short: the case is drawn that much nearer, so the fingers never leave the handle (gx, gz: where it really rolls)
+      if (hold && !far && k > 0.5) { const most = 0.955 * arm + 0.092, dx = AT.x - S.x, dz = AT.z - S.z, flat = Math.hypot(dx, dz), may = Math.sqrt(Math.max(0.0001, most * most - (AT.y - S.y) ** 2)); if (flat > may) { const m = Math.min(0.12, flat - may) / flat; group.position.x -= dx * m; group.position.z -= dz * m; group.updateMatrixWorld(true); AT.set(api.slide, L, -ROD).applyMatrix4(group.matrixWorld); } }
+      const reach = S.distanceTo(AT) - 0.115; k += ((hold && reach < arm * 1.12 ? 1 : 0) - k) * near(dt, hold ? 9 : 7); if (far && hold) k = 1;
+      if (k > 0.01) { UP.set(-sd * Math.cos(yaw), 0, sd * Math.sin(yaw)); if (UP.x * Math.cos(face) * -sd + UP.z * Math.sin(face) * sd < 0) UP.negate(); dirTo(face, -1, -0.3, -sd * -0.3, POLE); const g = bar(b, hand, 0.0155), q = soft_(Math.min(1, k)); grab(b, hand, AT, UP, q, g, { face, pole: POLE });
+        // some bodies are stretched (Hamzeh is 5% taller, not wider): there the hand lands a centimetre or two beside the handle, so the case and its pull-out handle come to the hand
+        if (q > 0.95) { IN.set(0, 0, 0).addScaledVector(g.F, g.along / g.sc).addScaledVector(g.O, g.out / g.sc); h.localToWorld(IN).sub(AT); if (IN.lengthSq() > 9e-6) { IN.clampLength(0, 0.04); const up = IN.y / Math.cos(tilt); L += up; grip.position.y = L; group.position.x += IN.x - Math.sin(yaw) * up * Math.sin(tilt); group.position.z += IN.z - Math.cos(yaw) * up * Math.sin(tilt); group.updateMatrixWorld(true); } } }
       return k;
     },
     free() { group.removeFromParent(); },
