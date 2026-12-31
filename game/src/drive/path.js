@@ -1,18 +1,19 @@
-// The yellow path on the street, from the car you drive to the place you have to go. It shows only while you sit at the wheel.
+// The yellow path to the place you have to go: a wide one on the street while you drive, a narrow one on pavements, footpaths and stairs while you walk.
 //   Where to: hud.heading, the place of hud.goal(...), or else an order from the phone or a shop marked there. Missions and jobs do nothing for it.
-//   Which way: route() in police.js, but one-way streets count and it does not begin with a turn on the spot.
+//   Which way: route() in police.js, but in a car one-way streets count and it does not begin with a turn on the spot. On foot it goes on from the last street to the door.
 import * as T from 'three';
-import { route } from './police.js';
+import { route, street } from './police.js';
 import { hud } from '../ui/hud.js';
 
-const STEP = 2, WIDE = 1.05; // metres from one row of the path to the next, half its width
+// step: metres from one row of the path to the next. wide: half its width. arrow: metres from one arrow to the next. near: no path when the place is so close. off: so far from it, it looks for a new way
+const CAR = { step: 2, wide: 1.05, arrow: 3.2, near: 14, off: 18, far: 1e9 }, FOOT = { step: 1, wide: 0.42, arrow: 1.5, near: 5, off: 11, far: 3000, foot: true }; // far: nobody walks 3 km
 
-// the way as rows [x, z, on a bridge?], one every 2 m, in the right-hand lane and round at the corners
-export function rows(way) {
+// the way as rows [x, z, on a bridge?], one every so many metres, in the right-hand lane and round at the corners
+export function rows(way, STEP = CAR.step) {
   const l = []; let left = 0;
   for (let i = 1; i < way.length; i++) {
-    const [ax, az] = way[i - 1], [bx, bz, off = 0, up = 0] = way[i], d = Math.hypot(bx - ax, bz - az); if (d < 0.01) continue; const tx = (bx - ax) / d, tz = (bz - az) / d;
-    for (; left < d; left += STEP) l.push([ax + tx * left - tz * off, az + tz * left + tx * off, up]);
+    const [ax, az] = way[i - 1], [bx, bz, off = 0, up = 0, edge = 0] = way[i], d = Math.hypot(bx - ax, bz - az); if (d < 0.01) continue; const tx = (bx - ax) / d, tz = (bz - az) / d;
+    for (; left < d; left += STEP) l.push([ax + tx * left - tz * off, az + tz * left + tx * off, up, undefined, edge, tx, tz]);
     left -= d;
   }
   for (let k = 0; k < 2; k++) { const was = l.map((p) => [p[0], p[1]]); for (let i = 1; i < l.length - 1; i++) { let x = 0, z = 0, n = 0; const r = Math.min(3, i, l.length - 1 - i); for (let j = i - r; j <= i + r; j++) { x += was[j][0]; z += was[j][1]; n++; } l[i][0] = x / n; l[i][1] = z / n; } }
@@ -31,37 +32,74 @@ export function makePath(w) {
   const mesh = new T.Mesh(g, new T.MeshBasicMaterial({ map, vertexColors: true, transparent: true, depthWrite: false, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -14 }));
   mesh.frustumCulled = false; mesh.visible = false; mesh.renderOrder = 2; mesh.name = 'path'; scene.add(mesh);
 
-  let way = null, goal = null, at = 0, drawn = -1, rest = 0, asking = 0, wrong = 0;
+  let way = null, goal = null, M = CAR, at = 0, drawn = -1, rest = 0, asking = 0, wrong = 0, lead = 0; // lead: how far away the path begins
   const forget = () => { way = null; goal = null; drawn = -1; asking++; mesh.visible = false; };
+  // one step for a walker, from height y to (x, z): the new height, or null at a wall or a house
+  const tread = (x, z, y) => { const h = geo.foot(x, z, y); if (Math.abs(h - y) > 0.5 || geo.inside(x, z) || w.rooms?.at(x, z)) return null; const q = geo.push(x, z, 0.3), e = w.abdali?.push(x, z, 0.3); if (e && Math.hypot(e[0] - x, e[1] - z) > 0.3) return null; return q && Math.hypot(q[0] - x, q[1] - z) > 0.3 ? null : h; };
+  // can you walk there in a straight line? up to the wall when b is in a house: the end of the line, or null
+  const line = (a, y, b) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.7) || 1, house = geo.inside(b[0], b[1]); let h = y, X = a[0], Z = a[1]; for (let i = 1; i <= n; i++) { const x = a[0] + ((b[0] - a[0]) * i) / n, z = a[1] + ((b[1] - a[1]) * i) / n; if (house && geo.inside(x, z)) break; h = tread(x, z, h); if (h === null) return null; X = x; Z = z; } return [X, Z]; };
+  // over open ground, round walls and houses, to the nearest street: points, or null. It looks at one place after the other, a few at a time
+  const S = 1.5;
+  async function toStreet(a, y) {
+    const key = (i, j) => (i + 500) * 1000 + j, seen = new Map([[key(0, 0), { i: 0, j: 0, y, g: 0, from: null }]]), rings = [[seen.get(key(0, 0))]], mine = asking; let n = 0, slice = performance.now();
+    for (let k = 0; k < rings.length && n < 26000; k++) for (const c of rings[k] ?? []) { // rings: what is about k half metres away
+      if (c.done) continue; c.done = true; if (++n % 20 === 0 && performance.now() - slice > 3) { await new Promise((q) => setTimeout(q, 8)); if (mine !== asking) return null; slice = performance.now(); } const x = a[0] + c.i * S, z = a[1] + c.j * S;
+      if (geo.roadsAt(x, z).some((q) => q.e < -0.4 && street(q.r))) { const l = []; for (let e = c; e; e = e.from) l.push([a[0] + e.i * S, a[1] + e.j * S]); return l.reverse(); }
+      for (const [u, v] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const q = key(c.i + u, c.j + v), g = c.g + Math.hypot(u, v) * S, o = seen.get(q); if (o && (o.done || o.g <= g)) continue; const m = tread(x + (u * S) / 2, z + (v * S) / 2, c.y), t = m === null ? null : tread(x + u * S, z + v * S, m); if (t === null) continue; const e = { i: c.i + u, j: c.j + v, y: t, g, from: c }; seen.set(q, e); (rings[Math.round(g * 2)] ??= []).push(e); }
+    }
+    return null;
+  }
+  // the whole way of a walker: from your feet to a street or path, along those, and on to the door
+  async function onFoot(o, to) {
+    const mine = asking, a = [o.x, o.z], y = o.y, go = (a, b, onA, onB) => route(geo, life, a[0], a[1], b[0], b[1], { full: true, foot: true, onA, onB }); if (line(a, y, to) && Math.hypot(to[0] - a[0], to[1] - a[1]) < 60) return [a, line(a, y, to)];
+    let l = go(a, to), pre = l && line(a, y, l[0]) ? [a] : null, post = null; const ends = (l) => { const e = l.at(-1), q = line(e, geo.foot(e[0], e[1]), to); return q && [q]; };
+    if (!pre) { const k = await toStreet(a, y); if (mine !== asking) return null; if (k) { pre = k; l = go(k.at(-1), to, true) ?? l; } }
+    post = l && ends(l); if (!post) { const k = await toStreet(to, geo.foot(...to)); if (mine !== asking) return null; if (k) { const q = go(pre?.at(-1) ?? a, k.at(-1), pre?.length > 1, true) ?? go(a, k.at(-1), false, true); if (q) { l = q; post = k.reverse(); } } }
+    l ??= go(pre?.at(-1) ?? a, to, true, true); // closed in, or too far from a street: at least the way from the nearest one
+    return l && [...(pre ?? []), ...l, ...(post ?? [])];
+  }
   // the map between here and there comes first: the streets of the city load in big squares
   async function find(o, to) {
-    const me = ++asking, R = geo.meta.region, d = Math.hypot(to[0] - o.x, to[1] - o.z), n = Math.ceil(d / (R / 2)) || 1, all = []; goal = [to[0], to[1]]; rest = 3; wrong = 0;
+    const mine = M;
+    const me = ++asking, R = geo.meta.region, d = Math.hypot(to[0] - o.x, to[1] - o.z), n = Math.ceil(d / (R / 2)) || 1, all = []; goal = [to[0], to[1]]; rest = 1e9; wrong = 0; // rest: seconds before it may look again
     for (let i = 0; i <= n; i++) { const a = o.x + ((to[0] - o.x) * i) / n, b = o.z + ((to[1] - o.z) * i) / n; all.push(geo.need(a - 450, b - 450, a + 450, b + 450)); }
-    try { await Promise.all(all); } catch { return; } if (me !== asking) return;
-    const l = route(geo, life, o.x, o.z, to[0], to[1], { yaw: o.yaw, wrong: 14, full: true }); way = l && rows(l); if (way && way.length < 3) way = null; at = 0; drawn = -1; if (!way) { mesh.visible = false; return; }
-    way[0][3] = geo.ride(way[0][0], way[0][1], way[1][0] - way[0][0], way[1][1] - way[0][1], o.y);
+    try { await Promise.all(all); } catch { rest = 10; return; } if (me !== asking) return;
+    const l = mine.foot ? await onFoot(o, to) : route(geo, life, o.x, o.z, to[0], to[1], { full: true, yaw: o.yaw, wrong: 14 }); if (me !== asking) return;
+    rest = l ? 3 : 10; way = l && rows(l, mine.step); if (way && mine.foot) for (const p of way) if (!p[2] && geo.inside(p[0], p[1])) { const q = geo.push(p[0], p[1], 0.5); if (q) { p[0] = q[0]; p[1] = q[1]; } } // round the corners of houses
+    if (way && way.length < 3) way = null; at = 0; drawn = -1; lead = way ? Math.hypot(way[0][0] - o.x, way[0][1] - o.z) : 0; if (!way) { mesh.visible = false; return; }
+    way[0][3] = mine.foot ? geo.foot(way[0][0], way[0][1], o.y) : geo.ride(way[0][0], way[0][1], way[1][0] - way[0][0], way[1][1] - way[0][1], o.y);
   }
   // how high the street is there. Asked once for each row, one after the other, so the path stays on its bridge or below it
-  const high = (i) => { const p = way[i]; if (p[3] !== undefined) return p[3]; const q = way[Math.min(way.length - 1, i + 1)], r = way[i - 1], tx = q[0] - r[0], tz = q[1] - r[1], d = Math.hypot(tx, tz) || 1; return (p[3] = geo.ride(p[0], p[1], tx / d, tz / d, high(i - 1), undefined, p[2] ? 1 : 0)); };
+  const high = (i) => { const p = way[i]; if (p[3] !== undefined) return p[3]; const q = way[Math.min(way.length - 1, i + 1)], r = way[i - 1], tx = q[0] - r[0], tz = q[1] - r[1], d = Math.hypot(tx, tz) || 1; if (M.foot) {
+      const y = high(i - 1); let h = geo.foot(p[0], p[1], y);
+      if (p[4]) { const X = p[0] + p[6] * p[4], Z = p[1] - p[5] * p[4], e = geo.foot(X, Z, y); if (Math.abs(e - h) > 0.45 || geo.inside(p[0], p[1])) { p[0] = X; p[1] = Z; h = e; } } // the pavement lies behind a wall or under a house: along the edge of the street
+      if (!p[2]) for (const f of [w.city.push, w.abdali?.push]) { const q = f?.(p[0], p[1], 0.45); if (q && Math.hypot(q[0] - p[0], q[1] - p[1]) < 1.6) { const e = geo.foot(q[0], q[1], y); if (Math.abs(e - h) < 0.45) { p[0] = q[0]; p[1] = q[1]; h = e; } } } // round trees, poles and benches
+      return (p[3] = h);
+    }
+    return (p[3] = geo.ride(p[0], p[1], tx / d, tz / d, high(i - 1), undefined, p[2] ? 1 : 0)); };
   function draw(o) {
-    const from = Math.min(way.length - 1, at + Math.ceil(o.hl / STEP)), n = Math.min(MANY, way.length - from), end = from + n >= way.length; if (n < 3) { mesh.visible = false; return; }
+    const from = Math.min(way.length - 1, at + Math.ceil(o.hl / M.step)), n = Math.min(MANY, way.length - from), end = from + n >= way.length; if (n < 3) { mesh.visible = false; return; }
     for (let k = at; k <= from; k += 40) high(k);
     for (let i = 0; i < n; i++) {
-      const k = from + i, p = way[k], a = way[Math.max(0, k - 1)], b = way[Math.min(way.length - 1, k + 1)], tx = b[0] - a[0], tz = b[1] - a[1], d = Math.hypot(tx, tz) || 1, sx = (-tz / d) * WIDE, sz = (tx / d) * WIDE, y = high(k) + 0.06, f = Math.min(1, (i + 0.3) / 3, end ? 1 : (n - 1 - i) / 14);
-      pos.set([p[0] - sx, y, p[1] - sz, p[0] + sx, y, p[1] + sz], i * 6); const v = (k % 1000) * STEP / 3.2; uv.set([0, v, 1, v], i * 4); col[i * 8 + 3] = col[i * 8 + 7] = f;
+      const k = from + i, p = way[k], a = way[Math.max(0, k - 1)], b = way[Math.min(way.length - 1, k + 1)], tx = b[0] - a[0], tz = b[1] - a[1], d = Math.hypot(tx, tz) || 1, sx = (-tz / d) * M.wide, sz = (tx / d) * M.wide, y = high(k) + 0.06, f = Math.min(1, (i + 0.3) / 3, end ? 1 : (n - 1 - i) / 14);
+      pos.set([p[0] - sx, y, p[1] - sz, p[0] + sx, y, p[1] + sz], i * 6); const v = (k % 960) * M.step / M.arrow; uv.set([0, v, 1, v], i * 4); col[i * 8 + 3] = col[i * 8 + 7] = f;
     }
     g.setDrawRange(0, (n - 1) * 6); for (const k of ['position', 'uv', 'color']) g.attributes[k].needsUpdate = true; mesh.visible = true; drawn = at;
   }
-  // every picture. o: the car you drive, or null
-  function update(dt, o) {
-    const to = o && !w.flying && w.alt < 400 ? hud.heading : null; if (!to || Math.hypot(to[0] - o.x, to[1] - o.z) < 14) { if (goal) forget(); return; }
+  // you, when you walk in the city: not in a bus or a chair, not in a shop, the mall, jail, the airport or at the Dead Sea
+  const me = { x: 0, y: 0, z: 0, yaw: 0, v: 0, hl: 0.9 }, walker = () => { const p = w.pos; if (w.ride || w.hold || w.lock || w.buses?.riding || p.z > 12500 || document.body.classList.contains('away') || geo.mall?.me || w.rooms?.at(p.x, p.z)) return null; me.x = p.x; me.y = p.y; me.z = p.z; me.yaw = w.face; me.v = w.speedOf(); return me; };
+  // every picture. car: the car you drive, or null
+  function update(dt, car) {
+    const o = car ?? walker(), m = car ? CAR : FOOT; if (m !== M) { if (goal) forget(); M = m; }
+    const to = o && !w.flying && w.alt < 400 ? hud.heading : null, d = to ? Math.hypot(to[0] - o.x, to[1] - o.z) : 0; if (!to || d < M.near || d > M.far) { if (goal) forget(); return; }
     rest -= dt; map.offset.y = (map.offset.y - dt * 0.7) % 1;
-    const moved = !goal || Math.hypot(goal[0] - to[0], goal[1] - to[1]); if (!goal || (moved > 6 && (rest < 1 || moved > 60))) { find(o, to); return; } if (!way) { if (rest < 0) find(o, to); return; }
+    const moved = !goal || Math.hypot(goal[0] - to[0], goal[1] - to[1]); if (!goal || (moved > 6 && (rest < 1 || rest > 1e6 || moved > 60))) { find(o, to); return; } if (!way) { if (rest < 0) find(o, to); return; }
     let best = 1e9, n = at; for (let i = Math.max(0, at - 12); i < Math.min(way.length, at + 40); i++) { const d = Math.hypot(way[i][0] - o.x, way[i][1] - o.z); if (d < best) { best = d; n = i; } } at = n;
     // off the path, or the other way: look for a new one
-    const a = way[Math.max(0, at - 1)], b = way[Math.min(way.length - 1, at + 1)], back = o.v > 3 && (b[0] - a[0]) * Math.sin(o.yaw) + (b[1] - a[1]) * Math.cos(o.yaw) < -1; wrong = best > 18 || back ? wrong + dt : 0;
+    const a = way[Math.max(0, at - 1)], b = way[Math.min(way.length - 1, at + 1)], back = !M.foot && o.v > 3 && (b[0] - a[0]) * Math.sin(o.yaw) + (b[1] - a[1]) * Math.cos(o.yaw) < -1; wrong = best > M.off + lead || back ? wrong + dt : 0;
     if (wrong > 1.2 && rest < 0) { find(o, to); return; }
     if (at !== drawn) draw(o);
   }
-  return { update, mesh, get way() { return way; }, get at() { return at; }, get left() { return way ? (way.length - 1 - at) * STEP : null; } };
+  return { update, mesh, measure() { if (way) for (let i = 1; i < way.length; i++) high(i); }, // measure: for tests, the height of every row
+    get way() { return way; }, get at() { return at; }, get left() { return way ? (way.length - 1 - at) * M.step : null; } };
 }

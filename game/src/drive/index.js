@@ -154,7 +154,7 @@ export function start(w) {
       if (d > (o.own ? 420 : 170) || (!o.own && life.extra.length > (low ? 9 : 24) && d > 50 && o.age > 20)) forget(o);
     }
     for (const [o, t] of alarms) if (performance.now() > t || o === car && !act && o.age > 6) { snd.alarm(o, false); alarms.delete(o); o.brake = false; } else if (o !== car) o.brake = (performance.now() % 700) < 350;
-    law.update(dt); smoke(dt); path.update(dt, act || w.buses?.riding ? null : car);
+    law.update(dt); smoke(dt); if (!act) path.update(dt, w.buses?.riding ? null : car);
     if ((look -= dt) < 0) { look = 0.12; near = car || busy || w.flying || w.buses?.riding || window.indoors ? null : find(); if (near && w.mission && !near.o.own && !near.o.free) near = null;
       if (near) { const n = CARS_[near.o.k].color ? CARS_[near.o.k].name.toLowerCase() : title(near.o.k).en, label = near.o.bought ? `Drive your ${n}` : near.how === 'own' ? `Drive the ${n}` : near.how === 'driver' ? `Take the ${n} from its driver` : near.how === 'free' ? `Get in the ${n}` : `Steal the ${n}`; hud.action('car', { label, key: 'KeyG', press: () => getIn(near) }); }
       else if (car && !act && !busy) hud.action('car', car.v < 2.5 ? { label: 'Get out', key: 'KeyG', press: () => out() } : null); else hud.action('car', null); }
