@@ -10,7 +10,7 @@
 | `hud.action('steal', { label: 'Steal the car', key: 'KeyE', press })` / `hud.action('steal', null)` | Something to do here: a key on a computer, a button on a phone |
 | `hud.action('gas', { label: 'Gas', key: 'KeyW', round: true, press, release })` | A round button to hold down, near the thumb, on phones only (a computer just uses the key). Takes that key away from the rest of the game while it is there |
 | `hud.blip('cop1', { x, z, color: '#2f6bff', icon: 'police', rim: true })` / `hud.blip('cop1', null)` | A pin on the map. `rim`: stays on the edge when far away. Icons: cup, bread, leaf, cart, hanger, star, bus, car, police |
-| `hud.goal('Mission', 'What to do', [x, z])` | Top left, with the distance, and a yellow pin. A yellow path on the street or the pavement leads there (`src/drive/path.js`) |
+| `hud.goal('Mission', 'What to do', [x, z])` | Top left, with the distance, and a yellow pin. A yellow path on the street or the pavement leads there (`src/drive/path.js`), so always give the place when there is one. Check a new mission with `tools/check-path.mjs` |
 | `hud.say({ name, ar, text, answers: [['Yes', fn]] })` / `hud.quiet()` | Talk box |
 | `hud.banner('Busted', ['line'], [], true)` | Big words. Red with `true`. Without buttons it leaves after 4.5 seconds |
 | `hud.toast('text', 'good')` | Small note, `good` or `bad` |

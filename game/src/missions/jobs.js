@@ -103,7 +103,7 @@ const tray = {
     if (man.hp < 999) { hud.toast('Caught on foot!', 'good'); lose(); man.go(null); k.goal('Take the tray', at(man)); } else {
     man.held = true; man.hide = true; tray.visible = false; his.driver = true; k.shout('thief-car', man);
     const L = [[290, 90], [-425, -78], [-1117, -170], [-425, -78], [40, -622], [735, -200], [290, 90]], pts = []; await k.load(-100, -200, 1300); for (let n = 0; n < L.length - 1; n++) { const l = k.w.drive.route(...k.road(...L[n]), ...k.road(...L[n + 1])); if (l) pts.push(...l); }
-    k.w.drive.bot(his, pts, 13.5, { loop: true }); k.goal('He has a car. Take the red one'); await k.until(() => k.inCar() && !k.w.drive.act); k.goal('Ram him until he stops');
+    k.w.drive.bot(his, pts, 13.5, { loop: true }); k.goal('He has a car. Take the red one', at(mine)); await k.until(() => k.inCar() && !k.w.drive.act); k.goal('Ram him until he stops');
     let hits = 0, last = 0; k.own(k.w.drive.on((what, o, v) => { const c = k.inCar(); if (what === 'crash' && c && (o === c || o === his) && Math.hypot(c.x - his.x, c.z - his.z) < c.hl + his.hl + 1.2 && k.t - last > 0.8) { last = k.t; hits += Math.max(0.6, Math.min(1.4, v / 6)); } }));
     k.rule((dt) => { const c = k.inCar(); if (c && c.v > 3 && Math.hypot(c.x - his.x, c.z - his.z) < c.hl + his.hl + 0.5) hits += dt * 0.12; }); // pushing him along counts too
     await k.until(() => { hud.foe('The thief', Math.max(0, 100 - Math.max(hits / 4, his.hurt) * 100)); k.w.drive.pace(his, Math.max(8, Math.min(14.5, 18 - k.far(at(his)) / 9))); return hits >= 4 || his.hurt >= 1; });

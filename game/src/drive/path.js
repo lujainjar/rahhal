@@ -51,6 +51,7 @@ export function makePath(w) {
   }
   // the whole way of a walker: from your feet to a street or path, along those, and on to the door
   async function onFoot(o, to) {
+    if (o.z > 12500) return [[o.x, o.z], to]; // the airport stands alone, without streets: straight on
     const mine = asking, a = [o.x, o.z], y = o.y, go = (a, b, onA, onB) => route(geo, life, a[0], a[1], b[0], b[1], { full: true, foot: true, onA, onB }); if (line(a, y, to) && Math.hypot(to[0] - a[0], to[1] - a[1]) < 60) return [a, line(a, y, to)];
     let l = go(a, to), pre = l && line(a, y, l[0]) ? [a] : null, post = null; const ends = (l) => { const e = l.at(-1), q = line(e, geo.foot(e[0], e[1]), to); return q && [q]; };
     if (!pre) { const k = await toStreet(a, y); if (mine !== asking) return null; if (k) { pre = k; l = go(k.at(-1), to, true) ?? l; } }
@@ -62,7 +63,7 @@ export function makePath(w) {
   async function find(o, to) {
     const mine = M;
     const me = ++asking, R = geo.meta.region, d = Math.hypot(to[0] - o.x, to[1] - o.z), n = Math.ceil(d / (R / 2)) || 1, all = []; goal = [to[0], to[1]]; rest = 1e9; wrong = 0; // rest: seconds before it may look again
-    for (let i = 0; i <= n; i++) { const a = o.x + ((to[0] - o.x) * i) / n, b = o.z + ((to[1] - o.z) * i) / n; all.push(geo.need(a - 450, b - 450, a + 450, b + 450)); }
+    if (o.z < 12500) for (let i = 0; i <= n; i++) { const a = o.x + ((to[0] - o.x) * i) / n, b = o.z + ((to[1] - o.z) * i) / n; all.push(geo.need(a - 450, b - 450, a + 450, b + 450)); }
     try { await Promise.all(all); } catch { rest = 10; return; } if (me !== asking) return;
     const l = mine.foot ? await onFoot(o, to) : route(geo, life, o.x, o.z, to[0], to[1], { full: true, yaw: o.yaw, wrong: 14 }); if (me !== asking) return;
     rest = l ? 3 : 10; way = l && rows(l, mine.step); if (way && mine.foot) for (const p of way) if (!p[2] && geo.inside(p[0], p[1])) { const q = geo.push(p[0], p[1], 0.5); if (q) { p[0] = q[0]; p[1] = q[1]; } } // round the corners of houses
@@ -86,8 +87,8 @@ export function makePath(w) {
     }
     g.setDrawRange(0, (n - 1) * 6); for (const k of ['position', 'uv', 'color']) g.attributes[k].needsUpdate = true; mesh.visible = true; drawn = at;
   }
-  // you, when you walk in the city: not in a bus or a chair, not in a shop, the mall, jail, the airport or at the Dead Sea
-  const me = { x: 0, y: 0, z: 0, yaw: 0, v: 0, hl: 0.9 }, walker = () => { const p = w.pos; if (w.ride || w.hold || w.lock || w.buses?.riding || p.z > 12500 || document.body.classList.contains('away') || geo.mall?.me || w.rooms?.at(p.x, p.z)) return null; me.x = p.x; me.y = p.y; me.z = p.z; me.yaw = w.face; me.v = w.speedOf(); return me; };
+  // you, when you walk in the city: not in a bus or a chair, not in a shop, the mall, jail or at the Dead Sea
+  const me = { x: 0, y: 0, z: 0, yaw: 0, v: 0, hl: 0.9 }, walker = () => { const p = w.pos; if (w.ride || w.hold || (w.lock && p.z < 12500) || w.buses?.riding || document.body.classList.contains('away') || geo.mall?.me || w.rooms?.at(p.x, p.z)) return null; me.x = p.x; me.y = p.y; me.z = p.z; me.yaw = w.face; me.v = w.speedOf(); return me; };
   // every picture. car: the car you drive, or null
   function update(dt, car) {
     const o = car ?? walker(), m = car ? CAR : FOOT; if (m !== M) { if (goal) forget(); M = m; }
