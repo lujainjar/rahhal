@@ -14,8 +14,8 @@ import { bootOf } from './boot.js';
 
 // the words. The recordings are cut out of the first one, t-arr-bag
 const SAY = {
-  give: { id: 't-arr-bag-give', ar: 'هات الشنطة.', arF: 'هاتي الشنطة.', en: 'Give me the bag.' },
-  stones: { id: 't-arr-bag-stones', ar: 'يا رجل، شو حاطط فيها، حجار؟', arF: 'يا بنت الحلال، شو حاطّة فيها، حجار؟', en: 'Man, what did you put in it, stones?', enF: 'My dear, what did you put in it, stones?' },
+  give: { id: 't-arr-bag-give', ar: 'هات الشنطة.', arF: 'هاتي الشنطة.', en: 'Give me the bag.', enF: 'Give me the bag, miss.' },
+  stones: { id: 't-arr-bag-stones', ar: 'يا رجل، شو حاطط فيها، حجار؟', arF: 'يا بنت الحلال، شو حاطّة فيها، حجار؟', en: 'Man, what did you put in it, stones?', enF: 'Miss, what did you put in it, stones?' },
   never: { id: 't-arr-bag-never', ar: 'أقلّك، خلص، انسى، مش مهم.', arF: 'أقلّك، خلص، انسي، مش مهم.', en: 'You know what, forget it, never mind.' },
 };
 const v = () => new T.Vector3(), clamp = T.MathUtils.clamp, soft = (a, b, t) => { const k = clamp((t - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); }, UP = v().set(0, 1, 0), A = v(), B = v(), C = v(), D = v(), Q = new T.Quaternion();

@@ -30,7 +30,7 @@ rules.sort((a, b) => b.size - a.size);
   for (const k in o) { const v = o[k]; if (typeof v !== 'string') { pairs(v); continue; } const ar = k === 'en' ? o.ar : k === 'name' ? o.ar ?? o.nameAr ?? o.name_ar : o[k + 'Ar'] ?? o[k + '_ar']; if (typeof ar === 'string' && ARABIC.test(ar)) put(v, ar); }
 })([goods, menus, shops, abdali, places, pay]);
 for (const g of Object.values(goods)) if (g?.en?.includes(',') && g.ar) put(g.en.split(',')[0], g.ar.split('،')[0]); // without the weight
-for (const l of lines) put(l.en, l.arF ? { m: l.ar, f: l.arF } : l.ar);
+for (const l of lines) { put(l.en, l.arF ? { m: l.ar, f: l.arF } : l.ar); if (l.enF) put(l.enF, l.arF ?? l.ar); }
 
 const gender = (ar) => { const f = hero.id === 'woman'; return typeof ar === 'object' ? (f ? ar.f : ar.m) : ar.replace(/\{([^{}|]*)\|([^{}]*)\}/g, (_, m, w) => (f ? w : m)); };
 let cache = new Map();

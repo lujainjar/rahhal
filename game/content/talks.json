@@ -3,9 +3,9 @@
   "he": {
    "id": "t-arr-sign",
    "ar": "تكسي؟ تكسي! ول عليك يا رجل، مبيّن عليك ضايع من آخر الدنيا. أهلاً وسهلاً، نوّرت البلد!",
-   "arF": "تكسي؟ تكسي! ول عليكِ يا بنت الحلال، مبيّن عليكِ ضايعة من آخر الدنيا. أهلاً وسهلاً، نوّرتِ البلد!",
+   "arF": "تكسي؟ تكسي! أهلاً وسهلاً، نوّرتِ البلد!",
    "en": "Taxi? Taxi! Man, I can see from the end of the world that you are lost. Welcome, welcome, you light up the country!",
-   "enF": "Taxi? Taxi! My dear, I can see from the end of the world that you are lost. Welcome, welcome, you light up the country!",
+   "enF": "Taxi? Taxi! Welcome, welcome, you light up the country!",
    "checked": false
   },
   "picks": [
@@ -21,7 +21,7 @@
      "ar": "يا رجل، شنطة كبيرة ووجه كلّه أسئلة. أنا صارلي عشرين سنة بالتكسي، حفظت وجوه العالم كلها.",
      "arF": "يا بنت الحلال، شنطة كبيرة ووجه كلّه أسئلة. أنا صارلي عشرين سنة بالتكسي، حفظت وجوه العالم كلها.",
      "en": "Man, a big suitcase and a face full of questions. I have been in a taxi for twenty years, I know every face in the world.",
-     "enF": "My dear, a big suitcase and a face full of questions. I have been in a taxi for twenty years, I know every face in the world.",
+     "enF": "Miss, a big suitcase and a face full of questions. I have been in a taxi for twenty years, I know every face in the world.",
      "checked": false
     }
    },
@@ -49,7 +49,7 @@
    "ar": "هات الشنطة. يا رجل، شو حاطط فيها، حجار؟ أقلّك، خلص، انسى، مش مهم. لوين طريقنا؟",
    "arF": "هاتي الشنطة. يا بنت الحلال، شو حاطّة فيها، حجار؟ أقلّك، خلص، انسي، مش مهم. لوين طريقنا؟",
    "en": "Give me the bag. Man, what did you put in it, stones? You know what, forget it, never mind. Where are we going?",
-   "enF": "Give me the bag. My dear, what did you put in it, stones? You know what, forget it, never mind. Where are we going?",
+   "enF": "Give me the bag. Miss, what did you put in it, stones? You know what, forget it, never mind. Where are we going?",
    "checked": false
   },
   "picks": [
@@ -65,7 +65,8 @@
      "ar": "شارع الرينبو! ول، على نص عمّان! يا سيدي خير، معنا وقت، بحكيلك قصة عمّان معناها.",
      "arF": "شارع الرينبو! ول، على نص عمّان! يا ستّي خير، معنا وقت، بحكيلِك قصة عمّان معناها.",
      "en": "Rainbow Street! Wow, right to the middle of Amman! All good, my friend, we have time. So I will tell you the story of Amman.",
-     "checked": false
+     "checked": false,
+     "enF": "Rainbow Street! Wow, right to the middle of Amman! All good, miss, we have time. So I will tell you the story of Amman."
     }
    },
    {
@@ -80,7 +81,8 @@
      "ar": "هدايا؟ أكيد في إشي إلي. يلا، على الرينبو! يا سيدي، معنا وقت، بحكيلك قصة عمّان بالطريق.",
      "arF": "هدايا؟ أكيد في إشي إلي. يلا، على الرينبو! يا ستّي، معنا وقت، بحكيلِك قصة عمّان بالطريق.",
      "en": "Presents? Surely one is for me. To Rainbow Street! We have time, my friend, I will tell you the story of Amman on the way.",
-     "checked": false
+     "checked": false,
+     "enF": "Presents? Surely one is for me. To Rainbow Street! We have time, miss, I will tell you the story of Amman on the way."
     }
    }
   ]
@@ -99,7 +101,7 @@
      "ar": "العدّاد شغّال، والراديو شغّال، وأنا شغّال. بس البريكات... بمزح يا رجل، بمزح! اركب، اركب.",
      "arF": "العدّاد شغّال، والراديو شغّال، وأنا شغّال. بس البريكات... بمزح يا بنت الحلال، بمزح! اركبي، اركبي.",
      "en": "The meter works, the radio works, and I work. But the brakes... I am joking, man, joking! Get in, get in.",
-     "enF": "The meter works, the radio works, and I work. But the brakes... I am joking, my dear, joking! Get in, get in.",
+     "enF": "The meter works, the radio works, and I work. But the brakes... I am joking, miss, joking! Get in, get in.",
      "checked": false
     }
    },
@@ -123,9 +125,10 @@
   "he": {
    "id": "t-ride-where",
    "ar": "طيب يا سيدي، أول سؤال، وجاوبني بصراحة. وين كنت عايش كل هالوقت؟ اشتقنالك وإحنا مش عارفينك!",
-   "arF": "طيب يا ستّي، أول سؤال، وجاوبيني بصراحة. وين كنتِ عايشة كل هالوقت؟ اشتقنالِك وإحنا مش عارفينِك!",
+   "arF": "طيب يا ستّي، أول سؤال، وجاوبيني بصراحة. وين كنتِ عايشة كل هالوقت؟",
    "en": "All right, my friend, first question, and answer me honestly. Where were you living all this time? We missed you and we do not even know you!",
-   "checked": false
+   "checked": false,
+   "enF": "All right, miss, first question, and answer me honestly. Where were you living all this time?"
   },
   "picks": [
    {
@@ -169,7 +172,7 @@
      "ar": "ألمانيا! يا ساتر، يعني دايماً على الموعد. ولا يهمّك يا رجل، بنصلّحها.",
      "arF": "ألمانيا! يا ساتر، يعني دايماً على الموعد. ولا يهمّك يا بنت الحلال، بنصلّحها.",
      "en": "Germany! Oh dear, so you are always on time. Do not worry, man, we will fix that.",
-     "enF": "Germany! Oh dear, so you are always on time. Do not worry, my dear, we will fix that.",
+     "enF": "Germany! Oh dear, so you are always on time. Do not worry, miss, we will fix that.",
      "checked": false
     }
    }
@@ -196,7 +199,7 @@
        "ar": "شفت؟ يا رجل، بدنا باص بس لولاد العم. رايح جاي.",
        "arF": "شفتِ؟ يا بنت الحلال، بدنا باص بس لولاد العم. رايح جاي.",
        "en": "See? Man, we need a bus just for the cousins. There and back.",
-       "enF": "See? My dear, we need a bus just for the cousins. There and back.",
+       "enF": "See? Miss, we need a bus just for the cousins. There and back.",
        "checked": false
       }
      },
@@ -251,7 +254,7 @@
        "ar": "عادي يا رجل، سامر طويل، بتشوفه من بعيد.",
        "arF": "عادي يا بنت الحلال، سامر طويل، بتشوفيه من بعيد.",
        "en": "No problem, man, Samer is tall, you can see him from far away.",
-       "enF": "No problem, my dear, Samer is tall, you can see him from far away.",
+       "enF": "No problem, miss, Samer is tall, you can see him from far away.",
        "checked": false
       }
      }
@@ -276,7 +279,8 @@
        "ar": "هاد أول يوم إلك بعمّان، يا سيدي. اصبر علينا شوي، وبتصير زينا.",
        "arF": "هاد أول يوم إلِك بعمّان، يا ستّي. اصبري علينا شوي، وبتصيري زينا.",
        "en": "This is your first day in Amman, my friend. Give us a little time, and you will be like us.",
-       "checked": false
+       "checked": false,
+       "enF": "This is your first day in Amman, miss. Give us a little time, and you will be like us."
       }
      },
      {
@@ -333,7 +337,8 @@
      "ar": "قمح برّي، يا سيدي. لمّوه وطحنوه وعجنوه وخبزوه، كله عشان رغيف. وأنا بتكاسل أنزل عالفرن.",
      "arF": "قمح برّي، يا ستّي. لمّوه وطحنوه وعجنوه وخبزوه، كله عشان رغيف. وأنا بتكاسل أنزل عالفرن.",
      "en": "Wild wheat, my friend. They picked it, ground it, kneaded it and baked it, all for one loaf. And I am too lazy to go down to the bakery.",
-     "checked": false
+     "checked": false,
+     "enF": "Wild wheat, miss. They picked it, ground it, kneaded it and baked it, all for one loaf. And I am too lazy to go down to the bakery."
     }
    }
   ]
@@ -374,7 +379,7 @@
      "ar": "هاهاها! لأ يا رجل، البحر الميت. أربعمية متر تحت البحر. بس من وجهك، إنت قريب منه.",
      "arF": "هاهاها! لأ يا بنت الحلال، البحر الميت. أربعمية متر تحت البحر. بس من وجهِك، إنتِ قريبة منه.",
      "en": "Hahaha! No, man, the Dead Sea. Four hundred metres below the sea. But from your face, you are close to it.",
-     "enF": "Hahaha! No, my dear, the Dead Sea. Four hundred metres below the sea. But from your face, you are close to it.",
+     "enF": "Hahaha! No, miss, the Dead Sea. Four hundred metres below the sea. But from your face, you are close to it.",
      "checked": false
     }
    }
@@ -420,9 +425,9 @@
     "back": {
      "id": "t-ride-why-b-re",
      "ar": "أخيراً حدا صريح! يا رجل، أنا بحترمك. بس وين بدك تنام، بالمطعم؟",
-     "arF": "أخيراً حدا صريح! يا بنت الحلال، أنا بحترمِك. بس وين بدِّك تنامي، بالمطعم؟",
+     "arF": "أخيراً حدا صريح! يا بنت الحلال، أنا بحترمِك. لوين طريقنا؟",
      "en": "Finally, somebody honest! Man, I respect you. But where will you sleep, in the restaurant?",
-     "enF": "Finally, somebody honest! My dear, I respect you. But where will you sleep, in the restaurant?",
+     "enF": "Finally, somebody honest! Miss, I respect that. So where are we going?",
      "checked": false
     },
     "then": {
@@ -474,7 +479,7 @@
      "ar": "أعرفه؟! كان يقعد جنبي ويعلّمني السواقة: «على مهلك، شوف قدّامك». يا رجل، أنا صارلي عشرين سنة بسوق!",
      "arF": "أعرفه؟! كان يقعد جنبي ويعلّمني السواقة: «على مهلك، شوف قدّامك». يا بنت الحلال، أنا صارلي عشرين سنة بسوق!",
      "en": "Know him?! He used to sit next to me and teach me how to drive: \"Slowly, look in front of you.\" Man, I have been driving for twenty years!",
-     "enF": "Know him?! He used to sit next to me and teach me how to drive: \"Slowly, look in front of you.\" My dear, I have been driving for twenty years!",
+     "enF": "Know him?! He used to sit next to me and teach me how to drive: \"Slowly, look in front of you.\" Miss, I have been driving for twenty years!",
      "checked": false
     }
    },
@@ -530,7 +535,7 @@
      "ar": "لأ يا رجل! نصها نزول. بس إنت دايماً بتكون ماشي بالنص الثاني.",
      "arF": "لأ يا بنت الحلال! نصها نزول. بس إنتِ دايماً بتكوني ماشية بالنص الثاني.",
      "en": "No, man! Half of it is downhill. But you are always walking in the other half.",
-     "enF": "No, my dear! Half of it is downhill. But you are always walking in the other half.",
+     "enF": "No, miss! Half of it is downhill. But you are always walking in the other half.",
      "checked": false
     }
    }
@@ -542,7 +547,7 @@
    "ar": "اسمع هاي. أول إشي كان اسمها ربّة عمّون. بعدين إجا ملك اسمه بطليموس، وصارت فيلادلفيا. قبل أمريكا بكثير! يعني الأمريكان قلّدونا يا رجل، احكي لأصحابك.",
    "arF": "اسمعي هاي. أول إشي كان اسمها ربّة عمّون. بعدين إجا ملك اسمه بطليموس، وصارت فيلادلفيا. قبل أمريكا بكثير! يعني الأمريكان قلّدونا يا بنت الحلال، احكي لصاحباتِك.",
    "en": "Listen to this. First its name was Rabbath Ammon. Then came a king called Ptolemy, and it became Philadelphia. Long before America! So the Americans copied us, man, tell your friends.",
-   "enF": "Listen to this. First its name was Rabbath Ammon. Then came a king called Ptolemy, and it became Philadelphia. Long before America! So the Americans copied us, my dear, tell your friends.",
+   "enF": "Listen to this. First its name was Rabbath Ammon. Then came a king called Ptolemy, and it became Philadelphia. Long before America! So the Americans copied us, miss, tell your friends.",
    "checked": false
   },
   "vars": [
@@ -556,7 +561,7 @@
     "ar": "اسمع هاي، وخصوصي إنت. أول إشي كان اسمها ربّة عمّون. بعدين إجا ملك اسمه بطليموس، وصارت فيلادلفيا. قبل أمريكا بكثير! يعني جماعتك قلّدونا يا رجل. ومسامحينهم.",
     "arF": "اسمعي هاي، وخصوصي إنتِ. أول إشي كان اسمها ربّة عمّون. بعدين إجا ملك اسمه بطليموس، وصارت فيلادلفيا. قبل أمريكا بكثير! يعني جماعتِك قلّدونا يا بنت الحلال. ومسامحينهم.",
     "en": "Listen to this, you above all. First its name was Rabbath Ammon. Then came a king called Ptolemy, and it became Philadelphia. Long before America! So your people copied us, man. And we forgive them.",
-    "enF": "Listen to this, you above all. First its name was Rabbath Ammon. Then came a king called Ptolemy, and it became Philadelphia. Long before America! So your people copied us, my dear. And we forgive them.",
+    "enF": "Listen to this, you above all. First its name was Rabbath Ammon. Then came a king called Ptolemy, and it became Philadelphia. Long before America! So your people copied us, miss. And we forgive them.",
     "checked": false
    }
   ],
@@ -597,7 +602,8 @@
    "ar": "وبعدين يا سيدي، نامت البلد. مئات السنين فاضية، لا أزمة ولا زمّور. لحد ما إجو الشركس سنة ألف وثمانمية وثمانية وسبعين، وعمّروها من جديد.",
    "arF": "وبعدين يا ستّي، نامت البلد. مئات السنين فاضية، لا أزمة ولا زمّور. لحد ما إجو الشركس سنة ألف وثمانمية وثمانية وسبعين، وعمّروها من جديد.",
    "en": "And then, my friend, the city fell asleep. Empty for hundreds of years, no traffic, no horns. Until the Circassians came in 1878 and built it up again.",
-   "checked": false
+   "checked": false,
+   "enF": "And then, miss, the city fell asleep. Empty for hundreds of years, no traffic, no horns. Until the Circassians came in 1878 and built it up again."
   },
   "picks": [
    {
@@ -665,7 +671,7 @@
      "ar": "لأ يا رجل، نصهم بس. النص الثاني بدوّر على مصفّ.",
      "arF": "لأ يا بنت الحلال، نصهم بس. النص الثاني بدوّر على مصفّ.",
      "en": "No, man, only half. The other half is looking for a parking place.",
-     "enF": "No, my dear, only half. The other half is looking for a parking place.",
+     "enF": "No, miss, only half. The other half is looking for a parking place.",
      "checked": false
     }
    }
@@ -692,7 +698,7 @@
      "ar": "آه يا رجل، زي ابن عمي: اسمه سعيد، وطول النهار معصّب.",
      "arF": "آه يا بنت الحلال، زي ابن عمي: اسمه سعيد، وطول النهار معصّب.",
      "en": "Yes, man, like my cousin: his name is Saeed, \"the happy one\", and he is angry all day.",
-     "enF": "Yes, my dear, like my cousin: his name is Saeed, \"the happy one\", and he is angry all day.",
+     "enF": "Yes, miss, like my cousin: his name is Saeed, \"the happy one\", and he is angry all day.",
      "checked": false
     }
    },
@@ -759,7 +765,7 @@
       "ar": "حتى بألمانيا؟! الله يبشّرك بالخير يا رجل، ريّحتني.",
       "arF": "حتى بألمانيا؟! الله يبشّرِك بالخير يا بنت الحلال، ريّحتيني.",
       "en": "Even in Germany?! That is good news, man, now I feel better.",
-      "enF": "Even in Germany?! That is good news, my dear, now I feel better.",
+      "enF": "Even in Germany?! That is good news, miss, now I feel better.",
       "checked": false
      }
     ]
@@ -767,12 +773,14 @@
   ]
  },
  "ride-married": {
+  "only": "man",
   "he": {
    "id": "t-ride-married",
    "ar": "هسّا يا سيدي، سؤال صغير، والله مش شخصي أبداً. متجوّز؟",
    "arF": "هسّا يا ستّي، سؤال صغير، والله مش شخصي أبداً. متجوّزة؟",
    "en": "Now, my friend, a small question, I swear not personal at all. Are you married?",
-   "checked": false
+   "checked": false,
+   "enF": "Now, miss, a small question, I swear not personal at all. Are you married?"
   },
   "picks": [
    {
@@ -801,7 +809,7 @@
      "ar": "ألف مبروك! وفي ولاد؟ لأ؟ آه؟ كم واحد؟ وليش بس هيك يا رجل؟",
      "arF": "ألف مبروك! وفي ولاد؟ لأ؟ آه؟ كم واحد؟ وليش بس هيك يا بنت الحلال؟",
      "en": "Congratulations! And children? No? Yes? How many? Why only that many, man?",
-     "enF": "Congratulations! And children? No? Yes? How many? Why only that many, my dear?",
+     "enF": "Congratulations! And children? No? Yes? How many? Why only that many, miss?",
      "checked": false
     }
    },
@@ -817,13 +825,14 @@
      "ar": "لأ يا رجل، الأسئلة ببلاش. بس ما جاوبتني! خلص، مرتي بتجهّز قائمة، احتياط.",
      "arF": "لأ يا بنت الحلال، الأسئلة ببلاش. بس ما جاوبتيني! خلص، مرتي بتجهّز قائمة، احتياط.",
      "en": "No, man, questions are free. But you did not answer! Fine, my wife will make a list, just in case.",
-     "enF": "No, my dear, questions are free. But you did not answer! Fine, my wife will make a list, just in case.",
+     "enF": "No, miss, questions are free. But you did not answer! Fine, my wife will make a list, just in case.",
      "checked": false
     }
    }
   ]
  },
  "ride-married-2": {
+  "only": "man",
   "groups": [
    {
     "if": {
@@ -845,7 +854,8 @@
        "ar": "ماشي يا سيدي، بلا قائمة. واحدة بس. بنت خالتي. بتطبخ، وبتسوق أحسن منّي.",
        "arF": "ماشي يا ستّي، بلا قائمة. واحد بس. ابن خالتي. بطبخ، وبسوق أحسن منّي.",
        "en": "All right, my friend, no list. Only one. My cousin. A good cook, and a better driver than me.",
-       "checked": false
+       "checked": false,
+       "enF": "All right, miss, no list. Only one. My cousin. A good cook, and a better driver than me."
       }
      },
      {
@@ -860,7 +870,7 @@
        "ar": "قصيرة يا رجل. صفحتين بس. على الوجهين. وفي ملحق.",
        "arF": "قصيرة يا بنت الحلال. صفحتين بس. على الوجهين. وفي ملحق.",
        "en": "Short, man. Only two pages. Both sides. And there is an extra part.",
-       "enF": "Short, my dear. Only two pages. Both sides. And there is an extra part.",
+       "enF": "Short, miss. Only two pages. Both sides. And there is an extra part.",
        "checked": false
       }
      }
@@ -899,7 +909,7 @@
        "ar": "لا سمح الله يا رجل! أنا هاوي. التحقيق عند مرتي.",
        "arF": "لا سمح الله يا بنت الحلال! أنا هاوي. التحقيق عند مرتي.",
        "en": "God forbid, man! I do it for fun. My wife does the real interrogations.",
-       "enF": "God forbid, my dear! I do it for fun. My wife does the real interrogations.",
+       "enF": "God forbid, miss! I do it for fun. My wife does the real interrogations.",
        "checked": false
       }
      }
@@ -913,7 +923,8 @@
    "ar": "شايف الخزّانات عالأسطح؟ المي عنا بتيجي مرة بالأسبوع تقريباً. ويوم المي، يا سيدي، ما حدا بفضالك: غسيل، وسيارة، وولاد، كله بنفس الساعة.",
    "arF": "شايفة الخزّانات عالأسطح؟ المي عنا بتيجي مرة بالأسبوع تقريباً. ويوم المي، يا ستّي، ما حدا بفضالِك: غسيل، وسيارة، وولاد، كله بنفس الساعة.",
    "en": "You see the tanks on the roofs? Here the water comes about once a week. And on water day, my friend, nobody has time for you: laundry, car, children, all washed in the same hour.",
-   "checked": false
+   "checked": false,
+   "enF": "You see the tanks on the roofs? Here the water comes about once a week. And on water day, miss, nobody has time for you: laundry, car, children, all washed in the same hour."
   },
   "picks": [
    {
@@ -953,7 +964,7 @@
    "ar": "دخنة؟ أي دخنة يا رجل؟ ما في دخنة. التكسي مش خربانة والله، بس تعبت وبدها ترتاح.",
    "arF": "دخنة؟ أي دخنة يا بنت الحلال؟ ما في دخنة. التكسي مش خربانة والله، بس تعبت وبدها ترتاح.",
    "en": "Smoke? What smoke, man? There is no smoke. The taxi is not broken, I swear, she is just tired and wants to rest.",
-   "enF": "Smoke? What smoke, my dear? There is no smoke. The taxi is not broken, I swear, she is just tired and wants to rest.",
+   "enF": "Smoke? What smoke, miss? There is no smoke. The taxi is not broken, I swear, she is just tired and wants to rest.",
    "checked": false
   },
   "picks": [
@@ -969,7 +980,7 @@
      "ar": "بتنحرق؟ يا رجل، هاي مبسوطة لأنّك رجعت.",
      "arF": "بتنحرق؟ يا بنت الحلال، هاي مبسوطة لأنِّك رجعتِ.",
      "en": "Burning? Man, she is just happy because you came back.",
-     "enF": "Burning? My dear, she is just happy because you came back.",
+     "enF": "Burning? Miss, she is just happy because you came back.",
      "checked": false
     }
    },
@@ -1011,7 +1022,8 @@
      "ar": "هاي ريحة البلد يا سيدي. بتضل بأواعيك أسبوع، وما حدا بزعل.",
      "arF": "هاي ريحة البلد يا ستّي. بتضل بأواعيكِ أسبوع، وما حدا بزعل.",
      "en": "That is the smell of downtown, my friend. It stays in your clothes for a week, and nobody minds.",
-     "checked": false
+     "checked": false,
+     "enF": "That is the smell of downtown, miss. It stays in your clothes for a week, and nobody minds."
     }
    },
    {
@@ -1026,7 +1038,7 @@
      "ar": "ول! تكسيي ما بنحسب بالمصاري يا رجل. بنحسب بالذكريات.",
      "arF": "ول! تكسيي ما بنحسب بالمصاري يا بنت الحلال. بنحسب بالذكريات.",
      "en": "Hey! You cannot count my taxi in money, man. You count it in memories.",
-     "enF": "Hey! You cannot count my taxi in money, my dear. You count it in memories.",
+     "enF": "Hey! You cannot count my taxi in money, miss. You count it in memories.",
      "checked": false
     }
    }
@@ -1131,7 +1143,8 @@
    "ar": "زمان يا سيدي، كنت تستنى الباص لحد ما يعبّي. مش عالوقت، لأ، لحد ما يعبّي. كنّا نوقف برّا نستنى كمان راكب.",
    "arF": "زمان يا ستّي، كنتِ تستني الباص لحد ما يعبّي. مش عالوقت، لأ، لحد ما يعبّي. كنّا نوقف برّا نستنى كمان راكب.",
    "en": "In the old days, my friend, you waited until the bus was full. Not on time, no, until it was full. We stood outside and hoped for one more passenger.",
-   "checked": false
+   "checked": false,
+   "enF": "In the old days, miss, you waited until the bus was full. Not on time, no, until it was full. We stood outside and hoped for one more passenger."
   },
   "picks": [
    {
@@ -1160,7 +1173,7 @@
      "ar": "هسّا بمشي حتى لو فاضي. حرام يا رجل، بزعل عليه.",
      "arF": "هسّا بمشي حتى لو فاضي. حرام يا بنت الحلال، بزعل عليه.",
      "en": "Now it goes even when it is empty. Poor thing, man, I feel sorry for it.",
-     "enF": "Now it goes even when it is empty. Poor thing, my dear, I feel sorry for it.",
+     "enF": "Now it goes even when it is empty. Poor thing, miss, I feel sorry for it.",
      "checked": false
     }
    }
@@ -1280,7 +1293,7 @@
      "ar": "من زمان يا رجل! أقدم موظّف عنا. ولا مرة طلب إجازة.",
      "arF": "من زمان يا بنت الحلال! أقدم موظّف عنا. ولا مرة طلب إجازة.",
      "en": "For a long time, man! Our oldest worker. He never once asked for a holiday.",
-     "enF": "For a long time, my dear! Our oldest worker. He never once asked for a holiday.",
+     "enF": "For a long time, miss! Our oldest worker. He never once asked for a holiday.",
      "checked": false
     }
    },
@@ -1307,7 +1320,7 @@
    "ar": "طيب، سيبك من البلد. اطلّع عليّ أنا. كم بتعطيني عمر؟ بصراحة يا رجل، بس مش كثير بصراحة.",
    "arF": "طيب، سيبِك من البلد. اطلّعي عليّ أنا. كم بتعطيني عمر؟ بصراحة يا بنت الحلال، بس مش كثير بصراحة.",
    "en": "All right, forget the city. Look at me. How old do you think I am? Be honest, man, but not too honest.",
-   "enF": "All right, forget the city. Look at me. How old do you think I am? Be honest, my dear, but not too honest.",
+   "enF": "All right, forget the city. Look at me. How old do you think I am? Be honest, miss, but not too honest.",
    "checked": false
   },
   "picks": [
@@ -1323,7 +1336,7 @@
      "ar": "ثلاثين! يا رجل، إنت رح توصل بهالبلد. خلص، من اليوم إنت صاحبي.",
      "arF": "ثلاثين! يا بنت الحلال، إنتِ رح توصلي بهالبلد. خلص، من اليوم إنتِ زي أختي.",
      "en": "Thirty! Man, you will go far in this country. That is it, from today you are family.",
-     "enF": "Thirty! My dear, you will go far in this country. That is it, from today you are family.",
+     "enF": "Thirty! Miss, you will go far in this country. That is it, from today you are family.",
      "checked": false
     }
    },
@@ -1339,7 +1352,7 @@
      "ar": "ستين؟! ول! أنا ثلاثة وأربعين! هاي الأزمة يا رجل، الأزمة عملت فيّ هيك.",
      "arF": "ستين؟! ول! أنا ثلاثة وأربعين! هاي الأزمة يا بنت الحلال، الأزمة عملت فيّ هيك.",
      "en": "Sixty?! Hey! I am forty-three! It is the traffic, man, the traffic did this to me.",
-     "enF": "Sixty?! Hey! I am forty-three! It is the traffic, my dear, the traffic did this to me.",
+     "enF": "Sixty?! Hey! I am forty-three! It is the traffic, miss, the traffic did this to me.",
      "checked": false
     }
    },
@@ -1394,7 +1407,7 @@
        "ar": "عمّو؟! قبل دقيقة كنت ثلاثين يا رجل!",
        "arF": "عمّو؟! قبل دقيقة كنت ثلاثين يا بنت الحلال!",
        "en": "Uncle?! One minute ago I was thirty, man!",
-       "enF": "Uncle?! One minute ago I was thirty, my dear!",
+       "enF": "Uncle?! One minute ago I was thirty, miss!",
        "checked": false
       }
      }
@@ -1459,7 +1472,7 @@
        "ar": "هيك الحكي! أنا ثلاثة وأربعين، بس كمّل يا رجل، كمّل.",
        "arF": "هيك الحكي! أنا ثلاثة وأربعين، بس كمّلي يا بنت الحلال، كمّلي.",
        "en": "Now you are talking! I am forty-three, but go on, man, go on.",
-       "enF": "Now you are talking! I am forty-three, but go on, my dear, go on.",
+       "enF": "Now you are talking! I am forty-three, but go on, miss, go on.",
        "checked": false
       }
      },
@@ -1517,7 +1530,7 @@
      "ar": "وادي رم؟ يا رجل، لما بدهم يصوّروا فيلم عن المرّيخ، بيجوا عنا! يعني المرّيخ بالأردن، وبلا صاروخ.",
      "arF": "وادي رم؟ يا بنت الحلال، لما بدهم يصوّروا فيلم عن المرّيخ، بيجوا عنا! يعني المرّيخ بالأردن، وبلا صاروخ.",
      "en": "Wadi Rum? Man, when they want to make a film about Mars, they come to us! So Mars is in Jordan, and you need no rocket.",
-     "enF": "Wadi Rum? My dear, when they want to make a film about Mars, they come to us! So Mars is in Jordan, and you need no rocket.",
+     "enF": "Wadi Rum? Miss, when they want to make a film about Mars, they come to us! So Mars is in Jordan, and you need no rocket.",
      "checked": false
     }
    }
@@ -1544,7 +1557,7 @@
      "ar": "شوكة؟! وطّي صوتك يا رجل، الباص كله سمعك!",
      "arF": "شوكة؟! وطّي صوتِك يا بنت الحلال، الباص كله سمعِك!",
      "en": "A fork?! Not so loud, man, the whole bus heard you!",
-     "enF": "A fork?! Not so loud, my dear, the whole bus heard you!",
+     "enF": "A fork?! Not so loud, miss, the whole bus heard you!",
      "checked": false
     }
    },
@@ -1571,7 +1584,7 @@
    "ar": "استنى، استنى! مش هاي محطتنا؟ يا رجل، ليش ضلّيت تحكي معي؟!",
    "arF": "استني، استني! مش هاي محطتنا؟ يا بنت الحلال، ليش ضلّيتِ تحكي معي؟!",
    "en": "Wait, wait! Wasn't that our stop? Man, why did you keep talking to me?!",
-   "enF": "Wait, wait! Wasn't that our stop? My dear, why did you keep talking to me?!",
+   "enF": "Wait, wait! Wasn't that our stop? Miss, why did you keep talking to me?!",
    "checked": false
   },
   "picks": [
@@ -1641,7 +1654,8 @@
      "ar": "ساعة؟ لأ يا سيدي، هاد ما بدّه ييجي. هاد زعلان منّك.",
      "arF": "ساعة؟ لأ يا ستّي، هاد ما بدّه ييجي. هاد زعلان منِّك.",
      "en": "One hour? No, my friend, this one is not coming. This one is upset with you.",
-     "checked": false
+     "checked": false,
+     "enF": "One hour? No, miss, this one is not coming. This one is upset with you."
     }
    }
   ]
@@ -1730,7 +1744,8 @@
    "ar": "والزمّور عنا لغة، يا سيدي. واحدة يعني «مرحبا». ثنتين يعني «امشي». وطويلة يعني: هاد ابن عمي.",
    "arF": "والزمّور عنا لغة، يا ستّي. واحدة يعني «مرحبا». ثنتين يعني «امشي». وطويلة يعني: هاد ابن عمي.",
    "en": "And the horn is a language here, my friend. One means \"hello\". Two means \"go\". And a long one means: that is my cousin.",
-   "checked": false
+   "checked": false,
+   "enF": "And the horn is a language here, miss. One means \"hello\". Two means \"go\". And a long one means: that is my cousin."
   },
   "picks": [
    {
@@ -1770,7 +1785,7 @@
    "ar": "وإحنا يا رجل كلمتنا كلمة. إذا حكينالك «بكرا»، يعني بكرا. بس ما حدا بحكيلك أي بكرا.",
    "arF": "وإحنا يا بنت الحلال كلمتنا كلمة. إذا حكينالِك «بكرا»، يعني بكرا. بس ما حدا بحكيلِك أي بكرا.",
    "en": "And we keep our word, man. If we tell you \"tomorrow\", it is tomorrow. But nobody tells you which tomorrow.",
-   "enF": "And we keep our word, my dear. If we tell you \"tomorrow\", it is tomorrow. But nobody tells you which tomorrow.",
+   "enF": "And we keep our word, miss. If we tell you \"tomorrow\", it is tomorrow. But nobody tells you which tomorrow.",
    "checked": false
   },
   "picks": [
@@ -1852,7 +1867,8 @@
    "ar": "هسّا يا سيدي، الباص السريع. إله طريقه لحاله، لا أزمة ولا صياح. أقلّك الصراحة؟ ما بحبّه. أنا بحب الصياح.",
    "arF": "هسّا يا ستّي، الباص السريع. إله طريقه لحاله، لا أزمة ولا صياح. أقلّك الصراحة؟ ما بحبّه. أنا بحب الصياح.",
    "en": "Now, my friend, the fast bus. It has its own road, no traffic, no shouting. Shall I tell you the truth? I do not like it. I like shouting.",
-   "checked": false
+   "checked": false,
+   "enF": "Now, miss, the fast bus. It has its own road, no traffic, no shouting. Shall I tell you the truth? I do not like it. I like shouting."
   },
   "picks": [
    {
@@ -1867,7 +1883,7 @@
      "ar": "هدوء بخوّف يا رجل! بدّي زمّور. زمّور واحد بس، بترجّاك!",
      "arF": "هدوء بخوّف يا بنت الحلال! بدّي زمّور. زمّور واحد بس، بترجّاكِ!",
      "en": "Scary quiet, man! I need a horn. Just one horn, please!",
-     "enF": "Scary quiet, my dear! I need a horn. Just one horn, please!",
+     "enF": "Scary quiet, miss! I need a horn. Just one horn, please!",
      "checked": false
     }
    },
@@ -1936,7 +1952,8 @@
      "ar": "والله صح. هاد أحلى إشي فينا يا سيدي: بنتأخّر، بس بنوصل.",
      "arF": "والله صح. هاد أحلى إشي فينا يا ستّي: بنتأخّر، بس بنوصل.",
      "en": "True, I swear. That is the best thing about us, my friend: we are late, but we arrive.",
-     "checked": false
+     "checked": false,
+     "enF": "True, I swear. That is the best thing about us, miss: we are late, but we arrive."
     }
    }
   ]
@@ -2000,7 +2017,7 @@
      "ar": "سهلة يا رجل. الأبيض.",
      "arF": "سهلة يا بنت الحلال. الأبيض.",
      "en": "Easy, man. The white one.",
-     "enF": "Easy, my dear. The white one.",
+     "enF": "Easy, miss. The white one.",
      "checked": false
     }
    },
@@ -2016,7 +2033,7 @@
      "ar": "نفس اللون؟! لأ! في أبيض، وفي أبيض، وفي أبيض عتيق. ركّز يا رجل.",
      "arF": "نفس اللون؟! لأ! في أبيض، وفي أبيض، وفي أبيض عتيق. ركّزي يا بنت الحلال.",
      "en": "The same colour?! No! There is white, and white, and old white. Look better, man.",
-     "enF": "The same colour?! No! There is white, and white, and old white. Look better, my dear.",
+     "enF": "The same colour?! No! There is white, and white, and old white. Look better, miss.",
      "checked": false
     }
    }
@@ -2082,7 +2099,7 @@
    "ar": "هسّا اسمع، هاد مهم. لما أم خالد تعطيك أكل، بتاكل. مفتاح بيت جدّك معها. وما حدا بجادل أم خالد يا رجل، ولا حتى مرتي.",
    "arF": "هسّا اسمعي، هاد مهم. لما أم خالد تعطيكِ أكل، بتاكلي. مفتاح بيت جدِّك معها. وما حدا بجادل أم خالد يا بنت الحلال، ولا حتى مرتي.",
    "en": "Now listen, this is important. When Um Khaled gives you food, you eat. She has the key of your grandfather's house. And nobody argues with Um Khaled, man, not even my wife.",
-   "enF": "Now listen, this is important. When Um Khaled gives you food, you eat. She has the key of your grandfather's house. And nobody argues with Um Khaled, my dear, not even my wife.",
+   "enF": "Now listen, this is important. When Um Khaled gives you food, you eat. She has the key of your grandfather's house. And nobody argues with Um Khaled, miss, not even my wife.",
    "checked": false
   },
   "vars": [
@@ -2096,7 +2113,8 @@
     "ar": "مش إنت جاي عشان الأكل؟ وصلت، يا سيدي. لما أم خالد تعطيك أكل، بتاكل. مفتاح بيت جدّك معها. وما حدا بجادل أم خالد، ولا حتى مرتي.",
     "arF": "مش إنتِ جاية عشان الأكل؟ وصلتِ، يا ستّي. لما أم خالد تعطيكِ أكل، بتاكلي. مفتاح بيت جدِّك معها. وما حدا بجادل أم خالد، ولا حتى مرتي.",
     "en": "Didn't you come for the food? You are in the right place, my friend. When Um Khaled gives you food, you eat. She has the key of your grandfather's house. And nobody argues with Um Khaled, not even my wife.",
-    "checked": false
+    "checked": false,
+    "enF": "Didn't you come for the food? You are in the right place, miss. When Um Khaled gives you food, you eat. She has the key of your grandfather's house. And nobody argues with Um Khaled, not even my wife."
    }
   ],
   "picks": [
@@ -2153,7 +2171,7 @@
    "ar": "يلا، هون محطتنا. هسّا بس بدنا نطلع لفوق. قريب يا رجل، كل إشي هون قريب. ولفوق.",
    "arF": "يلا، هون محطتنا. هسّا بس بدنا نطلع لفوق. قريب يا بنت الحلال، كل إشي هون قريب. ولفوق.",
    "en": "Come on, this is our stop. Now we only have to go up. It is close, man, everything here is close. And up.",
-   "enF": "Come on, this is our stop. Now we only have to go up. It is close, my dear, everything here is close. And up.",
+   "enF": "Come on, this is our stop. Now we only have to go up. It is close, miss, everything here is close. And up.",
    "checked": false
   },
   "picks": [
@@ -2226,7 +2244,7 @@
      "ar": "اسمه جبل عمّان يا رجل. مش سهل عمّان.",
      "arF": "اسمه جبل عمّان يا بنت الحلال. مش سهل عمّان.",
      "en": "It is called Jabal Amman, man, the hill of Amman. Not the flat of Amman.",
-     "enF": "It is called Jabal Amman, my dear, the hill of Amman. Not the flat of Amman.",
+     "enF": "It is called Jabal Amman, miss, the hill of Amman. Not the flat of Amman.",
      "checked": false
     },
     "vars": [
@@ -2240,7 +2258,7 @@
       "ar": "حكيتلك يا رجل، نصها نزول. هاد النص الثاني.",
       "arF": "حكيتلِك يا بنت الحلال، نصها نزول. هاد النص الثاني.",
       "en": "I told you, man, half of it is downhill. This is the other half.",
-      "enF": "I told you, my dear, half of it is downhill. This is the other half.",
+      "enF": "I told you, miss, half of it is downhill. This is the other half.",
       "checked": false
      }
     ]
@@ -2253,7 +2271,8 @@
    "ar": "استنى يا سيدي، قبل ما نطلع. خلّيني أشوف شو حفظت عنّك.",
    "arF": "استني يا ستّي، قبل ما نطلع. خلّيني أشوف شو حفظت عنِّك.",
    "en": "Wait, my friend, before we climb. Let me see what I remember about you.",
-   "checked": false
+   "checked": false,
+   "enF": "Wait, miss, before we climb. Let me see what I remember about you."
   },
   "recap": [
    [
@@ -2497,7 +2516,8 @@
      "ar": "ولا إشي يا سيدي! إلا عيد جوازي. مرة وحدة، ولهسّا بدفع الثمن.",
      "arF": "ولا إشي يا ستّي! إلا عيد جوازي. مرة وحدة، ولهسّا بدفع الثمن.",
      "en": "Nothing, my friend! Except my wedding anniversary. Only once, and I am still paying for it.",
-     "checked": false
+     "checked": false,
+     "enF": "Nothing, miss! Except my wedding anniversary. Only once, and I am still paying for it."
     }
    },
    {
@@ -2512,7 +2532,7 @@
      "ar": "أنا؟! سرّك ببير يا رجل! ما بعرف فيه غير ابن عمي، ومرتي، وأم خالد، والحارة.",
      "arF": "أنا؟! سرِّك ببير يا بنت الحلال! ما بعرف فيه غير ابن عمي، ومرتي، وأم خالد، والحارة.",
      "en": "Me?! Your secret is in a deep well, man! Nobody knows except my cousin, my wife, Um Khaled and the whole street.",
-     "enF": "Me?! Your secret is in a deep well, my dear! Nobody knows except my cousin, my wife, Um Khaled and the whole street.",
+     "enF": "Me?! Your secret is in a deep well, miss! Nobody knows except my cousin, my wife, Um Khaled and the whole street.",
      "checked": false
     }
    }

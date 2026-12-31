@@ -256,7 +256,9 @@
      "who": "abu-laith",
      "ar": "جدك كان يسوقها أحسن منك، بس يلا.",
      "en": "Your grandfather drove it better than you, but come on.",
-     "new": true
+     "new": true,
+     "arF": "جدِّك كان يسوقها، والسواقة بالعيلة. يلا!",
+     "enF": "Your grandfather used to drive it, and driving runs in the family. Come on!"
     }
    }
   ]

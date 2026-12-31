@@ -1,5 +1,6 @@
 // Real talks: he says something, you pick what you say, your character says it out loud, and he answers exactly that.
 //   await converse(k, person, 'arr-sign', { shot })     words and conditions: content/talks.json (made by notes/talk/to-game.mjs)
+// only: 'man' on a talk: he does not ask a woman that (is she married, his wife's list). It is skipped, with null as the answer.
 // Every answer is kept in story.state.said[talk] = 0, 1, 2, and other talks look at it. shot('him' | 'me', person) moves the camera. stop() true: the talk ends at once (the player skips the ride) and gives back null.
 import TALKS from '../../content/talks.json';
 import { hud } from '../ui/hud.js';
@@ -11,13 +12,14 @@ import { story } from './state.js';
 
 const woman = () => hero.id === 'woman', ar = (l) => (woman() && l.arF) || l.ar, en = (l) => (woman() && l.enF) || l.en;
 export const knows = (cond) => Object.entries(cond).every(([t, list]) => list.includes(story.state.said[t]));
+const fits = (id) => !TALKS[id].only || TALKS[id].only === hero.id;
 export const forget = () => { for (const id in TALKS) delete story.state.said[id]; };
 // long enough to read it, on a phone too
 const read = (l, spoken) => Math.max(spoken + 0.5, 1.5 + (en(l).length + ar(l).length * 0.35) * 0.05);
 
 let last = null; // what he said last: it stays on the screen while you think
 export async function converse(k, him, id, { shot = facing(k.w, him), stop = null } = {}) {
-  const T = TALKS[id]; if (!T) throw new Error(`no talk ${id}`); const S = story.state, name = him.title || NAMES[him.model];
+  const T = TALKS[id]; if (!T) throw new Error(`no talk ${id}`); if (!fits(id)) return null; const S = story.state, name = him.title || NAMES[him.model];
   const rest = him.base, face = () => { if (!him.seated && !him.down && !him.held) him.look(k.w.pos.x, k.w.pos.z); };
   let now = null; const quiet = () => { now?.end(); now = null; voice.stop(); };
   // one line. me: the player says it. picks: what you can answer; without them it goes on by itself, or at once with the button
@@ -61,7 +63,7 @@ function pieces(text, n) {
   out.push(text.slice(from).trim()); return out;
 }
 export async function tell(k, him, script, { shot = () => {}, cue = () => {}, stop = () => false, gap = 0.16 } = {}) {
-  const name = him.title || NAMES[him.model], rest = him.base; let now = null; const quiet = () => { now?.end(); now = null; voice.stop(); }, lines = script.map(([ref, shots]) => ({ ...find(ref), shots }));
+  const name = him.title || NAMES[him.model], rest = him.base; let now = null; const quiet = () => { now?.end(); now = null; voice.stop(); }, lines = script.filter(([ref]) => fits(ref.split(':')[0])).map(([ref, shots]) => ({ ...find(ref), shots }));
   if (!him.seated && !him.held) him.go(null);
   try {
     for (let i = 0; i < lines.length && !stop(); i++) {
