@@ -1,0 +1,55 @@
+// The start screen and what starts by itself, like a player does it, in a hidden Chrome. The game must run (see tools/browser.mjs in the top folder).
+//   node tools/check-new-game.mjs [phone | sideways] [part,part]     parts: fresh old lunch stopped done keep wipe jail play (play takes some minutes)
+import { open } from '../../../tools/browser.mjs';
+const args = process.argv.slice(2), side = args.includes('sideways'), phone = side || args.includes('phone'), only = args.find((a) => !/^(phone|sideways)$/.test(a))?.split(','), dir = `../../pictures/new-game/${side ? 'sideways' : phone ? 'phone' : 'computer'}-`;
+const OLD = { amman: '{"done":{"Be Um Khaled\'s guest":9},"mine":{}}', ammanJD: '38.41', ammanHero: 'man', ammanLooks: '{"man":{}}', ammanBag: '{"stone":5,"apple":2}', ammanArms: '1', ammanGang: '{"done":{},"best":{},"respect":0,"ending":null}', ammanCars: '[]', ammanCareer: '{"xp":3}', ammanCare: '{"dirt":0.6,"cut":0,"wash":0}', ammanArcade: '{"points":12,"prizes":[]}', ammanPicture: 'light', ammanSpeed: '1' };
+const story = (o) => JSON.stringify({ from: null, why: null, married: null, arrived: 0, lunch: 0, app: 0, end: 0, inbox: [], sent: {}, ...o });
+const seen = (s) => `(()=>{const e=document.querySelector(${JSON.stringify(s)});return !!e&&e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden'})()`;
+const HERO = '#who .hero:nth-child(2)', NEW = '#newGame', ASK = '#askNew';
+let bad = 0;
+async function game(saved, first) { // a browser with this saved game, on the start screen
+  const b = await open({ q: phone ? '?low' : '', w: side ? 780 : phone ? 390 : 1280, h: side ? 360 : phone ? 780 : 720, phone, stop: false, ready: '1', first: async (b) => { await b.until(seen(HERO)); if (saved) { await b.ev((s) => { localStorage.clear(); Object.assign(localStorage, s); }, saved); await b.send('Page.reload'); await b.wait(800); await b.until(seen(HERO)); } await b.wait(600); } });
+  return b;
+}
+const enter = async (b) => { await b.ev(`document.querySelector('${HERO}').click()`); await b.until(seen('#design .go')); await b.wait(1500); await b.ev("document.querySelector('#design .go').click()"); await b.until('!!window.world&&document.body.classList.contains("ready")'); await b.ev("document.getElementById('skip')?.click()"); };
+// what runs by itself after some seconds: 'Welcome home' (the airport), the lunch, or nothing
+const runs = async (b, s = 14) => { for (let i = 0; i < s * 2; i++) { const m = await b.ev('world.mission||""'); if (m) return m; await b.wait(500); } return ''; };
+const PARTS = {
+  fresh: async () => { const b = await game(null); try { const n = await b.ev(seen(NEW)); await b.shot(dir + 'fresh.jpg'); await enter(b); const m = await runs(b); return { ok: !n && m === 'Welcome home', newGameShown: n, starts: m, errors: b.errors() }; } finally { await b.close(); } },
+  // finished the old lunch, never saw the airport
+  old: async () => { const b = await game(OLD); try { await enter(b); const m = await runs(b); await b.wait(9000); await b.shot(dir + 'old-player-airport.jpg'); return { ok: m === 'Welcome home', starts: m, errors: b.errors() }; } finally { await b.close(); } },
+  // finished the airport and left during the lunch: the lunch, not the airport again
+  lunch: async () => { const b = await game({ ammanHero: 'man', ammanStory: story({ arrived: 1, from: 'Dubai' }) }); try { await enter(b); const m = await runs(b); return { ok: !!m && m !== 'Welcome home', starts: m, errors: b.errors() }; } finally { await b.close(); } },
+  // stopped the airport with the button in the menu: it does not start by itself again, but stays in the list
+  stopped: async () => { const b = await game(OLD); try { await enter(b); const m = await runs(b); await b.wait(3000); await b.ev("[...document.querySelectorAll('#menu .item')].find((e)=>/Stop this mission/.test(e.textContent)).click()"); await b.wait(1500); await b.send('Page.reload'); await b.wait(800); await b.until(seen(HERO)); await enter(b); const again = await runs(b), list = await b.ev("[...document.querySelectorAll('#menu .item')].some((e)=>/Welcome home/.test(e.textContent))"); return { ok: m === 'Welcome home' && !again && list, first: m, again, list, errors: b.errors() }; } finally { await b.close(); } },
+  done: async () => { const b = await game({ ...OLD, ammanStory: story({ arrived: 1, lunch: 1 }) }); try { await enter(b); const m = await runs(b); return { ok: !m, starts: m, errors: b.errors() }; } finally { await b.close(); } },
+  // New game, then "no": nothing is lost
+  keep: async () => { const b = await game(OLD); try { const n = await b.ev(seen(NEW)); await b.shot(dir + 'start.jpg'); if (!n) return { ok: false, why: 'no New game button' }; const fits = await b.ev(() => [...document.querySelectorAll('#newGame, #who .hero, #load h1, #who h3')].filter((e) => e.getClientRects().length).every((e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth; })); const had = await b.ev('JSON.stringify(localStorage)'); await b.ev(`document.querySelector('${NEW}').click()`); await b.wait(500); const ask = await b.ev(seen(ASK)), text = await b.ev(`document.querySelector('${ASK}').innerText`), same = had === (await b.ev('JSON.stringify(localStorage)')); await b.shot(dir + 'asks.jpg');
+    const box = await b.ev((s) => { const l = [...document.querySelectorAll(s + ' button')].map((e) => e.getBoundingClientRect()); return l.every((r) => r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight && r.height >= 44); }, ASK);
+    await b.ev(`document.querySelector('${ASK} .keep').click()`); await b.wait(300); const gone = !(await b.ev(seen(ASK))), jd = await b.ev('localStorage.ammanJD'); await enter(b); await b.wait(3000); const shows = await b.ev("document.body.textContent.includes('38.41')&&(document.querySelector('#hud').textContent.match(/[0-9.]+ ?JD/)||[''])[0]"); return { ok: fits && ask && same && box && gone && jd === '38.41' && /38.41/.test(shows), fits, ask, text, untouched: same, onScreen: box, gone, jd, shows, errors: b.errors() }; } finally { await b.close(); } },
+  // New game, then "yes": all progress gone, settings kept, the airport starts
+  wipe: async () => { const b = await game({ ...OLD, ammanStory: story({ arrived: 1, lunch: 1, inbox: ['app'], app: 1 }), other: 'x' }); try { if (!(await b.ev(seen(NEW)))) return { ok: false, why: 'no New game button' }; await b.ev(`document.querySelector('${NEW}').click()`); await b.wait(300); await b.ev('window.old=1'); await b.ev(`document.querySelector('${ASK} .yes').click()`); await b.until('!window.old&&' + seen(HERO)); await b.wait(500); const left = await b.ev('({...localStorage})'), n = await b.ev(seen(NEW)); await b.shot(dir + 'after-yes.jpg');
+    await enter(b); const m = await runs(b), jd = await b.ev("document.querySelector('#hud').textContent.includes('38.41')"), lines = await b.ev('localStorage.ammanStory??""'); const keys = Object.keys(left).filter((k) => !['ammanPicture', 'ammanSpeed', 'other'].includes(k) && !(k === 'ammanArms' || k === 'ammanBag' || (k === 'ammanJD' && left[k] === '10'))); return { ok: !keys.length && left.ammanPicture === 'light' && left.other === 'x' && !/apple/.test(left.ammanBag ?? '') && !n && m === 'Welcome home' && !jd && !/"arrived":1/.test(lines), left: Object.keys(left), starts: m, oldMoney: jd, errors: b.errors() }; } finally { await b.close(); } },
+};
+// the whole way as an old player: airport, taxi, downtown, bus, fast bus, Rainbow Street, and the lunch after it
+PARTS.play = async () => { const b = await game(OLD, true); try { await enter(b); await runs(b); const r = await b.ev(async () => {
+  const w = world, wait = (ms) => new Promise((r) => setTimeout(r, ms)), key = (c, on) => dispatchEvent(new KeyboardEvent(on ? 'keydown' : 'keyup', { code: c, key: c.slice(-1).toLowerCase(), bubbles: true })), tap = async (c) => { key(c, true); await wait(60); key(c, false); };
+  window.stopLoop = false; let goal = null, text = ''; const G = hud.goal; hud.goal = (t, x, to) => { goal = to ?? null; text = x ?? ''; return G.call(hud, t, x, to); };
+  const log = [], seen = new Set(), T = performance.now(); let still = 0, last = [0, 0], hops = 0, said = 0, near = 9e9, dark = 0;
+  while (performance.now() - T < 420000) {
+    if (w.mission && w.mission !== 'Welcome home') break; if (!w.mission) { log.push('stopped'); break; }
+    if (text && !seen.has(text)) { seen.add(text); log.push(Math.round((performance.now() - T) / 1000) + 's ' + text); }
+    const a = [...document.querySelectorAll('#say button')].filter((e) => e.getClientRects().length); if (a.length) { key('KeyW', false); a[said++ % a.length].click(); await wait(250); continue; }
+    const skip = [...document.querySelectorAll('#prompts button, #prompts *')].some((e) => /Sleep until|Skip the ride/.test(e.textContent)); if (skip) await tap('KeyK');
+    if (/Get (on|off)/.test(text) && (w.buses.riding ? /off/.test(text) : /Get on/.test(text))) await tap('KeyB'); // like the player: B at the open door
+    if (goal && !w.buses.riding && !w.hold) { const x = goal[0] ?? goal.x, z = goal[1] ?? goal.z, d = Math.hypot(x - w.pos.x, z - w.pos.z); if (d > 1.4) { w.look(Math.atan2(x - w.pos.x, z - w.pos.z), 0.12, 3.6); key('KeyW', true); key('ShiftLeft', d > 12); } else key('KeyW', false);
+      still = Math.hypot(w.pos.x - last[0], w.pos.z - last[1]) < 0.15 && d > 1.4 ? still + 1 : 0; last = [w.pos.x, w.pos.z]; if (still > 25) { hops++; still = 0; log.push('HOP to ' + text); const [p, q] = w.city.push(x, z, 0.4); w.place(p, q, 0); } } else key('KeyW', false);
+    await wait(120);
+  }
+  key('KeyW', false); await wait(9000); const d = document.getElementById('dark'); return { log, hops, said, next: w.mission, arrived: JSON.parse(localStorage.ammanStory ?? '{}').arrived, dark: d.className, at: [w.pos.x, w.pos.z].map(Math.round), text }; });
+  await b.shot(dir + 'after-the-airport.jpg'); return { ok: r.arrived === 1 && r.next && r.next !== 'Welcome home' && !r.dark && r.hops < 3, ...r, errors: b.errors() }; } finally { await b.close(); } };
+// still in jail from last time: first the rest of it, then the airport
+PARTS.jail = async () => { const b = await game({ ...OLD, ammanJail: '{"stars":1,"left":12}' }); try { await enter(b); await b.wait(4000); const inside = await b.ev('!!world.jail?.inside'), m = await b.ev('world.mission||""'); const after = await runs(b, 40); return { ok: inside && !m && after === 'Welcome home', inside, during: m, after, errors: b.errors() }; } finally { await b.close(); } };
+const names = Object.keys(PARTS).filter((k) => !only || only.includes(k));
+await Promise.all([0, 1, 2].map(async (j) => { for (const n of names.filter((_, i) => i % 3 === j)) { let r; try { r = await PARTS[n](); } catch (e) { r = { ok: false, why: String(e).slice(0, 300) }; } r.errors = (r.errors ?? []).filter((e) => /^ERROR/.test(e)); if (!r.ok || r.errors.length) bad++; console.log(r.ok && !r.errors.length ? 'OK  ' : 'BAD ', n, JSON.stringify(r)); } }));
+console.log(bad ? `NOT GOOD: ${bad}` : 'ALL GOOD'); process.exit(bad ? 1 : 0);

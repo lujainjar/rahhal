@@ -6,6 +6,8 @@ import { greenMat } from './time.js';
 import { lampLight } from './facade.js';
 import { SITES } from './sites.js';
 import { monuments, monumentBlocks } from './monuments.js';
+import { citadelTidy } from '../landmarks/citadel.js';
+import { plainStone, fieldStone, sheetMetal } from '../landmarks/stone.js';
 
 let sd = 3;
 const rnd = () => ((sd = (sd * 16807) % 2147483647), sd / 2147483647);
@@ -55,12 +57,13 @@ export function makeLandmarks({ scene, geo, tex, extra, base, low }) {
     lead: new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.45 }),
     dark: new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.15, metalness: 0.4 }),
     check: new T.MeshStandardMaterial({ map: ablaq(), roughness: 0.85 }), chess: new T.MeshStandardMaterial({ map: chess(), roughness: 0.55 }),
+    old: plainStone(tex), marble: plainStone(tex, 0.25, 'marble'), field: fieldStone(tex, 0.34, 'field'), pebble: fieldStone(tex, 0.17, 'pebble'), zinc: sheetMetal(),
     blue: new T.MeshStandardMaterial({ map: domeTexture(), vertexColors: true, roughness: 0.32, metalness: 0.05 }),
   };
   // floodlights on the monuments at night: warm light, stronger on the sides than on top
-  for (const k of ['ruin', 'cut', 'check', 'chess', 'blue']) {
+  for (const k of ['ruin', 'cut', 'check', 'chess', 'blue', 'old', 'field', 'pebble', 'zinc', 'marble']) {
     const m = mats[k], was = m.onBeforeCompile, key = m.customProgramCacheKey?.() ?? '';
-    m.onBeforeCompile = (s, r) => { was?.call(m, s, r); s.uniforms.flood = lampLight; s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform float flood;\nvoid main() {').replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * vec3(1.,.6,.27) * flood * ' + (k === 'ruin' || k === 'cut' ? '(vNN.y > .7 ? .3 : .75)' : '.75') + ';\n#include <opaque_fragment>'); };
+    m.onBeforeCompile = (s, r) => { was?.call(m, s, r); s.uniforms.flood = lampLight; s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform float flood;\nvoid main() {').replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * vec3(1.,.6,.27) * flood * ' + (/ruin|cut|old|field|pebble|marble/.test(k) ? '(vNN.y > .7 ? .3 : .75)' : '.75') + ';\n#include <opaque_fragment>'); };
     m.customProgramCacheKey = () => key + 'flood' + k;
   }
   const root = new T.Group(), done = [], green = []; let flag;
@@ -70,38 +73,13 @@ export function makeLandmarks({ scene, geo, tex, extra, base, low }) {
   geo.hill(SITES[0].x, SITES[0].z);
 
   // the Roman Theatre with its square, the Odeon and the Husseini Mosque come from Blender
+  mats.floor = mats.old; // the same stone, under a second name for floors: they throw no shadow (monuments.js)
   monuments({ root, geo, mats, base, low });
 
   /* ---- the Citadel ---- */
   site((B) => {
-    // Temple of Hercules: base 43 x 27 m, columns about 13.5 m
-    const A = [695.5, -415.5], yaw = Math.atan2(39, -11) , y = Math.max(...[[712, -433], [673, -422], [679, -398], [716, -408]].map((p) => geo.ground(...p))) + 0.2,
-      at = (l, s, h = 0, r = 0) => mat(A[0] + Math.sin(yaw) * l + Math.cos(yaw) * s, y + h, A[1] + Math.cos(yaw) * l - Math.sin(yaw) * s, yaw + r);
-    B.add('ruin', box(26, 6, 41), WARM, at(0, 0, -4)); B.add('ruin', box(24.6, 0.4, 39.6), LIME, at(0, 0, 2));
-    for (let k = 0; k < 9; k++) B.add('ruin', box(14, 0.28 + 0.24 * (8 - k), 0.5), LIME, at(20.7 + k * 0.45, 0, -0.1));
-    const H = 13.5;
-    column(B, at(17.5, -9.5, 2.4), H, 0.85, PALE); column(B, at(17.5, -5.2, 2.4), H, 0.85, PALE); column(B, at(11.5, -9.5, 2.4), H, 0.85, PALE);
-    B.add('ruin', box(6.2, 1.5, 1.7), LIME, at(17.5, -7.35, 2.4 + H)); B.add('ruin', box(1.7, 1.5, 7.7), LIME, at(14.5, -9.5, 2.4 + H));
-    for (const [l, s, h] of [[17.5, 5.2, 1.6], [17.5, 9.5, 2.6], [11.5, 9.5, 1.2], [4, -9.8, 1.4], [-6, 9.8, 1]]) column(B, at(l, s, 2.4), h, 0.85, PALE, 1);
-    for (let k = 0; k < 12; k++) { const x = 672 + rnd() * 55, z = -392 + rnd() * 9; B.add('ruin', cyl(0.8, 0.82, 1.5).rotateZ(Math.PI / 2).translate(0, 0.8, 0), LIME, mat(x, geo.ground(x, z), z, rnd() * 6)); }
-    for (let k = -12; k <= 12; k += 4) for (const e of [[-19.4, 1.5], [-15, 1]]) B.add('ruin', box(3.6, e[1] + rnd(), 1), WARM, at(e[0], k, 2.4));
-    // the giant marble hand
-    const hx = 654, hz = -427, hy = geo.ground(hx, hz), f = (x, z, r, l, tilt) => B.add('cut', new T.CapsuleGeometry(r, l, 6, 14).rotateX(Math.PI / 2 + tilt), '#f4efe4', mat(hx + x, hy + 1.05 + tilt, hz + z, 0.5));
-    B.add('cut', box(3.4, 0.5, 2.6), '#cdbf9f', mat(hx, hy, hz, 0.5)); f(-0.75, 0, 0.36, 1.5, 0.1); f(0, 0.05, 0.38, 1.6, 0); f(0.75, 0, 0.34, 1.3, 0.12);
-
-    // Umayyad audience hall with its wooden, lead-grey dome
-    const U = [631, -597.5], ya = Math.atan2(22, 11), w = 25, uy = Math.max(...[[648, -591], [636, -615], [614, -604], [626, -580]].map((p) => geo.ground(...p))),
-      a2 = (l, s, h = 0, r = 0) => mat(U[0] + Math.sin(ya) * l + Math.cos(ya) * s, uy + h, U[1] + Math.cos(ya) * l - Math.sin(ya) * s, ya + r);
-    for (const r of [0, 1, 2, 3]) {
-      const door = r % 2 === 0, m = a2(Math.sin((r * Math.PI) / 2 + Math.PI / 2) * 11.8, Math.cos((r * Math.PI) / 2 + Math.PI / 2) * -11.8, -1.5, (r * Math.PI) / 2);
-      B.add('ruin', archWall(w, 10.5, 1.4, [...(door ? [[0, 1.5, 3.6, 5.2, 1]] : []), [-7, 5.5, 0.9, 2], [7, 5.5, 0.9, 2]]), WARM, m);
-      for (let k = -5; k <= 5; k++) if (!door || Math.abs(k) > 1) { B.add('ruin', archWall(1.7, 2.6, 0.25, [[0, 0.25, 1, 1.9]]), LIME, m.clone().multiply(mat(k * 2.1, 2.2, 0.78))); }
-      B.add('ruin', box(w + 0.8, 0.5, 1.9), LIME, m.clone().multiply(mat(0, 10.5, 0)));
-    }
-    B.add('ruin', box(23.4, 0.4, 23.4), WARM, a2(0, 0, 8.4)); B.add('ruin', cyl(7.2, 7.4, 2.6, 32), LIME, a2(0, 0, 8.7));
-    for (let k = 0; k < 16; k++) { const a = (k / 16) * 6.283; B.add('dark', box(0.8, 1.4, 0.2), '#15181a', a2(Math.cos(a) * 7.3, Math.sin(a) * 7.3, 9.3, Math.PI / 2 - a)); }
-    B.add('lead', new T.SphereGeometry(7.5, 40, 16, 0, 6.2832, 0, 1.5708).scale(1, 0.72, 1), '#8f989c', a2(0, 0, 11.3)); B.add('lead', cyl(0.05, 0.3, 1.6, 8), '#8f989c', a2(0, 0, 16.6));
-
+    // the temple, the marble hand, the hall and the old mosque come from Blender, see monuments.js
+    const ya = Math.atan2(22, 11);
     // Byzantine church: low walls and two rows of columns
     const Q = [725, -500.5], yc = Math.atan2(19, 13), cy = geo.ground(...Q), a3 = (l, s, h = 0, r = 0) => mat(Q[0] + Math.sin(yc) * l + Math.cos(yc) * s, cy + h, Q[1] + Math.cos(yc) * l - Math.sin(yc) * s, yc + r);
     B.add('ruin', box(14, 0.6, 23), LIME, a3(0, 0, -0.4));
@@ -113,7 +91,7 @@ export function makeLandmarks({ scene, geo, tex, extra, base, low }) {
     const Z = [672, -618], zy = geo.ground(...Z);
     for (let k = 0; k < 30; k++) { const a = (k / 30) * 6.283; B.add('ruin', box(2, 1.7, 1), WARM, mat(Z[0] + Math.sin(a) * 9, geo.ground(Z[0] + Math.sin(a) * 9, Z[1] + Math.cos(a) * 9) - 0.6, Z[1] + Math.cos(a) * 9, a)); }
     B.add('dark', new T.CircleGeometry(8.6, 30).rotateX(-Math.PI / 2), '#8d7d60', mat(Z[0], zy + 0.12, Z[1]));
-    const low = (x, z, a, l, h) => { for (let k = 0; k < l; k += 2.1) { const px = x + Math.sin(a) * k, pz = z + Math.cos(a) * k; B.add('ruin', box(0.75, 0.5 + h * (0.5 + rnd()), 2.2), rnd() < 0.5 ? WARM : LIME, mat(px, geo.ground(px, pz) - 0.35, pz, a)); } };
+    const low = (x, z, a, l, h) => { for (let k = 0; k < l; k += 2.1) { const px = x + Math.sin(a) * k, pz = z + Math.cos(a) * k; if (!citadelTidy(px, pz)) B.add('ruin', box(0.75, 0.5 + h * (0.5 + rnd()), 2.2), rnd() < 0.5 ? WARM : LIME, mat(px, geo.ground(px, pz) - 0.35, pz, a)); } };
     for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) {
       const c = [606 - i * 7.5 + j * 13, -628 - i * 12.5 - j * 6], s = 10 + rnd() * 2, h = 0.7 + rnd() * 1.6;
       low(c[0], c[1], ya, s, h); low(c[0], c[1], ya + Math.PI / 2, s * 0.9, h);
@@ -210,9 +188,8 @@ export function makeLandmarks({ scene, geo, tex, extra, base, low }) {
   });
   { const l = []; for (const [x, y, z, r] of green) for (let k = 0; k < 6; k++) l.push(x + Math.sin(k * 1.047) * r, y, z + Math.cos(k * 1.047) * r); const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(l, 3)); const m = new T.Points(g, greenMat); m.renderOrder = 5; m.frustumCulled = false; root.add(m); }
   for (const p of [[960.8, 923.9, 937, 931.2, 945.1, 957.5, 968.9, 950.1], [970.7, 950.9, 970.9, 955.2, 975.2, 955.1, 975.1, 950.8], [38, -642.3, 43.2, -642.3, 43.2, -637.1, 38, -637.1],
-    [712, -433, 673, -422, 679, -398, 718, -411], [648, -591, 636, -615, 614, -604, 626, -580],
     [...Array(8)].flatMap((_, k) => [-1386 + Math.sin((k + 0.5) * 0.7854) * 24.6, -1239 + Math.cos((k + 0.5) * 0.7854) * 24.6])]) geo.block(p);
-  for (const p of monumentBlocks()) geo.block(p);
+  for (const p of monumentBlocks()) { const o = geo.block(p); if (p.h) o.h = p.h; }
   return { root, flag };
 }
 function minaret(B, m, H, r, [c1, c2], tall, n = 8) {

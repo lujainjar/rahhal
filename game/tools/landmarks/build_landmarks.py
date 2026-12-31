@@ -352,6 +352,10 @@ def husseini(far=False):
     for a, b_ in (((-26, F), (-26, F + 19.6)), ((-26, F + 19.6), (-13, F + 19.6))):
         L = math.hypot(b_[0] - a[0], b_[1] - a[1]); M = Matrix.Translation((a[0], 0, a[1])) @ Matrix.Rotation(-math.atan2(b_[1] - a[1], b_[0] - a[0]), 4, 'Y'); place(c.box(0, L, -.02, .85, -.18, .18, tone(CREAM), .02), M); place(c.box(-.05, L + .05, .85, 1.0, -.26, .26, tone(PALE), .03), M)
     return s
+# ---------------------------------------------------------------- the Citadel, in its own file
+HERE = os.path.dirname(os.path.abspath(__file__))
+exec(compile(open(os.path.join(HERE, 'citadel.py'), encoding='utf-8').read(), 'citadel.py', 'exec'))
+ALL = [theatre, square, odeon, husseini] + PLACES_CITADEL
 # ---------------------------------------------------------------- write
 OUTS = {}; blob = bytearray()
 def put2(arr):
@@ -386,7 +390,7 @@ def save(s, name, bake_it, split=3.2):
     for o in objs.values(): P = np.array([v.co for v in o.data.vertices]); lo = np.minimum(lo, P.min(0)); hi = np.maximum(hi, P.max(0))
     e = {'lo': [round(float(v), 4) for v in lo], 'size': [round(float(v), 4) for v in hi - lo], 'm': {}}; tot = 0
     for k, o in objs.items():
-        ao = 1 - (.34 if name == 'husseini' else .62) * (1 - shade(o, 1.4 if name == 'husseini' else 2.2)) if bake_it and k not in ('dark', 'lead') else np.ones(len(o.data.vertices)); me = o.data; me.calc_loop_triangles(); L = len(me.loops)
+        ao = 1 - (.34 if name == 'husseini' else .62) * (1 - shade(o, 1.4 if name == 'husseini' else 2.2)) if bake_it and k not in ('dark', 'lead', 'zinc') else np.ones(len(o.data.vertices)); me = o.data; me.calc_loop_triangles(); L = len(me.loops)
         co = np.zeros(len(me.vertices) * 3, 'f'); me.vertices.foreach_get('co', co); P = co.reshape(-1, 3); cl = np.zeros(len(me.vertices) * 4, 'f'); me.color_attributes['col'].data.foreach_get('color', cl); C = cl.reshape(-1, 4)[:, :3] * ao[:, None]
         vi = np.zeros(L, 'i'); me.loops.foreach_get('vertex_index', vi); nn = np.array([c.vector for c in me.corner_normals], 'f'); tl = np.zeros(len(me.loop_triangles) * 3, 'i'); me.loop_triangles.foreach_get('loops', tl)
         key = np.c_[vi[tl], np.round(nn[tl] * 24).astype('i')]; u, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True); f = tl[first]; inv = inv.reshape(-1)
@@ -398,9 +402,9 @@ def save(s, name, bake_it, split=3.2):
 only = sys.argv[2].split(',') if len(sys.argv) > 2 else None
 clean(); fars = bytearray(); lj = OUT + '/landmarks.json'
 if only and os.path.exists(lj): OUTS = json.load(open(lj)); OUTS.pop('x', 0)
-for f in (theatre, square, odeon, husseini):      # each full place has its own file, fetched when somebody comes near
+for f in ALL:      # each full place has its own file, fetched when somebody comes near
     if only and f.__name__ not in only: continue
     blob = bytearray(); save(f(), f.__name__, True); open(OUT + '/' + f.__name__ + '.bin', 'wb').write(blob); print('bytes', len(blob))
 blob = bytearray()
-for f in (theatre, square, odeon, husseini): save(f(True), f.__name__ + '_far', False)
+for f in ALL: save(f(True), f.__name__ + '_far', False)
 open(OUT + '/far.bin', 'wb').write(blob); json.dump(OUTS, open(lj, 'w'), separators=(',', ':')); print('far bytes', len(blob))

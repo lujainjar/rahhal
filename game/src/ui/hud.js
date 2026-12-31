@@ -2,6 +2,7 @@
 import { makeMinimap } from './minimap.js';
 import { makeMenu } from './menu.js';
 import { hero, heroCards } from './hero.js';
+import { newGame } from './newgame.js';
 import { designing, closeDesign } from './designer.js';
 
 const $ = (i) => document.getElementById(i), body = document.body.classList;
@@ -71,7 +72,7 @@ const menu = makeMenu({ world: () => w, hud });
 window.hud = hud;
 if (hero.asks) { // who do you want to be? Asked while the city loads
   $('who').hidden = false; const c = heroCards($('who').lastElementChild, () => $('who').classList.add('done'));
-  c[hero.list.indexOf(hero.now)].focus({ focusVisible: false });
+  c[hero.list.indexOf(hero.now)].focus({ focusVisible: false }); newGame($('who'));
 }
 
 const busy = () => body.contains('phone') || body.contains('trading') || body.contains('busmap') || body.contains('intro') || !body.contains('ready');

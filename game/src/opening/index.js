@@ -188,6 +188,7 @@ export function makeOpening(w, shops, game) {
   }
 
   /* ---------- start and stop ---------- */
+  const jailed = () => { try { return JSON.parse(localStorage.ammanJail ?? 'null')?.left > 0; } catch { return false; } };
   async function begin() {
     if (w.jail?.inside) { hud.toast('Not from jail. Get out first', 'bad'); return; } if (!w.gang) return;
     const kit = w.gang.kit; let result = null; hud.unbanner(); kit.stop(); desk.take('opening', stop); on = true; w.mission = game.title; game.list();
@@ -199,10 +200,12 @@ export function makeOpening(w, shops, game) {
   function stop() { if (!on) return; on = false; w.mission = null; w.gang.kit.stop(); game.skipped(); desk.free('opening'); game.idle(); }
   return {
     get on() { return on || arrival.on; }, get at() { return at; }, begin, stop() { if (arrival.on) arrival.stop(); else stop(); }, arrival,
-    // for a new player, right after choosing a character. An address with ?at= or ?hero= is for tests: it needs ?opening
+    // right after choosing a character: the airport for everybody who has not arrived yet (also when they know the lunch from before), then the lunch for who has not
+    // seen it. What the player stopped does not start by itself again. An address with ?at= or ?hero= is for tests: it needs ?opening or ?arrival
     first() {
-      const q = new URLSearchParams(location.search); if (!q.has('opening') && !q.has('arrival') && (game.seen || !hero.asks)) return;
-      hero.picked.then(() => { const t = setInterval(() => { if (!w.gang || !w.drive || !(w.intro || document.body.classList.contains('ready'))) return; clearInterval(t); if (!desk.who) (q.has('opening') ? begin : arrival.begin)(); }, 100); });
+      const q = new URLSearchParams(location.search); if (!q.has('opening') && !q.has('arrival') && !hero.asks) return;
+      const S = saved.state, next = q.has('opening') ? begin : q.has('arrival') || (!S.arrived && !S.left) ? arrival.begin : game.seen || S.lunch ? null : begin; if (!next) return;
+      hero.picked.then(() => { const t = setInterval(() => { if (!w.gang || !w.drive || !(w.intro || document.body.classList.contains('ready'))) return; if (w.jail?.inside || jailed()) return; clearInterval(t); if (!desk.who) next(); }, 100); }); // whoever is still in jail from last time sits it out first
     },
   };
 }

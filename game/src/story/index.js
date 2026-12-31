@@ -123,6 +123,7 @@ export function makeStory(w, { after, list }) {
     const r = await kit.run({ id: 'arrival', title: 'Welcome home', run }); if (r.how === 'stopped' && !on) return; on = false; w.mission = null; desk.free('arrival');
     if (r.how === 'done') { story.state.arrived = 1; story.save(); after(true); } else if (r.how === 'failed') hud.banner('Something went wrong', [r.why], [['Go to Rainbow Street', () => { hud.unbanner(); after(true); }], ['Try again', begin]], true); else list();
   }
-  function stop() { if (!on) return; on = false; w.mission = null; w.gang.kit.stop(); if (w.buses.riding) w.buses.leave(); desk.free('arrival'); const lost = w.pos.z > 13000; if (lost) w.go(-388, -62, 1.1); list(); }
+  function stop() { if (!on) return; on = false; story.state.left = 1; story.save(); // the player stopped it: it does not start by itself again
+    w.mission = null; w.gang.kit.stop(); if (w.buses.riding) w.buses.leave(); desk.free('arrival'); const lost = w.pos.z > 13000; if (lost) w.go(-388, -62, 1.1); list(); }
   return { get on() { return on; }, begin, stop, title: 'Welcome home' };
 }

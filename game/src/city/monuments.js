@@ -2,12 +2,17 @@
 // A light shape of each is always there. The full one is only fetched when somebody comes near, and only drawn close by.
 import * as T from 'three';
 import { SITES, THEATRE, ODEON, MOSQUE, mosqueY, outside } from './sites.js';
+import { N, yOf } from '../landmarks/citadel.js';
+import { landmarkWalls } from '../landmarks/walls.js';
 
 const th = { x: THEATRE.x, z: THEATRE.z, yaw: Math.atan2(THEATRE.dx, THEATRE.dz) };
 export async function monuments({ root, geo, mats, base, low }) {
   geo.hill(SITES[0].x, SITES[0].z);
   const y0 = SITES[0].y, get = (f) => fetch(base + 'landmarks/' + f).then((r) => r.arrayBuffer()),
-    places = { theatre: [th, y0], square: [th, y0], odeon: [ODEON, (ODEON.y ??= geo.ground(ODEON.x, ODEON.z) + 0.1)], husseini: [MOSQUE, mosqueY(geo)] };
+    places = { theatre: [th, y0], square: [th, y0], odeon: [ODEON, (ODEON.y ??= geo.ground(ODEON.x, ODEON.z) + 0.1)], husseini: [MOSQUE, mosqueY(geo)],
+      // the third number: from how far the full shape is drawn. 'simple': its shadow comes from the light shape, 'none': it stands in the shadow of another one
+      temple: [N.temple, yOf(N.temple, geo), 220], hall: [N.hall, yOf(N.hall, geo), 220, 'simple'], halldome: [N.hall, yOf(N.hall, geo), 220], hallin: [N.hall, yOf(N.hall, geo), 48, 'none'], oldmosque: [N.oldmosque, yOf(N.oldmosque, geo), 110],
+      hand: [N.hand, geo.ground(N.hand.x, N.hand.z), 45], caps: [N.caps, geo.ground(N.caps.x, N.caps.z) + 0.22, 60] };
   const [list, far] = await Promise.all([fetch(base + 'landmarks/landmarks.json').then((r) => r.json()), get('far.bin')]);
   // the file keeps small whole numbers; here they become metres, already turned the way the place stands (the stone shader needs that)
   const shape = (e, bin, o) => {
@@ -22,18 +27,20 @@ export async function monuments({ root, geo, mats, base, low }) {
       G.setAttribute('position', new T.BufferAttribute(P, 3)); G.setAttribute('normal', new T.BufferAttribute(N, 4, true));
       G.setAttribute('color', new T.BufferAttribute(Uint16Array.from(new Uint8Array(bin, ...p.c), (v) => (v / 255) ** 2 * 65535), 4, true)); // square roots in the file, so dark shades stay smooth
       G.setIndex(new T.BufferAttribute(new (p.w ? Uint32Array : Uint16Array)(bin, ...p.i), 1));
-      const m = new T.Mesh(G, mats[k]); m.castShadow = m.receiveShadow = true; g.add(m);
+      const m = new T.Mesh(G, mats[k]); m.receiveShadow = true; m.castShadow = !/floor|pebble/.test(k); g.add(m);
     }
     return g;
   };
-  for (const [k, [o, y]] of Object.entries(places)) {
-    const l = new T.LOD(), D = low ? 170 : 330; let asked = false;
+  const unseen = new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: T.DoubleSide });
+  for (const [k, [o, y, near = 330, shade]] of Object.entries(places)) {
+    const l = new T.LOD(), D = low ? Math.min(near * 0.8, 170) : near;
+    let asked = false;
     l.position.set(o.x, y, o.z); l.addLevel(shape(list[k + '_far'], far, o), 0); root.add(l);
     const was = l.update;
     l.update = function (cam) {
       if (!asked && cam.position.distanceTo(l.position) < D * 2) {
         asked = true;
-        get(k + '.bin').then((b) => { const f = l.levels[0]; f.distance = D; f.hysteresis = 0.06; l.addLevel(shape(list[k], b, o), 0); }).catch(() => { setTimeout(() => { asked = false; }, 5000); });
+        get(k + '.bin').then((b) => { const f = l.levels[0]; f.distance = D; f.hysteresis = 0.06; const g = shape(list[k], b, o); if (shade) { g.children.forEach((m) => { m.castShadow = false; }); if (shade === 'simple') for (const m of shape(list[k + '_far'], far, o).children) if (m.material !== mats.dark) { m.material = unseen; m.receiveShadow = false; g.add(m); } } l.addLevel(g, 0); }).catch(() => { setTimeout(() => { asked = false; }, 5000); });
       }
       was.call(l, cam);
     };
@@ -52,5 +59,5 @@ export function monumentBlocks() {
   for (let k = 0; k < 12; k++) { const p = (r, a) => outside(ODEON, Math.sin(a) * r, Math.cos(a) * r), a = -1.571 + (3.142 * k) / 12, b = a + 3.142 / 12; out.push([...p(18.5, a), ...p(20, a), ...p(20, b), ...p(18.5, b)]); }
   for (const g of [-1, 1]) quad(ODEON, ...[g * 5.7, g * 20].sort((x, y) => x - y), -0.9, 0.25);
   quad(MOSQUE, -20.75, 20.75, -22.3, 22.6); quad(MOSQUE, -26.3, -25.7, 22, 42.2); quad(MOSQUE, -26, -13, 41.6, 42.2);
-  return out;
+  return out.concat(landmarkWalls());
 }
