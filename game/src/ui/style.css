@@ -159,7 +159,7 @@ kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 
 #menu .item:hover{background:var(--text);color:var(--ink)}#menu .item:hover :is(small,em){color:var(--ink)}
 #menu .row{display:flex;justify-content:space-between;align-items:center;max-width:560px;padding:8px 0;border-bottom:1px solid #f5f3ec2b;font-size:19px}
 #menu .row button{min-width:110px;min-height:46px;background:#2a3135;border-radius:8px}#menu .row button:hover{background:var(--text);color:var(--ink)}
-#menu dl{display:grid;grid-template-columns:auto 1fr;gap:9px 24px;margin:0;font-size:18px;max-width:560px}#menu dt{font-weight:800;color:var(--go)}#menu dd{margin:0}
+#menu dl{display:grid;grid-template-columns:auto 1fr;gap:9px 24px;margin:0;font-size:18px;max-width:560px}#menu dt{font-weight:800;color:var(--go)}#menu dd{margin:0}#menu .onphone{display:none}@media(pointer:coarse){#menu .onphone{display:grid;grid-template-columns:32% 1fr;gap:9px 16px}#menu .onkeys{display:none}}
 #menu p{max-width:560px}
 
 /* labels over the city, seen from above */
@@ -297,7 +297,7 @@ body:not(.driving):not(.incar) #hold{margin-bottom:68px}
 [dir=rtl] #menu nav::after{right:auto;left:0}[dir=rtl] #design .panel{left:auto;right:0}[dir=rtl] #design .panel::after{right:auto;left:-16px}[dir=rtl] #design .tools{right:auto;left:var(--gap)}
 [dir=rtl] :is(#hud,#menu,#say,#banner,#load,#design) *{letter-spacing:0}
 @media(max-width:700px){[dir=rtl] #menu nav::after,[dir=rtl] #design .panel::after{left:0;right:0}[dir=rtl] #design .panel{left:0}}
-[dir=rtl] :is(#tags small,#buslist .en,[data-twin],#where .ar~span:not(.hood)){display:none}[dir=rtl] #time::before{content:"خلّيها: "}
+[dir=rtl] :is(#tags small,#placeList small,#buslist .en,[data-twin],#where .ar~span:not(.hood)){display:none}[dir=rtl] #time::before{content:"خلّيها: "}
 [dir=rtl] #busx{right:auto;left:var(--gap)}@media(min-width:701px){[dir=rtl] #bustip{left:14px;right:340px}}
 [dir=rtl] #trade .line b+span{display:none}
 @media(max-height:440px){[dir=rtl] #design .panel button{padding-inline:12px;white-space:nowrap}}

@@ -88,7 +88,7 @@ async function start(w) {
 
   function list() {
     hud.wasta(wasta());
-    hud.missions([...(mission || opening?.on ? [{ title: 'Stop this mission', note: mission?.title ?? main.title, start: () => (opening?.on ? opening.stop() : board()) }] : []),
+    hud.missions([...(mission || opening?.on ? [{ title: 'Stop this mission', note: mission?.title ?? (opening.arrival.on ? opening.arrival.title : main.title), start: () => (opening?.on ? opening.stop() : board()) }] : []),
       ...(opening ? [{ title: opening.arrival.title, note: 'The start of the story: airport, taxi, buses', result: story.state.arrived ? 'Done' : '', start: () => opening.arrival.begin() }] : []),
       ...all.map((m) => ({ title: m.title, note: m === main ? 'The first mission. About five minutes' : m.steps[0].goal, result: m.title in save.done ? `Passed, +${save.done[m.title]}` : '', start: () => (m === main ? opening.begin() : begin(m)) }))]);
   }
