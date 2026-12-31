@@ -1,6 +1,6 @@
 // The intro film. It lies over the loading screen while the city loads underneath, so it never makes anyone wait.
 // The first visit gets it by itself; after that the loading screen has a button for it. Test addresses (?at, ?hero, ?x) and test scripts never do; ?film always does.
-const q = new URLSearchParams(location.search), base = new URL('./intro/', document.baseURI).href;
+const q = new URLSearchParams(location.search), base = new URL(`${import.meta.env.VITE_DATA ?? import.meta.env.BASE_URL}intro/`, document.baseURI).href;
 const seen = () => { try { return localStorage.getItem('intro-film'); } catch { return null; } };
 const done = () => { try { localStorage.setItem('intro-film', '1'); } catch { /* private window: it plays again next time */ } };
 const load = document.getElementById('load');
