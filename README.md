@@ -12,14 +12,6 @@ A 3D walk through almost all of Amman, 22 km by 21 km: walk, run, fly, or zoom o
 The game now lives on GitHub. Ahmad is resting and Lujain carries on from here. Nobody else changes it in the meantime, and the zip files used before get no new work.
 
  **The public page** https://lujainjar.github.io/rahhal/
-**Still open**
-
-1. Nobody has tested it on an iPhone.
-2. The kerbs are wavy near the fast bus stop.
-3. There are walls along line 99.
-4. A zebra crossing is missing at that stop.
-5. A few steep hills have rows of walls.
-6. The overlap check below still reports TROUBLE 5 (bushes inside bushes, and awnings inside trees). It should be 0.
 
 **How to test**
 
