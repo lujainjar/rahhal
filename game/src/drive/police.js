@@ -12,17 +12,21 @@ const POINTS = { parked: 14, driver: 22, person: 24, hard: 34, police: 34, polic
 const wrap = (a) => ((((a + Math.PI) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) - Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 // the quickest way over the streets from one place to another: a list of points, or null
-export function route(geo, life, x, z, tx, tz) {
-  const ok = (r) => FAST[r.c] && r.w >= 4, a = life.place(x, z, ok), b = life.place(tx, tz, ok); if (!a || !b) return null;
+// wrong: how much slower a one-way street counts against its direction. yaw: the way the car looks, so that it does not begin with a turn on the spot.
+// full: it also looks for a street further from both ends, and every point says how far to the right the lane is, and if the street that leads to it is a bridge: [x, z, metres, 1 or 0]
+export function route(geo, life, x, z, tx, tz, { wrong = 2.2, yaw = null, full = false } = {}) {
+  const P = (x, z, r) => (full ? [x, z, r ? (r.one ? 0 : Math.min(2.4, r.w / 4)) : 0, r?.bridge ? 1 : 0] : [x, z]);
+  const ok = (r) => FAST[r.c] && r.w >= 4, near = (x, z) => { let q = life.place(x, z, ok); for (let d = 12; !q && full && d <= 200; d += 12) { let e = 1e9; for (let i = 0; i < 16; i++) { const f = (i * Math.PI) / 8, X = x + Math.sin(f) * d, Z = z + Math.cos(f) * d, o = life.place(X, Z, ok); if (!o) continue; const k = geo.roadsAt(X, Z).find((n) => n.r === o.r), m = Math.hypot(k.x - x, k.z - z); if (m < e) { e = m; q = o; } } } return q; }, a = near(x, z), b = near(tx, tz); if (!a || !b) return null; // full: the nearest street, up to 200 m away
   const at = (q) => { const S = along(q.r); let i = 0; while (i < S.length - 2 && S[i + 1] < q.s) i++; const t = (q.s - S[i]) / (S[i + 1] - S[i] || 1), p = q.r.p; return { i, x: p[i * 2] + (p[i * 2 + 2] - p[i * 2]) * t, z: p[i * 2 + 1] + (p[i * 2 + 3] - p[i * 2 + 1]) * t }; }, A = at(a), B = at(b);
-  if (a.r === b.r) { const l = [[A.x, A.z]], p = a.r.p; if (a.s < b.s) for (let i = A.i + 1; i <= B.i; i++) l.push([p[i * 2], p[i * 2 + 1]]); else for (let i = A.i; i > B.i; i--) l.push([p[i * 2], p[i * 2 + 1]]); l.push([B.x, B.z]); return l; }
-  const goal = new Map([[nodeKey(b.r.p[B.i * 2], b.r.p[B.i * 2 + 1]), 1], [nodeKey(b.r.p[B.i * 2 + 2], b.r.p[B.i * 2 + 3]), 1]]), best = new Map(), heap = [];
+  if (a.r === b.r && !(full && a.r.one && a.s > b.s)) { const l = [P(A.x, A.z)], p = a.r.p; if (a.s < b.s) for (let i = A.i + 1; i <= B.i; i++) l.push(P(p[i * 2], p[i * 2 + 1], a.r)); else for (let i = A.i; i > B.i; i--) l.push(P(p[i * 2], p[i * 2 + 1], a.r)); l.push(P(B.x, B.z, a.r)); return l; }
+  const goal = new Map([[nodeKey(b.r.p[B.i * 2], b.r.p[B.i * 2 + 1]), 1], ...(full && b.r.one ? [] : [[nodeKey(b.r.p[B.i * 2 + 2], b.r.p[B.i * 2 + 3]), 1]])]), best = new Map(), heap = [];
   const add = (n) => { let i = heap.push(n) - 1; while (i) { const p = (i - 1) >> 1; if (heap[p].f <= n.f) break; heap[i] = heap[p]; i = p; } heap[i] = n; }, take = () => { const top = heap[0], n = heap.pop(); if (heap.length) { let i = 0; for (;;) { let c = i * 2 + 1; if (c >= heap.length) break; if (c + 1 < heap.length && heap[c + 1].f < heap[c].f) c++; if (heap[c].f >= n.f) break; heap[i] = heap[c]; i = c; } heap[i] = n; } return top; };
-  const go = (r, i, g, from) => { const px = r.p[i * 2], pz = r.p[i * 2 + 1], k = nodeKey(px, pz), o = best.get(k); if (o && o.g <= g) return; const n = { k, x: px, z: pz, g, f: g + Math.hypot(px - B.x, pz - B.z) / 22, from }; best.set(k, n); add(n); };
-  const cost = (r, l, back) => (l / FAST[r.c]) * (r.one && back ? 2.2 : 1), S = along(a.r); go(a.r, A.i, cost(a.r, a.s - S[A.i], true), null); go(a.r, A.i + 1, cost(a.r, S[A.i + 1] - a.s), null);
-  for (let n = 0; heap.length && n < 9000; n++) {
+  const go = (r, i, g, from) => { const px = r.p[i * 2], pz = r.p[i * 2 + 1], k = nodeKey(px, pz), o = best.get(k); if (o && o.g <= g) return; const n = { k, x: px, z: pz, g, f: g + Math.hypot(px - B.x, pz - B.z) / (full ? 17 : 22), from, r }; best.set(k, n); add(n); };
+  const cost = (r, l, back) => (l / FAST[r.c]) * (r.one && back ? wrong : 1), S = along(a.r), q = a.r.p, turn = yaw === null ? 0 : ((q[A.i * 2 + 2] - q[A.i * 2]) * Math.sin(yaw) + (q[A.i * 2 + 3] - q[A.i * 2 + 1]) * Math.cos(yaw)) / (S[A.i + 1] - S[A.i] || 1);
+  go(a.r, A.i, cost(a.r, a.s - S[A.i], true) + (turn > 0.3 ? 14 : 0), null); go(a.r, A.i + 1, cost(a.r, S[A.i + 1] - a.s) + (turn < -0.3 ? 14 : 0), null);
+  for (let n = 0; heap.length && n < (full ? 60000 : 9000); n++) {
     const q = take(); if (best.get(q.k) !== q) continue;
-    if (goal.has(q.k)) { const l = [[B.x, B.z]]; for (let o = q; o; o = o.from) l.push([o.x, o.z]); l.push([A.x, A.z]); return l.reverse(); }
+    if (goal.has(q.k)) { const l = [P(B.x, B.z, b.r)]; for (let o = q; o; o = o.from) l.push(P(o.x, o.z, o.r)); l.push(P(A.x, A.z)); return l.reverse(); }
     for (const [r, i] of geo.nodes.get(q.k) ?? []) { if (!ok(r)) continue; const s = along(r); if (i + 1 < s.length) go(r, i + 1, q.g + cost(r, s[i + 1] - s[i]), q); if (i > 0) go(r, i - 1, q.g + cost(r, s[i] - s[i - 1], true), q); }
   }
   return null;

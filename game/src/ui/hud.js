@@ -19,6 +19,8 @@ export const hud = {
     $('goal').children[0].textContent = title ?? ''; $('goal').children[1].textContent = text ?? ''; $('goal').children[2].textContent = '';
     target = at; at ? blips.set('goal', { x: at[0], z: at[1], color: '#ffc91f', size: 10, rim: true }) : blips.delete('goal');
   },
+  // the place to go to, [x, z] or null: that of the goal, or else an order from the phone, or a shop marked there
+  get heading() { const b = target ? null : blips.get('delivery') ?? blips.get('phone-contact'); return target ?? (b ? [b.x, b.z] : null); },
   // someone speaks. answers: [[text, function], ...]; keys 1, 2, 3 pick one (Enter too when there is only one)
   // me: the player speaks. An answer is a text, or { en, ar }
   say({ name, ar, text, me = false, answers: list = [] }) {
