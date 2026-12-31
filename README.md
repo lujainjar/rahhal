@@ -11,9 +11,7 @@ A 3D walk through almost all of Amman, 22 km by 21 km: walk, run, fly, or zoom o
 
 The game now lives on GitHub. Ahmad is resting and Lujain carries on from here. Nobody else changes it in the meantime, and the zip files used before get no new work.
 
-- **The newest code** is in Lujain's repo, [lujainjar/rahhal](https://github.com/lujainjar/rahhal/tree/lujain), on the branch `lujain` (its `main` is empty).
-- **The public page** https://khawajajr.github.io/rainbow-street-test/ comes from the `main` branch of Ahmad's repo, [Khawajajr/rainbow-street-test](https://github.com/Khawajajr/rainbow-street-test). Pushing to `lujain` does not change it.
-
+ **The public page** https://lujainjar.github.io/rahhal/
 **Still open**
 
 1. Nobody has tested it on an iPhone.
