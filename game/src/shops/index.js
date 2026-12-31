@@ -10,6 +10,11 @@ import { lights, lit, LAMPS } from './kit.js';
 import { buildShop, squeezeTo } from './build.js';
 import { meal } from './meals.js';
 import { bones, sit, reach, hipOf, dir } from './body.js';
+import { palm as palmOf, lean } from '../moves/ik.js';
+import { mover } from '../moves/layer.js';
+import { place as clipAt } from '../moves/clips.js';
+import { sip, carry as walkWith, both, tray, rest, handAt, setTable, clearTable, put as stand, LONG } from './eat.js';
+import { deal, shopBag } from './deal.js';
 import menus from '../../content/menus.json';
 import info from '../../content/shops.json';
 import { hud } from '../ui/hud.js';
@@ -49,7 +54,7 @@ export function makeShops(w, { quest = () => false } = {}) {
     dress(root, s.U); root.traverse((m) => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = true; m.frustumCulled = false; } });
     const mixer = new T.AnimationMixer(root), act = Object.fromEntries(g.animations.map((a) => [a.name.toLowerCase(), mixer.clipAction(a)])), p = { who, root, mixer, act, x, z, yaw, b: bones(root), now: null, seat: null, t: Math.random() * 9,
       play(n) { n = act[n] ? n : 'idle'; if (p.now === n) return; act[p.now]?.fadeOut(0.25); act[n]?.reset().fadeIn(p.now ? 0.25 : 0).play(); p.now = n; } };
-    p.play('idle'); mixer.update(p.t); s.inside.add(root); s.people.push(p); p.hip = p.b ? hipOf(p.b, root) : 0.9;
+    p.mv = mover(root, mixer, { ground: () => s.r.floor, push: null }); p.play('idle'); mixer.update(p.t); s.inside.add(root); s.people.push(p); p.hip = p.b ? hipOf(p.b, root) : 0.9;
     p.block = { x, z, r: 0.26 }; s.r.solid.push(p.block); return p;
   }
 
@@ -109,37 +114,78 @@ export function makeShops(w, { quest = () => false } = {}) {
   function sitDown(s, q) {
     if (chair || w.hold) return; const [x, z] = L(s, q.x, q.z), face = s.r.yaw + q.yaw; body(); if (!meB) return;
     if (q.solid) q.solid.off = true; const y = s.r.floor + q.h + 0.1 - hip;
-    chair = { s, q, face, from: [pos.x, pos.z] }; w.hold = { x, z, y, face, off: () => getUp() };
+    const f0 = w.face, y0 = pos.y; chair = { s, q, face, y, from: [pos.x, pos.z], t: 0, k: 0, f0, y0, off: V.set(pos.x - x, 0, pos.z - z).clone() }; w.hold = { x, z, y: y0, face: f0, off: () => getUp() }; rising = null; settle(0, w.me);
     // look from the side that has the most room behind the camera
     let best = null; for (const a of [0.75, -0.75, 1.3, -1.3, 0.2, 2, -2, 2.8]) { const yw = face + a; let d = 0.5; while (d < 2.7 && rooms.clear(s.r, x - Math.sin(yw) * d, y + 1.65 + d * 0.22, z - Math.cos(yw) * d)) d += 0.15; const v = d - Math.abs(a) * 0.22; if (!best || v > best[0]) best = [v, yw, d]; }
     w.look(best[1], 0.24, Math.max(1.5, Math.min(2.6, best[2]))); say('sit', s.r.id, q);
     if (q.chair && !s.hair) { hud.toast('Ask the barber for a haircut, or get up.'); }
     if (s.queue) { const o = s.queue; s.queue = null; serve(s, o, q); } else if (s.menu?.bring && !quest(s.r.id)) setTimeout(() => chair?.q === q && !s.job && !eat && ask(s), 900);
   }
-  function getUp() {
-    if (!chair || chair.s.hair || api.stay) return; const { s, q, from } = chair; if (q.solid) q.solid.off = false; chair = null; w.hold = null;
-    if (eat && !eat.on) { eat.m.free(); eat = null; } const [a, b] = L(s, q.x + Math.sin(q.yaw) * 0.1, q.z), side = rooms.push(...from, 0.36) ?? [a, b]; pos.set(side[0], geo.foot(side[0], side[1]), side[1]); w.look(w.yaw, 0.12, 3.2); s.asking = false; say('stand', s.r.id);
+  // the recorded way of sitting down, bent to this chair: from where you stand to the seat, then the quiet sitting
+  let rising = null, busyR = false; const QY = new T.Quaternion(), YY = new T.Vector3(0, 1, 0), tabled = (q) => !!q.table && q.table.h >= 0.5 && q.h <= 0.6;
+  const local = (o, yaw, root) => o.applyQuaternion(QY.setFromAxisAngle(YY, -yaw)).divideScalar(root.scale.x || 1);
+  function settle(dt, me) {
+    const c = chair, m = w.move, h = w.hold; if (!c || !h) return; c.t += dt; const e = smooth(c.t / 0.55); h.face = turn(c.f0, c.face, e); h.y = c.y0 + (c.y - c.y0) * e; if (!m?.clips) { m?.load; c.k = 1; return; }
+    if (!c.clip && !c.base) { const n = m.clips.sitdown.len; c.clip = m.play('sitdown', { from: 0.25, speed: (n - 0.25) / 1.5, hold: true, fade: 0.16, at: new T.Vector3() }); c.clip.firm = true; m.drape = true; } if (c.t > 0.3 && !m.seat) { const [sx, sz] = L(c.s, c.q.x, c.q.z); m.seat = { x: sx, z: sz, face: c.face, front: c.q.chair ? 0.28 : 0.23, arms: c.q.chair ? 0.245 : 0, y: c.s.r.floor + c.q.h + (c.q.chair ? 0.045 : 0.015) }; }
+    const lift = c.s.r.floor - h.y; if (c.clip) { if (c.clip.w >= 1) c.clip.firm = false; c.clip.at.copy(c.off).multiplyScalar(1 - e).add(dir(c.face, 0.46 * e, 0, 0, W)); c.clip.at.y = lift; local(c.clip.at, h.face, me); if (c.clip.t >= c.clip.to - 0.3) { c.base = m.play(tabled(c.q) ? 'attable' : 'sit', { fade: 0.4, loop: true, at: new T.Vector3() }); c.clip.stop(0.45); c.clip = null; } }
+    if (c.base) { c.base.at.set(0, lift / (me.scale.x || 1), 0); c.k = Math.min(1, c.k + dt * 2.2); }
   }
+  const smooth = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+  function getUp() {
+    if (!chair || chair.s.hair || api.stay) return; const { s, q, from } = chair; if (q.solid) q.solid.off = false; const seat = chair; chair = null; w.hold = null; busyR = false;
+    if (eat && !eat.on) { eat.m.free(); eat = null; } const [a, b] = L(s, q.x + Math.sin(q.yaw) * 0.1, q.z), side = rooms.push(...from, 0.36) ?? [a, b]; pos.set(side[0], geo.foot(side[0], side[1]), side[1]); w.look(w.yaw, 0.12, 3.2); s.asking = false; say('stand', s.r.id);
+    { const m = w.move; if (m) { if (seat.base) { seat.base.at.set(L(s, q.x, q.z)[0] - pos.x, 0, L(s, q.x, q.z)[1] - pos.z); local(seat.base.at, w.face, w.me); } m.stop(0.3); m.seat = null; m.drape = false; m.hands.L = m.hands.R = null; const [sx, sz] = L(s, q.x, q.z), f = m.clips && seat.base ? m.play('standup', { from: 0.1, speed: m.clips.standup.len / 1.15, fade: 0.16, out: 0.25, at: new T.Vector3() }) : null; rising = f ? { h: f, off: new T.Vector3(sx - pos.x, 0, sz - pos.z), t: 0 } : null; if (rising) risen(0, w.me); } }
+  }
+  function risen(dt, me) { const r = rising, m = w.move; r.t += dt; if (!r.h.on || w.speedOf() > 0.4) { r.h.stop(0.22); rising = null; return; } const e = smooth(r.t / 0.95); r.h.at.copy(r.off).multiplyScalar(1 - e); local(r.h.at, w.face, me); clipAt(r.h.clip, r.h.t * r.h.clip.fps, W); r.h.at.x -= W.x; r.h.at.z -= W.z; }
   let hip = 0.93;
   function body() { const me = w.me; if (me !== meOf) { meOf = me; meB = bones(me); if (meB) hip = Math.max(0.5, Math.min(1.2, hipOf(meB, me))); dress(me, mine); } }
   // what the hands and legs do, after the walking animation
   w.pose.push((me, dt) => {
     body(); if (!meB) return; const h = w.hold, face = me.rotation.y;
-    if (chair && h) { sit(meB, me, face, { feet: chair.q.h > 0.6 ? 0.3 : 0.1, drop: chair.q.h > 0.6 ? 0.12 : 0 }); const t = chair.q.table; lay(meB, me, face, chair, t); }
-    if (eat?.on) bite(me, face, dt);
-    if (held) { V.copy(me.position); V.y += 1.06; V.add(dir(face, 0.3, 0, -0.16, W)); if (held.sip > 0) { held.sip -= dt / 1.7; const k = Math.sin(Math.min(1, held.sip) * Math.PI); mouth(me, meB, face, W); V.lerp(W, Math.min(1, k * 1.5)); } wrist(V, held.m, face); reach(meB, 'R', V, face, 1, GR); hold(meB, held.m, face, held.sip > 0 ? Math.sin(held.sip * Math.PI) : 0); }
+    const mv = w.move; if (rising) risen(dt, me);
+    if (chair && h) { if (dt > 0) settle(dt, me); const t = chair.q.table; if (!mv?.clips) { sit(meB, me, face, { feet: chair.q.h > 0.6 ? 0.3 : 0.1, drop: chair.q.h > 0.6 ? 0.12 : 0 }); lay(meB, me, face, chair, t); } else hands(mv, chair, chair.k, face); }
+    if (eat && mv) { if (eat.lock) clearTable(eat.m); if (eat.on) bite(me, face, dt); }
+    if (held && mv && !trading) {
+      const H = held; if (/box|tub/.test(H.m.kind)) both(mv, H.m, face);
+      else { const plate = H.m.tool || H.m.kind === 'falafel'; if (plate) { tray(mv, H.m, face, null, 0, 'L'); H.m.group.getWorldPosition(V); }
+        if (H.sip > 0) { const L0 = LONG(H.m), a = plate ? 0 : 0.17, z = plate ? 1 : 0.9; H.t = (H.t ?? a) + dt / L0; const r = sip(mv, H.m, { home: plate ? V.clone() : null, carry: plate ? null : handAt(mv, H.m, face, new T.Vector3()), t: H.t, face, left: H.left + 0.25 }); if (r.took && !H.took) { H.took = true; H.m.left(H.left); munch(H.m, me, face); } if (H.t >= z) { H.sip = 0; H.t = undefined; H.took = false; if (H.left <= 0.02 && H.own) { if (H.item?.bag) bag.take(H.item.bag); hud.toast('Sahtain! \u2068صحتين\u2069', 'good'); say('finished', null, H.item); setTimeout(() => held === H && api.carry(null), 500); } } }
+        else if (!plate) walkWith(mv, H.m, face); }
+    }
+    if (sack && mv) { if ((sack.t += dt) > 90 || w.ride || w.flying) drop(); else if (!trading) { mv.hands.L = 'fist'; const p = palmOf(mv.b, 'L'); sack.b.hang(p.at, face, dt); sack.b.group.visible = me.visible; } }
+    if (trading) { trading.me(mv, face, dt); if (trading?.over) trading = null; }
+    crumbs(dt);
   });
+  // the hands on the table, or in the lap when there is none
+  function hands(m, c, k, face, busy = '') { if (tabled(c.q)) { lean(m.b.Spine1, face, -0.15 * k); lean(m.b.Neck, face, -0.08 * k); } if (!tabled(c.q) || k <= 0) { for (const s of ['L', 'R']) if (s !== busy) m.hands[s] = null; return; } for (const [s, d] of [['L', 0.17], ['R', -0.19]]) { if (s === 'R' && eat?.on && c === chair) continue; place(c.s, c.q, V, d); V.y += 0.05; V.add(dir(face, -0.17, 0, 0, W)); m.hands[s] = 'flat'; rest(m, V, face, s, k); } }
+  // the crunch, and a few crumbs that fall
+  const bits = []; let bitM = null; function munch(m, me, face) { if (!m.eat) { noise(0.12, 700, 0.05); return; } for (let i = 0; i < 5; i++) setTimeout(() => noise(0.05, 1500 + Math.random() * 1500, 0.07 - i * 0.01), i * 190); if (m.tool || !w.move?.b.MBottomLip) return; bitM ??= [new T.BoxGeometry(0.005, 0.004, 0.005), new T.MeshStandardMaterial({ color: '#d9b47a', roughness: 1 })]; w.move.b.MBottomLip.getWorldPosition(V); for (let i = 0; i < 6; i++) { const c = new T.Mesh(...bitM); c.position.copy(V).add(dir(face, 0.015, 0, (Math.random() - 0.5) * 0.03, W)); c.scale.setScalar(0.5 + Math.random() * 0.8); scene.add(c); bits.push({ c, y: me.position.y + 0.01, vx: (Math.random() - 0.5) * 0.25, vz: (Math.random() - 0.5) * 0.25, vy: 0, t: 0 }); } }
+  function crumbs(dt) { for (let i = bits.length; i--; ) { const q = bits[i], p = q.c.position; q.t += dt; if (q.t > 6) { q.c.removeFromParent(); bits.splice(i, 1); continue; } if (p.y > q.y) { q.vy -= 9.8 * dt; p.x += q.vx * dt; p.y += q.vy * dt; p.z += q.vz * dt; if (p.y < q.y) p.y = q.y; } } }
+  /* ---------- hand to hand ---------- */
+  let trading = null, sack = null; const drop = () => { sack?.b.free(); sack = null; if (w.move) w.move.hands.L = null; };
+  const clink = (k) => (k === 'note' ? noise(0.12, 3800, 0.05) : k === 'bag' ? (noise(0.2, 2600, 0.09), setTimeout(() => noise(0.15, 3400, 0.06), 130)) : noise(0.04, 2300, 0.1));
+  // the seller and you: a note goes over, the thing comes back. give: null, 'bag' or [kind, color, item]
+  function trade(s, { pay = true, give = null }, then = () => {}) {
+    const o = s.owner, m = w.move; const end = () => { if (give === 'bag') { drop(); const b = shopBag(...BAGS[(s.r.seed ?? s.r.id.length) % BAGS.length]); for (const q of b.materials()) lit(q, mine, 0.2); scene.add(b.group); sack = { b, t: 0 }; } else if (give) api.carry(...give); then(); };
+    const [a, b] = into(s.r, pos.x, pos.z), d = o ? Math.hypot(a - o.x, b - o.z) : 9; if (trading || !o?.mv || !m || chair || w.hold || held || d > 2.3 || d < 0.5 || s.job) { end(); return; }
+    let thing = null; if (give === 'bag') { drop(); thing = shopBag(...BAGS[(s.r.seed ?? s.r.id.length) % BAGS.length]); for (const q of thing.materials()) lit(q, mine, 0.2); } else if (give) { const g = meal(give[0], give[1], mine); g.held(); thing = { group: g.group, eat: g.eat, m: g, put: (h, f) => stand(g.group, h.at.clone().addScaledVector(h.up, -g.grip), h.up, f) }; }
+    const X = out(s.r, o.x, o.z), f1 = Math.atan2(X[0] - pos.x, X[1] - pos.z), f0 = w.face; let ft = 0; o.play('idle'); o.dealing = true; o.want = Math.atan2(a - o.x, b - o.z);
+    const h = { x: pos.x, y: pos.y, z: pos.z, face: f0, off: () => trading?.stop() }; w.hold = h; const t = (trading = deal({ scene, pay, give: thing, y: s.r.floor + over(s, o), sound: clink, between: (v) => { const p = out(s.r, o.x, o.z), k = 0.5; v.set(pos.x + (p[0] - pos.x) * k, 0, pos.z + (p[1] - pos.z) * k); },
+      done: () => { o.dealing = false; if (o.mv) o.mv.hands.L = o.mv.hands.R = null; m.hands.R = m.hands.L = null; if (w.hold === h) w.hold = null; if (trading === t) trading = null; if (thing?.bag) { sack = { b: thing, t: 0 }; then(); } else { thing?.m.free(); if (give) api.carry(...give); then(); } } }));
+    t.home = thing?.m ? (v) => { handAt(m, thing.m, w.face, v); return v; } : null; t.turn = (dt) => { ft += dt; h.face = turn(f0, f1, smooth(ft / 0.35)); };
+  }
+  // how high the hands meet: over whatever stands between the two, a glass case for example
+  const RAY = new T.Raycaster(); function over(s, o) { const p = out(s.r, o.x, o.z); let y = 1.12; for (const k of [0.3, 0.42, 0.5, 0.58, 0.7]) { RAY.set(V.set(pos.x + (p[0] - pos.x) * k, s.r.floor + 1.75, pos.z + (p[1] - pos.z) * k), W.set(0, -1, 0)); RAY.far = 1.2; const h = RAY.intersectObject(s.b.inside, true)[0]; if (h) y = Math.max(y, 1.75 - h.distance + 0.13); } return Math.min(1.5, y); }
+  const BAGS = [['#efe9dc', '#2f7d5b'], ['#f4f4f2', '#b8332a'], ['#d9c39a', '#5a3a22'], ['#e8eef2', '#2f5f9e']];
   const mouth = (me, b, face, v) => { (b.Head ?? b.Neck).getWorldPosition(v); v.add(dir(face, 0.135, 0, 0)); v.y += 0.015; return v; };
   const wrist = (v, m, face) => { GR.copy(v); v.add(dir(face, -0.05, 0, -0.1)); v.y -= 0.045; return v; }; // from the cup back to the wrist
   function hold(b, m, face, tilt) { b.RHand.getWorldPosition(W); W.add(dir(face, 0.05, 0, 0.1)); m.group.position.copy(W); m.group.position.y += 0.045 - m.grip; m.group.rotation.set(0, face, 0); if (tilt) { m.group.rotation.order = 'YXZ'; m.group.rotation.x = -tilt * 0.75; } }
   const place = (s, q, v, side = -0.12) => { const t = q.table, fx = Math.sin(q.yaw), fz = Math.cos(q.yaw), n = Math.max(0.1, Math.hypot(t.x - q.x, t.z - q.z) - 0.2), d = q.h > 0.6 || t.h < 0.5 ? n * 0.95 : Math.min(n, 0.5); const x = q.x + fx * d + fz * side, z = q.z + fz * d - fx * side; const [a, b] = L(s, x, z); return v.set(a, s.r.floor + t.h, b); };
   function lay(b, me, face, c, t) { if (!t || t.h < 0.5) { for (const [s, k] of [['L', 1], ['R', -1]]) if (!(s === 'R' && eat?.on)) { V.copy(me.position); V.y = c.s.r.floor + c.q.h + 0.2; V.add(dir(face, 0.3, 0, k * 0.14, W)); reach(b, s, V, face); } return; } for (const [s, k] of [['L', 0.17], ['R', -0.2]]) if (!(s === 'R' && eat?.on)) { place(c.s, c.q, V, k); V.y += 0.075; V.add(dir(face, -0.12, 0, 0, W)); reach(b, s, V, face); } }
-  // one sip or bite: reach, lift, drink, put back
+  // one sip or bite: src/shops/eat.js
   function bite(me, face, dt) {
-    const e = eat; e.t += dt / 2.6; const t = e.t, k = t < 0.2 ? 0 : t < 0.42 ? (t - 0.2) / 0.22 : t < 0.62 ? 1 : t < 0.86 ? 1 - (t - 0.62) / 0.24 : 0, up = k * k * (3 - 2 * k), at = e.home; mouth(me, meB, face, W); const to = V.copy(at); to.y += e.m.grip; const spoon = e.m.eat && !e.m.hand; to.lerp(W, up); if (!spoon) to.y += 0; const p = to.clone(); wrist(p, e.m, face); reach(meB, 'R', p, face, Math.min(1, t * 6, (1 - t) * 6 + 0.05), GR); if (!spoon && !e.m.eat) e.m.lift(t > 0.18 && t < 0.88);
-    if (!spoon) { if (t > 0.18 && t < 0.88) hold(meB, e.m, face, e.m.eat ? 0 : Math.max(0, up - 0.75) * 4 * 0.6); else { e.m.group.position.copy(at); e.m.group.rotation.set(0, face, 0); } }
-    if (t > 0.5 && !e.took) { e.took = true; e.left -= 0.25; e.m.left(e.left); }
-    if (t >= 1) { e.on = false; e.took = false; e.t = 0; e.m.group.position.copy(at); e.m.group.rotation.set(0, face, 0); if (e.left <= 0.02) { hud.toast('Sahtain! \u2068صحتين\u2069', 'good'); say('finished', chair?.s.r.id, e.item); const m = e.m; eat = null; m.gone = setTimeout(() => m.free(), 2500); plate0 = m; } }
+    const e = eat; e.t += dt / LONG(e.m); const t = Math.min(1, e.t), r = sip(w.move, e.m, { home: e.home, t, face, left: e.left });
+    if (r.took && !e.took) { e.took = true; e.left -= 0.25; e.m.left(e.left); munch(e.m, me, face); }
+    if (e.t >= 1) { e.on = false; e.took = false; e.t = 0; w.move.hands.R = null; if (!e.m.eat) noise(0.04, 2300, 0.07); e.m.lift(false); e.m.group.position.copy(e.home); e.m.group.rotation.set(0, face, 0); if (e.left <= 0.02) { hud.toast('Sahtain! \u2068صحتين\u2069', 'good'); say('finished', chair?.s.r.id, e.item); const m = e.m; eat = null; m.gone = setTimeout(() => m.free(), 2500); plate0 = m; } }
   }
 
   /* ---------- ordering ---------- */
@@ -151,13 +197,13 @@ export function makeShops(w, { quest = () => false } = {}) {
     hud.say({ name: owner(s), ar: m.helloAr, text: m.hello, answers: [...m.items.map((i) => [`${i.en}, ${price(i)}`, () => {
       const pay = () => !i.price || !wallet || wallet.pay(i.price, i.en) !== false;
       if (chair) { done(); if (pay()) { say('order', s.r.id, i); serve(s, i, chair.q); } }
-      else if (!m.bring) { done(); if (pay()) { say('order', s.r.id, i); api.carry(i.kind, i.color, i); } }
-      else hud.say({ name: owner(s), ar: 'هون ولا سفري؟', text: 'For here, or to go?', answers: [['For here', () => { done(); if (pay()) { say('order', s.r.id, i); s.queue = i; hud.toast('Take a seat. It is coming to your table.'); } }], ['To go', () => { done(); if (pay()) { say('order', s.r.id, i); const drink = /cup|mug|tea|glass/.test(i.kind); setTimeout(() => api.carry(drink ? 'togo' : 'sandwich', i.color, i), 1500); } }]] });
+      else if (!m.bring) { done(); if (pay()) { say('order', s.r.id, i); trade(s, { pay: !!i.price, give: [i.kind, i.color, i] }); } }
+      else hud.say({ name: owner(s), ar: 'هون ولا سفري؟', text: 'For here, or to go?', answers: [['For here', () => { done(); if (pay()) { say('order', s.r.id, i); s.queue = i; const seat = () => hud.toast('Take a seat. It is coming to your table.'); i.price ? trade(s, {}, seat) : seat(); } }], ['To go', () => { done(); if (pay()) { say('order', s.r.id, i); const drink = /cup|mug|tea|glass/.test(i.kind); trade(s, { pay: !!i.price, give: [drink ? 'togo' : 'sandwich', i.color, i] }); } }]] });
     }]), ...(!chair && wants(s.r).length && m.items.length < 6 ? [['I have something to sell', () => { done(); shop(s, 'sell'); }]] : []), ['Nothing, thank you', done]] });
   }
   // the list to buy from and sell to, and what a barber or a laundry does
   function shop(s, tab = null) {
-    const k = s.r.kind, m = s.menu ?? {}, extra = []; s.asking = true; s.owner?.play('talk'); let food = null;
+    const k = s.r.kind, m = s.menu ?? {}, extra = []; s.asking = true; s.owner?.play('talk'); let food = null, goods = 0;
     const doit = (en, ar, price, f) => extra.push({ en, ar, price, press: () => { if (wallet.pay(price, en)) { closeTrade(); f(); } } });
     if (k === 'laundry') { doit(`Wash and press what you wear${care.dirt < 0.12 ? ' (it is clean)' : care.dirt > 0.6 ? ' (very dusty)' : ''}`, 'غسيل وكوي', 1.5, () => wash(s)); doit('Quick press only', 'كوي بس', 0.75, () => wash(s, 0.5)); }
     // cars: a new one waits at the kerb outside
@@ -166,7 +212,7 @@ export function makeShops(w, { quest = () => false } = {}) {
       : k !== 'cars' ? [] : [['cars', 'Pay cash', () => s.b.list.map((q) => { const n = carName(q.k), price = priceOf(q.k, q.used); return { en: `${carTitle(q.k, q.used)}, ${tint(q.color)}`, ar: n.ar, price, label: 'Buy', press: () => buyCar(s, q, price, price, door) }; })],
       ['loan', 'Instalments', () => s.b.list.map((q) => { const n = carName(q.k), price = priceOf(q.k, q.used), year = yearOf(q.k, q.used), p = plan(price), no = refuse(price, year); return { en: `${carTitle(q.k, q.used)}, ${tint(q.color)}. ${no || `Pay ${p.down} JD now, then ${p.month} JD after each work shift`}`, ar: n.ar, price: p.down, label: no ? 'No loan' : 'Sign', can: !no && wallet.jd >= p.down, press: () => buyCar(s, q, price, p.down, door, { left: p.left, month: p.month }) }; })],
       ['mine', 'Your cars', () => garage.cars.flatMap((c) => { const n = carName(c.k), left = c.loan?.left ?? 0, back = Math.round((c.price ?? priceOf(c.k) * 0.04) * (c.hurt > 0.5 ? 0.35 : 0.6)) - left; return [{ en: `${c.hurt > 0.3 ? 'Repair' : 'Bring'} your ${n.en}${c.hurt > 0.3 ? ' and bring it here' : ' here'}`, ar: n.ar, price: c.hurt > 0.3 ? 12 : 3, label: 'Bring', press: () => { const p = c.hurt > 0.3 ? 12 : 3; if (wallet.jd < p) return; if (garage.bring(c.id, door)) { wallet.pay(p, n.en); hud.toast('It is outside now', 'good'); } else hud.toast('No free place to park outside', 'bad'); } }, ...(left ? [{ en: `Pay off your ${n.en}. ${c.loan.month} JD a month until then`, ar: 'تسديد القرض', price: left, label: 'Pay off', press: () => { if (wallet.pay(left, n.en)) { delete c.loan; garage.save(); } } }] : []), { en: `Sell your ${n.en}${left ? (back < 0 ? '. You owe more than it is worth' : ', after paying the bank') : ''}`, ar: 'بيع السيارة', price: Math.max(0, back), label: 'Sell', can: back >= 0, press: () => { if (garage.remove(c.id)) wallet.earn(back, n.en); } }]; }), 'You have no car yet.']];
-    openTrade(s.r, { tabs, name: owner(s), ar: m.helloAr ?? 'أهلا وسهلا', text: m.hello ?? 'Welcome!', extra, tab, onBuy: (id, g) => { if (g.eat) food = { id, g }; say('bought', s.r.id, id); }, done: () => { s.asking = false; s.owner?.play('idle'); if (food && bag.count(food.id)) api.carry(food.g.eat[0], food.g.eat[1], { en: food.g.en, bag: food.id }); } });
+    openTrade(s.r, { tabs, name: owner(s), ar: m.helloAr ?? 'أهلا وسهلا', text: m.hello ?? 'Welcome!', extra, tab, onBuy: (id, g) => { if (g.eat) food = { id, g }; else goods++; say('bought', s.r.id, id); }, done: () => { s.asking = false; s.owner?.play('idle'); const f = food && bag.count(food.id) ? [food.g.eat[0], food.g.eat[1], { en: food.g.en, bag: food.id }] : null; if (goods) trade(s, { give: 'bag' }, () => f && api.carry(...f)); else if (f) trade(s, { give: f }); } });
   }
   // now: what is paid today. loan: what is left for the bank
   function buyCar(s, q, price, now, door, loan) {
@@ -230,13 +276,14 @@ export function makeShops(w, { quest = () => false } = {}) {
     const walk = (l) => { if (!l.length) return true; const [x, z] = l[0], dx = x - o.x, dz = z - o.z, d = Math.hypot(dx, dz); if (d < 0.07) { l.shift(); return !l.length; } o.play('walk'); const v = Math.min(d, 1.25 * dt); const [pa, pb] = into(s.r, pos.x, pos.z); if (!chair && Math.hypot(pa - o.x - (dx / d) * 0.5, pb - o.z - (dz / d) * 0.5) < 0.42) { o.play('idle'); return false; } o.x += (dx / d) * v; o.z += (dz / d) * v; o.yaw = turn(o.yaw, Math.atan2(dx, dz), Math.min(1, dt * 8)); return false; };
     if (j.step === 'make' && j.t < 0) { j.step = 'bring'; j.m.group.visible = true; }
     else if (j.step === 'bring') { if (!o || walk(j.path)) { j.step = 'put'; j.t = 0.9; o?.play('idle'); } }
-    else if (j.step === 'put') { if (o) o.yaw = turn(o.yaw, Math.atan2(j.q.table.x - o.x, j.q.table.z - o.z), Math.min(1, dt * 6)); if (j.t < 0) { place(s, j.q, V, j.item.kind === 'glass' || j.item.kind === 'tea' || j.item.kind === 'cup' || j.item.kind === 'mug' ? -0.1 : 0); if (chair?.q === j.q) { eat = { m: j.m, home: V.clone(), left: 1, t: 0, on: false, item: j.item }; j.m.group.position.copy(V); j.m.group.rotation.set(0, s.r.yaw + j.q.yaw, 0); hud.toast(`${s.menu.bring} \u2068${s.menu.bringAr}\u2069`, 'good'); say('served', s.r.id, j.item); } else { j.m.group.position.copy(V); const m = j.m; setTimeout(() => m.free(), 20000); } j.step = 'back'; j.done = true; } }
+    else if (j.step === 'put') { if (o) o.yaw = turn(o.yaw, Math.atan2(j.q.table.x - o.x, j.q.table.z - o.z), Math.min(1, dt * 6)); if (j.t < 0) { place(s, j.q, V, j.item.kind === 'glass' || j.item.kind === 'tea' || j.item.kind === 'cup' || j.item.kind === 'mug' ? -0.1 : 0); if (chair?.q === j.q) { eat = { m: j.m, home: V.clone(), left: 1, t: 0, on: false, item: j.item }; j.m.group.position.copy(V); j.m.group.rotation.set(0, s.r.yaw + j.q.yaw, 0); setTable(j.m, s.r.yaw + j.q.yaw, scene); noise(0.04, 2100, 0.08); hud.toast(`${s.menu.bring} \u2068${s.menu.bringAr}\u2069`, 'good'); say('served', s.r.id, j.item); } else { j.m.group.position.copy(V); const m = j.m; setTimeout(() => m.free(), 20000); } j.step = 'back'; j.done = true; } }
     else if (j.step === 'back' && (!o || walk(j.back))) { if (o) o.yaw = o.home[2] ?? 0; o?.play('idle'); s.job = null; return; }
-    if (o && !j.done && (j.step === 'bring' || j.step === 'put')) j.carry = true; else j.carry = false;
+    if (o && !j.done && (j.step === 'bring' || j.step === 'put')) j.carry = true; else { if (j.carry && o?.mv) o.mv.hands.R = null; j.carry = false; }
   }
 
   /* ---------- every picture ---------- */
   function near() { // the one thing to do here
+    if (trading) return null;
     const s = live.get(rooms.at(pos.x, pos.z)); if (!s || !s.full || w.flying || document.body.classList.contains('talking')) return null;
     if (chair?.q.chair && !s.hair && !s.asking) return { label: `Ask ${owner(s)} for a haircut`, press: () => shop(s) };
     if (chair) { if (eat) return eat.on || eat.lock ? null : { label: eat.m.eat ? 'Take a bite' : 'Take a sip', press: () => { if (eat && !eat.on) { eat.on = true; eat.t = 0; } } }; if (s.job || !s.menu?.bring || quest(s.r.id)) return null; return { label: 'Order', press: () => ask(s) }; }
@@ -267,24 +314,30 @@ export function makeShops(w, { quest = () => false } = {}) {
       if (s.job) work(s, dt); if (s.hair) cutting(s, dt);
       for (const p of s.people) {
         if (p === s.owner && s.hair) { p.yaw = turn(p.yaw, p.home[2] ?? 0, Math.min(1, dt * 5)); p.play('idle'); }
-        else if (p === s.owner && !s.job && !s.asking && !quest(r.id)) { p.t -= dt; if (p.t < 0) { p.t = 5 + Math.random() * 8; p.play(p.act.work && p.now !== 'work' && Math.random() < 0.6 ? 'work' : 'idle'); } const [a, b] = into(r, pos.x, pos.z); if (here === s && Math.hypot(a - p.x, b - p.z) < 3 && p.now !== 'work') p.yaw = turn(p.yaw, Math.atan2(a - p.x, b - p.z), Math.min(1, dt * 3)); else p.yaw = turn(p.yaw, p.home[2] ?? 0, Math.min(1, dt * 3)); }
+        else if (p === s.owner && !s.job && !s.asking && !p.dealing && !quest(r.id)) { p.t -= dt; if (p.t < 0) { p.t = 5 + Math.random() * 8; p.play(p.act.work && p.now !== 'work' && Math.random() < 0.6 ? 'work' : 'idle'); } const [a, b] = into(r, pos.x, pos.z); if (here === s && Math.hypot(a - p.x, b - p.z) < 3 && p.now !== 'work') p.yaw = turn(p.yaw, Math.atan2(a - p.x, b - p.z), Math.min(1, dt * 3)); else p.yaw = turn(p.yaw, p.home[2] ?? 0, Math.min(1, dt * 3)); }
         if (quest(r.id) && p === s.owner) { const [a, b] = into(r, pos.x, pos.z); p.yaw = turn(p.yaw, Math.atan2(a - p.x, b - p.z), Math.min(1, dt * 4)); p.play('talk'); }
+        if (p.dealing) p.yaw = turn(p.yaw, p.want, Math.min(1, dt * 9));
         p.mixer.update(dt); p.root.position.set(p.x, p.seat ? p.seat.h + 0.1 - p.hip : 0, p.z); p.root.rotation.y = p.yaw;
         if (p === s.owner && s.b.sits) { p.root.position.y = 0.55 - p.hip; if (p.b) sit(p.b, worldly(p), r.yaw + p.yaw); }
-        if (p.seat && p.b) { const face = r.yaw + p.yaw, o = worldly(p); sit(p.b, o, face, { feet: p.seat.h > 0.6 ? 0.3 : 0.1 }); if (p.meal) guest(s, p, o, face, dt); else if (p.seat.table) lay(p.b, o, face, { s, q: p.seat }, p.seat.table); }
+        if (p.seat && p.b && p.mv?.clips) { const face = r.yaw + p.yaw; p.base ??= p.mv.play(tabled(p.seat) ? 'attable' : 'sit', { fade: 0, loop: true, at: new T.Vector3() }); p.base.at.set(0, -(p.seat.h + 0.1 - p.hip), 0); p.root.updateWorldMatrix(true, true); const c = { s, q: p.seat }, on = p.meal ? guest2(s, p, face, dt) : false; hands2(p.mv, c, face, on); }
+        else if (p.seat && p.b) { const face = r.yaw + p.yaw, o = worldly(p); sit(p.b, o, face, { feet: p.seat.h > 0.6 ? 0.3 : 0.1 }); if (p.meal) guest(s, p, o, face, dt); else if (p.seat.table) lay(p.b, o, face, { s, q: p.seat }, p.seat.table); }
         if (p === s.owner && s.hair && p.b && meB) { const o = worldly(p), f = r.yaw + p.yaw, t = s.hair.t; for (const [q, k] of [['L', 1], ['R', -1]]) { (meB.Head ?? meB.Neck).getWorldPosition(V); V.y += 0.1 + 0.045 * Math.sin(t * 2.1 + k); V.add(dir(f, -0.1 + 0.03 * Math.sin(t * 5 + k * 2), 0, k * (0.13 + 0.02 * Math.sin(t * 7)), W)); GR.copy(V); V.add(dir(f, -0.12, 0, k * 0.03, W)); reach(p.b, q, V, f, Math.min(1, t * 1.5, (s.hair.len - t) * 1.5), GR); } }
-        if (p === s.owner && s.job?.carry && p.b) { const m = s.job.m, face = r.yaw + p.yaw, o = worldly(p); V.copy(o.position); V.y += 1.08; V.add(dir(face, 0.34, 0, -0.1, W)); if (s.job.step === 'put') { place(s, s.job.q, W, -0.1); W.y += 0.04; V.lerp(W, Math.min(1, 1.1 - s.job.t)); } wrist(V, m, face); reach(p.b, 'R', V, face, 1, GR); hold(p.b, m, face, 0); }
+        if (p === s.owner && s.job?.carry && p.b) { const face = r.yaw + p.yaw; p.root.updateWorldMatrix(true, true); let k = 0, to = null; if (s.job.step === 'put') { to = place(s, s.job.q, new T.Vector3(), s.job.m.eat ? 0 : -0.1); to.y += 0.012; k = smooth(1.15 - s.job.t); } if (p.mv) tray(p.mv, s.job.m, face, to, k); }
+        if (p.dealing && trading && p.mv) { p.root.updateWorldMatrix(true, true); trading.seller(p.mv, r.yaw + p.yaw); }
       }
     }
     const id = rooms.at(pos.x, pos.z), now = id ? live.get(id) : null;
     if (now !== here) { if (!now) closeTrade(); if (here) say('out', here.r.id); here = now; document.body.classList.toggle('inshop', !!here); if (here) { say('in', id); chime(); } }
     const lightOf = here ?? [...live.values()].find((s) => Math.hypot(s.r.x - pos.x, s.r.z - pos.z) < 12); if (lightOf) for (const k of ['rl', 'rc', 'ra', 'rd', 'rm', 'rb']) mine[k].value = lightOf.U[k].value;
     const n = near(); hud.action('shop', n ? { ...n, key: 'KeyE' } : null); hud.action('up', chair && !api.stay && !document.body.classList.contains('talking') ? { label: 'Get up', key: 'KeyX', press: getUp } : null);
-    hud.action('hand', held && !n && !/box|tub/.test(held.m.kind) && !(held.sip > 0) && !document.body.classList.contains('talking') ? { label: held.m.eat ? 'Take a bite' : 'Take a sip', key: 'KeyC', press: () => { held.sip = 1; held.left -= 0.25; const h = held; setTimeout(() => { h.m.left(h.left); if (h.left <= 0.02 && held === h && h.own) { if (h.item?.bag) bag.take(h.item.bag); hud.toast('Sahtain! \u2068صحتين\u2069', 'good'); say('finished', null, h.item); setTimeout(() => held === h && api.carry(null), 900); } }, 800); } } : null);
+    hud.action('hand', held && !n && !/box|tub/.test(held.m.kind) && !(held.sip > 0) && !document.body.classList.contains('talking') ? { label: held.m.eat ? 'Take a bite' : 'Take a sip', key: 'KeyC', press: () => { held.sip = 1; held.left -= 0.25; } } : null);
   }
   // people inside stand in the turned group of the room; sit() and reach() work in the world, so give them a stand-in with the world place
   const ghost = { position: new T.Vector3(), updateWorldMatrix() {} };
   function worldly(p) { p.root.updateWorldMatrix(true, true); p.root.getWorldPosition(ghost.position); return ghost; }
+  // guests eat and drink in the same way
+  function guest2(s, p, face, dt) { p.t = (p.t ?? 0) + dt; const c = 10.5, t = (p.t % c) / LONG(p.meal), home = place(s, p.seat, new T.Vector3(), -0.1); if (t >= 1) { if (p.sips) { p.sips = false; p.meal.lift(false); } stand(p.meal.group, home, YY, face); return false; } p.sips = true; hands2(p.mv, { s, q: p.seat }, face, false); sip(p.mv, p.meal, { home, t, face, left: 0.6 }); return true; }
+  function hands2(m, c, face, on) { if (!on && tabled(c.q)) lean(m.b.Spine1, face, -0.15); if (on || !tabled(c.q)) return; for (const [s, d] of [['L', 0.17], ['R', -0.19]]) { place(c.s, c.q, V, d); V.y += 0.05; V.add(dir(face, -0.17, 0, 0, W)); m.hands[s] = 'flat'; rest(m, V, face, s, 1); } }
   function guest(s, p, o, face, dt) {
     p.t = (p.t ?? 0) + dt; const c = 9, t = (p.t % c) / 2.6, home = place(s, p.seat, new T.Vector3(), -0.1), m = p.meal, q = s.g.worldToLocal(home.clone());
     lay(p.b, o, face, { s, q: p.seat }, p.seat.table); const up = t < 0.2 || t > 0.86 ? 0 : t < 0.42 ? (t - 0.2) / 0.22 : t < 0.62 ? 1 : 1 - (t - 0.62) / 0.24, e = up * up * (3 - 2 * up);
@@ -292,16 +345,16 @@ export function makeShops(w, { quest = () => false } = {}) {
     if (!m.eat) m.lift(t > 0.18 && t < 0.88);
     if (t > 0.18 && t < 0.88) { hold(p.b, m, face, m.eat ? 0 : Math.max(0, e - 0.75) * 2.4); s.g.worldToLocal(m.group.position); m.group.rotation.y = p.yaw; } else { m.group.position.copy(q); m.group.rotation.set(0, p.yaw, 0); }
   }
-  w.tick.push(update);
+  w.tick.push(update); w.tick.push((dt) => trading?.turn?.(dt));
   const api = {
     rooms, live, update, care, bag, shop: (id, tab) => live.get(id) && shop(live.get(id), tab), open: (id) => { const r = rooms.byId.get(id); if (r && !live.has(id)) open(r); const s = live.get(id); if (s?.gen) go(s, 1e4); if (s && !s.full) people(s); return s; }, get: (id) => rooms.get(id), at: () => rooms.at(pos.x, pos.z), on: (f) => heard.push(f), ask: (id) => live.get(id) && ask(live.get(id)),
     stay: false, // true: the player cannot get up (src/opening)
     get seated() { return chair ? chair.s.r.id : null; }, getUp, sit(id, n) { const s = live.get(id); if (s) sitDown(s, s.b.seats[n]); }, serve(id, n) { const s = live.get(id); if (chair) serve(s, s.menu.items[n], chair.q); },
-    get eating() { return eat; },
+    get eating() { return eat; }, get dealing() { return trading; }, get held() { return held; },
     // something on the table in front of you at once, without the owner walking. left: 1 is four sips or bites
-    put(kind, color, item = {}, left = 1) { if (!chair) return null; if (plate0) { clearTimeout(plate0.gone); plate0.free(); plate0 = null; } if (eat) eat.m.free(); const { s, q } = chair, m = meal(kind, color, s.U); scene.add(m.group); place(s, q, V, m.eat ? 0 : -0.1); eat = { m, home: V.clone(), left, t: 0, on: false, item }; m.group.position.copy(V); m.group.rotation.set(0, s.r.yaw + q.yaw, 0); return eat; },
+    put(kind, color, item = {}, left = 1) { if (!chair) return null; if (plate0) { clearTimeout(plate0.gone); plate0.free(); plate0 = null; } if (eat) eat.m.free(); const { s, q } = chair, m = meal(kind, color, s.U); scene.add(m.group); place(s, q, V, m.eat ? 0 : -0.1); eat = { m, home: V.clone(), left, t: 0, on: false, item }; m.group.position.copy(V); m.group.rotation.set(0, s.r.yaw + q.yaw, 0); setTable(m, s.r.yaw + q.yaw, scene); return eat; },
     clear() { if (eat) { eat.m.free(); eat = null; } }, get here() { return here; },
-    carry(kind, color = '#24120a', item = null) { if (held) { held.m.free(); held = null; } if (kind) { const m = meal(kind, color, mine); scene.add(m.group); if (m.eat) m.group.children[0].visible = false; held = { m, left: 1, sip: 0, own: !!item, item }; } },
+    carry(kind, color = '#24120a', item = null) { if (held) { held.m.free(); held = null; if (w.move) { w.move.hands.R = w.move.hands.L = null; w.move.jaw(0); } } if (kind) { const m = meal(kind, color, mine); scene.add(m.group); m.held(); if (m.tool) setTable(m, w.face, scene); held = { m, left: 1, sip: 0, own: !!item, item }; } },
   };
   return (w.shops = api);
 }

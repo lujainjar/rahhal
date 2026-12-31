@@ -40,6 +40,7 @@
 <div id="design" role="dialog" aria-label="Design your character" hidden></div>
 <button id="skip">Skip</button>
 <script>addEventListener('error',e=>fail(e.message));addEventListener('unhandledrejection',e=>fail(e.reason&&e.reason.message));function fail(m){if(!document.body.classList.contains('ready'))document.getElementById('note').textContent='This could not start: '+m}</script>
+<script type="module" src="/src/intro/index.js"></script>
 <script type="module" src="/src/ui/hud.js"></script>
 <script type="module" src="/src/city/main.js"></script>
 <script type="module" src="/src/game/index.js"></script>

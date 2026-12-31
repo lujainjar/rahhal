@@ -9,7 +9,7 @@ Keep the credits line on the screen. These are the terms of what is inside:
 - **How the streets look:** compared by eye with Mapillary street photos (CC BY-SA). No Mapillary or Google picture is inside the game.
 - **Hills of street.html:** SRTM data courtesy of the U.S. Geological Survey.
 - **Dead Sea road (`game/public/deadsea`):** road (c) OpenStreetMap contributors via Overture Maps (ODbL); heights Copernicus GLO-30, (c) DLR, Airbus, ESA. The drift lot is made up. The gang (6 men) is built on Microsoft Rocketbox like the other people.
-- **People:** built on Microsoft Rocketbox, MIT. See `LICENSE-rocketbox.md`.
+- **People:** built on Microsoft Rocketbox, MIT. See `LICENSE-rocketbox.md`. The shop window dummies in Abdali are made from the same people.
 - **Cars:** our own models, made in Blender with `game/tools/cars`. The makers, logos and model names are invented. Number plates follow the layout used in Jordan, drawn by our own code, with made-up numbers.
 - **Objects and surfaces:** Poly Haven, CC0. Asphalt: asphalt_02 by Rob Tuytel.
 - **Letters:** Aref Ruqaa, Tajawal and Mulish, loaded from Google Fonts (SIL Open Font License).
@@ -23,3 +23,7 @@ Keep the credits line on the screen. These are the terms of what is inside:
 
 ## Sounds
 See game/public/sfx/CREDITS.md (Kenney, CC0; ElevenLabs sound effects).
+
+## Recorded body movement
+- Punches, kicks, falls and getting up: CMU Graphics Lab Motion Capture Database. "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."
+- Sitting, standing up and other everyday moves: Microsoft Rocketbox animations (MIT, see LICENSE-rocketbox.md).

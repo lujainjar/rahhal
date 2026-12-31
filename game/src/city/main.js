@@ -29,6 +29,7 @@ import { hero } from '../ui/hero.js';
 import { design } from '../ui/designer.js';
 import { body } from '../characters/body.js';
 import places from '../../content/places.json';
+import { mover } from '../moves/layer.js';
 
 const $ = (i) => document.getElementById(i), q = new URLSearchParams(location.search), 
   base = import.meta.env.VITE_DATA ?? import.meta.env.BASE_URL, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -91,13 +92,13 @@ const lights = makeLightPosts({ scene, geo: city.geo, low });
 const buses = await makeBuses({ scene, city, life, low, base });
 
 /* ---------- the walker ---------- */
-const { geo } = city; let me, mixer, act, meOf;
+const { geo } = city; let me, mixer, act, meOf, move;
 function become(g) {
   const old = me; me = g.scene; meOf = g.of;
   me.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.frustumCulled = false; } });
   mixer = new T.AnimationMixer(me); act = Object.fromEntries(g.animations.map((a) => [a.name.toLowerCase(), mixer.clipAction(a)]));
   for (const k of ['idle', 'walk', 'run']) { act[k].play(); act[k].setEffectiveWeight(k === 'idle' ? 1 : 0); }
-  body.apply(me, g.of.id, hero.look); mixer.update(0); body.pose(me);
+  body.apply(me, g.of.id, hero.look); move = mover(me, mixer, { ground: (x, z, y) => geo.foot(x, z, y), push: (x, z, r) => city.push(x, z, r) }); mixer.update(0); body.pose(me);
   if (old) {
     me.position.copy(old.position); me.rotation.copy(old.rotation); me.visible = old.visible; scene.remove(old);
     old.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); for (const m of [o.material].flat()) { for (const v of Object.values(m)) if (v?.isTexture) v.dispose(); m.dispose(); } } });
@@ -110,8 +111,8 @@ become(girl);
 const swapHero = async () => { const h = hero.now; if (h === meOf) return; try { const g = await loadHero(h); if (hero.now === h && meOf !== h) become(g); } catch (e) { console.warn('character', h.id, e); } };
 hero.on(swapHero);
 // for things that need the walker: hold = { x, y, z, face, off } keeps them in one place (a chair); pose = what to do after the walking animation; tick = every picture
-// lock(x, z): while set, says where the walker may be put (jail); slow: 1 is normal time
-const world_ = { hold: null, pose: [], tick: [], lock: null, slow: 1 };
+// lock(x, z): while set, says where the walker may be put (jail); slow: 1 is normal time; pace: how fast the player may walk, less than 1 in the middle of a blow
+const world_ = { hold: null, pose: [], tick: [], lock: null, slow: 1, pace: 1 };
 // the design window: it borrows the character, and the city waits
 async function designHero(start) {
   await swapHero();
@@ -210,7 +211,7 @@ function step(dt) {
     if (t >= 1) { intro = 0; dist = distT = 3.6; document.body.classList.remove('intro'); } else { const k = t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t); dist = distT = Math.exp(lerp(Math.log(1.9e7), Math.log(3.6), k)); }
   } else dist = Math.abs(Math.log(distT / dist)) < 0.002 ? distT : dist * Math.exp(Math.log(distT / dist) * (1 - Math.exp(-dt * 6)));
   const f = (key.ArrowUp || key.KeyW || 0) - (key.ArrowDown || key.KeyS || 0) - st.y, r = (key.ArrowRight || key.KeyD || 0) - (key.ArrowLeft || key.KeyA || 0) + st.x, l = Math.hypot(f, r),
-    still = air2 || dist > 60 || !!buses.riding || !!ride || !!world_.hold, fast = runToggle || key.ShiftLeft || key.ShiftRight, want = l > 0.08 && !still ? Math.min(1, l) * (fast ? 5.2 : 1.6) : 0;
+    still = air2 || dist > 60 || !!buses.riding || !!ride || !!world_.hold, fast = runToggle || key.ShiftLeft || key.ShiftRight, want = l > 0.08 && !still ? Math.min(1, l) * (fast ? 5.2 : 1.6) * world_.pace : 0;
   if (want) {
     const d = ((((yaw + Math.atan2(-r, f) - face + Math.PI) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) - Math.PI;
     face += d * Math.min(1, dt * 9);
@@ -439,5 +440,5 @@ if (!q.has('at') && !q.has('x') && !matchMedia('(prefers-reduced-motion:reduce)'
 document.body.classList.add('ready');
 setTimeout(() => earth.load(), 6000);
 setTimeout(() => document.body.classList.add('quiet'), 25000);
-window.world = { mirror, abdali, designHero, get hold() { return world_.hold; }, set hold(v) { world_.hold = v; }, pose: world_.pose, tick: world_.tick, get lock() { return world_.lock; }, set lock(v) { world_.lock = v; if (v) distT = Math.min(distT, 3.6); }, get slow() { return world_.slow; }, set slow(v) { world_.slow = v; }, speedOf: () => speed, lights, buses, busUI, each, get me() { return me; }, get act() { return act; }, base, low, setRide(v, d) { ride = v; seen = 9; if (d) distT = d; if (v) pitch = 0.16; }, get ride() { return ride; }, place(x, z, f) { pos.set(x, geo.foot(x, z), z); face = f; speed = 0; }, get dist() { return distT; }, get yaw() { return yaw; }, get face() { return face; }, get flying() { return air2; }, sound, hear, setTime, time, T, life, scene, cam, renderer, comp, sunRays, city, geo, pos, step, go, label, key, sun, fps: () => quality.fps, quality, look(y, p, d) { yaw = y; pitch = p; dist = distT = d ?? dist; }, earth, tags, paint, setFly, fp, get intro() { return intro; }, set intro(v) { intro = v; }, zoomTo(d) { dist = distT = d; }, get alt() { return alt; }, fly(v) { flying = v; me.visible = !v; } };
+window.world = { mirror, abdali, designHero, get hold() { return world_.hold; }, set hold(v) { world_.hold = v; }, pose: world_.pose, tick: world_.tick, get lock() { return world_.lock; }, set lock(v) { world_.lock = v; if (v) distT = Math.min(distT, 3.6); }, get slow() { return world_.slow; }, set slow(v) { world_.slow = v; }, speedOf: () => speed, get move() { return move; }, get pace() { return world_.pace; }, set pace(v) { world_.pace = v; }, shift(dx, dz, f) { if (dx || dz) { const [x, z] = city.push(pos.x + dx, pos.z + dz, 0.36), g = geo.foot(x, z, pos.y); if (Math.abs(g - pos.y) < 0.55) { pos.x = x; pos.z = z; } } if (f !== undefined) face = f; }, lights, buses, busUI, each, get me() { return me; }, get act() { return act; }, base, low, setRide(v, d) { ride = v; seen = 9; if (d) distT = d; if (v) pitch = 0.16; }, get ride() { return ride; }, place(x, z, f) { pos.set(x, geo.foot(x, z), z); face = f; speed = 0; }, get dist() { return distT; }, get yaw() { return yaw; }, get face() { return face; }, get flying() { return air2; }, sound, hear, setTime, time, T, life, scene, cam, renderer, comp, sunRays, city, geo, pos, step, go, label, key, sun, fps: () => quality.fps, quality, look(y, p, d) { yaw = y; pitch = p; dist = distT = d ?? dist; }, earth, tags, paint, setFly, fp, get intro() { return intro; }, set intro(v) { intro = v; }, zoomTo(d) { dist = distT = d; }, get alt() { return alt; }, fly(v) { flying = v; me.visible = !v; } };
 if (!window.stopLoop) requestAnimationFrame(frame);

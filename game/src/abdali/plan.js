@@ -135,8 +135,10 @@ export const ROW = { u: 2.4, step: 1.25, up: 0.28 }; // the steps of the cinema
 const tier = (h, u) => (h.name === 'CINEMA' && u > ROW.u ? (Math.floor((Math.min(u, h.u1 - 0.1) - ROW.u) / ROW.step) + 1) * ROW.up : 0);
 
 /* ---------- walking ---------- */
+import { PASSAGES, Stairs } from './steps-plan.js';
 export class Mall {
   constructor(geo) {
+    this.steps = PASSAGES.map((q) => new Stairs(geo, q)); // the stone steps down to the Boulevard: steps-plan.js
     this.geo = geo; this.me = false; this.solid = [];
     for (const g of GATES) { const [x, z] = toWorld(g.a - g.ia * 1.2, g.b - g.ib * 1.2); g.y = geo.ground(x, z) + 0.12; }
     this.y0 = Math.min(...GATES.filter((g) => !g.floor).map((g) => g.y)); this.y1 = Math.min(...GATES.filter((g) => g.floor).map((g) => g.y));
@@ -156,6 +158,8 @@ export class Mall {
     return best;
   }
   foot(x, z, y = this.geo.py ?? 0) {
+    for (const s of this.steps) { const h = s.foot(x, z); if (h !== null) return h; }
+    if (this.stones) for (const s of this.steps) if (Math.abs(x - s.at(0, s.last)[0]) < 24 && onStreet(x, z, -0.05)) return this.stones(x, z); // beside the foot of the steps: on the paving you see
     if (!this.near(x, z)) return null; const [a, b] = toLocal(x, z); if (!inPoly(WALLS, a, b)) return null;
     const e = this.on(a, b, y); if (e) return e[0];
     let k = this.level(y); if (BASE[k]) return this.Y[k]; while (k && !plateHole(a, b, k)) k--;
@@ -163,11 +167,16 @@ export class Mall {
     if (k === 3) { const h = hallAt(a, b, 3); if (h) return this.Y[3] + tier(h, inHall(h, a, b)[0]); }
     return this.Y[k];
   }
+  // the height of the floor of storey f at a, b, for people who are not the player: a way down from a gate is not flat
+  floorAt(a, b, f) { if (typeof f === 'number') for (const g of GATES) if (g.floor === f) { const [u, v] = gateAt(g, a, b); if (u > -3.6 && u < g.ramp && Math.abs(v) <= g.w / 2) return this.Y[f] + (g.y - this.Y[f]) * Math.min(1, 1 - u / g.ramp); } return this.Y[f]; }
+  // is this place too near the side of a way down (its rail, or the wall under it)?
+  beside(a, b, f, m = 0.6) { return GATES.some((g) => { if (g.floor !== f || g.y - this.Y[f] < 0.1) return false; const [u, v] = gateAt(g, a, b); return u < g.ramp + m && Math.abs(Math.abs(v) - g.w / 2) < m; }); }
   near(x, z) { return x > -1900 && x < -1676 && z > -1632 && z < -1402; }
   // every picture: is the player inside?
   step(x, y, z) { this.geo.py = y; this.px = x; this.pz = z; const was = this.me; if (!this.near(x, z)) this.me = false; else { const [a, b] = toLocal(x, z); this.me = inPoly(WALLS, a, b) && (y > this.y0 - 3 || !!this.base(y)?.floor(a, b) || !!this.on(a, b, y)); } return was !== this.me; }
   // keep the player on the floors. null: not our business
   push(x, z, r) {
+    for (const s of this.steps) { const q = s.push(x, z, r); if (q) return q; }
     if (!this.near(x, z) || Math.hypot(x - (this.px ?? 1e9), z - (this.pz ?? 0)) > 1.6) return null;
     const y = this.geo.py; let [a, b] = toLocal(x, z); const g = this.gate(a, b, y), inn = inPoly(WALLS, a, b); if (!g && !(this.me && (inn || nearest(WALLS, a, b)[0] < 1))) return null;
     if (g && g[1] < r + 0.5) { const [q, u, v] = g, w = Math.max(-q.w / 2 + r, Math.min(q.w / 2 - r, v)); a = q.a + q.ia * u + q.ta * w; b = q.b + q.ib * u + q.tb * w; return toWorld(a, b); }

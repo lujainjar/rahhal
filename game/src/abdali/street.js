@@ -3,21 +3,28 @@ import * as T from 'three';
 import { across, HOUSES, BAY, WEST, EAST } from './plan.js';
 import { floorAt } from '../city/rooms.js';
 import { rnd } from './make.js';
+import { places, stalls, HALF } from './market.js';
 import { side, crown, SAND, PALE, SHADE, UNDER } from './houses.js';
 
 const STEEL = '#8f979c', GLASS = '#dcd3d3'; // GLASS takes a little of the blue-green out of the street side, so it goes with the backs
 // a clipped tree crown: a box with soft corners and an uneven skin
 export function bush(w, h, d, n = 5) { const g = new T.BoxGeometry(1, 1, 1, n, n, n), p = g.attributes.position, v = new T.Vector3(), h3 = (a, b, c) => { const s = Math.sin(a * 91.7 + b * 47.3 + c * 13.1) * 4375.5; return s - Math.floor(s) - 0.5; }, o = rnd() * 9; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const e = h3(Math.round(v.x * 9) + o, Math.round(v.y * 9), Math.round(v.z * 9)), l = v.length(); v.lerp(v.clone().multiplyScalar(0.56 / l), 0.38).multiplyScalar(1 + e * 0.16); p.setXYZ(i, v.x * w, v.y * h, v.z * d); } const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * w * 0.6, u.getY(i) * h * 0.6); g.computeVertexNormals(); return g; }
 export function street({ geo, k, fronts, low }) {
-  const solid = [], palms = [], seats = [], put = (x, z, r) => solid.push({ x, z, r }), Y = (x, z) => geo.foot(x, z);
+  const solid = [], palms = [], seats = [], put = (x, z, r) => solid.push({ x, z, r }), Y = (x, z) => (steps.some((s) => s.has(x, z, 0.5)) ? geo.floor(x, z) : geo.foot(x, z)), steps = geo.mall.steps;
 
   /* ---------- paving ---------- */
   const NX = low ? 118 : 176, NT = 14, P = (i, j) => { const x = WEST + ((EAST - WEST) * i) / NX, z = across(x, j / NT); return [x, Y(x, Math.min(across(x, 0.985), Math.max(across(x, 0.015), z))) + 0.045, z]; };
   const rows = Array.from({ length: NX + 1 }, (_, i) => Array.from({ length: NT + 1 }, (_, j) => P(i, j)));
   const N = (i, j) => { const a = rows[Math.max(0, i - 1)][j], b = rows[Math.min(NX, i + 1)][j], c = rows[i][Math.max(0, j - 1)], d = rows[i][Math.min(NT, j + 1)], u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [d[0] - c[0], d[1] - c[1], d[2] - c[2]], n = [v[1] * u[2] - v[2] * u[1], v[2] * u[0] - v[0] * u[2], v[0] * u[1] - v[1] * u[0]], l = Math.hypot(...n) || 1; return n.map((q) => q / l); };
+  // round the stone steps the paving is cut in small pieces, and there is none under the steps
+  const fine = (i, j) => i >= 0 && j >= 0 && i < NX && j < NT && steps.some((s) => [[i, j], [i + 1, j], [i, j + 1], [i + 1, j + 1]].some(([a, b]) => s.has(rows[a][b][0], rows[a][b][2], 1.6)));
+  const small = (i, j, col) => { const M = 8, d = rows[i][j], c = rows[i + 1][j], a = rows[i][j + 1], b = rows[i + 1][j + 1], mix = (u, v) => [0, 1, 2].map((q) => (d[q] * (1 - u) + c[q] * u) * (1 - v) + (a[q] * (1 - u) + b[q] * u) * v), at = (p, q) => mix(p / M, q / M);
+    for (let p = 0; p < M; p++) for (let q = 0; q < M; q++) { const e = at(p, q + 1), f = at(p + 1, q + 1), g = at(p + 1, q), h = at(p, q); if (steps.some((s) => s.has((e[0] + g[0]) / 2, (e[2] + g[2]) / 2, -0.05))) continue; k.quad('pave', e, f, g, h, col, [e, f, g, h].map((o) => [o[0], o[2]])); } };
   const ns = rows.map((r, i) => r.map((_, j) => N(i, j))), uv = (p) => [p[0], p[2]];
-  for (let i = 0; i < NX; i++) for (let j = 0; j < NT; j++) { const a = rows[i][j + 1], b = rows[i + 1][j + 1], c = rows[i + 1][j], d = rows[i][j], col = j > 4 && j < 9 ? '#c9c8c6' : '#ffffff'; k.quad('pave', a, b, c, d, col, [uv(a), uv(b), uv(c), uv(d)], [ns[i][j + 1], ns[i + 1][j + 1], ns[i + 1][j], ns[i][j]]); }
-  for (let x = WEST + 4; x < EAST - 3; x += 2.2) for (const t of [0.4, 0.5, 0.6]) { if (rnd() < 0.35) continue; const X = x + rnd(), z = across(X, t + rnd() * 0.05), y = Y(X, z) + 0.1; k.quad('glow', [X, y, z + 0.13], [X + 0.13, y, z + 0.13], [X + 0.13, y, z], [X, y, z], '#f4f1e4'); }
+  for (let i = 0; i < NX; i++) for (let j = 0; j < NT; j++) { const a = rows[i][j + 1], b = rows[i + 1][j + 1], c = rows[i + 1][j], d = rows[i][j], col = j > 4 && j < 9 ? '#c9c8c6' : '#ffffff'; if (fine(i, j)) { small(i, j, col); continue; } k.quad('pave', a, b, c, d, col, [uv(a), uv(b), uv(c), uv(d)], [ns[i][j + 1], ns[i + 1][j + 1], ns[i + 1][j], ns[i][j]]); }
+  const paved = (x, z) => { const i = Math.min(NX - 1, Math.floor(((x - WEST) / (EAST - WEST)) * NX)), u = ((x - WEST) / (EAST - WEST)) * NX - i, z0 = across(x, 0), t = ((z - z0) / (across(x, 1) - z0)) * NT, j = Math.min(NT - 1, Math.floor(t)), v = t - j, a = rows[i][j + 1][1], b = rows[i + 1][j + 1][1], c = rows[i + 1][j][1], d = rows[i][j][1]; return u + v > 1 && v > 1 - u ? Math.max(a + (b - a) * u + (1 - v) * (c - b), a * v * (1 - u) + b * u * v + c * u * (1 - v) + d * (1 - u) * (1 - v)) : Math.max(d + (c - d) * u + v * (a - d), a * v * (1 - u) + b * u * v + c * u * (1 - v) + d * (1 - u) * (1 - v)); }; // the height of the stones themselves
+  for (let x = WEST + 4; x < EAST - 3; x += 2.2) for (const t of [0.4, 0.5, 0.6]) { if (rnd() < 0.35) continue; const X = x + rnd(), z = across(X, t + rnd() * 0.05), y = paved(X, z) + 0.006; // a small lamp let into the stone: a steel ring, a pale glass
+    k.geo('metal', new T.RingGeometry(0.045, 0.07, 14).rotateX(-Math.PI / 2), '#6d7174', X, y, z); k.geo('glow', new T.CircleGeometry(0.045, 12).rotateX(-Math.PI / 2), '#d8ccae', X, y, z); }
 
   /* ---------- the houses ---------- */
   for (const o of geo.mine) {
@@ -81,10 +88,10 @@ export function street({ geo, k, fronts, low }) {
   const FOUNT = -2010, MARKET = [-1972, -1926], busy = (x, m = 0) => Math.abs(x - FOUNT) < 13 + m || (x > MARKET[0] - 4 - m && x < MARKET[1] + 4 + m);
   let n = 0;
   for (let x = WEST + 9; x < EAST - 5; x += 9, n++) {
-    if (n % 2 === 0) { lampAt(x, 0.34); lampAt(x + 4, 0.66); }
+    if (n % 2 === 0) for (const [X, t] of [[x, 0.34], [x + 4, 0.66]]) if (X < MARKET[0] - 4 || X > MARKET[1] + 6) lampAt(X, t); // in the market: further down
     if (busy(x)) continue;
     if (n % 3 === 0) for (const t of [0.35, 0.65]) { const z = across(x + 2, t); palms.push([x + 2, Y(x + 2, z), z, rnd() * 6, 0.85 + rnd() * 0.3]); planter(x + 2, z, 1.5, 1.5); }
-    else for (const t of [0.35, 0.65]) { planter(x + 1.5, across(x + 1.5, t), 2, 2, true); bench(x + 4.4, across(x + 4.4, t), t < 0.5 ? 0 : Math.PI); }
+    else for (const t of [0.35, 0.65]) { if ([1.5, 4.4].some((e) => steps.some((s) => s.has(x + e, across(x + e, t), 0.6)))) { rnd(); rnd(); continue; } /* the foot of the stone steps stays free; the two numbers are still taken */ planter(x + 1.5, across(x + 1.5, t), 2, 2, true); bench(x + 4.4, across(x + 4.4, t), t < 0.5 ? 0 : Math.PI); }
   }
   // sails on leaning masts
   for (let x = WEST + 30, i = 0; x < EAST - 14; x += 44, i++) {
@@ -99,10 +106,12 @@ export function street({ geo, k, fronts, low }) {
   const jets = []; { const x = FOUNT, z = across(x, 0.2), y = Y(x, across(x, 0.36)); for (let i = 0; i < 6; i++) { const w = 13 - i * 0.7, h = 0.38 * (i + 1); k.box('stoneB', w, h, 0.62, x, y, z + 2.2 - i * 0.6, '#5d5650'); k.wall('water', [x + w / 2 - 1.4, z + 2.52 - i * 0.6], [x - w / 2 + 1.4, z + 2.52 - i * 0.6], y + h - 0.38, y + h + 0.01, '#fff'); k.quad('water', [x - w / 2 + 1.4, y + h + 0.012, z + 2.52 - i * 0.6], [x + w / 2 - 1.4, y + h + 0.012, z + 2.52 - i * 0.6], [x + w / 2 - 1.4, y + h + 0.012, z + 1.9 - i * 0.6], [x - w / 2 + 1.4, y + h + 0.012, z + 1.9 - i * 0.6], '#fff'); }
     for (const s of [-1, 1]) { k.box('stoneA', 0.6, 2.9, 4.4, x + s * 6.8, y - 0.3, z + 0.6, SAND); k.bar('metal', [x + s * 6.8, y + 3.4, z - 1.5], [x + s * 6.8, y + 3.4, z + 2.7], 0.04, STEEL, 5); } for (let i = -6; i <= 6; i += 0.8) put(x + i, z + 0.8, 1.8);
     for (let i = 0; i < 5; i++) for (let j = 0; j < 2; j++) { const X = x - 4 + i * 2, Z = across(x, 0.42) + j * 1.7; jets.push([X, Y(X, Z), Z]); k.geo('metal', new T.CylinderGeometry(0.14, 0.14, 0.03, 10), '#6d7275', X, Y(X, Z) + 0.06, Z); } }
-  // wooden huts of the winter market
-  const huts = []; for (let x = MARKET[0], i = 0; x <= MARKET[1]; x += 7.6, i++) for (const t of [0.33, 0.67]) { const z = across(x, t), y = Y(x, z), yaw = t < 0.5 ? 0 : Math.PI, f = yaw ? -1 : 1; k.box('wood', 3, 0.95, 2, x, y - 0.1, z, '#9a6a3f', yaw); k.box('wood', 3, 2.3, 0.08, x, y, z - f * 0.98, '#7f5431', yaw); for (const s of [-1, 1]) { k.box('wood', 0.1, 2.3, 2, x + s * 1.46, y, z, '#875a35'); k.box('wood', 3.5, 0.08, 1.45, x, y + 2.62 - 0.32, z + s * 0.62, '#5e3b22', 0, s * 0.42); } k.box('wood', 3.1, 0.06, 0.55, x, y + 0.86, z + f * 1.15, '#c79a66');
-    for (let q = 0; q < 16; q++) k.box('glow', 0.05, 0.05, 0.05, x - 1.65 + q * 0.22, y + 2.16 + (q % 2) * 0.05, z + f * 1.32, ['#ffd98a', '#ff7a5a', '#8ad0ff', '#a8f08a'][q % 4]); for (let q = 0; q < 8; q++) k.geo('white', new T.CylinderGeometry(0.09, 0.07, 0.22, 8), ['#b23a2e', '#e0b24a', '#3f7f6a', '#f0e6d2', '#7a4a8a'][(q + i) % 5], x - 1.2 + q * 0.34, y + 0.98, z + f * 0.75); huts.push({ x, z: z + f * 2.1, t, i }); for (const s of [-0.8, 0.8]) put(x + s, z, 1.05); }
+  // the winter market: market.js. The stalls look for a place that is free of masts, lamps and tables; the lamps of this part stand in the gaps between them
+  const list = places({ across, from: MARKET[0], to: MARKET[1], taken: solid }), { huts, hot } = stalls({ k, list, Y, put: (x, z, r, i) => solid.push({ x, z, r, stall: i }), low });
+  for (const t of [0.34, 0.66]) { let was = -1e9; for (let x = MARKET[0] - 3; x <= MARKET[1] + 5; x += 0.25) { const z = across(x, t); if (x - was > 13 && list.every((s) => s.t < 0.5 !== t < 0.5 || Math.abs(s.x - x) > HALF[0] + 0.7) && solid.every((s) => Math.hypot(s.x - x, s.z - z) > s.r + 0.6)) { lampAt(x, t); was = x; } } }
   // strings of small lamps from side to side
   for (let x = MARKET[0] - 2; x < MARKET[1] + 6; x += 6) { const A = across(x, 0.03), B = across(x + 3, 0.97), y0 = Y(x, A) + 7, y1 = Y(x, B) + 8; let was = null; for (let i = 0; i <= 18; i++) { const t = i / 18, q = [x + 3 * t, y0 + (y1 - y0) * t - Math.sin(Math.PI * t) * 1.7, A + (B - A) * t]; if (was) k.bar('dark', was, q, 0.012, '#222', 3); k.box('glow', 0.09, 0.12, 0.09, q[0], q[1] - 0.14, q[2], '#ffe2a0'); was = q; } }
-  return { solid, palms, seats, jets, huts };
+  // the height of the stones, for the feet beside the steps: the ground under them has a ledge there that nobody sees
+  const stones = (x, z) => { const e = ((x - WEST) / (EAST - WEST)) * NX, i = Math.max(0, Math.min(NX - 1, Math.floor(e))), u = e - i, z0 = across(x, 0), f = ((z - z0) / (across(x, 1) - z0)) * NT, j = Math.max(0, Math.min(NT - 1, Math.floor(f))), v = f - j, a = rows[i][j + 1][1], b = rows[i + 1][j + 1][1], c = rows[i + 1][j][1], d = rows[i][j][1]; return u + v > 1 ? b + (1 - u) * (a - b) + (1 - v) * (c - b) : d + u * (c - d) + v * (a - d); };
+  return { solid, palms, seats, jets, huts, hot, stones };
 }

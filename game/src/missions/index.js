@@ -88,12 +88,12 @@ async function start(w) {
   }
   let hooked = false; const hook = () => { hooked = true; w.drive.on((what) => { if (what === 'busted') { caught = performance.now() + 5200; kit.lose('The police got you'); } }); };
   fight.tell.dead = async () => {
-    caught = performance.now() + 2600; kit.lose('You were knocked out'); const d = document.getElementById('dark'); d.className = 'on'; await new Promise((r) => setTimeout(r, 1500));
-    if (w.drive?.car) await w.drive.leave(); const stars = w.police?.stars ?? 0; w.drive?.law.clear(); w.drive?.law.remove();
+    caught = performance.now() + 3700; kit.lose('You were knocked out'); await new Promise((r) => setTimeout(r, 1100)); const d = document.getElementById('dark'); d.className = 'on'; await new Promise((r) => setTimeout(r, 1500));
+    fight.standUp(); if (w.drive?.car) await w.drive.leave(); const stars = w.police?.stars ?? 0; w.drive?.law.clear(); w.drive?.law.remove();
     try {
       if (w.jail && (stars || w.jail.inside)) { await w.jail.enter(stars, true); return; } // the police were there: you wake up in jail
       await w.go(...kit.pave(pos.x + 45, pos.z + 10), w.yaw); const bill = Math.min(5, Math.floor(wallet.jd)); if (bill) wallet.pay(bill, 'Doctor'); else hud.toast('The doctor did not take money. This time');
-    } finally { fight.hp = 100; d.className = ''; }
+    } finally { fight.standUp(); fight.hp = 100; d.className = ''; }
   };
   // the boss, when nothing else is going on
   function chat() {

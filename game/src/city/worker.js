@@ -148,7 +148,7 @@ function build(data) {
       }
     } });
     smoothTops(); for (const f of banks) f();
-    cutFloor(wall, geo.roomsIn(X - 30, Z - 30, X + S + 30, Z + S + 30), X, Z); // no terrace wall inside a walk-in shop (only terrace walls are in here so far)
+    cutFloor(wall, [...geo.roomsIn(X - 30, Z - 30, X + S + 30, Z + S + 30), ...STRIP.filter((s) => boxHit(s.poly.flat(), X, Z, S))], X, Z); // no terrace wall inside a walk-in shop (only terrace walls are in here so far)
     for (let p = Math.floor(X / 17) - 1; p <= Math.ceil((X + S) / 17); p++) for (let q = Math.floor(Z / 17) - 1; q <= Math.ceil((Z + S) / 17); q++) {
       const s = geo.stair(p, q);
       if (!s || !inCell(s.x, s.z)) continue;

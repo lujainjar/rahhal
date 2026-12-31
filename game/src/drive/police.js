@@ -5,6 +5,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { nodeKey } from '../city/geo.js';
 import { along } from '../city/life.js';
+import { mover } from '../moves/layer.js';
 
 export const STARS = [10, 30, 60, 100, 160]; // points for 1 to 5 stars
 const POINTS = { parked: 14, driver: 22, person: 24, hard: 34, police: 34, policeCar: 50, crash: 5, blow: 7, kill: 46, shot: 12, cop: 34, copKill: 60 }, FAST = { motorway: 28, trunk: 25, primary: 21, secondary: 19, tertiary: 16, residential: 12, living_street: 7, unclassified: 13 };
@@ -48,10 +49,13 @@ export function makePolice(w, G, D) { // G: ground.js. D: { me(): { x, y, z, car
     for (const a of model.g.animations) { const k = a.name.toLowerCase(), q = (act[k] = mx.clipAction(a)); q.play(); q.setEffectiveWeight(k === 'idle' ? 1 : 0); }
     const cap = new T.Group(), up = new T.Mesh(capA, CAP), peak = new T.Mesh(capB, CAP); peak.position.set(0, -0.035, 0.055); cap.add(up, peak); scene.add(o, cap);
     const s = Math.sin(car.o.yaw), c = Math.cos(car.o.yaw), [x, z] = w.city.push(car.o.x + c * (car.o.hw + 0.6) + s * 0.3, car.o.z - s * (car.o.hw + 0.6) + c * 0.3, 0.3);
-    const m = { x, z, y: geo.foot(x, z), yaw: car.o.yaw, v: 0, o, mx, act, head, cap, car, stuck: 0 }; men.push(m); car.man = m; return m;
+    const m = { x, z, y: geo.foot(x, z), yaw: car.o.yaw, v: 0, o, mx, act, head, cap, car, stuck: 0, mv: mover(o, mx, { ground: (x, z, y) => geo.foot(x, z, y), push: (x, z, r) => w.city.push(x, z, r) }) }; men.push(m); car.man = m; return m;
   }
-  const HP = new T.Vector3(), HQ = new T.Quaternion();
+  const MX = new T.Matrix4(), HP = new T.Vector3(), HQ = new T.Quaternion();
   function walk(m, dt, P) {
+    if (m.down && m.mv) { // the body falls by itself; the cap stays on the head
+      const f = m.mv.falling ?? m.mv.fall(m.push, 1.2 + (m.power ?? 1), 0.9); m.v = 0; m.mx.update(dt); f.hips(HP); m.x = HP.x; m.z = HP.z; m.o.updateMatrixWorld(true); if (m.capM) { MX.multiplyMatrices(m.head.matrixWorld, m.capM); MX.decompose(m.cap.position, m.cap.quaternion, HP); } m.gun?.hide(); if (t - m.down > 25 && Math.hypot(m.x - P.x, m.z - P.z) > 30) gone(m); return;
+    }
     if (m.down || m.daze > 0) { // hit: takes a step back, or lies there
       m.daze -= dt; m.fall = m.down ? Math.min(1, (m.fall ?? 0) + dt * 3.2) : 0; m.v = 0; const k = m.down ? (1 - m.fall) * 2.4 : 1.2; [m.x, m.z] = w.city.push(m.x + Math.sin(m.push) * k * dt, m.z + Math.cos(m.push) * k * dt, 0.3); m.y = geo.foot(m.x, m.z); for (const a in m.act) m.act[a].setEffectiveWeight(a === 'idle' ? 1 : 0);
       m.o.rotation.order = 'YXZ'; m.o.position.set(m.x, m.y + 0.13 * m.fall, m.z); m.o.rotation.set(-1.5 * m.fall, m.yaw, 0); if (!m.down) m.mx.update(dt); m.o.updateMatrixWorld(true); m.head.getWorldPosition(HP); m.cap.position.copy(HP); if (m.down) { m.cap.position.set(HP.x + Math.sin(m.push) * 0.35, m.y + 0.05, HP.z + Math.cos(m.push) * 0.35); } else m.cap.position.y += 0.158; m.gun?.hide();
@@ -64,7 +68,7 @@ export function makePolice(w, G, D) { // G: ground.js. D: { me(): { x, y, z, car
     const x = m.x + Math.sin(m.yaw) * m.v * dt, z = m.z + Math.cos(m.yaw) * m.v * dt; let [a, b] = w.city.push(...life.push(x, z, 0.3), 0.3); const g = geo.foot(a, b, m.y); if (g - m.y < 0.6) { m.x = a; m.z = b; } m.y += (geo.foot(m.x, m.z) - m.y) * Math.min(1, dt * 14);
     if (Math.hypot(m.x - x, m.z - z) > m.v * dt * 0.6 && want) { m.stuck += dt; m.turn = (m.turn ?? 0) + (m.way ??= Math.random() < 0.5 ? 1 : -1) * dt * 3; if (m.stuck > 6) { m.stuck = 0; m.way *= -1; if (back) { gone(m); return; } } } else { m.turn = (m.turn ?? 0) * Math.exp(-dt * 1.5); m.stuck = Math.max(0, m.stuck - dt); }
     const r = clamp((m.v - 1.8) / 1.4, 0, 1), k = clamp(m.v / 1.1, 0, 1); m.act.idle?.setEffectiveWeight(1 - k); m.act.walk?.setEffectiveWeight(k * (1 - r)); m.act.run?.setEffectiveWeight(r); m.act.talk?.setEffectiveWeight(0);
-    m.o.position.set(m.x, m.y, m.z); m.o.rotation.y = m.yaw; m.o.visible = Math.hypot(m.x - w.cam.position.x, m.z - w.cam.position.z) < 150; if (m.o.visible) { m.mx.update(dt); m.o.updateMatrixWorld(true); m.head.getWorldPosition(HP); m.cap.position.copy(HP); m.cap.position.y += 0.158; m.cap.rotation.set(0.06, m.yaw, 0); m.cap.position.x += Math.sin(m.yaw) * 0.025; m.cap.position.z += Math.cos(m.yaw) * 0.025; } m.cap.visible = m.o.visible; if (m.after) m.after(dt);
+    m.o.position.set(m.x, m.y, m.z); m.o.rotation.y = m.yaw; m.o.visible = Math.hypot(m.x - w.cam.position.x, m.z - w.cam.position.z) < 150; if (m.o.visible) { m.mx.update(dt); m.o.updateMatrixWorld(true); m.head.getWorldPosition(HP); m.cap.position.copy(HP); m.cap.position.y += 0.158; m.cap.rotation.set(0.06, m.yaw, 0); m.cap.position.x += Math.sin(m.yaw) * 0.025; m.cap.position.z += Math.cos(m.yaw) * 0.025; if (!m.capM) { m.cap.updateMatrix(); m.capM = m.head.matrixWorld.clone().invert().multiply(m.cap.matrix); } } m.cap.visible = m.o.visible; if (m.after) m.after(dt);
   }
   function gone(m) { scene.remove(m.o, m.cap); m.gun?.free(); const i = men.indexOf(m); if (i >= 0) men.splice(i, 1); m.car.man = null; m.o.traverse((q) => q.isSkinnedMesh && q.skeleton.dispose()); }
 
@@ -119,7 +123,7 @@ export function makePolice(w, G, D) { // G: ground.js. D: { me(): { x, y, z, car
     remove() { for (const c of [...cars]) leave(c); },
     dress, get uniform() { return model?.mat; }, cap: () => { const c = new T.Group(), up = new T.Mesh(capA, CAP), peak = new T.Mesh(capB, CAP); peak.position.set(0, -0.035, 0.055); c.add(up, peak); return c; },
     // somebody hits an officer
-    hurt(m, n, push) { m.hp = (m.hp ?? 90) - n; m.push = push; m.daze = 0.7; held = 0; if (m.hp <= 0 && !m.down) m.down = t; },
+    hurt(m, n, push, power = 1, side = 0) { m.power = power; m.mv?.hit(push, 0.8 * power, side); m.hp = (m.hp ?? 90) - n; m.push = push; m.daze = 0.7; held = 0; if (m.hp <= 0 && !m.down) m.down = t; },
     stole(o) { const c = cars.find((q) => q.o === o); if (c) { c.stolen = true; if (c.man) c.man.back = false; cars.splice(cars.indexOf(c), 1); if (c.man) c.man.car = c; } o.police = false; },
     update(dt) {
       t += dt; const P = D.me(); D.sound.siren(stars ? cars.filter((c) => c.siren && !c.o.hero && c.o.hurt < 1).map((c) => c.o) : []); w.city.siren.value = stars || (P.car && /^police/.test(P.car.k) && D.lights?.()) ? 1 + ((t * 1.9) % 1) * 0.98 : 0;

@@ -11,7 +11,9 @@ import { LIFTS } from './mall.js';
 import { startArcade } from './arcade-play.js';
 import { startLaser } from './laser-play.js';
 import { startEvent } from './events.js';
-import { inside as lamp, night } from './make.js';
+import { inside as lamp, night, lampy } from './make.js';
+import { shiny } from './stone.js';
+import { startMarket } from './market-play.js';
 
 const STANDS = [[['Popcorn', 'bowl', '#f0dca0', 1.5], ['Corn in a cup', 'bowl', '#e8b93a', 1.25]], [['Orange juice', 'glass', '#e8951c', 1.5], ['Lemon with mint', 'glass', '#b7c95a', 1.5]], [['A small gift: a key ring', null, '', 2]], [['A plain watch', null, '', 15]], [['Pistachio ice cream', 'mug', '#a9c47f', 1.75], ['Mango ice cream', 'mug', '#f0b03a', 1.75]]];
 const FLOOR = ['Ground floor: supermarket, water wall', 'First floor: Boulevard gates, open café', 'Second floor: fashion, books, laundry', 'Third floor: cinema, arcade, football, climbing, food'];
@@ -24,6 +26,7 @@ export function startAbdali(w) {
   const menu = (title, ar, text, list) => { const done = (f) => () => { hud.quiet(); f?.(); }; hud.say({ name: title, ar, text, answers: [...list.map(([l, f]) => [l, done(f)]), ['Nothing, thank you', done()]] }); };
   const food = (name, ar, text, list) => menu(name, ar, text, list.map(([en, kind, color, price]) => [`${en}, ${price.toFixed(2)} JD`, () => { if (!wallet.pay(price, en)) return; if (kind) { w.shops.carry(kind, color, { en, kind, color }); hud.toast(`Enjoy your ${en.toLowerCase()}. ⁨صحتين⁩`, 'good'); } else hud.toast(`${en}: yours.`, 'good'); }]));
 
+  const market = startMarket({ w, food });
   const arc = startArcade({ w, hud, wallet, menu, sound, hold, setNow: (v) => (now = v) }); // the arcade: arcade-play.js
   const laser = startLaser({ w, hud, wallet, sound, setNow: (v) => (now = v) }); // laser tag in basement one: laser-play.js
   /* ---------- sitting ---------- */
@@ -77,14 +80,17 @@ export function startAbdali(w) {
 
   /* ---------- shoppers ---------- */
   const NAMES = ['leen-student', 'omar-student', 'dana', 'hamzeh', 'um-khaled', 'salem', 'yazan-coffee-seller', 'rima-baker'], loader = new GLTFLoader(), ways = new Map();
-  const okay = (a, b, f) => plate(a, b, f, 0.8) && !mall().solid.some((s) => s.f === f && Math.hypot(s.a - a, s.b - b) < s.r + 0.5), line = (p, q, f) => { const d = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.ceil(d / 0.8); for (let i = 1; i <= n; i++) if (!okay(p[0] + ((q[0] - p[0]) * i) / n, p[1] + ((q[1] - p[1]) * i) / n, f)) return false; return true; };
+  const chairs = new Map(), chair = (a, b, f) => { let l = chairs.get(f); if (!l) chairs.set(f, (l = (ab.seats ?? []).filter((s) => s.f === f))); return l.some((s) => Math.abs(s.a - a) < 0.6 && Math.abs(s.b - b) < 0.6); };
+  const okay = (a, b, f) => plate(a, b, f, 1) && !mall().beside(a, b, f) && !mall().solid.some((s) => s.f === f && Math.hypot(s.a - a, s.b - b) < s.r + 0.5) && !chair(a, b, f), line = (p, q, f) => { const d = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.ceil(d / 0.8); for (let i = 1; i <= n; i++) if (!okay(p[0] + ((q[0] - p[0]) * i) / n, p[1] + ((q[1] - p[1]) * i) / n, f)) return false; return true; };
   const some = (a, b, f, r0, r1) => { for (let k = 0; k < 14; k++) { const s = Math.random() * 6.28, r = r0 + Math.random() * (r1 - r0), p = [a + Math.cos(s) * r, b + Math.sin(s) * r]; if (okay(...p, f)) return p; } return null; };
+  let mirrored = 0;
   function shoppers(dt, a, b) {
-    const m = mall(), f = m.level(pos.y), max = low ? 4 : 8, hall = ab.hall; if (m.me && people.length + load < max && Math.random() < 0.05) { const who = NAMES[(people.length + load) % NAMES.length]; load++; loader.loadAsync(`${w.base}people/${who}.glb`).then((g) => { load--; const root = g.scene, mix = new T.AnimationMixer(root), c = Object.fromEntries(g.animations.map((q) => [q.name.toLowerCase(), mix.clipAction(q)])); root.traverse((q) => { if (q.isMesh) { q.frustumCulled = false; q.castShadow = false; } }); hall.add(root); people.push({ root, mix, c, a: 1e9, b: 0, f: 0, yaw: 0, to: null, wait: 0, v: 1 + Math.random() * 0.3 }); }).catch(() => load--); }
+    if (!low && w.me && (mirrored += dt) > 1) { mirrored = 0; shiny(w.me); } // the player shows in the polished floor too
+    const m = mall(), f = m.level(pos.y), max = low ? 4 : 8, hall = ab.hall; if (m.me && people.length + load < max && Math.random() < 0.05) { const who = NAMES[(people.length + load) % NAMES.length]; load++; loader.loadAsync(`${w.base}people/${who}.glb`).then((g) => { load--; const root = g.scene, mix = new T.AnimationMixer(root), c = Object.fromEntries(g.animations.map((q) => [q.name.toLowerCase(), mix.clipAction(q)])); root.traverse((q) => { if (q.isMesh) { q.frustumCulled = false; q.castShadow = false; lampy(q.material, 0.8, 'p'); } }); shiny(root); /* the lamps of the hall light them too */ hall.add(root); people.push({ root, mix, c, a: 1e9, b: 0, f: 0, yaw: 0, to: null, wait: 0, v: 1 + Math.random() * 0.3 }); }).catch(() => load--); }
     const inside = f === 3 && hallAt(a, b, 3, 0)?.name === 'ARCADE'; // on a phone the arcade has its own visitors, so the others rest
     for (const p of people) { p.root.visible = m.me && f !== 'B2' && !(low && inside) && !(f === 'B1' && laser.busy(a, b)); if (!p.root.visible) continue; if (p.f !== f || Math.hypot(p.a - a, p.b - b) > 45) { const q = some(a, b, f, 9, 34); if (q) { [p.a, p.b] = q; p.f = f; p.to = null; p.wait = 0; } }
-      let go = 0; if (p.to) { const da = p.to[0] - p.a, db = p.to[1] - p.b, d = Math.hypot(da, db), me = Math.hypot(a - p.a - (da / d) * 0.6, b - p.b - (db / d) * 0.6) < 0.7; if (d < 0.3) { p.to = null; p.wait = Math.random() < 0.4 ? 3 + Math.random() * 6 : 0; } else if (!me) { go = p.v; p.a += (da / d) * go * dt; p.b += (db / d) * go * dt; p.want = Math.atan2(da, db); } } else if ((p.wait -= dt) < 0) { const q = some(p.a, p.b, f, 4, 18); if (q && line([p.a, p.b], q, f)) p.to = q; else p.wait = 0.3; }
-      p.yaw += (((((p.want ?? 0) - p.yaw + Math.PI) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) - Math.PI) * Math.min(1, dt * 6); const n = go ? 'walk' : 'idle'; if (p.is !== n && p.c[n]) { p.c[p.is]?.fadeOut(0.25); p.c[n].reset().fadeIn(p.is ? 0.25 : 0).play(); p.is = n; } p.mix.update(dt); p.root.position.set(p.a, m.Y[p.f], p.b); p.root.rotation.y = p.yaw; }
+      let go = 0; if (p.to) { const da = p.to[0] - p.a, db = p.to[1] - p.b, d = Math.hypot(da, db), me = Math.hypot(a - p.a - (da / d) * 0.6, b - p.b - (db / d) * 0.6) < 0.7 || people.some((q) => q !== p && q.root.visible && q.f === p.f && Math.hypot(q.a - p.a - (da / d) * 0.55, q.b - p.b - (db / d) * 0.55) < 0.6); if (me && (p.held = (p.held ?? 0) + dt) > 1.2) { p.held = 0; p.to = null; p.wait = 0; } if (!me) p.held = 0; if (!p.to) ; else if (d < 0.3) { p.to = null; p.wait = Math.random() < 0.4 ? 3 + Math.random() * 6 : 0; } else if (!me) { go = p.v; p.a += (da / d) * go * dt; p.b += (db / d) * go * dt; p.want = Math.atan2(da, db); } } else if ((p.wait -= dt) < 0) { const q = some(p.a, p.b, f, 4, 18); if (q && line([p.a, p.b], q, f)) p.to = q; else p.wait = 0.3; }
+      p.yaw += (((((p.want ?? 0) - p.yaw + Math.PI) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) - Math.PI) * Math.min(1, dt * 6); const n = go ? 'walk' : 'idle'; if (p.is !== n && p.c[n]) { p.c[p.is]?.fadeOut(0.25); p.c[n].reset().fadeIn(p.is ? 0.25 : 0).play(); p.is = n; } p.mix.update(dt); p.root.position.set(p.a, m.floorAt(p.a, p.b, p.f), p.b); p.root.rotation.y = p.yaw; }
   }
 
   /* ---------- the one thing to do here ---------- */
@@ -105,7 +111,7 @@ export function startAbdali(w) {
         if (h?.name === 'ARCADE') return arc.near(a, b);
         if (h?.name === 'CLIMB') { const [u, v] = inHall(h, a, b); if (v > h.d - 2.6) return { label: 'Climb the wall, 3 JD', press: () => wallet.pay(3, 'Climbing') && climb(h, Math.max(h.u0 + 1, Math.min(h.u1 - 1, u))) }; for (const [pu, pv] of h.pads) if (Math.hypot(pu - u, pv - v) < 2) return { label: 'Jump on the trampoline', press: () => jump(h, pu, pv) }; }
         if (door?.name === 'CINEMA') return { label: tickets ? 'Your ticket is ready: go in and sit' : 'Buy a cinema ticket', press: () => !tickets && menu('Ticket desk', 'مساء الخير', 'Good evening! "The Last Bus to Jerash" is on now.', [['2D ticket, 8 JD', () => { if (wallet.pay(8, 'Cinema ticket')) tickets++; }], ['3D ticket, 9 JD', () => { if (wallet.pay(9, 'Cinema ticket')) tickets++; }], ['Ticket and popcorn, 10 JD', () => { if (wallet.pay(10, 'Ticket and popcorn')) { tickets++; w.shops.carry('bowl', '#f0dca0', { en: 'Popcorn', kind: 'bowl', color: '#f0dca0' }); } }]]) }; }
-    } else for (const q of ab.street.huts) if (Math.hypot(q.x - pos.x, q.z - pos.z) < 1.7) return { label: 'Winter market: buy', press: () => food('Market hut', 'أهلا وسهلا', 'Warm things for a cold evening.', q.i % 2 ? [['Sahlab with cinnamon', 'mug', '#f2e8d4', 1.5], ['Hot chocolate', 'mug', '#5a3420', 2]] : [['Roast chestnuts', 'bowl', '#6a4024', 2], ['Tea with sage', 'tea', '#8a3512', 0.75]]) };
+    } else { const q = market.button(); if (q) return q; } // the stalls of the winter market: market-play.js
     const s = seatNear(); return s ? { label: 'Sit here', press: () => sitOn(s) } : null;
   }
 
@@ -117,7 +123,7 @@ export function startAbdali(w) {
     else if (now?.kind === 'climb') { if (now.t > 0.55) now.y -= dt * 0.7; if (now.y < 0) now.y = 0; w.hold.y += (m.Y[3] + now.y - w.hold.y) * Math.min(1, dt * 9); if (now.y > 4.25) { sound(1568, 0.5, 0.1); hud.toast('You rang the bell at the top!', 'good'); w.hold.off(); } }
     else if (now?.kind === 'jump') { now.vy -= 9.8 * dt; now.y += now.vy * dt; if (now.y < 0.35) { now.y = 0.35; now.vy = now.boost ? Math.min(7.8, -now.vy + 1.3) : Math.max(2.8, -now.vy * 0.86); now.boost = false; sound(180, 0.18, 0.06, 'sine', 2); } now.best = Math.max(now.best, now.y - 0.35); w.hold.y = m.Y[3] + now.y; }
     arc.tick(dt, m.me && f === 3 && hallAt(a, b, 3, 9)?.name === 'ARCADE');
-    laser.tick(dt, m.me && f === 'B1', a, b);
+    laser.tick(dt, m.me && f === 'B1', a, b); market.update(dt);
     if (!evt && ab.event) evt = startEvent({ w, ev: ab.event.ev, hud, wallet, menu, sound, hold, setNow: (v) => (now = v) }); evt?.tick(dt, m.me && f === 0);
     // an escalator carries you
     if (m.me && !w.hold) { const e = m.on(a, b, pos.y); if (e && Math.abs(e[0] - pos.y) < 0.4) { const up = e[5] > 0 ? 1 : -1, d = (e[2] % 2 ? -1 : 1) * up, s = e[1]; const [x, z] = toWorld(a + s.da * d * dt * 0.95, b + s.db * d * dt * 0.95); pos.x = x; pos.z = z; } }
@@ -125,5 +131,5 @@ export function startAbdali(w) {
     const place = m.me ? 'mall' : null; if (w.sound && (w.sound.place === 'mall' || place)) w.sound.place = place;
     const n = near(a, b, f); act = n; hud.action('abdali', n ? { key: 'KeyE', ...n } : null); hud.action('abdaliUp', now && (w.hold?.off || now.kind === 'laser') && !document.body.classList.contains('talking') ? { label: now.kind === 'laser' ? 'Leave the round' : now.kind === 'seat' ? 'Get up' : now.kind === 'arcade' ? 'Exit' : 'Stop', key: 'KeyX', press: () => (now?.kind === 'arcade' ? arc.end(false) : now?.kind === 'laser' ? laser.end(false) : w.hold?.off?.()) } : null);
   });
-  w.abdaliPlay = { arcade: arc, get event() { return evt; }, laser, get now() { return now; }, get ball() { return ball; }, get tickets() { return tickets; }, set tickets(v) { tickets = v; }, sitOn, lift, seatNear, people: () => people };
+  w.abdaliPlay = { market, arcade: arc, get event() { return evt; }, laser, get now() { return now; }, get ball() { return ball; }, get tickets() { return tickets; }, set tickets(v) { tickets = v; }, sitOn, lift, seatNear, people: () => people };
 }

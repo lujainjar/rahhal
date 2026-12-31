@@ -3,6 +3,8 @@ import * as T from 'three';
 import { stoneMaterial, lampLight } from '../city/facade.js';
 import { lookOf } from '../shops/kinds.js';
 import { nameOf } from '../shops/names.js';
+import { stone, marble } from './stone.js';
+import { PICK, SPRITES } from './dummies.js';
 
 export const night = lampLight, clock = { value: 0 }, inside = { value: 0.2 }; // inside: how much the lamps of the hall give
 const col = new T.Color();
@@ -50,11 +52,9 @@ export function lampy(m, k = 1, key = '') {
 export function materials(tex, low) {
   const S = (o) => new T.MeshStandardMaterial({ vertexColors: true, ...o });
   const flat = (t, m) => { t.repeat.set(m, m); return t; };
-  // the shiny floor: cream slabs with grey and brown ones in steps
-  const floor = canvas(1024, 1024, (g, W) => {
-    const n = 16, c = W / n; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const s = (i + Math.floor(j / 2) * 3) % 16, k = s < 3 ? '#77695c' : s > 7 && s < 10 ? '#a59b8d' : '#d9cfbd'; g.fillStyle = k; g.fillRect(i * c, j * c, c, c); g.fillStyle = `rgba(${rnd() < 0.5 ? '0,0,0' : '255,255,255'},${rnd() * 0.07})`; g.fillRect(i * c, j * c, c, c); }
-    for (let i = 0; i < 5000; i++) { g.fillStyle = `rgba(${rnd() < 0.5 ? '40,30,20' : '255,255,250'},.09)`; g.fillRect(rnd() * W, rnd() * W, 2 + rnd() * 3, 2); } g.fillStyle = 'rgba(60,50,42,.35)'; for (let i = 0; i <= n; i++) { g.fillRect(i * c, 0, 1.5, W); g.fillRect(0, i * c, W, 1.5); }
-  }), ceil = canvas(512, 512, (g, W) => { g.fillStyle = '#b9ab97'; g.fillRect(0, 0, W, W); g.fillStyle = 'rgba(120,115,105,.35)'; g.fillRect(0, 0, W, 2); g.fillRect(0, 0, 2, W); for (const [x, y] of [[128, 128], [384, 128], [128, 384], [384, 384]]) { const s = g.createRadialGradient(x, y, 3, x, y, 34); s.addColorStop(0, '#ffffff'); s.addColorStop(0.4, '#fff8e6'); s.addColorStop(0.5, '#cfcac0'); s.addColorStop(0.62, 'rgba(185,171,151,0)'); g.fillStyle = s; g.fillRect(x - 40, y - 40, 80, 80); } });
+  // the shiny floor: stone.js. The numbers that the old floor took are still taken, so that everything after it looks the same
+  for (let i = 0; i < 20512; i++) rnd();
+  const floor = marble(canvas), ceil = canvas(512, 512, (g, W) => { g.fillStyle = '#b9ab97'; g.fillRect(0, 0, W, W); g.fillStyle = 'rgba(120,115,105,.35)'; g.fillRect(0, 0, W, 2); g.fillRect(0, 0, 2, W); for (const [x, y] of [[128, 128], [384, 128], [128, 384], [384, 384]]) { const s = g.createRadialGradient(x, y, 3, x, y, 34); s.addColorStop(0, '#ffffff'); s.addColorStop(0.4, '#fff8e6'); s.addColorStop(0.5, '#cfcac0'); s.addColorStop(0.62, 'rgba(185,171,151,0)'); g.fillStyle = s; g.fillRect(x - 40, y - 40, 80, 80); } });
   const pave = canvas(1024, 1024, (g, W) => { // the grey stone of the Boulevard, in long slabs
     const h = W / 16; for (let j = 0; j < 16; j++) { let x = -rnd() * 160; while (x < W) { const w = 90 + rnd() * 120, v = 122 + rnd() * 34 + (j % 8 === 0 ? 34 : 0); g.fillStyle = `rgb(${v},${v * 0.99},${v * 0.96})`; g.fillRect(x, j * h, w, h); g.fillStyle = 'rgba(40,38,36,.5)'; g.fillRect(x, j * h, 1.6, h); x += w; } g.fillStyle = 'rgba(40,38,36,.5)'; g.fillRect(0, j * h, W, 1.6); }
     for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(${rnd() < 0.5 ? '0,0,0' : '255,255,255'},.06)`; g.fillRect(rnd() * W, rnd() * W, 2, 2); }
@@ -71,7 +71,7 @@ export function materials(tex, low) {
   // smooth sawn stone in even courses with thin joints
   const ashlar = canvas(1024, 1024, (g, W) => { const h = W / 8; for (let j = 0; j < 8; j++) { let x = -((j * 97) % 200); while (x < W) { const w = 150 + rnd() * 110, v = 226 + rnd() * 26; g.fillStyle = `rgb(${v},${v * 0.985},${v * 0.955})`; g.fillRect(x, j * h, w, h); const s = g.createLinearGradient(x, 0, x + w, 0); s.addColorStop(0, `rgba(150,110,70,${rnd() * 0.12})`); s.addColorStop(1, `rgba(150,110,70,${rnd() * 0.12})`); g.fillStyle = s; g.fillRect(x, j * h, w, h); g.fillStyle = 'rgba(70,54,38,.5)'; g.fillRect(x, j * h, 2, h); x += w; } g.fillStyle = 'rgba(70,54,38,.5)'; g.fillRect(0, j * h, W, 2); } for (let i = 0; i < 12000; i++) { g.fillStyle = `rgba(${rnd() < 0.6 ? '110,80,50' : '255,250,240'},.07)`; g.fillRect(rnd() * W, rnd() * W, 2 + rnd() * 4, 1.5); } });
   const M = {
-    white: lampy(S({ roughness: 0.55 }), 1), floor: lampy(S({ map: flat(floor, 1 / 9.6), roughness: 0.16, metalness: 0 }), 0.6, 'f'), ceil: lampy(S({ map: flat(ceil, 1 / 6), roughness: 0.9 }), 1.5, 'c'),
+    white: lampy(S({ roughness: 0.55 }), 1), floor: stone(lampy(S({ map: flat(floor, 1 / 9.6), roughness: 0.2, metalness: 0 }), 0.72, 'f'), 9.6), ceil: lampy(S({ map: flat(ceil, 1 / 6), roughness: 0.9 }), 1.5, 'c'),
     metal: lampy(S({ roughness: 0.3, metalness: 0.75 }), 0.5, 'm'), dark: lampy(S({ roughness: 0.3, metalness: 0.2 }), 0.5, 'd'), gold: lampy(S({ roughness: 0.22, metalness: 0.9 }), 0.8, 'g'),
     glass: new T.MeshStandardMaterial({ vertexColors: true, transparent: true, opacity: 0.3, roughness: 0.05, metalness: 0.1, depthWrite: false, side: T.DoubleSide }),
     clear: new T.MeshStandardMaterial({ vertexColors: true, transparent: true, opacity: 0.16, roughness: 0.03, metalness: 0.1, depthWrite: false, side: T.DoubleSide }),
@@ -98,32 +98,33 @@ export class Fronts {
     this.max = max; this.n = 0; this.W = 2048; this.H = H; this.c = document.createElement('canvas'); this.c.width = this.W; this.c.height = H; this.g = this.c.getContext('2d'); this.k = 0; this.of = new Map();
     const g = new T.PlaneGeometry(1, 1).translate(0, 0.5, 0), a = (n) => new T.InstancedBufferAttribute(new Float32Array(max * n), n);
     g.setAttribute('sz', a(4)); g.setAttribute('sg', a(4)); g.setAttribute('c1', a(3)); g.setAttribute('c2', a(3)); this.tex = new T.CanvasTexture(this.c); this.tex.colorSpace = T.SRGBColorSpace; this.tex.anisotropy = 4;
-    this.mat = new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { signs: { value: this.tex }, day: inside, nightN: night }, vertexShader: `attribute vec4 sz,sg;attribute vec3 c1,c2;varying vec2 v;varying vec3 E,vA,vB;varying vec4 Z,G;
-void main(){Z=sz;G=sg;vA=c1;vB=c2;v=vec2((uv.x-.5)*sz.x,uv.y*sz.y);mat4 m=modelMatrix*instanceMatrix;vec3 p=(m*vec4(position,1.)).xyz,X=normalize(m[0].xyz),Q=normalize(m[2].xyz),d=p-cameraPosition;E=vec3(dot(d,X),d.y,dot(d,Q));gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
-      fragmentShader: `uniform sampler2D signs;uniform float day,nightN;varying vec2 v;varying vec3 E,vA,vB;varying vec4 Z,G;
+    this.mat = new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { signs: { value: this.tex }, day: inside, nightN: night, dolls: SPRITES }, vertexShader: `attribute vec4 sz,sg;attribute vec3 c1,c2;varying vec2 v,pz;varying vec3 E,vA,vB;varying vec4 Z,G;
+void main(){Z=sz;pz=projectionMatrix[0][2]!=0.?vec2(0.):vec2(projectionMatrix[2][2],projectionMatrix[3][2]);G=sg;vA=c1;vB=c2;v=vec2((uv.x-.5)*sz.x,uv.y*sz.y);mat4 m=modelMatrix*instanceMatrix;vec3 p=(m*vec4(position,1.)).xyz,X=normalize(m[0].xyz),Q=normalize(m[2].xyz),d=p-cameraPosition;E=vec3(dot(d,X),d.y,dot(d,Q));gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
+      fragmentShader: `uniform sampler2D signs,dolls;uniform float day,nightN;varying vec2 v,pz;varying vec3 E,vA,vB;varying vec4 Z,G;
 float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}
 vec3 stuff(vec2 q,float k,float s){ // goods on a wall
   if(k<.5){float w=step(.05,fract(q.x*.8))*step(.45,q.y)*step(q.y,1.9);return mix(vA,mix(vB,vec3(.95,.9,.8),h(floor(q*vec2(1.6,2.))+s)*.6),w*.6);}
   if(k<1.5){float r=step(1.55,q.y)*step(q.y,1.62)+step(.72,q.y)*step(q.y,.76);vec2 c=vec2(floor(q.x*9.),step(1.2,q.y));float hang=step(.12,fract(q.x*9.))*(step(1.0-.25*h(c),q.y)*step(q.y,1.56)*step(.8,q.y)+step(.2,q.y)*step(q.y,.72));vec3 g=mix(vec3(h(c+s),h(c+s+3.),h(c+s+7.)),vec3(h(c+s+9.)),.62)*.8+.08;return mix(mix(vA,g,hang),vec3(.2),r);}
   float n=k<2.5?2.6:k<3.5?2.:3.4;vec2 c=floor(q*vec2(n*1.7,2.6)),f=fract(q*vec2(n*1.7,2.6));float in_=step(.12,f.y)*step(f.y,.3+.55*h(c+s))*step(.12,f.x)*step(f.x,.88)*step(.15,q.y)*step(q.y,2.2);vec3 g=mix(vec3(h(c+s+1.),h(c+s+4.),h(c+s+8.)),vB,.35);return mix(vA*(f.y<.08?.6:1.),g,in_);}
-void main(){vec3 c;float W=Z.x,k=Z.z,s=Z.w;
+${PICK}
+void main(){vec3 c;float W=Z.x,k=Z.z,s=Z.w,deep=0.;
   if(v.y>2.62){vec2 q=vec2((v.x+W*.5)/W,(v.y-2.62)/(Z.y-2.62));vec2 u=vec2((v.x)/(min(W-.4,5.2))+.5,(v.y-2.7)/.52);c=vB;if(G.z>0.&&u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){vec4 t=texture2D(signs,G.xy+u*G.zw);c=t.rgb*(1.+.5*day);}else c*=.75+day*.3;}
   else{ // look into the room
-    vec3 d=normalize(E);d.z=min(d.z,-1e-3);float D=k<-.5?1.1:5.;float tx=((d.x>0.?W*.5:-W*.5)-v.x)/(abs(d.x)<1e-4?1e-4:d.x),ty=((d.y>0.?3.05:0.)-v.y)/(abs(d.y)<1e-4?1e-4:d.y),tz=-D/d.z,t=min(tz,min(tx,ty));vec3 p=vec3(v,0.)+d*t;
+    vec3 d=normalize(E);d.z=min(d.z,-1e-3);float D=k<-.5?1.1:5.,low=k<-.5?.3:0.;float tx=((d.x>0.?W*.5:-W*.5)-v.x)/(abs(d.x)<1e-4?1e-4:d.x),ty=((d.y>0.?3.05:low)-v.y)/(abs(d.y)<1e-4?1e-4:d.y),tz=-D/d.z,t=min(tz,min(tx,ty));vec3 p=vec3(v,0.)+d*t;
     if(t==ty)c=d.y>0.?vec3(.93,.92,.88)+step(.86,fract(p.x*.7))*step(.7,fract(p.z*.6))*vec3(1.6,1.45,1.2):mix(vec3(.52,.46,.4),vA,.4)*(.8+.2*step(.5,fract(p.x))*step(.5,fract(p.z)));
     else c=stuff(t==tz?p.xy:vec2(p.z,p.y),max(k,0.),s)*(t==tz?1.:.8);
-    if(k<-.5&&t==tz)c=mix(vA,vB,.25+.25*step(.5,h(vec2(floor(p.x*.5),s))));
-    c*=.62+.5*exp(p.z*.22);
-    // people of plastic in the window
-    if(k>.5&&k<1.5||k<-.5){vec3 m=vec3(v,0.)+d*(-.6/d.z);float x=fract(m.x/1.5+.25)*1.5-.75,y=m.y;float b=0.;b=max(b,step(length(vec2(x,(y-1.72)*.85)),.105));b=max(b,step(abs(x),.2-.06*step(1.3,y)*(y-1.3)*2.)*step(.85,y)*step(y,1.52));b=max(b,step(abs(abs(x)-.085),.07)*step(.05,y)*step(y,.9));vec2 id=vec2(floor(m.x/1.5+.25),s);vec3 q=y>1.55?vec3(.86,.8,.74):y>.88?mix(vB,vec3(h(id),h(id+2.),h(id+5.)),.6):vec3(.12,.13,.17)+.4*h(id+9.);if(b>.5&&abs(m.x)<W*.5-.3)c=q*.95;}
+    if(k<-.5){deep=min(t/length(E),2.);vec3 wall=mix(mix(vec3(.80,.76,.70),vA,.25),vB,.10+.12*step(.5,h(vec2(floor(p.x/3.),s))));c=t==ty?(d.y>0.?vec3(.9,.88,.84):wall*.62):wall*(.60+.55*smoothstep(-.2,2.6,p.y)*(.7+.3*cos(p.x*4.19)));if(t==ty&&d.y<0.){float x=fract(p.x/1.5+.25)*1.5-.75;c*=1.-.45*exp(-(x*x+(p.z+.6)*(p.z+.6))*14.);}if(t==tx)c*=.86;}
+    else c*=.62+.5*exp(p.z*.22);
+    // dummies in the window: far away they are a picture, near the player they stand there for real (dummies.js)
+    if(k>.5&&k<1.5||k<-.5&&G.x<.5){vec3 m=vec3(v,0.)+d*(-.6/d.z);float n=floor(m.x/1.5+.25),x=fract(m.x/1.5+.25)*1.5-.75,y=(m.y-low)/2.;if(abs((n+.25)*1.5)<W*.5-.36&&abs(x)<.45&&y>.01&&y<.99&&doll(n,s)>-.5){vec4 q=textureLod(dolls,vec2((doll(n,s)+x/.9+.5)/6.,y),max(0.,log2(length(E)*.11)));if(q.a>.02)c=mix(c,wear(q.rgb/max(q.a,.02),n,s),smoothstep(.2,.7,q.a));}}
     c*=.86+.5*day;
-    float fr=min(min(W*.5-abs(v.x),2.62-v.y),v.y-.0);float bar=min(abs(fract(v.x/1.45+.5)-.5)*1.45,9.);if(fr<.09||v.y<.32&&k>-.5&&abs(v.x)>.9||bar<.028)c=vB*(.7+.25*day);
-    float R=pow(1.-abs(d.z),4.);c=mix(c,vec3(.7,.76,.78)*(.5+.5*(1.-nightN)),R*.35);}
-  gl_FragColor=vec4(c,1.);
+    float fr=min(min(W*.5-abs(v.x),2.62-v.y),v.y-.0);float bar=min(abs(fract(v.x/1.45+.5)-.5)*1.45,9.);if(fr<.09||v.y<(k<-.5?.3:.32)&&(k<-.5||abs(v.x)>.9)||bar<.028){c=k<-.5?mix(vB,vec3(.5,.47,.43),.45)*(.62+.25*day):vB*(.7+.25*day);deep=0.;}
+    float R=pow(1.-abs(d.z),4.);c=mix(c,vec3(.7,.76,.78)*(.5+.5*(1.-nightN)),R*.3);}
+  gl_FragColor=vec4(c,1.);gl_FragDepth=pz.x==0.||deep==0.?gl_FragCoord.z:(1.-pz.x+pz.y*gl_FragCoord.w/(1.+deep))*.5;
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }` });
-    this.m = new T.InstancedMesh(g, this.mat, max); this.m.frustumCulled = false; this.m.count = 0; scene.add(this.m); this.M = new T.Matrix4(); this.none = new T.Matrix4().makeScale(0, 0, 0);
+    this.win = []; this.m = new T.InstancedMesh(g, this.mat, max); this.m.frustumCulled = false; this.m.count = 0; scene.add(this.m); this.M = new T.Matrix4(); this.none = new T.Matrix4().makeScale(0, 0, 0);
   }
   sign(ar, en, back, ink) { // one place on the sheet, 512 x 52
     const k = this.k++, x = (k % 4) * 512, y = Math.floor(k / 4) * 52, g = this.g; if (y + 52 > this.H) return [0, 0, 0, 0]; g.fillStyle = back; g.fillRect(x, y, 512, 52); g.fillStyle = ink; g.textBaseline = 'middle'; g.textAlign = 'center'; g.direction = 'rtl'; g.font = '800 32px Tajawal, sans-serif'; g.fillText(ar, x + 370, y + 27, 250); g.direction = 'ltr'; g.font = '700 23px Tajawal, sans-serif'; g.fillText(en, x + 128, y + 28, 236); return [(x + 2) / 2048, 1 - (y + 50) / this.H, 508 / 2048, 48 / this.H];
@@ -132,7 +133,7 @@ void main(){vec3 c;float W=Z.x,k=Z.z,s=Z.w;
   add({ x, y, z, yaw, w, h = 3.4, kind, seed, id, words, look }) {
     const i = this.n++; if (i >= this.max) return; const A = this.m.geometry.attributes, l = look ?? lookOf({ kind: kind === 'window' ? 'clothes' : kind, seed }), nm = kind === 'window' ? null : words ?? nameOf(kind, seed), sg = nm ? this.sign(nm[0], nm[1], l[1], l[2]) : [0, 0, 0, 0];
     A.sz.setXYZW(i, w, h, kind === 'window' ? -1 : CODE[kind] ?? 0, seed % 97); A.sg.setXYZW(i, ...sg); col.set(l[3]); A.c1.setXYZ(i, col.r, col.g, col.b); col.set(l[0]); A.c2.setXYZ(i, col.r, col.g, col.b);
-    const m = new T.Matrix4().makeRotationY(yaw).setPosition(x, y, z).multiply(new T.Matrix4().makeScale(w, h, 1)); this.m.setMatrixAt(i, m); this.of.set(id ?? 'w' + i, { i, m, on: true }); this.m.count = this.n; return i;
+    const m = new T.Matrix4().makeRotationY(yaw).setPosition(x, y, z).multiply(new T.Matrix4().makeScale(w, h, 1)); this.m.setMatrixAt(i, m); this.of.set(id ?? 'w' + i, { i, m, on: true }); this.m.count = this.n; if (kind === 'window') this.win.push({ i, x, y, z, yaw, w, s: seed % 97 }); return i;
   }
   done() { this.tex.needsUpdate = true; for (const a of Object.values(this.m.geometry.attributes)) a.needsUpdate = true; this.m.instanceMatrix.needsUpdate = true; }
   // the real shop stands there now, or no longer

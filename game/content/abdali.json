@@ -668,5 +668,269 @@
     ]
    }
   }
+ },
+ "market": {
+  "kinds": {
+   "hot": {
+    "hello": {
+     "ar": "أهلين! شو بدفّيك؟",
+     "en": "Hello! What will warm you up?",
+     "checked": false
+    },
+    "items": [
+     {
+      "ar": "سحلب بالقرفة",
+      "en": "Sahlab with cinnamon",
+      "jd": 1.5,
+      "color": "#f2e8d4",
+      "carry": "mug",
+      "checked": false,
+      "check": "invented: no real price was found"
+     },
+     {
+      "ar": "شوكولاتة سخنة",
+      "en": "Hot chocolate",
+      "jd": 2,
+      "color": "#5a3420",
+      "carry": "mug",
+      "checked": false,
+      "check": "invented: no real price was found"
+     },
+     {
+      "ar": "شاي بالميرمية",
+      "en": "Tea with sage",
+      "jd": 0.75,
+      "color": "#8a3512",
+      "carry": "tea",
+      "checked": false,
+      "check": "invented: no real price was found"
+     }
+    ]
+   },
+   "corn": {
+    "hello": {
+     "ar": "ذرة سخنة! مشوية ولا كاسة؟",
+     "en": "Hot corn! Grilled or in a cup?",
+     "checked": false
+    },
+    "items": [
+     {
+      "ar": "كاسة ذرة",
+      "en": "A cup of corn",
+      "jd": 1.25,
+      "color": "#f0c23c",
+      "carry": "bowl",
+      "checked": false,
+      "check": "invented: no real price was found"
+     },
+     {
+      "ar": "عرنوس مشوي",
+      "en": "Grilled corn",
+      "jd": 1,
+      "color": "#d99a2a",
+      "carry": "bowl",
+      "checked": false,
+      "check": "invented: no real price was found"
+     },
+     {
+      "ar": "كستنا مشوية",
+      "en": "Roast chestnuts",
+      "jd": 2,
+      "color": "#6a4024",
+      "carry": "bowl",
+      "checked": false,
+      "check": "invented: no real price was found"
+     }
+    ]
+   },
+   "sweets": {
+    "hello": {
+     "ar": "تفضّل، ذوق وبعدين قرّر",
+     "en": "Please, taste first and then decide",
+     "checked": false
+    },
+    "items": [
+     {
+      "ar": "بقلاوة",
+      "en": "Baklava",
+      "jd": 2,
+      "color": "#c9852e",
+      "carry": "bowl",
+      "checked": false,
+      "check": "invented: no real price was found"
+     },
+     {
+      "ar": "عوّامة",
+      "en": "Awwameh",
+      "jd": 1.5,
+      "color": "#e2b060",
+      "carry": "bowl",
+      "checked": false,
+      "check": "invented: no real price was found"
+     },
+     {
+      "ar": "حلاوة ملوّنة",
+      "en": "Coloured sweets",
+      "jd": 1,
+      "color": "#b23a4a",
+      "carry": "bowl",
+      "checked": false,
+      "check": "invented: no real price was found"
+     }
+    ]
+   },
+   "candles": {
+    "hello": {
+     "ar": "كل الشمع شغل إيد",
+     "en": "All the candles are made by hand",
+     "checked": false
+    },
+    "items": [
+     {
+      "ar": "شمعة",
+      "en": "A candle",
+      "jd": 3,
+      "color": "#e9dcc2",
+      "checked": false,
+      "check": "invented: no real price was found"
+     },
+     {
+      "ar": "فانوس صغير",
+      "en": "A small lantern",
+      "jd": 6,
+      "color": "#3a3a38",
+      "checked": false,
+      "check": "invented: no real price was found"
+     },
+     {
+      "ar": "علبة هدية",
+      "en": "A gift box",
+      "jd": 5,
+      "color": "#7d2f3a",
+      "checked": false,
+      "check": "invented: no real price was found"
+     }
+    ]
+   },
+   "scarves": {
+    "hello": {
+     "ar": "الدنيا برد، خود شال",
+     "en": "It is cold, take a scarf",
+     "checked": false
+    },
+    "items": [
+     {
+      "ar": "شال صوف",
+      "en": "A wool scarf",
+      "jd": 7,
+      "color": "#7e2e36",
+      "checked": false,
+      "check": "invented: no real price was found"
+     },
+     {
+      "ar": "طاقية صوف",
+      "en": "A wool hat",
+      "jd": 4,
+      "color": "#2f4a5c",
+      "checked": false,
+      "check": "invented: no real price was found"
+     },
+     {
+      "ar": "كفوف",
+      "en": "Gloves",
+      "jd": 3,
+      "color": "#c4a26a",
+      "checked": false,
+      "check": "invented: no real price was found"
+     }
+    ]
+   }
+  },
+  "stalls": [
+   {
+    "kind": "hot",
+    "ar": "سحلب أبو دفا",
+    "en": "ABU DAFA SAHLAB",
+    "checked": false
+   },
+   {
+    "kind": "corn",
+    "ar": "عرنوس الحارة",
+    "en": "HARA CORN",
+    "checked": false
+   },
+   {
+    "kind": "sweets",
+    "ar": "حلو وزيادة",
+    "en": "SWEET AND MORE",
+    "checked": false
+   },
+   {
+    "kind": "candles",
+    "ar": "ضو الشمعة",
+    "en": "CANDLE GLOW",
+    "checked": false
+   },
+   {
+    "kind": "scarves",
+    "ar": "شال ودفا",
+    "en": "SCARF & WARM",
+    "checked": false
+   },
+   {
+    "kind": "corn",
+    "ar": "ذرة ع الجمر",
+    "en": "CORN ON COALS",
+    "checked": false
+   },
+   {
+    "kind": "hot",
+    "ar": "كاسة سخنة",
+    "en": "A HOT CUP",
+    "checked": false
+   },
+   {
+    "kind": "scarves",
+    "ar": "خيط وصوف",
+    "en": "THREAD & WOOL",
+    "checked": false
+   },
+   {
+    "kind": "sweets",
+    "ar": "صينية الست",
+    "en": "THE LADY'S TRAY",
+    "checked": false
+   },
+   {
+    "kind": "candles",
+    "ar": "هدايا الشتوية",
+    "en": "WINTER GIFTS",
+    "checked": false
+   },
+   {
+    "kind": "hot",
+    "ar": "دفيني شوي",
+    "en": "WARM ME UP",
+    "checked": false
+   },
+   {
+    "kind": "sweets",
+    "ar": "لقمة حلوة",
+    "en": "A SWEET BITE",
+    "checked": false
+   },
+   {
+    "kind": "candles",
+    "ar": "فانوس الزاوية",
+    "en": "CORNER LANTERN",
+    "checked": false
+   },
+   {
+    "kind": "corn",
+    "ar": "فرقع ذرة",
+    "en": "POP CORN CORNER",
+    "checked": false
+   }
+  ]
  }
 }
