@@ -355,7 +355,9 @@ def husseini(far=False):
 # ---------------------------------------------------------------- the Citadel, in its own file
 HERE = os.path.dirname(os.path.abspath(__file__))
 exec(compile(open(os.path.join(HERE, 'citadel.py'), encoding='utf-8').read(), 'citadel.py', 'exec'))
-ALL = [theatre, square, odeon, husseini] + PLACES_CITADEL
+# ---------------------------------------------------------------- the rest of the Citadel, and two big mosques
+for f in ('citadel2.py', 'mosques.py'): exec(compile(open(os.path.join(HERE, f), encoding='utf-8').read(), f, 'exec'))
+ALL = [theatre, square, odeon, husseini] + PLACES_CITADEL + PLACES_CITADEL2 + PLACES_MOSQUES
 # ---------------------------------------------------------------- write
 OUTS = {}; blob = bytearray()
 def put2(arr):
@@ -390,7 +392,7 @@ def save(s, name, bake_it, split=3.2):
     for o in objs.values(): P = np.array([v.co for v in o.data.vertices]); lo = np.minimum(lo, P.min(0)); hi = np.maximum(hi, P.max(0))
     e = {'lo': [round(float(v), 4) for v in lo], 'size': [round(float(v), 4) for v in hi - lo], 'm': {}}; tot = 0
     for k, o in objs.items():
-        ao = 1 - (.34 if name == 'husseini' else .62) * (1 - shade(o, 1.4 if name == 'husseini' else 2.2)) if bake_it and k not in ('dark', 'lead', 'zinc') else np.ones(len(o.data.vertices)); me = o.data; me.calc_loop_triangles(); L = len(me.loops)
+        ao = 1 - (.34 if name == 'husseini' else .62) * (1 - shade(o, 1.4 if name == 'husseini' else 2.2)) if bake_it and k not in ('dark', 'lead', 'zinc', 'blue') else np.ones(len(o.data.vertices)); me = o.data; me.calc_loop_triangles(); L = len(me.loops)
         co = np.zeros(len(me.vertices) * 3, 'f'); me.vertices.foreach_get('co', co); P = co.reshape(-1, 3); cl = np.zeros(len(me.vertices) * 4, 'f'); me.color_attributes['col'].data.foreach_get('color', cl); C = cl.reshape(-1, 4)[:, :3] * ao[:, None]
         vi = np.zeros(L, 'i'); me.loops.foreach_get('vertex_index', vi); nn = np.array([c.vector for c in me.corner_normals], 'f'); tl = np.zeros(len(me.loop_triangles) * 3, 'i'); me.loop_triangles.foreach_get('loops', tl)
         key = np.c_[vi[tl], np.round(nn[tl] * 24).astype('i')]; u, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True); f = tl[first]; inv = inv.reshape(-1)
