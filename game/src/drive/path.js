@@ -32,7 +32,7 @@ export function makePath(w) {
   const mesh = new T.Mesh(g, new T.MeshBasicMaterial({ map, vertexColors: true, transparent: true, depthWrite: false, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -14 }));
   mesh.frustumCulled = false; mesh.visible = false; mesh.renderOrder = 2; mesh.name = 'path'; scene.add(mesh);
 
-  let way = null, goal = null, M = CAR, at = 0, drawn = -1, rest = 0, asking = 0, wrong = 0, lead = 0; // lead: how far away the path begins
+  let way = null, goal = null, M = CAR, at = 0, drawn = -1, rest = 0, asking = 0, wrong = 0, lead = 0, far = false; // lead: how far away the path begins
   const forget = () => { way = null; goal = null; drawn = -1; asking++; mesh.visible = false; };
   // one step for a walker, from height y to (x, z): the new height, or null at a wall or a house
   const tread = (x, z, y) => { const h = geo.foot(x, z, y); if (Math.abs(h - y) > 0.5 || geo.inside(x, z) || w.rooms?.at(x, z)) return null; const q = geo.push(x, z, 0.3), e = w.abdali?.push(x, z, 0.3); if (e && Math.hypot(e[0] - x, e[1] - z) > 0.3) return null; return q && Math.hypot(q[0] - x, q[1] - z) > 0.3 ? null : h; };
@@ -92,7 +92,7 @@ export function makePath(w) {
   // every picture. car: the car you drive, or null
   function update(dt, car) {
     const o = car ?? walker(), m = car ? CAR : FOOT; if (m !== M) { if (goal) forget(); M = m; }
-    const to = o && !w.flying && w.alt < 400 ? hud.heading : null, d = to ? Math.hypot(to[0] - o.x, to[1] - o.z) : 0; if (!to || d < M.near || d > M.far) { if (goal) forget(); return; }
+    const to = o && !w.flying && w.alt < 400 ? hud.heading : null, d = to ? Math.hypot(to[0] - o.x, to[1] - o.z) : 0; far = !!to && d > M.far; if (!to || d < M.near || d > M.far) { if (goal) forget(); return; }
     rest -= dt; map.offset.y = (map.offset.y - dt * 0.7) % 1;
     const moved = !goal || Math.hypot(goal[0] - to[0], goal[1] - to[1]); if (!goal || (moved > 6 && (rest < 1 || rest > 1e6 || moved > 60))) { find(o, to); return; } if (!way) { if (rest < 0) find(o, to); return; }
     let best = 1e9, n = at; for (let i = Math.max(0, at - 12); i < Math.min(way.length, at + 40); i++) { const d = Math.hypot(way[i][0] - o.x, way[i][1] - o.z); if (d < best) { best = d; n = i; } } at = n;
@@ -101,6 +101,6 @@ export function makePath(w) {
     if (wrong > 1.2 && rest < 0) { find(o, to); return; }
     if (at !== drawn) draw(o);
   }
-  return { update, mesh, measure() { if (way) for (let i = 1; i < way.length; i++) high(i); }, // measure: for tests, the height of every row
+  return { get step() { return M.step; }, get onFoot() { return !!M.foot; }, get tooFar() { return far; }, update, mesh, measure() { if (way) for (let i = 1; i < way.length; i++) high(i); }, // measure: for tests, the height of every row
     get way() { return way; }, get at() { return at; }, get left() { return way ? (way.length - 1 - at) * M.step : null; } };
 }

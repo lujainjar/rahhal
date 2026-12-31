@@ -1,6 +1,7 @@
 // Everything on the screen that is not 3D. Other files only call the functions of `hud`; how to use them is in README.md here.
 import { makeMinimap } from './minimap.js';
 import { makeMenu } from './menu.js';
+import { makeGps } from './gps.js';
 import { hero, heroCards } from './hero.js';
 import { newGame } from './newgame.js';
 import { designing, closeDesign } from './designer.js';
@@ -21,6 +22,7 @@ export const hud = {
   },
   // the place to go to, [x, z] or null: that of the goal, or else the one you chase or fight (foe0 to foe7), an order from the phone, or a shop marked there
   get heading() { let f = null; for (let i = 0; i < 8 && !f; i++) f = blips.get(`foe${i}`); const b = target ? null : f ?? blips.get('delivery') ?? blips.get('phone-contact'); return target ?? (b ? [b.x, b.z] : null); },
+  closed: () => busy() || menu.isOpen || !!answers || ['indoors', 'away', 'film', 'trading', 'jailed'].some((c) => body.contains(c)), // is something else on the screen?
   // someone speaks. answers: [[text, function], ...]; keys 1, 2, 3 pick one (Enter too when there is only one)
   // me: the player speaks. An answer is a text, or { en, ar }
   say({ name, ar, text, me = false, answers: list = [] }) {
@@ -83,7 +85,7 @@ if (hero.asks) { // who do you want to be? Asked while the city loads
   if (lang.asks) { $('askLang').hidden = false; for (const b of $('askLang').querySelectorAll('button')) b.onclick = () => { lang.set(b.dataset.lang); $('askLang').hidden = true; }; $('askLang').querySelector('button').focus({ focusVisible: false }); }
 }
 
-const busy = () => body.contains('phone') || body.contains('trading') || body.contains('busmap') || body.contains('intro') || !body.contains('ready');
+const busy = () => body.contains('phone') || body.contains('trading') || body.contains('busmap') || body.contains('gps') || body.contains('intro') || !body.contains('ready');
 addEventListener('keydown', (e) => {
   if (designing()) { if (e.code === 'Escape') closeDesign(); e.stopImmediatePropagation(); return; }
   if (e.ctrlKey || e.metaKey || e.altKey || busy()) return;
@@ -107,16 +109,16 @@ hud.wasta(0);
 
 function start(world) {
   w = world; menu.start();
-  const map = makeMinimap(document.querySelector('#map canvas'), w.geo); let yaw = 0, last = 0, ox = w.pos.x, oz = w.pos.z, v = 0;
+  const map = makeMinimap(document.querySelector('#map canvas'), w.geo), gps = (w.gps = makeGps(w, hud)); let yaw = 0, last = 0, ox = w.pos.x, oz = w.pos.z, v = 0;
   (function tick(t) {
     requestAnimationFrame(tick);
-    if (t - last < 40 || menu.isOpen || body.contains('indoors') || body.contains('away') || busy()) return; // 25 times a second is enough
+    if (t - last < 40 || menu.isOpen || body.contains('indoors') || body.contains('away') || (busy() && !gps.open)) return; // 25 times a second is enough
     const dt = Math.min(0.5, (t - last) / 1000); last = t;
     const far = w.alt > 5000; if (body.contains('space') !== far) body.toggle('space', far); if (far) return;
     const p = w.flying ? w.fp : w.pos, me = (!w.flying && follow?.()) || { x: p.x, z: p.z, face: w.flying ? w.yaw : w.face }, m = w.cam.matrixWorld.elements;
     if (Math.hypot(m[8], m[10]) > 0.05) yaw = Math.atan2(-m[8], -m[10]); // the way the camera looks
     const now = Math.min(120, Math.hypot(me.x - ox, me.z - oz) / dt); v += (now - v) * 0.1; ox = me.x; oz = me.z;
-    map.draw(me, yaw, wantRange ?? Math.min(900, Math.max(85 + v * 7, w.alt * 1.2)), [...blips.values()].sort((a, b) => !!a.rim - !!b.rim));
+    map.draw(me, yaw, wantRange ?? Math.min(900, Math.max(85 + v * 7, w.alt * 1.2)), [...blips.values()].sort((a, b) => !!a.rim - !!b.rim), { route: gps.rest() }); gps.update(me);
     if (target) { const d = Math.round(Math.hypot(target[0] - me.x, target[1] - me.z)), s = d < 1000 ? `${d} m` : `${(d / 1000).toFixed(1)} km`, e = $('goal').children[2]; if (e.textContent !== s) e.textContent = s; }
   })(0);
 }

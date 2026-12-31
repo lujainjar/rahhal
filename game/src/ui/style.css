@@ -66,6 +66,15 @@ kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 
 #goal b{display:block;font-weight:600;font-size:15px;color:var(--go)}
 #goal span{display:block;font-weight:800;font-size:22px;line-height:1.15;text-wrap:balance}
 #goal i{display:block;font-style:normal;font-size:16px;color:var(--text);font-variant-numeric:tabular-nums;min-height:22px}
+/* the way, like in a GPS: src/ui/gps.js */
+#gps{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:2px 12px;margin-top:8px;padding:8px 14px 8px 10px;min-height:56px;max-width:100%;background:var(--glass);border-radius:10px;text-align:start;text-shadow:none}#gps[hidden]{display:none}
+#gps .arrow{width:38px;height:38px;border-radius:8px;background:var(--go);display:grid;place-items:center}#gps svg{width:28px;height:28px;fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#gps .txt{display:grid;line-height:1.15;min-width:0}#gps b{font-size:20px;font-weight:800}#gps .txt span{font-size:15px}#gps small{font-size:13px;color:var(--dim)}#gps small:empty,#gps em:empty{display:none}#gps em{font-style:normal;font-size:13px;color:var(--dim);white-space:nowrap}
+.talking #gps,.film #gps,.indoors #gps,.space #gps,.jailed #gps,.bannered #gps{display:none}
+#gpsmap{position:fixed;inset:0;z-index:15;display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px;background:#14181bf2}#gpsmap[hidden]{display:none}
+#gpsmap .top{display:flex;align-items:center;gap:16px;width:min(100%,900px)}#gpsmap .top>div{flex:1;display:grid;line-height:1.2;min-width:0}#gpsmap .top b{font-size:20px}#gpsmap .top span{color:var(--dim)}#gpsmap em{font-style:normal;font-weight:800;color:var(--go);white-space:nowrap}#gpsmap .top button{min-height:46px;padding:0 18px}
+#gpsmap canvas{width:min(calc(100vw - 32px),calc(100dvh - 150px));aspect-ratio:1;border-radius:12px}
+#gpsmap .key{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin:0;font-size:14px;color:var(--dim)}#gpsmap .key i{width:14px;height:14px;border-radius:50%;background:#fff;margin-inline-start:10px}#gpsmap .key .line{height:5px;width:24px;border-radius:3px;background:var(--go)}#gpsmap .key .end{background:var(--go)}
 #toasts{margin-top:8px;display:grid;gap:6px;justify-items:start}
 #toasts div{padding:6px 12px;background:var(--glass);border-radius:6px;text-shadow:none;animation:in .25s}
 #toasts .good{color:var(--good)}#toasts .bad{color:var(--bad)}
