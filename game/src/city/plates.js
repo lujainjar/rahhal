@@ -6,7 +6,7 @@ import { BRANDS, MODELS } from './showroom.js';
 
 // kind of car: first plate in the picture, and how many there are
 const PLATES = { private: [0, 20], pickup: [20, 4], van: [24, 4], taxi: [28, 12], police: [40, 8] };
-const CODES = { private: [10, 35], pickup: [38, 40], van: [36, 37], taxi: [50, 55], police: [99, 99] };
+const CODES = { private: [10, 35], pickup: [38, 40], van: [36, 37], taxi: [50, 50], police: [99, 99] };
 export const plateOf = (k) => PLATES[/^police/.test(k) ? 'police' : PLATES[k] ? k : 'private'];
 export const PLATE_TURNS = 240; // every car gets a number from 0 to 239; it picks the plate
 const brands = Object.keys(BRANDS), names = [...new Set(Object.values(MODELS).map((m) => m.name))];

@@ -1,0 +1,49 @@
+// Plays the bus rides of the story in a hidden Chrome, quicker than real time, looks at every picture's numbers and takes photos.
+//   URL=http://localhost:5201/ PW=<folder with playwright-core> CHROME=/usr/bin/google-chrome OUT=<folder> node tools/check-buses.mjs [bus|fast] [phone] [woman] [shots=8]
+import { createRequire } from 'node:module'; import fs from 'node:fs'; import path from 'node:path';
+const { chromium } = createRequire(path.resolve(process.env.PW ?? '.') + '/x.js')('playwright-core'), a = process.argv.slice(2), phone = a.includes('phone'), way = a.includes('fast') ? 'fast' : 'bus', who = a.includes('woman') ? 'woman' : 'man', OUT = process.env.OUT ?? '/tmp/buses', name = `${OUT}/${way}-${who}${phone ? '-phone' : ''}`, MAX = +(a.find((x) => /^shots=/.test(x))?.slice(6) ?? 8);
+fs.mkdirSync(OUT, { recursive: true }); let bad = 0; const say = (ok, t) => { if (!ok) bad++; console.log(ok ? 'OK  ' : 'BAD ', t); }, errs = [], T0 = Date.now();
+const b = await chromium.launch({ executablePath: process.env.CHROME ?? '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio'] });
+const p = await b.newPage({ viewport: phone ? { width: 390, height: 780 } : { width: 1280, height: 720 }, hasTouch: phone, isMobile: phone }); p.setDefaultTimeout(600000);
+p.on('pageerror', (e) => errs.push(e.message + (e.stack ?? '').slice(0, 300))); p.on('console', (m) => m.type() === 'error' && !/favicon|404/.test(m.text()) && errs.push(m.text().slice(0, 300)));
+try {
+  await p.addInitScript(() => { window.stopLoop = 1; });
+  await p.goto(`${process.env.URL ?? 'http://localhost:5201/'}?hero=${who}${phone ? '&low' : ''}&at=-388,-62,1.1&arrival=${way}`); await p.waitForFunction(() => document.body.classList.contains('ready') && window.world?.gang && world.drive);
+  await p.evaluate(async () => {
+    const w = world, B = w.buses, R = (window.R = { t: 0, goals: [], feet: [], lines: [], rides: 0, camBad: [], hips: 9, jumps: 0, far: 0, near: 0, road: 0, roadMax: 0, carHit: 0, off: null, noSeat: 0 }), key = (c, on) => dispatchEvent(new KeyboardEvent(on ? 'keydown' : 'keyup', { code: c, key: c.slice(-1).toLowerCase(), bubbles: true }));
+    const { hud } = await import('/src/ui/hud.js'), { story } = await import('/src/story/state.js'); let goal = null, text = ''; const G = hud.goal, S = hud.say; hud.goal = (t, x, to) => { goal = to ?? null; text = x ?? ''; R.goals.push([Math.round(R.t), text]); return G.call(hud, t, x, to); };
+    let line = 0, cur = null; hud.say = (o) => { cur = { me: !!o.me, name: o.name, en: o.text, bus: !!B.riding, view: null }; line = R.t; R.lines.push(cur); return S.call(hud, o); };
+    const abu = () => w.gang.people.list.find((q) => q.model === 'abu-laith'), ray = new w.T.Raycaster(), v = new w.T.Vector3(), u = new w.T.Vector3(); let still = 0, last = [0, 0], was = null, pressed = 0, n = 0, wasRide = null, seat = null;
+    window.abu = abu; window.B_ = B;
+    const player = () => { // like a person: reads, answers, walks, gets on and off
+      const l = [...document.querySelectorAll('#say button')].filter((e) => e.getClientRects().length); if (l.length) { key('KeyW', false); if (R.t - line > (cur?.me ? 1 : 2.2) && !window.HOLD) { line = R.t; l[Math.floor(R.t) % l.length].click(); } return; }
+      const r = B.riding; if (/Get on/.test(text) && !r && R.t - pressed > 1) { pressed = R.t; key('KeyB', true); key('KeyB', false); }
+      if (r && /Get off/.test(text) && r.hold > 1.3 && r.door > 0.5 && R.t - pressed > 1) { pressed = R.t; key('KeyB', true); key('KeyB', false); }
+      const g = goal; if (g && !r && !w.hold) { const d = Math.hypot(g[0] - w.pos.x, g[1] - w.pos.z); if (d > 1.5 && !/Get on|Wait for/.test(text)) { w.look(Math.atan2(g[0] - w.pos.x, g[1] - w.pos.z), 0.12, 3.6); key('KeyW', true); } else key('KeyW', false); if (R.t - (R.st ?? 0) > 3) { R.st = R.t; still = Math.hypot(w.pos.x - last[0], w.pos.z - last[1]) < 0.5 && d > 1.5 ? still + 1 : 0; last = [w.pos.x, w.pos.z]; if (still > 2 && !/Get on|Wait for/.test(text)) { still = 0; R.helped = (R.helped ?? 0) + 1; w.place(...w.city.push(g[0], g[1], 0.4), 0); } } } else key('KeyW', false);
+    };
+    const look = () => { // the numbers
+      const r = B.riding, A = abu(); if (r && !wasRide) { R.rides++; R.on ??= R.t; } if (!r && wasRide) { const f = w.geo.foot(w.pos.x, w.pos.z); R.off = { me: [w.pos.x, w.pos.z, f, B.lanes.foot(w.pos.x, w.pos.z)], t: R.t, stop: wasRide.at }; } if (R.off && !R.off.him && R.t - R.off.t > 0.3 && A) R.off.him = [A.x - w.pos.x, A.z - w.pos.z, w.geo.foot(A.x, A.z) - w.geo.foot(w.pos.x, w.pos.z), w.geo.street(A.x, A.z).d]; wasRide = r;
+      if (r) { if (was && Math.hypot(r.x - was[0], r.z - was[1]) > 1.5 + Math.max(r.v, was[2]) * 0.7) { R.jumps++; } was = [r.x, r.z, r.v];
+        if (R.t - R.on > 0.3) for (const m of [w.move, A?.m]) if (m?.b) { const h = B.inside(r, m.b.Pelvis.getWorldPosition(v)), hd = B.inside(r, m.b.Head.getWorldPosition(u)); if (Math.abs(h.x) > 1.2 || Math.abs(h.z) > 6 || h.y < 0.4 || h.y > 1.6) { R.noSeat++; R.bad = [R.t, r.s, w.gang.kit.target,m === w.move, h.x, h.y, h.z]; } (R.pos ??= {})[m === w.move ? 'me' : 'him'] = [...h.toArray(), ...hd.toArray()].map((q) => +q.toFixed(2)); }
+        for (const c of w.life.cars) if (Math.abs(c.y - r.y) < 3) { const dx = c.x - r.x, dz = c.z - r.z, s = Math.sin(r.yaw), k = Math.cos(r.yaw); if (Math.abs(dx * s + dz * k) < r.hl && Math.abs(dx * k - dz * s) < 1.3) R.carHit++; }
+      } else was = null;
+      const h = w.life.people.filter((q) => !q.goto && !q.gone && Math.hypot(q.x - w.pos.x, q.z - w.pos.z) < 60), wet = h.filter((q) => w.geo.street(q.x, q.z).d < -1 && B.lanes.foot(q.x, q.z) === null); R.folk = (R.folk ?? 0) + h.length; for (const q of h) q.wetFor = wet.includes(q) ? (q.wetFor ?? 0) + 0.5 : 0; for (const q of wet) if (q.wetFor > 14) R.along = (R.along ?? 0) + 1; R.road += wet.length; R.roadMax = Math.max(R.roadMax, wet.length); R.looks = (R.looks ?? 0) + 1;
+    };
+    const D = 1 / 30; window.play = async (ms, until) => { const t = performance.now(); while (performance.now() - t < ms) { w.step(D); for (const f of w.tick) f(D); R.t += D; if (n % 6 === 0) { player(); await 0; await new Promise((r) => setTimeout(r, 0)); } if (n++ % 15 === 0) look(); if (until?.()) return true; if (n % 3 === 0 || w.city.left > 0) await new Promise((r) => setTimeout(r, 0)); } return false; };
+  });
+  const shot = async (n) => { await p.evaluate(async () => { world.city.left; world.paint(performance.now()); await new Promise((r) => setTimeout(r, 30)); world.paint(performance.now()); }); await p.screenshot({ path: `${name}-${n}.jpg`, type: 'jpeg', quality: 82, timeout: 120000 }); };
+  // photos: at the stop, the bus standing, then every other view of a talk, then the way off
+  const seen = new Set(); let shots = 0, stage = 0;
+  for (;;) {
+    const r = await p.evaluate(async ({ stage, seen }) => { const B = world.buses, R = window.R, l = () => R.lines.at(-1), now = () => (B.riding && world.cam.parent, world.move && B.riding ? (R.lines.at(-1)?.bus && document.querySelector('#say button, #say h4')?.getClientRects().length ? (l().me ? 'me' : 'him') : 'ride') : 'out');
+      window.stamp ??= 0; const ok = await play(15000, () => { if (/Wait for/.test(R.goals.at(-1)?.[1]) && stage === 0) return true; if (/Get on/.test(R.goals.at(-1)?.[1]) && stage <= 1) return true; if (stage >= 2 && B.riding && R.t - window.stamp > 9 && now() !== 'ride' && !seen.includes(R.lines.length)) { return true; } if (stage >= 2 && R.off?.him && R.t - R.off.t > 1) return true; return world.mission !== 'Welcome home' && R.t > 20; });
+      if (ok && stage >= 2 && B.riding) { window.HOLD = 1; const e = R.t + 0.9; await play(9000, () => R.t > e); window.HOLD = 0; }
+      if (ok) window.stamp = R.t; return { ok, goal: R.goals.at(-1)?.[1], n: R.lines.length, line: l(), now: now(), t: R.t, riding: !!B.riding, off: R.off, m: world.mission, s: B.riding?.s, v: B.riding?.v }; }, { stage, seen: [...seen] });
+    if (!r.ok) { console.log('   ', Math.round((Date.now() - T0) / 1000) + 's', JSON.stringify([r.goal, Math.round(r.t), r.n, r.s && Math.round(r.s), r.v && +r.v.toFixed(1)])); if (Date.now() - T0 > 560000) throw Error('too long'); continue; }
+    if (/Wait for/.test(r.goal) && stage === 0) { await shot('1-wait'); stage = 1; continue; } if (/Get on/.test(r.goal) && stage <= 1) { await p.evaluate(() => play(9000, () => world.buses.riding || window.R.t - window.stamp > 1.2)); await shot('2-door'); stage = 2; continue; }
+    if (r.riding) { seen.add(r.n); if (shots++ < MAX) await shot(`3-${shots}-${r.now}`); continue; } if (r.off) { await shot('4-off'); break; } if (r.m !== 'Welcome home') break;
+  }
+  const R = await p.evaluate(() => { const { lines, ...r } = window.R; return { ...r, lines: lines.length }; }); fs.writeFileSync(name + '.json', JSON.stringify(R, null, 1)); console.log(JSON.stringify({ ...R, goals: undefined, feet: undefined }));
+  say(R.rides === 1 && R.off, `one ride, ${Math.round(R.off.t - R.on)} s on the bus`); say(!R.noSeat, 'both sit in the bus ' + JSON.stringify(R.pos)); say(!R.jumps, `the bus never jumps with you in it: ${R.jumps}`); say(!R.carHit, `cars in the bus: ${R.carHit}`); say(R.off?.him && Math.abs(R.off.him[2]) < 0.2, 'he stands beside you after it'); say(!R.along, `people in the road: ${(R.road / R.looks).toFixed(2)} of ${(R.folk / R.looks).toFixed(1)}, most ${R.roadMax}, longer than a crossing takes: ${R.along ?? 0}`); say(!errs.length, 'no errors ' + [...new Set(errs)].slice(0, 4).join(' | '));
+} catch (e) { say(false, String(e).slice(0, 500) + [...new Set(errs)].slice(0, 4).join(' | ')); await p.screenshot({ path: name + '-fault.jpg', type: 'jpeg' }).catch(() => 0); } finally { await b.close(); }
+console.log(bad ? `NOT GOOD: ${bad}` : 'ALL GOOD', Math.round((Date.now() - T0) / 1000) + ' s'); process.exit(bad ? 1 : 0);

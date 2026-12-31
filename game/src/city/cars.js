@@ -18,7 +18,7 @@ export const CARS_ = {
   pickup: { name: 'Pickup', ar: 'بكب', mass: 2010, power: 132, top: 175, t100: 12, drive: 'rear', grip: 0.8, cd: 1.15, tall: 0.75, rough: 0.85, sound: 'diesel', park: 0, go: 7 },
   van: { name: 'Van', ar: 'فان', mass: 2150, power: 125, top: 168, t100: 14, drive: 'rear', grip: 0.8, cd: 1.2, tall: 0.8, rough: 0.35, sound: 'diesel', park: 0, go: 5 },
   coupe: { name: 'Sports coupe', ar: 'كوبيه رياضية', mass: 1720, power: 335, top: 250, t100: 4.6, drive: 'rear', grip: 1.06, cd: 0.72, tall: 0.47, rough: 0.1, sound: 'eight', park: 2, go: 2 },
-  taxi: { name: 'Taxi', ar: 'تاكسي', mass: 1440, power: 100, top: 185, t100: 10.5, drive: 'front', grip: 0.92, cd: 0.64, tall: 0.53, rough: 0.25, sound: 'four', park: 4, go: 24, color: '#f2b80c' },
+  taxi: { name: 'Taxi', ar: 'تاكسي', mass: 1440, power: 100, top: 185, t100: 10.5, drive: 'front', grip: 0.92, cd: 0.64, tall: 0.53, rough: 0.25, sound: 'four', park: 4, go: 24, color: '#f0c22e' },
   police: { name: 'Police car', ar: 'شرطة', mass: 1520, power: 165, top: 225, t100: 7.2, drive: 'front', grip: 1.02, cd: 0.66, tall: 0.52, rough: 0.4, sound: 'four', park: 0, go: 0, color: '#eef0f0' },
   'police-suv': { name: 'Police 4x4', ar: 'شرطة', mass: 1700, power: 180, top: 212, t100: 7.8, drive: 'all', grip: 1.0, cd: 0.88, tall: 0.62, rough: 0.8, sound: 'six', park: 0, go: 0, color: '#eef0f0' },
 };
@@ -44,7 +44,7 @@ const PART = { Paint: 1, PaintB: 4, Green: 4, Gloss: 4, Glass: 2, LampFront: 3, 
 export function melt(meshes, root, kind) {
   const pos = [], uv = [], nor = [], col = [], part = [], idx = [], v = new T.Vector3(), M = new T.Matrix4(), N = new T.Matrix3();
   for (const m of meshes) {
-    const g = m.geometry, P = g.attributes.position, Q = g.attributes.normal, name = m.material.name.split('.')[0], k = PART[name] ?? 0, c = name === 'Paint' ? { r: 1, g: 1, b: 1 } : m.material.color, at = pos.length / 3;
+    const g = m.geometry, P = g.attributes.position, Q = g.attributes.normal, name = m.material.name.split('.')[0], my = kind === 'taxi' && (name === 'LampBody' ? [4, { r: 0.3, g: 0.32, b: 0.34 }] : name === 'Gloss' && [0, { r: 0.014, g: 0.014, b: 0.015 }]), k = my ? my[0] : PART[name] ?? 0, c = my ? my[1] : name === 'Paint' ? { r: 1, g: 1, b: 1 } : m.material.color, at = pos.length / 3;
     m.updateWorldMatrix(true, false); if (root) M.copy(root.matrixWorld).invert().multiply(m.matrixWorld); else M.identity(); N.getNormalMatrix(M);
     for (let i = 0; i < P.count; i++) {
       v.fromBufferAttribute(P, i).applyMatrix4(M); pos.push(v.x, v.y, v.z);

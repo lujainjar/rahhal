@@ -7,13 +7,16 @@
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { recordings, moreRecordings } from '../src/story/flat.js'; // the talks of the story, also the lines the player says
 
 const at = (p) => fileURLToPath(new URL('../' + p, import.meta.url)), json = (p) => JSON.parse(fs.readFileSync(at(p), 'utf8'));
 // a line with arF is recorded twice: for a man and for a woman player
-const lines = [...json('content/voice-lines.json'), ...json('content/gang-lines.json'), ...json('content/opening-lines.json'), ...json('content/story-lines.json')].flatMap((l) => (l.arF ? [l, { ...l, id: `${l.id}-f`, ar: l.arF }] : [l])), cast = json('content/voice-cast.json'), out = at('public/voice/'), API = process.env.VOICE_API ?? 'https://api.elevenlabs.io';
+const lines = [...json('content/voice-lines.json'), ...json('content/gang-lines.json'), ...json('content/opening-lines.json'), ...json('content/story-lines.json')].flatMap((l) => (l.arF ? [l, { ...l, id: `${l.id}-f`, ar: l.arF }] : [l])).concat(recordings(json('content/talks.json')), moreRecordings(json('content/more.json'))), cast = json('content/voice-cast.json'), out = at('public/voice/'), API = process.env.VOICE_API ?? 'https://api.elevenlabs.io';
 const [cmd = 'check', ...only] = process.argv.slice(2), key = process.env.ELEVENLABS_API_KEY;
 const made = fs.existsSync(out + 'list.json') ? JSON.parse(fs.readFileSync(out + 'list.json', 'utf8')) : {};
-const speaker = (l) => l.by ?? l.who, words = (l) => l.ar;
+// content/say.json (made by tools/harakat.mjs) holds each line with full harakat; used only while the line's words are unchanged
+const said = fs.existsSync(at('content/say.json')) ? json('content/say.json') : {};
+const speaker = (l) => l.by ?? l.who, words = (l) => (said[l.id]?.ar === l.ar ? said[l.id].say : l.ar);
 const mark = (l) => { const p = cast.people[speaker(l)]; return createHash('sha1').update(JSON.stringify([words(l), cast.model, p.voiceId, p.speed, p.stability])).digest('hex').slice(0, 10); };
 const current = (l) => made[l.id] === mark(l) && fs.existsSync(`${out}${l.id}.mp3`);
 
@@ -39,7 +42,7 @@ if (cmd === 'check') {
   console.log(`${lines.length} recordings needed, ${lines.filter(current).length} recorded, ${todo.length} ready to record (${todo.reduce((n, l) => n + words(l).length, 0)} characters).`);
   if (none.length) console.log(`No voice chosen yet for: ${none.join(', ')}`);
   // every spoken line in the missions must have Arabic
-  const shops = json('content/shops.json'), have = new Set(lines.map((l) => `${l.who}|${l.en}`)), gaps = [];
+  const shops = json('content/shops.json'), have = new Set(lines.filter((l) => l.en).map((l) => `${l.who}|${l.en}`)), gaps = [];
   for (const m of [json('content/mission.json'), ...json('content/side.json')]) for (const s of m.steps) for (const en of [s.say, ...s.choices.map((c) => c[2])]) { const w = s.who ?? shops[s.shop].owner; if (!have.has(`${w}|${en}`)) gaps.push(`${w}: ${en}`); }
   if (gaps.length) { console.log('Mission lines with no Arabic yet:\n  ' + gaps.join('\n  ')); process.exitCode = 1; }
 } else if (cmd === 'find') {

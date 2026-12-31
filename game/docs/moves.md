@@ -7,3 +7,14 @@
 - `src/missions/fight.js` combos, stepping to the target, hit-stop. Children can never be aimed at or hurt.
 
 If the clips fail to load, sitting falls back to the older pose.
+
+## Feet on steps and slopes
+- `src/moves/ground.js` answers "what is under this shoe" from the triangles that are really drawn (near the player only). `src/moves/feet.js` puts each foot on it, bends the knees and lowers the hips. The same solver serves people with bones (`layer.js`) and the crowd (`src/city/life.js`: the nearest 4 on a phone, 12 on a computer; the rest are only lifted onto the surface).
+- On stairs people go slower and take shorter steps: `stride()` for the speed, `feet.q` for the step length. Whoever plays a walking clip divides its speed by `feet.q`.
+- After a change to streets, stairs or ground heights run `node tools/check-feet.mjs all` (one minute). `FPS=15` before it acts like a slow phone. Known to fail: place 23 (a 63 cm ledge in the map) and by a hair place 21, `man`.
+- `geo.floor` in `src/city/geo.js` forgets the 42 cm by which the ground under stairs is lowered; `use()` in ground.js repairs that at run time. If geo.js is ever corrected, set `geo.stepsKnown = true` there.
+
+## The jump
+- `src/moves/jump.js` (only the player). `main.js` moves the body (`UP`, `G`: 60 cm high, 0.59 s), jump.js plays the recorded clip in step with it: arms back and knees bent (0.15 s standing, 0.09 walking, 0.045 running), off the ground, knees up, feet reach for the ground just as it comes, knees take the landing (deeper after a high fall, `feet.sink`).
+- Clips `jump`, `hop`, `leapL`, `leapR` in `moves_m.bin` / `moves_f.bin`, from the CMU recordings 16_03, 16_07, 16_10, 49_04, 49_05: `python tools/moves/jump.py public/people` writes them again. The rest of those files stays as it is.
+- `DOWN` in jump.js says where in the walking and running clip each foot comes down. New main characters or walking clips need new numbers.

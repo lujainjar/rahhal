@@ -1,5 +1,7 @@
 // The intro film. It lies over the loading screen while the city loads underneath, so it never makes anyone wait.
 // The first visit gets it by itself; after that the loading screen has a button for it. Test addresses (?at, ?hero, ?x) and test scripts never do; ?film always does.
+import { lang } from '../ui/lang.js';
+for (const [en, ar] of [['Intro film', 'فيلم المقدمة'], ['Watch the story', 'شوف القصة'], ['Watch the intro', 'شوف المقدمة'], ['Sound off', 'بدون صوت'], ['Sound on', 'مع صوت']]) lang.learn(en, ar); // not read by a person yet
 const q = new URLSearchParams(location.search), base = new URL(`${import.meta.env.VITE_DATA ?? import.meta.env.BASE_URL}intro/`, document.baseURI).href;
 const seen = () => { try { return localStorage.getItem('intro-film'); } catch { return null; } };
 const done = () => { try { localStorage.setItem('intro-film', '1'); } catch { /* private window: it plays again next time */ } };
@@ -67,8 +69,11 @@ export function film({ ask = false } = {}) {
 // on the loading screen: watch it again
 function offer() {
   if (document.getElementById('again') || document.body.classList.contains('ready')) return;
-  const b = button('Watch the intro', () => film()); b.id = 'again'; load.firstElementChild.append(b);
+  const b = button('Watch the intro', () => film()); b.id = 'again'; document.getElementById('note').parentElement.append(b); // beside the title, not in the language button
 }
 
 if (q.has('film')) film();
-else if (!['at', 'hero', 'x'].some((k) => q.has(k))) { if (seen() || navigator.webdriver) offer(); else film({ ask: matchMedia('(prefers-reduced-motion:reduce)').matches }); }
+else if (!['at', 'hero', 'x'].some((k) => q.has(k))) { if (seen() || navigator.webdriver) offer(); else {
+  const first = () => film({ ask: matchMedia('(prefers-reduced-motion:reduce)').matches });
+  if (!lang.asks) first(); else { let once = false; lang.on(() => { if (!once) { once = true; first(); } }); } // the question about the language comes first, the film after the answer
+} }

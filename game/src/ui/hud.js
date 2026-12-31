@@ -4,9 +4,10 @@ import { makeMenu } from './menu.js';
 import { hero, heroCards } from './hero.js';
 import { newGame } from './newgame.js';
 import { designing, closeDesign } from './designer.js';
+import { lang, tr } from './lang.js';
 
 const $ = (i) => document.getElementById(i), body = document.body.classList;
-const el = (tag, parent, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; e.dir = 'auto'; parent.append(e); return e; };
+const el = (tag, parent, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; if (text) e.dir = 'auto'; parent.append(e); return e; };
 const STAR = '<svg viewBox="0 0 24 24"><path d="M12 2.500l2.900 6.100 6.600.8-4.900 4.600 1.300 6.600L12 17.300l-5.900 3.300 1.300-6.600L2.500 9.400l6.600-.8z"/></svg>';
 const blips = new Map(), actions = new Map();
 const HEADS = { local: 'Live like a local', gang: "The Five O'Clock Gang" }, lists = {};
@@ -19,11 +20,14 @@ export const hud = {
     target = at; at ? blips.set('goal', { x: at[0], z: at[1], color: '#ffc91f', size: 10, rim: true }) : blips.delete('goal');
   },
   // someone speaks. answers: [[text, function], ...]; keys 1, 2, 3 pick one (Enter too when there is only one)
-  say({ name, ar, text, answers: list = [] }) {
-    const s = $('say'); s.textContent = ''; s.hidden = false; body.add('talking');
+  // me: the player speaks. An answer is a text, or { en, ar }
+  say({ name, ar, text, me = false, answers: list = [] }) {
+    const s = $('say'); s.textContent = ''; s.hidden = false; s.onclick = null; s.classList.toggle('me', me); body.add('talking');
+    if (ar && lang.ar) text = null; // in Arabic one line is enough
     const b = el('div', s); if (name) el('h4', b, name); if (ar) el('div', b, ar, 'ar'); if (text) el('p', b, text);
-    const ol = el('ol', b); answers = list.map(([t, f], i) => { const k = el('button', el('li', ol)); if (list.length > 1) el('kbd', k, String(i + 1)); else el('kbd', k, 'Enter'); el('span', k, t); k.onclick = f; return f; });
+    const ol = el('ol', b); answers = list.map(([t, f], i) => { const k = el('button', el('li', ol)); if (list.length > 1) el('kbd', k, String(i + 1)); else el('kbd', k, 'Enter'); el('span', k, t?.en ? (lang.ar && t.ar) || t.en : t); k.onclick = f; return f; });
   },
+  tap(f) { $('say').onclick = f; answers = [f]; }, // a line without buttons: a tap or Enter goes on
   quiet() { $('say').hidden = true; answers = null; body.remove('talking'); },
   // big words across the screen. buttons: [[text, function], ...]; without buttons it goes away by itself
   banner(title, lines = [], buttons = [], bad = false) {
@@ -73,6 +77,8 @@ window.hud = hud;
 if (hero.asks) { // who do you want to be? Asked while the city loads
   $('who').hidden = false; const c = heroCards($('who').lastElementChild, () => $('who').classList.add('done'));
   c[hero.list.indexOf(hero.now)].focus({ focusVisible: false }); newGame($('who'));
+  // the first time: which language? Later: the button in the corner, and Settings
+  if (lang.asks) { $('askLang').hidden = false; for (const b of $('askLang').querySelectorAll('button')) b.onclick = () => { lang.set(b.dataset.lang); $('askLang').hidden = true; }; $('askLang').querySelector('button').focus({ focusVisible: false }); }
 }
 
 const busy = () => body.contains('phone') || body.contains('trading') || body.contains('busmap') || body.contains('intro') || !body.contains('ready');
@@ -113,3 +119,5 @@ function start(world) {
   })(0);
 }
 const wait = setInterval(() => { if (window.world) { clearInterval(wait); start(window.world); } }, 100);
+const langs = () => { for (const i of ['langBtn', 'langSet']) { $(i).textContent = lang.ar ? 'English' : 'العربية'; $(i).lang = lang.ar ? 'en' : 'ar'; } };
+for (const i of ['langBtn', 'langSet']) $(i).onclick = () => { lang.set(lang.ar ? 'en' : 'ar'); $(i).blur(); }; lang.on(langs); langs();

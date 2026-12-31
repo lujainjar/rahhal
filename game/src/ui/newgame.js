@@ -1,6 +1,6 @@
 // "New game" on the start screen: shown only to who has played before, and it asks first.
 // The game reads its saved things while the page loads, so the page starts again and index.html clears them before anything else runs.
-const KEEP = ['ammanPicture', 'ammanSpeed']; // settings, not progress
+const KEEP = ['ammanPicture', 'ammanSpeed', 'ammanLang']; // settings, not progress
 const read = (k, d) => { try { return JSON.parse(localStorage[k]) ?? d; } catch { return d; } };
 const played = () => { try { return !!localStorage.ammanHero; } catch { return false; } }; // written when the first character is picked
 const make = (tag, parent, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; parent.append(e); return e; };
@@ -16,5 +16,5 @@ export function newGame(who) {
   const line = make('div', ask, '', 'btns'), no = make('button', line, 'No, keep my game', 'solid go keep'), yes = make('button', line, 'Yes, delete it', 'solid yes');
   const show = (on) => { ask.hidden = !on; title.hidden = cards.hidden = row.hidden = on; (on ? no : b).focus({ focusVisible: false }); };
   b.onclick = () => show(true); no.onclick = () => show(false); ask.onkeydown = (e) => { if (e.key === 'Escape') { e.stopPropagation(); show(false); } };
-  yes.onclick = () => { yes.disabled = no.disabled = true; yes.textContent = 'Starting again'; try { localStorage.ammanNew = KEEP.join(); } catch {} try { localStorage.removeItem('intro-film'); } catch {} /* a new game opens with the film */ location.reload(); };
+  yes.onclick = () => { yes.disabled = no.disabled = true; yes.textContent = 'Starting again'; try { localStorage.ammanNew = KEEP.join(); } catch {} try { localStorage.removeItem('intro-film'); } catch {} location.reload(); };
 }

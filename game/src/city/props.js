@@ -143,42 +143,51 @@ diffuseColor.rgb*=(.45+.75*smoothstep(.22,.6,c))*(.8+.4*k)*(.75+.5*w);diffuseCol
   };
   const stoneM = new T.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true });
   const trunk = (h, r, c) => C(new T.CylinderGeometry(r * 0.6, r, h, 7).translate(0, h / 2, 0), c);
-  // palm: a ringed trunk, a skirt of dry leaves and long hanging fronds
+  // A date palm: a thick trunk with the stumps of old leaves, a crown of long arching leaves, the lowest ones dry and hanging
   const palm = (() => {
-    const parts = [], H = 8.6;
-    for (let i = 0; i < 7; i++) parts.push(cyl(0.17 + (i === 6 ? 0.05 : 0), 0.2 + (i ? 0 : 0.1), H / 7, 9, Math.sin(i * 0.5) * 0.05, (H / 7) * (i + 0.5), 0, i % 2 ? '#8d7a62' : '#7a6853'));
-    parts.push(C(new T.ConeGeometry(0.55, 1.5, 9, 1, true).translate(0, H - 0.75, 0), '#6e5a3a'));
+    const parts = [], H = 8.6, R = (y) => 0.2 + 0.12 * Math.max(0, 1 - y / 0.9) ** 2 + 0.03 * Math.sin(y * 0.8) + (y > H - 1.3 ? 0.08 * (y - H + 1.3) : 0), at = (y) => Math.sin(y * 0.42) * 0.06;
+    for (let i = 0, n = low ? 5 : 9; i < n; i++) { const y0 = (H * i) / n, y1 = (H * (i + 1)) / n, g = new T.CylinderGeometry(R(y1), R(y0), y1 - y0, low ? 7 : 10, 1, true), p = g.attributes.position; for (let k = 0; k < p.count; k++) { const y = p.getY(k) + (y0 + y1) / 2; p.setXYZ(k, p.getX(k) + at(y), y, p.getZ(k)); } parts.push(C(g, '#8b7a64')); }
+    // the stumps of cut leaves, close together, going round the trunk in a screw; dense and long under the crown
+    for (let i = 0, n = low ? 14 : 84; i < n; i++) {
+      const t = i / n, y = low ? H - 1.5 + t * 1.6 : 0.5 + t * (H - 0.4), top = Math.max(0, (y - H + 1.5) / 1.5), a = i * 2.39996, l = 0.13 + 0.34 * top, w = 0.15 + 0.03 * top;
+      parts.push(C(new T.ConeGeometry(w, l, 4, 1, true).rotateY(0.785).scale(1, 1, 0.42).rotateX(0.16 + 0.5 * top).translate(0, l * 0.3, R(y) + 0.02 * top - 0.012).rotateY(a).translate(at(y), y, 0), top > 0.3 ? (i % 3 ? '#9a8a5e' : '#86744e') : i % 2 ? '#8a7860' : '#77664f'));
+    }
     return mergeGeometries(parts);
   })(), frond = (() => {
-    const p = [], n = [], uv = [], c = [], N = low ? 14 : 24;
+    const p = [], n = [], uv = [], c = [], N = low ? 20 : 42, S = low ? 4 : 6; let s0 = 77; const r = () => ((s0 = (s0 * 16807) % 2147483647), s0 / 2147483647);
     for (let k = 0; k < N; k++) {
-      const a = k * 2.4, up = 1.15 - (k / N) * 1.5, L = 2.5 + ((k * 7) % 5) * 0.12, S = 5, pt = [];
-      for (let i = 0; i <= S; i++) { const t = i / S; pt.push([t * L * Math.cos(up * (1 - t * 0.6)) * 0.95, 8.7 + Math.sin(up) * L * t - 1.7 * t * t]); }
-      const ca = Math.cos(a), sa = Math.sin(a), sh = 0.62 + 0.38 * (1 - k / N);
-      for (let i = 0; i < S; i++) for (const [q, s] of [[i, -1], [i, 1], [i + 1, 1], [i, -1], [i + 1, 1], [i + 1, -1]]) {
-        const w = 0.42 * s, dr = -0.12;
-        p.push(pt[q][0] * ca - w * sa, pt[q][1] + dr, pt[q][0] * sa + w * ca);
-        n.push(ca * 0.5, 0.8, sa * 0.5); uv.push(q / S, s * 0.5 + 0.5); c.push(sh, sh, sh * 0.9);
-      }
+      const t0 = k / (N - 1), dry = t0 > 0.9, a = k * 2.39996 + (r() - 0.5) * 0.3, L = (3.1 + r() * 0.7) * (dry ? 0.75 : 1), turn = (r() - 0.5) * 0.9; // turn: the leaf twists a little on its way out
+      let e = 1.42 - 1.75 * t0 ** 1.15 + (r() - 0.5) * 0.16; const bend = dry ? 1.1 : 1.15 + 0.5 * r(), P = [[0.12 * Math.max(0, Math.cos(e)), 8.62 - 0.25 * t0]], E = [e];
+      for (let i = 1; i <= S; i++) { const u = i / S; e -= (bend / S) * (0.45 + 1.1 * u); if (e < -1.45) e = -1.45; const q = P[i - 1]; P.push([q[0] + (Math.cos(e) * L) / S, q[1] + (Math.sin(e) * L) / S]); E.push(e); }
+      const ca = Math.cos(a), sa = Math.sin(a), light = 0.6 + 0.4 * (1 - t0) + (r() - 0.5) * 0.12, col = dry ? [1.75 * light, 1.12 * light, 0.72 * light] : [(0.72 + 0.2 * t0) * light, 0.8 * light, (0.74 - 0.12 * t0) * light];
+      const put = (i, s) => { // s: -1 left, 0 the rib, 1 right. The two halves hang down from the rib like a roof
+        const u = i / S, w = 0.5 * s, tw = turn * u, [d, y] = P[i], up = [-Math.sin(E[i]), Math.cos(E[i])], fold = s ? -0.24 * (0.5 + 0.5 * u) : 0, side = w * Math.cos(tw), lift = fold + w * Math.sin(tw);
+        const x = d + up[0] * lift, h = y + up[1] * lift; p.push(x * ca - side * sa, h, x * sa + side * ca);
+        const nx = up[0] * 0.75 + 0.25, ny = up[1] * 0.75 + 0.3, nz = s * 0.42; n.push(nx * ca - nz * sa, ny, nx * sa + nz * ca);
+        const sh = 0.42 + 0.58 * Math.min(1, u * 2.4 + 0.1); uv.push(0.004 + u * 0.992, 0.5 + s * 0.5); c.push(col[0] * sh, col[1] * sh, col[2] * sh);
+      };
+      for (let i = 0; i < S; i++) for (const s of [-1, 1]) for (const [q, v] of [[i, 0], [i, s], [i + 1, s], [i, 0], [i + 1, s], [i + 1, 0]]) put(q, v);
     }
     const g = new T.BufferGeometry();
     g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(n, 3));
     g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new T.Float32BufferAttribute(c, 3));
     return g;
   })();
+  // one leaf: a pale rib and many narrow leaflets with sky between them, each a little different in length, angle and colour
   const frondTex = (() => {
-    const k = document.createElement('canvas'); k.width = 256; k.height = 128; const g = k.getContext('2d');
-    g.lineCap = 'round';
-    for (let i = 0; i < 64; i++) for (const s of [-1, 1]) {
-      const x = 6 + i * 3.8, l = 56 * Math.sin(Math.min(1, 0.25 + i / 26) * 1.57) * (1 - Math.max(0, i - 44) / 26);
-      g.strokeStyle = `rgb(${62 + (i * 13) % 26},${88 + (i * 17) % 30},${38 + (i * 7) % 16})`; g.lineWidth = 2.6;
-      g.beginPath(); g.moveTo(x, 64); g.lineTo(x + l * 0.42, 64 + s * l); g.stroke();
+    const W = low ? 512 : 1024, H = W / 4, m = W / 1024, k = document.createElement('canvas'); k.width = W; k.height = H; const g = k.getContext('2d'); let s0 = 9; const r = () => ((s0 = (s0 * 16807) % 2147483647), s0 / 2147483647);
+    g.scale(m, m); const n = low ? 52 : 84;
+    for (let i = 0; i < n; i++) for (const s of [-1, 1]) {
+      const u = i / n, x = 95 + u * 885 + (r() - 0.5) * 7, l = 122 * Math.min(1, 0.35 + u * 3.2) * (1 - 0.72 * Math.max(0, (u - 0.5) / 0.5) ** 1.6) * (0.86 + r() * 0.14), f = (0.42 + 0.75 * u + (r() - 0.5) * 0.22) * l, w = (low ? 8.5 : 6) * (0.8 + r() * 0.4), b = 0.82 + r() * 0.36, y = r() < 0.09 ? 1.35 : 1;
+      const x1 = Math.min(1018, x + f), y1 = 128 + s * l, cx = x + f * 0.32, cy = 128 + s * l * 0.62;
+      const q = g.createLinearGradient(x, 128, x1, y1); q.addColorStop(0, `rgb(${84 * b * y},${100 * b},${62 * b})`); q.addColorStop(0.7, `rgb(${112 * b * y},${128 * b},${84 * b})`); q.addColorStop(1, `rgb(${128 * b},${134 * b},${90 * b})`);
+      g.fillStyle = q; g.beginPath(); g.moveTo(x - w / 2, 128); g.quadraticCurveTo(cx - w * 0.6, cy, x1, y1); g.quadraticCurveTo(cx + w * 0.6, cy - s * 2, x + w / 2, 128); g.fill();
     }
-    g.strokeStyle = '#8a8a52'; g.lineWidth = 5; g.beginPath(); g.moveTo(0, 64); g.lineTo(250, 64); g.stroke();
-    const t = new T.CanvasTexture(k); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t;
+    const q = g.createLinearGradient(0, 0, 1024, 0); q.addColorStop(0, '#a79c66'); q.addColorStop(1, '#8c9460'); g.fillStyle = q; g.beginPath(); g.moveTo(0, 119); g.lineTo(1000, 126.5); g.lineTo(1000, 129.5); g.lineTo(0, 137); g.fill();
+    const t = new T.CanvasTexture(k); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t;
   })();
-  const frondM = new T.MeshStandardMaterial({ map: frondTex, vertexColors: true, alphaTest: 0.4, side: T.DoubleSide, roughness: 0.75 });
-  frondM.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', LEAF); };
+  const frondM = new T.MeshStandardMaterial({ map: frondTex, vertexColors: true, alphaTest: 0.4, side: T.DoubleSide, roughness: 0.85 });
+  frondM.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', LEAF).replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;float faceDirection=1.;'); }; // light shines through a leaf: no black underside
   // a blue sign with a white arrow, and a no-entry sign, both on grey poles
   const blue = mergeGeometries([cyl(0.035, 0.035, 2.9, 7, 0, 1.45, 0, '#8b8f91'), box(0.62, 0.82, 0.03, 0, 2.62, 0, '#e9ecee'), box(0.56, 0.76, 0.036, 0, 2.62, 0, '#1450a0'), box(0.08, 0.4, 0.042, 0, 2.54, 0, '#f4f6f7'), ...[-1, 1].map((s) => C(new T.BoxGeometry(0.08, 0.26, 0.042).rotateZ(s * 0.75).translate(s * 0.075, 2.74, 0), '#f4f6f7'))]);
   const noentry = mergeGeometries([cyl(0.035, 0.035, 2.7, 7, 0, 1.35, 0, '#8b8f91'), C(new T.CylinderGeometry(0.34, 0.34, 0.03, 24).rotateX(Math.PI / 2).translate(0, 2.45, 0), '#b3131a'), box(0.46, 0.1, 0.036, 0, 2.45, 0, '#f4f4f2')]);

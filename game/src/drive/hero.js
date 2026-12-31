@@ -3,24 +3,28 @@ import * as T from 'three';
 import { loadHero, melt, tint } from '../city/cars.js';
 
 export function makeHero(w) {
-  const { scene, city, low } = w, cache = new Map(), glass = new T.MeshStandardMaterial({ color: '#0c1114', transparent: true, opacity: 0.6, roughness: 0.04, metalness: 0.6, depthWrite: false }), paintM = Object.assign(city.carM.clone(), { side: T.DoubleSide, onBeforeCompile: (s, r) => { city.carM.onBeforeCompile(s, r); s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nif(!gl_FrontFacing)diffuseColor.rgb=vec3(.035,.036,.04);').replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nif(!gl_FrontFacing){material.roughness=.9;material.specularColor*=.2;}'); }, customProgramCacheKey: () => 'carInside' }), I = new T.Matrix4(), col = new T.Color();
+  const { scene, city, low } = w, cache = new Map(), glass = new T.MeshStandardMaterial({ color: '#0c1114', transparent: true, opacity: 0.6, roughness: 0.04, metalness: 0.6, depthWrite: false }), paintM = Object.assign(city.carM.clone(), { side: T.DoubleSide, onBeforeCompile: (s, r) => { city.carM.onBeforeCompile(s, r); s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nif(!gl_FrontFacing)diffuseColor.rgb=vec3(.035,.036,.04);').replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nif(!gl_FrontFacing){material.roughness=.9;material.specularColor*=.2;}').replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directSpecular=min(reflectedLight.directSpecular,vec3(1.4));\n#ifdef USE_CLEARCOAT\nclearcoatSpecularDirect=min(clearcoatSpecularDirect,vec3(1.4));\n#endif'); /* the sun on the paint shines, but does not hide the car */ }, customProgramCacheKey: () => 'carInside' }), I = new T.Matrix4(), col = new T.Color();
   function piece(list, root, mat, kind) {
-    if (!list.length) return null; const m = new T.InstancedMesh(melt(list, root, kind), mat, 1); m.setMatrixAt(0, I); m.setColorAt(0, new T.Color(1, 1, 1)); m.frustumCulled = false; m.castShadow = mat !== glass; m.receiveShadow = mat !== glass; if (mat === glass) m.renderOrder = 3; return m;
+    if (!list.length) return null; const m = new T.InstancedMesh(melt(list, root, kind), mat, 1); m.setMatrixAt(0, I); m.setColorAt(0, new T.Color(1, 1, 1)); m.frustumCulled = false; m.castShadow = !mat.transparent; m.receiveShadow = !mat.transparent; if (mat.transparent) m.renderOrder = 3; return m;
   }
-  const parts = (o, deep = true) => { const l = []; const go = (n) => { if (n !== o && /^(door|steer|wheel_..)$/.test(n.name)) return; if (n.isMesh) l.push(n); n.children.forEach(go); }; go(o); return [l.filter((m) => !/^Glass/.test(m.material.name)), l.filter((m) => /^Glass/.test(m.material.name))]; };
+  const parts = (o, deep = true) => { const l = []; const go = (n) => { if (n !== o && /^(door|steer|wheel_..|hang|cabin.*)$/.test(n.name)) return; if (n.isMesh) l.push(n); n.children.forEach(go); }; go(o); return [l.filter((m) => !/^Glass/.test(m.material.name)), l.filter((m) => /^Glass/.test(m.material.name))]; };
+  // a special car (Abu Laith's taxi) has a real inside with its own picture: pieces called cabin..., and things that hang from the mirror
+  const clear = Object.assign(glass.clone(), { opacity: 0.2, metalness: 0.3, onBeforeCompile: (s) => { s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directSpecular=min(reflectedLight.directSpecular,vec3(.5));\n#ifdef USE_CLEARCOAT\nclearcoatSpecularDirect=min(clearcoatSpecularDirect,vec3(.5));\n#endif'); }, customProgramCacheKey: () => 'taxiGlass' }); let small = null;
+  const inside = (to, from) => { for (const m of [...from.children]) if (/^cabin/.test(m.name) && m.isMesh) { const t = m.material.map; if (low && t && small !== t.source) { small = t.source; createImageBitmap(t.image, { resizeWidth: 1024, resizeHeight: 1024, resizeQuality: 'high' }).then((b) => { t.source.data = b; t.dispose(); t.needsUpdate = true; }).catch(() => {}); } m.receiveShadow = !low; m.frustumCulled = false; to.add(m); } };
   async function load(kind) {
     if (!cache.has(kind)) cache.set(kind, loadHero(w.base, kind).then((g) => {
-      const root = new T.Group(), body = new T.Group(), paint = [], [solid, clear] = parts(g.scene); root.rotation.order = 'YXZ'; root.add(body);
-      const put = (to, list, from, mat) => { const m = piece(list, from, mat, kind); if (m) { to.add(m); if (mat !== glass) paint.push(m); } return m; };
-      const shell = put(body, solid, g.scene, paintM); put(body, clear, g.scene, glass);
-      const door = new T.Group(); door.position.copy(g.by.door.position); { const [a, b] = parts(g.by.door); put(door, a, g.by.door, paintM); put(door, b, g.by.door, glass); } body.add(door);
+      const root = new T.Group(), body = new T.Group(), paint = [], [solid, panes] = parts(g.scene), own = g.scene.getObjectByName('cabin'), hook = g.scene.getObjectByName('hang'), pane = own ? clear : glass; root.rotation.order = 'YXZ'; root.add(body);
+      const put = (to, list, from, mat) => { const m = piece(list, from, mat, kind); if (m) { to.add(m); if (mat !== pane) paint.push(m); } return m; };
+      const shell = put(body, solid, g.scene, paintM); put(body, panes, g.scene, pane); let hang = null;
+      const door = new T.Group(); door.position.copy(g.by.door.position); { const [a, b] = parts(g.by.door); put(door, a, g.by.door, paintM); put(door, b, g.by.door, pane); } body.add(door);
       const steer = new T.Group(); steer.position.copy(g.by.steer.position); steer.quaternion.copy(g.by.steer.quaternion); const turn = new T.Group(); steer.add(turn); put(turn, parts(g.by.steer)[0], g.by.steer, paintM); body.add(steer);
+      if (own) { inside(door, g.by.door); inside(turn, g.by.steer); if (hook) { hang = new T.Group(); hang.position.copy(hook.position); inside(hang, hook); body.add(hang); } inside(body, own.parent); }
       const wheels = ['FL', 'FR', 'RL', 'RR'].map((k) => { const n = g.by['wheel_' + k], p = new T.Group(), q = new T.Group(); p.position.copy(n.position); p.rotation.order = 'YXZ'; q.quaternion.copy(n.quaternion); p.add(q); put(q, parts(n)[0], n, paintM); root.add(p); return p; });
-      const pos = shell.geometry.attributes.position; return { root, body, door, turn, steer, wheels, paint, shell, info: g.info, clean: pos.array.slice(), kind };
+      const pos = shell.geometry.attributes.position; return { root, body, door, turn, steer, wheels, hang, paint, shell, info: g.info, clean: pos.array.slice(), kind };
     }).catch((e) => { cache.delete(kind); throw e; }));
     return cache.get(kind);
   }
-  let now = null, of = null;
+  let now = null, of = null, sway = 0;
   const api = {
     get car() { return of; }, get model() { return now; }, load,
     async show(o) { // o: the body to draw in full; null: none
@@ -32,6 +36,7 @@ export function makeHero(w) {
     update(dt) {
       if (!now || !of) return; const o = of, g = now; g.root.position.set(o.x, o.y, o.z); g.root.rotation.set(-(o.slope ?? o.tilt), o.yaw, o.bank ?? 0); g.body.rotation.set(o.dive, 0, o.lean);
       g.wheels.forEach((p, i) => p.rotation.set(i > 1 && o.lock ? p.rotation.x : o.spin, i < 2 ? o.steer : 0, 0)); g.turn.rotation.z = -o.steer * 6.5;
+      if (g.hang) { const t = (sway += dt); g.hang.rotation.set(o.dive * 4 + 0.035 * Math.sin(t * 5.1), 0.25 * Math.sin(t * 1.3), -o.lean * 5 - o.steer * 0.8 + 0.05 * Math.sin(t * 4.3)); }
       tint(col, o); for (const m of g.paint) { m.setColorAt(0, col); m.instanceColor.needsUpdate = true; }
     },
   };

@@ -1,0 +1,2521 @@
+{
+ "arr-sign": {
+  "he": {
+   "id": "t-arr-sign",
+   "ar": "تكسي؟ تكسي! ول عليك يا رجل، مبيّن عليك ضايع من آخر الدنيا. أهلاً وسهلاً، نوّرت البلد!",
+   "arF": "تكسي؟ تكسي! ول عليكِ يا بنت الحلال، مبيّن عليكِ ضايعة من آخر الدنيا. أهلاً وسهلاً، نوّرتِ البلد!",
+   "en": "Taxi? Taxi! Man, I can see from the end of the world that you are lost. Welcome, welcome, you light up the country!",
+   "enF": "Taxi? Taxi! My dear, I can see from the end of the world that you are lost. Welcome, welcome, you light up the country!",
+   "checked": false
+  },
+  "picks": [
+   {
+    "say": {
+     "id": "t-arr-sign-a",
+     "ar": "كيف عرفت؟",
+     "en": "How did you know?",
+     "checked": false
+    },
+    "back": {
+     "id": "t-arr-sign-a-re",
+     "ar": "يا رجل، شنطة كبيرة ووجه كلّه أسئلة. أنا صارلي عشرين سنة بالتكسي، حفظت وجوه العالم كلها.",
+     "arF": "يا بنت الحلال، شنطة كبيرة ووجه كلّه أسئلة. أنا صارلي عشرين سنة بالتكسي، حفظت وجوه العالم كلها.",
+     "en": "Man, a big suitcase and a face full of questions. I have been in a taxi for twenty years, I know every face in the world.",
+     "enF": "My dear, a big suitcase and a face full of questions. I have been in a taxi for twenty years, I know every face in the world.",
+     "checked": false
+    }
+   },
+   {
+    "say": {
+     "id": "t-arr-sign-b",
+     "ar": "مش ضايع، بتفرّج بس.",
+     "arF": "مش ضايعة، بتفرّج بس.",
+     "en": "I'm not lost, I'm just looking around.",
+     "checked": false
+    },
+    "back": {
+     "id": "t-arr-sign-b-re",
+     "ar": "آه طبعاً، بتتفرّج. وأنا والله مش شوفير، أنا طالع أتمشّى ومعي سيارة.",
+     "arF": "آه طبعاً، بتتفرّجي. وأنا والله مش شوفير، أنا طالع أتمشّى ومعي سيارة.",
+     "en": "Of course, looking around. And I swear I am not a driver, I am out for a walk, with a car.",
+     "checked": false
+    }
+   }
+  ]
+ },
+ "arr-bag": {
+  "he": {
+   "id": "t-arr-bag",
+   "ar": "هات الشنطة. يا رجل، شو حاطط فيها، حجار؟ أقلّك، خلص، انسى، مش مهم. لوين طريقنا؟",
+   "arF": "هاتي الشنطة. يا بنت الحلال، شو حاطّة فيها، حجار؟ أقلّك، خلص، انسي، مش مهم. لوين طريقنا؟",
+   "en": "Give me the bag. Man, what did you put in it, stones? You know what, forget it, never mind. Where are we going?",
+   "enF": "Give me the bag. My dear, what did you put in it, stones? You know what, forget it, never mind. Where are we going?",
+   "checked": false
+  },
+  "picks": [
+   {
+    "say": {
+     "id": "t-arr-bag-a",
+     "ar": "على شارع الرينبو، لو سمحت.",
+     "en": "Rainbow Street, please.",
+     "checked": false
+    },
+    "back": {
+     "id": "t-arr-bag-a-re",
+     "ar": "شارع الرينبو! ول، على نص عمّان! يا سيدي خير، معنا وقت، بحكيلك قصة عمّان معناها.",
+     "arF": "شارع الرينبو! ول، على نص عمّان! يا ستّي خير، معنا وقت، بحكيلِك قصة عمّان معناها.",
+     "en": "Rainbow Street! Wow, right to the middle of Amman! All good, my friend, we have time. So I will tell you the story of Amman.",
+     "checked": false
+    }
+   },
+   {
+    "say": {
+     "id": "t-arr-bag-b",
+     "ar": "هدايا. على شارع الرينبو، لو سمحت.",
+     "en": "Presents. Rainbow Street, please.",
+     "checked": false
+    },
+    "back": {
+     "id": "t-arr-bag-b-re",
+     "ar": "هدايا؟ أكيد في إشي إلي. يلا، على الرينبو! يا سيدي، معنا وقت، بحكيلك قصة عمّان بالطريق.",
+     "arF": "هدايا؟ أكيد في إشي إلي. يلا، على الرينبو! يا ستّي، معنا وقت، بحكيلِك قصة عمّان بالطريق.",
+     "en": "Presents? Surely one is for me. To Rainbow Street! We have time, my friend, I will tell you the story of Amman on the way.",
+     "checked": false
+    }
+   }
+  ]
+ },
+ "arr-in": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-arr-in-a",
+     "ar": "العدّاد شغّال؟",
+     "en": "Does the meter work?",
+     "checked": false
+    },
+    "back": {
+     "id": "t-arr-in-a-re",
+     "ar": "العدّاد شغّال، والراديو شغّال، وأنا شغّال. بس البريكات... بمزح يا رجل، بمزح! اركب، اركب.",
+     "arF": "العدّاد شغّال، والراديو شغّال، وأنا شغّال. بس البريكات... بمزح يا بنت الحلال، بمزح! اركبي، اركبي.",
+     "en": "The meter works, the radio works, and I work. But the brakes... I am joking, man, joking! Get in, get in.",
+     "enF": "The meter works, the radio works, and I work. But the brakes... I am joking, my dear, joking! Get in, get in.",
+     "checked": false
+    }
+   },
+   {
+    "say": {
+     "id": "t-arr-in-b",
+     "ar": "تحكيلي عن عمّان؟ مالها؟",
+     "en": "Tell me about Amman? What about it?",
+     "checked": false
+    },
+    "back": {
+     "id": "t-arr-in-b-re",
+     "ar": "مالها؟ كل خير! بس قصتها طويلة. إذا خلص الطريق وما خلص الحكي، بنلفّ كمان لفّة.",
+     "en": "What about it? Only good things! But it is a long story. If the road ends before the talk does, we go round once more.",
+     "checked": false
+    }
+   }
+  ]
+ },
+ "ride-where": {
+  "he": {
+   "id": "t-ride-where",
+   "ar": "طيب يا سيدي، أول سؤال، وجاوبني بصراحة. وين كنت عايش كل هالوقت؟ اشتقنالك وإحنا مش عارفينك!",
+   "arF": "طيب يا ستّي، أول سؤال، وجاوبيني بصراحة. وين كنتِ عايشة كل هالوقت؟ اشتقنالِك وإحنا مش عارفينِك!",
+   "en": "All right, my friend, first question, and answer me honestly. Where were you living all this time? We missed you and we do not even know you!",
+   "checked": false
+  },
+  "picks": [
+   {
+    "say": {
+     "id": "t-ride-where-a",
+     "ar": "بدبي.",
+     "en": "In Dubai.",
+     "checked": false
+    },
+    "back": {
+     "id": "t-ride-where-a-re",
+     "ar": "دبي! ابن عمي بشتغل هناك. أقلّك إشي؟ ابن عم كل الناس بشتغل هناك.",
+     "en": "Dubai! My cousin works there. You know what? Everybody's cousin works there.",
+     "checked": false
+    }
+   },
+   {
+    "say": {
+     "id": "t-ride-where-b",
+     "ar": "بأمريكا.",
+     "en": "In America.",
+     "checked": false
+    },
+    "back": {
+     "id": "t-ride-where-b-re",
+     "ar": "أمريكا! خلص، أكيد بتعرف ابن عمي سامر. هو كمان ساكن بأمريكا.",
+     "arF": "أمريكا! خلص، أكيد بتعرفي ابن عمي سامر. هو كمان ساكن بأمريكا.",
+     "en": "America! That is it, you must know my cousin Samer. He lives in America too.",
+     "checked": false
+    }
+   },
+   {
+    "say": {
+     "id": "t-ride-where-c",
+     "ar": "بألمانيا.",
+     "en": "In Germany.",
+     "checked": false
+    },
+    "back": {
+     "id": "t-ride-where-c-re",
+     "ar": "ألمانيا! يا ساتر، يعني دايماً على الموعد. ولا يهمّك يا رجل، بنصلّحها.",
+     "arF": "ألمانيا! يا ساتر، يعني دايماً على الموعد. ولا يهمّك يا بنت الحلال، بنصلّحها.",
+     "en": "Germany! Oh dear, so you are always on time. Do not worry, man, we will fix that.",
+     "enF": "Germany! Oh dear, so you are always on time. Do not worry, my dear, we will fix that.",
+     "checked": false
+    }
+   }
+  ]
+ },
+ "ride-where-2": {
+  "groups": [
+   {
+    "if": {
+     "ride-where": [
+      0
+     ]
+    },
+    "picks": [
+     {
+      "say": {
+       "id": "t-ride-where-2-g1-a",
+       "ar": "وابن عمي كمان هناك.",
+       "en": "My cousin is there too.",
+       "checked": false
+      },
+      "back": {
+       "id": "t-ride-where-2-g1-a-re",
+       "ar": "شفت؟ يا رجل، بدنا باص بس لولاد العم. رايح جاي.",
+       "arF": "شفتِ؟ يا بنت الحلال، بدنا باص بس لولاد العم. رايح جاي.",
+       "en": "See? Man, we need a bus just for the cousins. There and back.",
+       "enF": "See? My dear, we need a bus just for the cousins. There and back.",
+       "checked": false
+      }
+     },
+     {
+      "say": {
+       "id": "t-ride-where-2-g1-b",
+       "ar": "هناك شوب كثير.",
+       "en": "It is very hot there.",
+       "checked": false
+      },
+      "back": {
+       "id": "t-ride-where-2-g1-b-re",
+       "ar": "شوب؟ هو إنت شفت الشوب لسّا؟ بس نفوت بالأزمة، بتعرف معنى الشوب.",
+       "arF": "شوب؟ هو إنتِ شفتِ الشوب لسّا؟ بس نفوت بالأزمة، بتعرفي معنى الشوب.",
+       "en": "Hot? Have you even seen hot yet? Wait until we get into the traffic, then you will know what hot means.",
+       "checked": false
+      }
+     }
+    ]
+   },
+   {
+    "if": {
+     "ride-where": [
+      1
+     ]
+    },
+    "picks": [
+     {
+      "say": {
+       "id": "t-ride-where-2-g2-a",
+       "ar": "سامر؟ بعرفه!",
+       "en": "Samer? I know him!",
+       "checked": false
+      },
+      "back": {
+       "id": "t-ride-where-2-g2-a-re",
+       "ar": "والله؟! إذا شفته قلّه يرد على التلفون! أمه صارلها أسبوع بترن عليه، وأنا اللي باكلها.",
+       "arF": "والله؟! إذا شفتيه قوليله يرد على التلفون! أمه صارلها أسبوع بترن عليه، وأنا اللي باكلها.",
+       "en": "Really?! If you see him, tell him to answer his phone! His mother has been calling for a week, and I get the shouting.",
+       "checked": false
+      }
+     },
+     {
+      "say": {
+       "id": "t-ride-where-2-g2-b",
+       "ar": "أمريكا كبيرة كثير.",
+       "en": "America is very big.",
+       "checked": false
+      },
+      "back": {
+       "id": "t-ride-where-2-g2-b-re",
+       "ar": "عادي يا رجل، سامر طويل، بتشوفه من بعيد.",
+       "arF": "عادي يا بنت الحلال، سامر طويل، بتشوفيه من بعيد.",
+       "en": "No problem, man, Samer is tall, you can see him from far away.",
+       "enF": "No problem, my dear, Samer is tall, you can see him from far away.",
+       "checked": false
+      }
+     }
+    ]
+   },
+   {
+    "if": {
+     "ride-where": [
+      2
+     ]
+    },
+    "picks": [
+     {
+      "say": {
+       "id": "t-ride-where-2-g3-a",
+       "ar": "عمري ما تأخّرت.",
+       "en": "I have never been late.",
+       "checked": false
+      },
+      "back": {
+       "id": "t-ride-where-2-g3-a-re",
+       "ar": "هاد أول يوم إلك بعمّان، يا سيدي. اصبر علينا شوي، وبتصير زينا.",
+       "arF": "هاد أول يوم إلِك بعمّان، يا ستّي. اصبري علينا شوي، وبتصيري زينا.",
+       "en": "This is your first day in Amman, my friend. Give us a little time, and you will be like us.",
+       "checked": false
+      }
+     },
+     {
+      "say": {
+       "id": "t-ride-where-2-g3-b",
+       "ar": "حتى هناك القطار بتأخّر.",
+       "en": "Even there the train comes late.",
+       "checked": false
+      },
+      "back": {
+       "id": "t-ride-where-2-g3-b-re",
+       "ar": "عنجد؟! خلص، إنت جاهز لعمّان. ما بدك تدريب.",
+       "arF": "عنجد؟! خلص، إنتِ جاهزة لعمّان. ما بدِّك تدريب.",
+       "en": "Really?! That is it, you are ready for Amman. You need no training.",
+       "checked": false
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "jo-bread": {
+  "he": {
+   "id": "t-jo-bread",
+   "ar": "شايف هالصحرا؟ بالصحرا الشرقية عنا لقوا أقدم خبز بالدنيا. عمره أربعتعشر ألف سنة! يعني قبل ما حدا يزرع القمح، كان في واحد أردني جوعان.",
+   "arF": "شايفة هالصحرا؟ بالصحرا الشرقية عنا لقوا أقدم خبز بالدنيا. عمره أربعتعشر ألف سنة! يعني قبل ما حدا يزرع القمح، كان في واحد أردني جوعان.",
+   "en": "You see this desert? In our eastern desert they found the oldest bread in the world. Fourteen thousand years old! So before anybody planted wheat, there was already a hungry Jordanian.",
+   "checked": false
+  },
+  "picks": [
+   {
+    "say": {
+     "id": "t-jo-bread-a",
+     "ar": "وكيف كان طعمه؟",
+     "en": "And how did it taste?",
+     "checked": false
+    },
+    "back": {
+     "id": "t-jo-bread-a-re",
+     "ar": "محروق! والله لقوه محروق. يعني أربعتعشر ألف سنة وإحنا بننسى الخبز عالنار.",
+     "en": "Burnt! I swear, they found it burnt. So for fourteen thousand years we have been forgetting the bread on the fire.",
+     "checked": false
+    }
+   },
+   {
+    "say": {
+     "id": "t-jo-bread-b",
+     "ar": "قبل ما يزرعوا؟ كيف؟",
+     "en": "Before they planted? How?",
+     "checked": false
+    },
+    "back": {
+     "id": "t-jo-bread-b-re",
+     "ar": "قمح برّي، يا سيدي. لمّوه وطحنوه وعجنوه وخبزوه، كله عشان رغيف. وأنا بتكاسل أنزل عالفرن.",
+     "arF": "قمح برّي، يا ستّي. لمّوه وطحنوه وعجنوه وخبزوه، كله عشان رغيف. وأنا بتكاسل أنزل عالفرن.",
+     "en": "Wild wheat, my friend. They picked it, ground it, kneaded it and baked it, all for one loaf. And I am too lazy to go down to the bakery.",
+     "checked": false
+    }
+   }
+  ]
+ },
+ "jo-quiz": {
+  "he": {
+   "id": "t-jo-quiz",
+   "ar": "خلّيني أفحصك، أشوف إذا لسّا فيك أردني. شو أخفض محل بالدنيا؟",
+   "arF": "خلّيني أفحصِك، أشوف إذا لسّا فيكِ أردنية. شو أخفض محل بالدنيا؟",
+   "en": "Let me test you, to see if there is still some Jordan in you. What is the lowest place in the world?",
+   "checked": false
+  },
+  "picks": [
+   {
+    "say": {
+     "id": "t-jo-quiz-a",
+     "ar": "البحر الميت.",
+     "en": "The Dead Sea.",
+     "checked": false
+    },
+    "back": {
+     "id": "t-jo-quiz-a-re",
+     "ar": "برافو عليك! أكثر من أربعمية متر تحت البحر. بتنزل عليه بالسيارة ودانك بتسكّر، وبتصير تحكي «شو؟ شو؟» لحد المسا.",
+     "arF": "برافو عليكِ! أكثر من أربعمية متر تحت البحر. بتنزلي عليه بالسيارة ودانِك بتسكّر، وبتصيري تحكي «شو؟ شو؟» لحد المسا.",
+     "en": "Bravo! More than four hundred metres below the sea. You drive down, your ears close, and you say \"what? what?\" until the evening.",
+     "checked": false
+    }
+   },
+   {
+    "say": {
+     "id": "t-jo-quiz-b",
+     "ar": "أنا، بعد هالطيارة.",
+     "en": "Me, after this flight.",
+     "checked": false
+    },
+    "back": {
+     "id": "t-jo-quiz-b-re",
+     "ar": "هاهاها! لأ يا رجل، البحر الميت. أربعمية متر تحت البحر. بس من وجهك، إنت قريب منه.",
+     "arF": "هاهاها! لأ يا بنت الحلال، البحر الميت. أربعمية متر تحت البحر. بس من وجهِك، إنتِ قريبة منه.",
+     "en": "Hahaha! No, man, the Dead Sea. Four hundred metres below the sea. But from your face, you are close to it.",
+     "enF": "Hahaha! No, my dear, the Dead Sea. Four hundred metres below the sea. But from your face, you are close to it.",
+     "checked": false
+    }
+   }
+  ]
+ },
+ "ride-why": {
+  "he": {
+   "id": "t-ride-why",
+   "ar": "وليش رجعت عالبلد؟ يعني طول عمرها الناس بس بتهاجر من هالمطار، وما بترجع.",
+   "arF": "وليش رجعتِ عالبلد؟ يعني طول عمرها الناس بس بتهاجر من هالمطار، وما بترجع.",
+   "en": "And why did you come back home? All these years people only leave from this airport, and they do not come back.",
+   "checked": false
+  },
+  "picks": [
+   {
+    "say": {
+     "id": "t-ride-why-a",
+     "ar": "والله، جدّي تركلي بيت بشارع الرينبو.",
+     "en": "Well, my grandfather left me a house on Rainbow Street.",
+     "checked": false
+    },
+    "back": {
+     "id": "t-ride-why-a-re",
+     "ar": "بيت بشارع الرينبو؟! ومين جدّك؟",
+     "arF": "بيت بشارع الرينبو؟! ومين جدِّك؟",
+     "en": "A house on Rainbow Street?! And who is your grandfather?",
+     "checked": false
+    },
+    "then": {
+     "id": "t-ride-why-a-then",
+     "ar": "أبو سليم.",
+     "en": "Abu Saleem.",
+     "checked": false
+    }
+   },
+   {
+    "say": {
+     "id": "t-ride-why-b",
+     "ar": "عشان الأكل.",
+     "en": "For the food.",
+     "checked": false
+    },
+    "back": {
+     "id": "t-ride-why-b-re",
+     "ar": "أخيراً حدا صريح! يا رجل، أنا بحترمك. بس وين بدك تنام، بالمطعم؟",
+     "arF": "أخيراً حدا صريح! يا بنت الحلال، أنا بحترمِك. بس وين بدِّك تنامي، بالمطعم؟",
+     "en": "Finally, somebody honest! Man, I respect you. But where will you sleep, in the restaurant?",
+     "enF": "Finally, somebody honest! My dear, I respect you. But where will you sleep, in the restaurant?",
+     "checked": false
+    },
+    "then": {
+     "id": "t-ride-why-b-then",
+     "ar": "ببيت جدّي، أبو سليم.",
+     "en": "At my grandfather's house. Abu Saleem.",
+     "checked": false
+    }
+   },
+   {
+    "say": {
+     "id": "t-ride-why-c",
+     "ar": "قصة طويلة.",
+     "en": "It's a long story.",
+     "checked": false
+    },
+    "back": {
+     "id": "t-ride-why-c-re",
+     "ar": "والطريق كمان طويل، والله. يلا احكي، أنا كلّي آذان. الاثنتين.",
+     "en": "The road is long too, I swear. Come on, talk, I am all ears. Both of them.",
+     "checked": false
+    },
+    "then": {
+     "id": "t-ride-why-c-then",
+     "ar": "بتبلّش بجدّي، أبو سليم.",
+     "en": "It begins with my grandfather, Abu Saleem.",
+     "checked": false
+    }
+   }
+  ]
+ },
+ "ride-grandpa": {
+  "he": {
+   "id": "t-ride-grandpa",
+   "ar": "أبو سليم؟ تبع شارع الرينبو؟ الله يرحمه. كان زلمة ابن عالم وناس. بس بتذكّر إنه متداين منّي خمس دنانير، ولهسّا ما رجعولي والله.",
+   "en": "Abu Saleem? From Rainbow Street? God rest his soul. He was a good man, from good people. But I remember he borrowed five dinars from me, and I swear they still have not come back.",
+   "checked": false
+  },
+  "picks": [
+   {
+    "say": {
+     "id": "t-ride-grandpa-a",
+     "ar": "كنت تعرفه؟",
+     "en": "You knew him?",
+     "checked": false
+    },
+    "back": {
+     "id": "t-ride-grandpa-a-re",
+     "ar": "أعرفه؟! كان يقعد جنبي ويعلّمني السواقة: «على مهلك، شوف قدّامك». يا رجل، أنا صارلي عشرين سنة بسوق!",
+     "arF": "أعرفه؟! كان يقعد جنبي ويعلّمني السواقة: «على مهلك، شوف قدّامك». يا بنت الحلال، أنا صارلي عشرين سنة بسوق!",
+     "en": "Know him?! He used to sit next to me and teach me how to drive: \"Slowly, look in front of you.\" Man, I have been driving for twenty years!",
+     "enF": "Know him?! He used to sit next to me and teach me how to drive: \"Slowly, look in front of you.\" My dear, I have been driving for twenty years!",
+     "checked": false
+    }
+   },
+   {
+    "say": {
+     "id": "t-ride-grandpa-b",
+     "ar": "أنا ما بدفعهم.",
+     "en": "I am not paying that.",
+     "checked": false
+    },
+    "back": {
+     "id": "t-ride-grandpa-b-re",
+     "ar": "ومين حكى ادفع؟ أنا بس بذكّرك. وبكرا بذكّرك. وبعد بكرا كمان، إذا الله عطانا عمر.",
+     "arF": "ومين حكى ادفعي؟ أنا بس بذكّرِك. وبكرا بذكّرِك. وبعد بكرا كمان، إذا الله عطانا عمر.",
+     "en": "And who said pay? I am only reminding you. Tomorrow I will remind you. And the day after too, if we live.",
+     "checked": false
+    }
+   }
+  ]
+ },
+ "ride-hills": {
+  "he": {
+   "id": "t-ride-hills",
+   "ar": "شوف برّا الشباك، كلها تراب وين ما تلفّ. وبعدين فجأة بتلاقي حالك بعمّان. بقولوا إنها انبنت على سبع جبال. ومين اللي عدّهم؟ ما بعرف.",
+   "arF": "شوفي برّا الشباك، كلها تراب وين ما تلفّي. وبعدين فجأة بتلاقي حالِك بعمّان. بقولوا إنها انبنت على سبع جبال. ومين اللي عدّهم؟ ما بعرف.",
+   "en": "Look out of the window, it is all sand wherever you turn. And then suddenly you find yourself in Amman. They say it was built on seven hills. And who counted them? I don’t know.",
+   "checked": false
+  },
+  "picks": [
+   {
+    "say": {
+     "id": "t-ride-hills-a",
+     "ar": "سبعة بس؟",
+     "en": "Only seven?",
+     "checked": false
+    },
+    "back": {
+     "id": "t-ride-hills-a-re",
+     "ar": "سبعة بالأول. هسّا كل واحد عمّر بيت، طلعله جبل. وأنا ساكن بالطابق الخامس، يعني عندي جبل لحالي.",
+     "en": "Seven at first. Now everybody who built a house got his own hill. And I live on the fifth floor, so I have a hill for myself.",
+     "checked": false
+    }
+   },
+   {
+    "say": {
+     "id": "t-ride-hills-b",
+     "ar": "يعني كلها طلوع؟",
+     "en": "So it is all uphill?",
+     "checked": false
+    },
+    "back": {
+     "id": "t-ride-hills-b-re",
+     "ar": "لأ يا رجل! نصها نزول. بس إنت دايماً بتكون ماشي بالنص الثاني.",
+     "arF": "لأ يا بنت الحلال! نصها نزول. بس إنتِ دايماً بتكوني ماشية بالنص الثاني.",
+     "en": "No, man! Half of it is downhill. But you are always walking in the other half.",
+     "enF": "No, my dear! Half of it is downhill. But you are always walking in the other half.",
+     "checked": false
+    }
+   }
+  ]
+ },
+ "ride-roman": {
+  "he": {
+   "id": "t-ride-roman",
+   "ar": "اسمع هاي. أول إشي كان اسمها ربّة عمّون. بعدين إجا ملك اسمه بطليموس، وصارت فيلادلفيا. قبل أمريكا بكثير! يعني الأمريكان قلّدونا يا رجل، احكي لأصحابك.",
+   "arF": "اسمعي هاي. أول إشي كان اسمها ربّة عمّون. بعدين إجا ملك اسمه بطليموس، وصارت فيلادلفيا. قبل أمريكا بكثير! يعني الأمريكان قلّدونا يا بنت الحلال، احكي لصاحباتِك.",
+   "en": "Listen to this. First its name was Rabbath Ammon. Then came a king called Ptolemy, and it became Philadelphia. Long before America! So the Americans copied us, man, tell your friends.",
+   "enF": "Listen to this. First its name was Rabbath Ammon. Then came a king called Ptolemy, and it became Philadelphia. Long before America! So the Americans copied us, my dear, tell your friends.",
+   "checked": false
+  },
+  "vars": [
+   {
+    "if": {
+     "ride-where": [
+      1
+     ]
+    },
+    "id": "t-ride-roman-if1",
+    "ar": "اسمع هاي، وخصوصي إنت. أول إشي كان اسمها ربّة عمّون. بعدين إجا ملك اسمه بطليموس، وصارت فيلادلفيا. قبل أمريكا بكثير! يعني جماعتك قلّدونا يا رجل. ومسامحينهم.",
+    "arF": "اسمعي هاي، وخصوصي إنتِ. أول إشي كان اسمها ربّة عمّون. بعدين إجا ملك اسمه بطليموس، وصارت فيلادلفيا. قبل أمريكا بكثير! يعني جماعتِك قلّدونا يا بنت الحلال. ومسامحينهم.",
+    "en": "Listen to this, you above all. First its name was Rabbath Ammon. Then came a king called Ptolemy, and it became Philadelphia. Long before America! So your people copied us, man. And we forgive them.",
+    "enF": "Listen to this, you above all. First its name was Rabbath Ammon. Then came a king called Ptolemy, and it became Philadelphia. Long before America! So your people copied us, my dear. And we forgive them.",
+    "checked": false
+   }
+  ],
+  "picks": [
+   {
+    "say": {
+     "id": "t-ride-roman-a",
+     "ar": "وليش غيّر الاسم؟",
+     "en": "And why did he change the name?",
+     "checked": false
+    },
+    "back": {
+     "id": "t-ride-roman-a-re",
+     "ar": "عشان يسمّيها على لقبه! زي خالي: فتح دكّانة، وسمّاها على اسمه، وسكّرت بعد أسبوع.",
+     "en": "To name it after himself! Like my uncle: he opened a shop, gave it his own name, and it closed after a week.",
+     "checked": false
+    }
+   },
+   {
+    "say": {
+     "id": "t-ride-roman-b",
+     "ar": "مين حكالك هالحكي؟",
+     "en": "Who told you all this?",
+     "checked": false
+    },
+    "back": {
+     "id": "t-ride-roman-b-re",
+     "ar": "زبون. كان أستاذ تاريخ. أو كان نايم، والله مش متذكّر.",
+     "en": "A customer. He was a history teacher. Or he was asleep, I swear I do not remember.",
+     "checked": false
+    }
+   }
+  ]
+ },
+ "jo-empty": {
+  "he": {
+   "id": "t-jo-empty",
+   "ar": "وبعدين يا سيدي، نامت البلد. مئات السنين فاضية، لا أزمة ولا زمّور. لحد ما إجو الشركس سنة ألف وثمانمية وثمانية وسبعين، وعمّروها من جديد.",
+   "arF": "وبعدين يا ستّي، نامت البلد. مئات السنين فاضية، لا أزمة ولا زمّور. لحد ما إجو الشركس سنة ألف وثمانمية وثمانية وسبعين، وعمّروها من جديد.",
+   "en": "And then, my friend, the city fell asleep. Empty for hundreds of years, no traffic, no horns. Until the Circassians came in 1878 and built it up again.",
+   "checked": false
+  },
+  "picks": [
+   {
+    "say": {
+     "id": "t-jo-empty-a",
+     "ar": "مئات السنين بدون أزمة؟!",
+     "en": "Hundreds of years without traffic?!",
+     "checked": false
+    },
+    "back": {
+     "id": "t-jo-empty-a-re",
+     "ar": "آه والله! أحلى أيام للسواقة. وما كان في ولا سيارة، شو هالحظ.",
+     "en": "Yes, I swear! The best days for driving. And there was not one car, what luck.",
+     "checked": false
+    }
+   },
+   {
+    "say": {
+     "id": "t-jo-empty-b",
+     "ar": "ومين إجا بعدهم؟",
+     "en": "And who came after them?",
+     "checked": false
+    },
+    "back": {
+     "id": "t-jo-empty-b-re",
+     "ar": "كل الناس! اللي إجا يدرس، واللي إجا يتجوز، وواحد إجا عزومة منسف وما قدر يقوم. هاي هي عمّان، يا سيدي.",
+     "arF": "كل الناس! اللي إجا يدرس، واللي إجا يتجوز، وواحد إجا عزومة منسف وما قدر يقوم. هاي هي عمّان، يا ستّي.",
+     "en": "Everybody! Some came to study, some to get married, and one came for a mansaf lunch and couldn't get up. That's Amman.",
+     "checked": false
+    }
+   }
+  ]
+ },
+ "jo-capital": {
+  "he": {
+   "id": "t-jo-capital",
+   "ar": "بالألف وتسعمية وواحد وعشرين صارت العاصمة. كانت قد الكف، وكل الناس بتعرف بعض. هسّا ملايين، ولسّا كل الناس بتعرف بعض!",
+   "en": "In 1921 it became the capital. It was as big as your hand, and everybody knew everybody. Now there are millions, and still everybody knows everybody!",
+   "checked": false
+  },
+  "picks": [
+   {
+    "say": {
+     "id": "t-jo-capital-a",
+     "ar": "يعني إنت بتعرف الكل؟",
+     "en": "So you know everybody?",
+     "checked": false
+    },
+    "back": {
+     "id": "t-jo-capital-a-re",
+     "ar": "كلهم! إلا اللي متداينين منّي، هدول فجأة ما بعرفوني.",
+     "en": "All of them! Except those who borrowed money from me. Suddenly they do not know me.",
+     "checked": false
+    }
+   },
+   {
+    "say": {
+     "id": "t-jo-capital-b",
+     "ar": "ملايين؟ وكلهم بالشارع هسّا!",
+     "en": "Millions? And all of them are on the road now!",
+     "checked": false
+    },
+    "back": {
+     "id": "t-jo-capital-b-re",
+     "ar": "لأ يا رجل، نصهم بس. النص الثاني بدوّر على مصفّ.",
+     "arF": "لأ يا بنت الحلال، نصهم بس. النص الثاني بدوّر على مصفّ.",
+     "en": "No, man, only half. The other half is looking for a parking place.",
+     "enF": "No, my dear, only half. The other half is looking for a parking place.",
+     "checked": false
+    }
+   }
+  ]
+ },
+ "jo-circles": {
+  "he": {
+   "id": "t-jo-circles",
+   "ar": "هسّا بنوصل عالدواوير. عنا ثمن دواوير، من الأول للثامن. بس في منهم قلبناه إشارات، وضل اسمه دوّار. إذا حكيت «الإشارة»، ما حدا بفهم عليك.",
+   "arF": "هسّا بنوصل عالدواوير. عنا ثمن دواوير، من الأول للثامن. بس في منهم قلبناه إشارات، وضل اسمه دوّار. إذا حكيتِ «الإشارة»، ما حدا بفهم عليكِ.",
+   "en": "Now we get to the circles. We have eight circles, from the First to the Eighth. But we turned some of them into traffic lights, and they are still called circles. If you say \"the traffic light\", nobody understands you.",
+   "checked": false
+  },
+  "picks": [
+   {
+    "say": {
+     "id": "t-jo-circles-a",
+     "ar": "دوّار بدون دوّار؟",
+     "en": "A circle without a circle?",
+     "checked": false
+    },
+    "back": {
+     "id": "t-jo-circles-a-re",
+     "ar": "آه يا رجل، زي ابن عمي: اسمه سعيد، وطول النهار معصّب.",
+     "arF": "آه يا بنت الحلال، زي ابن عمي: اسمه سعيد، وطول النهار معصّب.",
+     "en": "Yes, man, like my cousin: his name is Saeed, \"the happy one\", and he is angry all day.",
+     "enF": "Yes, my dear, like my cousin: his name is Saeed, \"the happy one\", and he is angry all day.",
+     "checked": false
+    }
+   },
+   {
+    "say": {
+     "id": "t-jo-circles-b",
+     "ar": "وكيف ما بتضيعوا؟",
+     "en": "And how do you not get lost?",
+     "checked": false
+    },
+    "back": {
+     "id": "t-jo-circles-b-re",
+     "ar": "ومين حكى ما بنضيع؟ بنوصفلك: عند الدوّار اللي مش دوّار، لف عند الدكّانة اللي سكّرت، وبعدين اسأل.",
+     "arF": "ومين حكى ما بنضيع؟ بنوصفلِك: عند الدوّار اللي مش دوّار، لفّي عند الدكّانة اللي سكّرت، وبعدين اسألي.",
+     "en": "And who said we do not? We explain it to you: at the circle that is not a circle, turn at the shop that closed, and then ask.",
+     "checked": false
+    }
+   }
+  ]
+ },
+ "jo-pipe": {
+  "he": {
+   "id": "t-jo-pipe",
+   "ar": "والله إحنا نشيطين! كل ما نخلّص شارع ويصير زي الحرير، بنتذكّر تحته ماسورة.",
+   "en": "I swear, we are hard workers! Every time we finish a street and it is smooth like silk, we remember a pipe under it.",
+   "checked": false
+  },
+  "picks": [
+   {
+    "say": {
+     "id": "t-jo-pipe-a",
+     "ar": "وبترجعوا بتحفروه؟",
+     "en": "And you dig it up again?",
+     "checked": false
+    },
+    "back": {
+     "id": "t-jo-pipe-a-re",
+     "ar": "طبعاً! بس بالأول بنشرب قهوة، وبنتفرّج عالشارع، وبنحكي: يا خسارة، كان حلو.",
+     "en": "Of course! But first we drink coffee, look at the street and say: what a pity, it was nice.",
+     "checked": false
+    }
+   },
+   {
+    "say": {
+     "id": "t-jo-pipe-b",
+     "ar": "بكل الدنيا هيك، والله.",
+     "en": "It is like that all over the world.",
+     "checked": false
+    },
+    "back": {
+     "id": "t-jo-pipe-b-re",
+     "ar": "عنجد؟! يعني كل الدنيا بتنسى مواسيرها، مش بس إحنا!",
+     "en": "Really?! So the whole world forgets its pipes, not only us!",
+     "checked": false
+    },
+    "vars": [
+     {
+      "if": {
+       "ride-where": [
+        2
+       ]
+      },
+      "id": "t-jo-pipe-b-re-if1",
+      "ar": "حتى بألمانيا؟! الله يبشّرك بالخير يا رجل، ريّحتني.",
+      "arF": "حتى بألمانيا؟! الله يبشّرِك بالخير يا بنت الحلال، ريّحتيني.",
+      "en": "Even in Germany?! That is good news, man, now I feel better.",
+      "enF": "Even in Germany?! That is good news, my dear, now I feel better.",
+      "checked": false
+     }
+    ]
+   }
+  ]
+ },
+ "ride-married": {
+  "he": {
+   "id": "t-ride-married",
+   "ar": "هسّا يا سيدي، سؤال صغير، والله مش شخصي أبداً. متجوّز؟",
+   "arF": "هسّا يا ستّي، سؤال صغير، والله مش شخصي أبداً. متجوّزة؟",
+   "en": "Now, my friend, a small question, I swear not personal at all. Are you married?",
+   "checked": false
+  },
+  "picks": [
+   {
+    "say": {
+     "id": "t-ride-married-a",
+     "ar": "لأ.",
+     "en": "No.",
+     "checked": false
+    },
+    "back": {
+     "id": "t-ride-married-a-re",
+     "ar": "لأ؟! ول! خلص، خلّيها عليّ. لحد يوم الجمعة مرتي بتجهّز قائمة.",
+     "en": "No?! Wow! That is it, leave it to me. By Friday my wife will have a list.",
+     "checked": false
+    }
+   },
+   {
+    "say": {
+     "id": "t-ride-married-b",
+     "ar": "آه.",
+     "en": "Yes.",
+     "checked": false
+    },
+    "back": {
+     "id": "t-ride-married-b-re",
+     "ar": "ألف مبروك! وفي ولاد؟ لأ؟ آه؟ كم واحد؟ وليش بس هيك يا رجل؟",
+     "arF": "ألف مبروك! وفي ولاد؟ لأ؟ آه؟ كم واحد؟ وليش بس هيك يا بنت الحلال؟",
+     "en": "Congratulations! And children? No? Yes? How many? Why only that many, man?",
+     "enF": "Congratulations! And children? No? Yes? How many? Why only that many, my dear?",
+     "checked": false
+    }
+   },
+   {
+    "say": {
+     "id": "t-ride-married-c",
+     "ar": "هاي كمان على العدّاد؟",
+     "en": "Is that on the meter too?",
+     "checked": false
+    },
+    "back": {
+     "id": "t-ride-married-c-re",
+     "ar": "لأ يا رجل، الأسئلة ببلاش. بس ما جاوبتني! خلص، مرتي بتجهّز قائمة، احتياط.",
+     "arF": "لأ يا بنت الحلال، الأسئلة ببلاش. بس ما جاوبتيني! خلص، مرتي بتجهّز قائمة، احتياط.",
+     "en": "No, man, questions are free. But you did not answer! Fine, my wife will make a list, just in case.",
+     "enF": "No, my dear, questions are free. But you did not answer! Fine, my wife will make a list, just in case.",
+     "checked": false
+    }
+   }
+  ]
+ },
+ "ride-married-2": {
+  "groups": [
+   {
+    "if": {
+     "ride-married": [
+      0,
+      2
+     ]
+    },
+    "picks": [
+     {
+      "say": {
+       "id": "t-ride-married-2-g1-a",
+       "ar": "بلا قائمة، بترجّاك.",
+       "en": "No list, please.",
+       "checked": false
+      },
+      "back": {
+       "id": "t-ride-married-2-g1-a-re",
+       "ar": "ماشي يا سيدي، بلا قائمة. واحدة بس. بنت خالتي. بتطبخ، وبتسوق أحسن منّي.",
+       "arF": "ماشي يا ستّي، بلا قائمة. واحد بس. ابن خالتي. بطبخ، وبسوق أحسن منّي.",
+       "en": "All right, my friend, no list. Only one. My cousin. A good cook, and a better driver than me.",
+       "checked": false
+      }
+     },
+     {
+      "say": {
+       "id": "t-ride-married-2-g1-b",
+       "ar": "قدّيش طويلة القائمة؟",
+       "en": "How long is the list?",
+       "checked": false
+      },
+      "back": {
+       "id": "t-ride-married-2-g1-b-re",
+       "ar": "قصيرة يا رجل. صفحتين بس. على الوجهين. وفي ملحق.",
+       "arF": "قصيرة يا بنت الحلال. صفحتين بس. على الوجهين. وفي ملحق.",
+       "en": "Short, man. Only two pages. Both sides. And there is an extra part.",
+       "enF": "Short, my dear. Only two pages. Both sides. And there is an extra part.",
+       "checked": false
+      }
+     }
+    ]
+   },
+   {
+    "if": {
+     "ride-married": [
+      1
+     ]
+    },
+    "picks": [
+     {
+      "say": {
+       "id": "t-ride-married-2-g2-a",
+       "ar": "خلّينا نرجع للتاريخ.",
+       "en": "Can we go back to history?",
+       "checked": false
+      },
+      "back": {
+       "id": "t-ride-married-2-g2-a-re",
+       "ar": "ماشي. قبل ألفين سنة، برضه كان في شوفير بسأل عن الولاد.",
+       "en": "Fine. Two thousand years ago there was also a driver who asked about the children.",
+       "checked": false
+      }
+     },
+     {
+      "say": {
+       "id": "t-ride-married-2-g2-b",
+       "ar": "هاد تحقيق؟",
+       "en": "Is this an interrogation?",
+       "checked": false
+      },
+      "back": {
+       "id": "t-ride-married-2-g2-b-re",
+       "ar": "لا سمح الله يا رجل! أنا هاوي. التحقيق عند مرتي.",
+       "arF": "لا سمح الله يا بنت الحلال! أنا هاوي. التحقيق عند مرتي.",
+       "en": "God forbid, man! I do it for fun. My wife does the real interrogations.",
+       "enF": "God forbid, my dear! I do it for fun. My wife does the real interrogations.",
+       "checked": false
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "jo-water": {
+  "he": {
+   "id": "t-jo-water",
+   "ar": "شايف الخزّانات عالأسطح؟ المي عنا بتيجي مرة بالأسبوع تقريباً. ويوم المي، يا سيدي، ما حدا بفضالك: غسيل، وسيارة، وولاد، كله بنفس الساعة.",
+   "arF": "شايفة الخزّانات عالأسطح؟ المي عنا بتيجي مرة بالأسبوع تقريباً. ويوم المي، يا ستّي، ما حدا بفضالِك: غسيل، وسيارة، وولاد، كله بنفس الساعة.",
+   "en": "You see the tanks on the roofs? Here the water comes about once a week. And on water day, my friend, nobody has time for you: laundry, car, children, all washed in the same hour.",
+   "checked": false
+  },
+  "picks": [
+   {
+    "say": {
+     "id": "t-jo-water-a",
+     "ar": "مرة بالأسبوع بس؟!",
+     "en": "Only once a week?!",
+     "checked": false
+    },
+    "back": {
+     "id": "t-jo-water-a-re",
+     "ar": "آه، إحنا من أقل بلاد الدنيا مي. عشان هيك ما بنكب إشي. إلا القهوة، بالتكسي، عالمطبّات.",
+     "en": "Yes, we have less water than almost any country. So we never spill anything. Except coffee, in the taxi, on the bumps.",
+     "checked": false
+    }
+   },
+   {
+    "say": {
+     "id": "t-jo-water-b",
+     "ar": "وإذا خلص الخزّان؟",
+     "en": "And if the tank is empty?",
+     "checked": false
+    },
+    "back": {
+     "id": "t-jo-water-b-re",
+     "ar": "بتشتاق لخالتك. فجأة. وبتروح تزورها، ومعك منشفة.",
+     "arF": "بتشتاقي لخالتِك. فجأة. وبتروحي تزوريها، ومعِك منشفة.",
+     "en": "You miss your aunt. Suddenly. And you go to visit her, with a towel.",
+     "checked": false
+    }
+   }
+  ]
+ },
+ "down-smoke": {
+  "he": {
+   "id": "t-down-smoke",
+   "ar": "دخنة؟ أي دخنة يا رجل؟ ما في دخنة. التكسي مش خربانة والله، بس تعبت وبدها ترتاح.",
+   "arF": "دخنة؟ أي دخنة يا بنت الحلال؟ ما في دخنة. التكسي مش خربانة والله، بس تعبت وبدها ترتاح.",
+   "en": "Smoke? What smoke, man? There is no smoke. The taxi is not broken, I swear, she is just tired and wants to rest.",
+   "enF": "Smoke? What smoke, my dear? There is no smoke. The taxi is not broken, I swear, she is just tired and wants to rest.",
+   "checked": false
+  },
+  "picks": [
+   {
+    "say": {
+     "id": "t-down-smoke-a",
+     "ar": "السيارة قاعدة تنحرق!",
+     "en": "The car is burning!",
+     "checked": false
+    },
+    "back": {
+     "id": "t-down-smoke-a-re",
+     "ar": "بتنحرق؟ يا رجل، هاي مبسوطة لأنّك رجعت.",
+     "arF": "بتنحرق؟ يا بنت الحلال، هاي مبسوطة لأنِّك رجعتِ.",
+     "en": "Burning? Man, she is just happy because you came back.",
+     "enF": "Burning? My dear, she is just happy because you came back.",
+     "checked": false
+    }
+   },
+   {
+    "say": {
+     "id": "t-down-smoke-b",
+     "ar": "بترتاح. أكيد.",
+     "en": "Resting. Of course.",
+     "checked": false
+    },
+    "back": {
+     "id": "t-down-smoke-b-re",
+     "ar": "آه، من الصبح وهي ماشية. إنت ما بترتاح؟ وبعدين هي حسّاسة، لا تحكي عنها قدّامها.",
+     "arF": "آه، من الصبح وهي ماشية. إنتِ ما بترتاحي؟ وبعدين هي حسّاسة، لا تحكي عنها قدّامها.",
+     "en": "Yes, she has been working since the morning. Don't you rest? And she is sensitive, do not talk about her in front of her.",
+     "checked": false
+    }
+   }
+  ]
+ },
+ "down-middle": {
+  "he": {
+   "id": "t-down-middle",
+   "ar": "أهلاً وسهلاً بوسط البلد، قلب عمّان! هاد المسجد الحسيني، ووراه سوق الخضرة. وإذا بدك أي إشي بالدنيا، بتلاقيه هون. وأرخص.",
+   "arF": "أهلاً وسهلاً بوسط البلد، قلب عمّان! هاد المسجد الحسيني، ووراه سوق الخضرة. وإذا بدِّك أي إشي بالدنيا، بتلاقيه هون. وأرخص.",
+   "en": "Welcome to downtown, the heart of Amman! This is the Husseini Mosque, and behind it the vegetable market. If you want anything in the world, you find it here. And cheaper.",
+   "checked": false
+  },
+  "picks": [
+   {
+    "say": {
+     "id": "t-down-middle-a",
+     "ar": "ريحة خبز وقهوة!",
+     "en": "It smells of bread and coffee!",
+     "checked": false
+    },
+    "back": {
+     "id": "t-down-middle-a-re",
+     "ar": "هاي ريحة البلد يا سيدي. بتضل بأواعيك أسبوع، وما حدا بزعل.",
+     "arF": "هاي ريحة البلد يا ستّي. بتضل بأواعيكِ أسبوع، وما حدا بزعل.",
+     "en": "That is the smell of downtown, my friend. It stays in your clothes for a week, and nobody minds.",
+     "checked": false
+    }
+   },
+   {
+    "say": {
+     "id": "t-down-middle-b",
+     "ar": "أرخص من تكسيك؟",
+     "en": "Cheaper than your taxi?",
+     "checked": false
+    },
+    "back": {
+     "id": "t-down-middle-b-re",
+     "ar": "ول! تكسيي ما بنحسب بالمصاري يا رجل. بنحسب بالذكريات.",
+     "arF": "ول! تكسيي ما بنحسب بالمصاري يا بنت الحلال. بنحسب بالذكريات.",
+     "en": "Hey! You cannot count my taxi in money, man. You count it in memories.",
+     "enF": "Hey! You cannot count my taxi in money, my dear. You count it in memories.",
+     "checked": false
+    }
+   }
+  ]
+ },
+ "jo-theatre": {
+  "he": {
+   "id": "t-jo-theatre",
+   "ar": "وفي هون قريب المدرّج الروماني. ستّ آلاف كرسي، من أيام الرومان! صارلهم قريب الألفين سنة، ولسّا ما حدا لقى كرسي مريح.",
+   "en": "And close to here is the Roman theatre. Six thousand seats, from the time of the Romans! Almost two thousand years, and still nobody has found a comfortable one.",
+   "checked": false
+  },
+  "picks": [
+   {
+    "say": {
+     "id": "t-jo-theatre-a",
+     "ar": "ستّ آلاف؟ ووين كانوا يصفّوا؟",
+     "en": "Six thousand? And where did they park?",
+     "checked": false
+    },
+    "back": {
+     "id": "t-jo-theatre-a-re",
+     "ar": "حصنتهم؟ بنص الشارع، زينا. وأكيد كان في واحد بصيح: ارجع، ارجع، ارجع... بس!",
+     "en": "Their horses? In the middle of the road, like us. And surely somebody was shouting: back, back, back... stop!",
+     "checked": false
+    }
+   },
+   {
+    "say": {
+     "id": "t-jo-theatre-b",
+     "ar": "ولسّا الناس بتطلع عليه؟",
+     "en": "And do people still climb it?",
+     "checked": false
+    },
+    "back": {
+     "id": "t-jo-theatre-b-re",
+     "ar": "كل يوم! بطلعوا لفوق، بتصوّروا، وبعدين بتذكّروا إنه لازم ينزلوا.",
+     "en": "Every day! They climb to the top, take a picture, and then they remember that they have to come down.",
+     "checked": false
+    }
+   }
+  ]
+ },
+ "down-bus": {
+  "he": {
+   "id": "t-down-bus",
+   "ar": "انسى هسّا، المهم: ابن عمي رح ياخد التكسي تبعي، لأنه لازم نريّح التكسي. أنا وإنت رح ناخد الباص، ومنه بعرّفك على البلد من أولها. ويلا، أنا بدفع، وإنت بتردلي إياهم بعدين.",
+   "arF": "انسي هسّا، المهم: ابن عمي رح ياخد التكسي تبعي، لأنه لازم نريّح التكسي. أنا وإنتِ رح ناخد الباص، ومنه بعرّفِك على البلد من أولها. ويلا، أنا بدفع، وإنتِ بترديلي إياهم بعدين.",
+   "en": "Forget it now. The point is: my cousin will take my taxi, because the taxi needs a rest. You and I take the bus, and from it I show you the city from the start. Come, I pay, and you pay me back later.",
+   "checked": false
+  },
+  "vars": [
+   {
+    "if": {
+     "arr-in": [
+      0
+     ]
+    },
+    "id": "t-down-bus-if1",
+    "ar": "انسى هسّا، المهم: ابن عمي رح ياخد التكسي تبعي، والعدّاد اللي سألت عنه، لأنه لازم نريّح التكسي. أنا وإنت رح ناخد الباص، ومنه بعرّفك على البلد من أولها. ويلا، أنا بدفع، وإنت بتردلي إياهم بعدين.",
+    "arF": "انسي هسّا، المهم: ابن عمي رح ياخد التكسي تبعي، والعدّاد اللي سألتِ عنه، لأنه لازم نريّح التكسي. أنا وإنتِ رح ناخد الباص، ومنه بعرّفِك على البلد من أولها. ويلا، أنا بدفع، وإنتِ بترديلي إياهم بعدين.",
+    "en": "Forget it now. The point is: my cousin will take my taxi, and the meter you asked about, because the taxi needs a rest. You and I take the bus, and from it I show you the city from the start. Come, I pay, and you pay me back later.",
+    "checked": false
+   }
+  ],
+  "picks": [
+   {
+    "say": {
+     "id": "t-down-bus-a",
+     "ar": "متى يعني «بعدين»؟",
+     "en": "When is \"later\"?",
+     "checked": false
+    },
+    "back": {
+     "id": "t-down-bus-a-re",
+     "ar": "بعدين يعني بعدين. أقلّك، خلص، مع الخمس ليرات تبعون جدّك.",
+     "arF": "بعدين يعني بعدين. أقلّك، خلص، مع الخمس ليرات تبعون جدِّك.",
+     "en": "Later means later. You know what, fine, together with your grandfather’s five dinars.",
+     "checked": false
+    }
+   },
+   {
+    "say": {
+     "id": "t-down-bus-b",
+     "ar": "لأ، أنا بدفع.",
+     "en": "No, I pay.",
+     "checked": false
+    },
+    "back": {
+     "id": "t-down-bus-b-re",
+     "ar": "والله ما بتدفع! اليوم إنت ضيف، خلص. من بكرا بتدفع عنّي وعن ابن عمي.",
+     "arF": "والله ما بتدفعي! اليوم إنتِ ضيفة، خلص. من بكرا بتدفعي عنّي وعن ابن عمي.",
+     "en": "I swear you will not! Today you are a guest, that is it. From tomorrow you pay for me and for my cousin.",
+     "checked": false
+    }
+   }
+  ]
+ },
+ "bus-old": {
+  "he": {
+   "id": "t-bus-old",
+   "ar": "زمان يا سيدي، كنت تستنى الباص لحد ما يعبّي. مش عالوقت، لأ، لحد ما يعبّي. كنّا نوقف برّا نستنى كمان راكب.",
+   "arF": "زمان يا ستّي، كنتِ تستني الباص لحد ما يعبّي. مش عالوقت، لأ، لحد ما يعبّي. كنّا نوقف برّا نستنى كمان راكب.",
+   "en": "In the old days, my friend, you waited until the bus was full. Not on time, no, until it was full. We stood outside and hoped for one more passenger.",
+   "checked": false
+  },
+  "picks": [
+   {
+    "say": {
+     "id": "t-bus-old-a",
+     "ar": "يعبّي ناس؟",
+     "en": "Full of people?",
+     "checked": false
+    },
+    "back": {
+     "id": "t-bus-old-a-re",
+     "ar": "ناس، وخضرة، ومرة جاجة. والله الجاجة قعدت جنب الشباك، وأنا وقفت.",
+     "en": "People, vegetables, and once a chicken. I swear, the chicken got the window seat, and I stood.",
+     "checked": false
+    }
+   },
+   {
+    "say": {
+     "id": "t-bus-old-b",
+     "ar": "وهسّا؟",
+     "en": "And now?",
+     "checked": false
+    },
+    "back": {
+     "id": "t-bus-old-b-re",
+     "ar": "هسّا بمشي حتى لو فاضي. حرام يا رجل، بزعل عليه.",
+     "arF": "هسّا بمشي حتى لو فاضي. حرام يا بنت الحلال، بزعل عليه.",
+     "en": "Now it goes even when it is empty. Poor thing, man, I feel sorry for it.",
+     "enF": "Now it goes even when it is empty. Poor thing, my dear, I feel sorry for it.",
+     "checked": false
+    }
+   }
+  ]
+ },
+ "bus-water": {
+  "he": {
+   "id": "t-bus-water",
+   "ar": "بتعرف شو تحتنا هسّا؟ سيل! والله كان في سيل، وسقفوه وعملوا فوقه شارع. ولهسّا بنسمّي المنطقة سقف السيل.",
+   "arF": "بتعرفي شو تحتنا هسّا؟ سيل! والله كان في سيل، وسقفوه وعملوا فوقه شارع. ولهسّا بنسمّي المنطقة سقف السيل.",
+   "en": "Do you know what is under us now? A stream! I swear there was a stream, and they put a roof on it and a street on top. We still call this area the roof of the stream.",
+   "checked": false
+  },
+  "picks": [
+   {
+    "say": {
+     "id": "t-bus-water-a",
+     "ar": "سيل؟ هون؟",
+     "en": "A stream? Here?",
+     "checked": false
+    },
+    "back": {
+     "id": "t-bus-water-a-re",
+     "ar": "آه، هون. زمان المي كانت ماشية. وهسّا الأزمة واقفة. شايف كيف البلد بتتطوّر؟",
+     "arF": "آه، هون. زمان المي كانت ماشية. وهسّا الأزمة واقفة. شايفة كيف البلد بتتطوّر؟",
+     "en": "Yes, here. In the old days the water was moving. Now the traffic is standing. You see how the city makes progress?",
+     "checked": false
+    }
+   },
+   {
+    "say": {
+     "id": "t-bus-water-b",
+     "ar": "بنقدر نسمعه؟",
+     "en": "Can we hear it?",
+     "checked": false
+    },
+    "back": {
+     "id": "t-bus-water-b-re",
+     "ar": "بقولوا كان ينسمع إذا سكتت. أنا عمري ما سمعته.",
+     "arF": "بقولوا كان ينسمع إذا سكتتِ. أنا عمري ما سمعته.",
+     "en": "They say you could hear it when you stopped talking. I never heard it.",
+     "checked": false
+    }
+   }
+  ]
+ },
+ "jo-statues": {
+  "he": {
+   "id": "t-jo-statues",
+   "ar": "قريب من هون المتحف. فيه تماثيل من عين غزال، عمرها تسع آلاف سنة، من أقدم تماثيل الدنيا! ولقوهم ليش؟ لأنه كانوا بشقّوا شارع.",
+   "en": "The museum is close to here. It has statues from Ain Ghazal, nine thousand years old, some of the oldest statues in the world! And why did they find them? Because they were building a road.",
+   "checked": false
+  },
+  "picks": [
+   {
+    "say": {
+     "id": "t-jo-statues-a",
+     "ar": "يعني الحفر نفع بإشي!",
+     "en": "So digging was good for something!",
+     "checked": false
+    },
+    "back": {
+     "id": "t-jo-statues-a-re",
+     "ar": "آه والله! المرة الوحيدة اللي حفرنا فيها، وما لقينا ماسورة.",
+     "en": "Yes, I swear! The only time we dug and did not find a pipe.",
+     "checked": false
+    }
+   },
+   {
+    "say": {
+     "id": "t-jo-statues-b",
+     "ar": "وشو شكلهم؟",
+     "en": "What do they look like?",
+     "checked": false
+    },
+    "back": {
+     "id": "t-jo-statues-b-re",
+     "ar": "عيون كبيرة، كبيرة، ومش مصدّقين. زي وجهي لما أشوف سعر البنزين.",
+     "en": "Big, big eyes, and they cannot believe it. Like my face when I see the price of petrol.",
+     "checked": false
+    }
+   }
+  ]
+ },
+ "jo-gas": {
+  "he": {
+   "id": "t-jo-gas",
+   "ar": "ولا تنسى: إذا صحيت الصبح على بيتهوفن، لا تفكّر في حفلة. هاي سيارة الغاز!",
+   "arF": "ولا تنسي: إذا صحيتِ الصبح على بيتهوفن، لا تفكّري في حفلة. هاي سيارة الغاز!",
+   "en": "And do not forget: if you wake up in the morning to Beethoven, do not think it is a concert. It is the gas truck!",
+   "checked": false
+  },
+  "vars": [
+   {
+    "if": {
+     "ride-where": [
+      2
+     ]
+    },
+    "id": "t-jo-gas-if1",
+    "ar": "ولا تنسى: إذا صحيت الصبح على بيتهوفن، لا تفكّر إنك لسّا بألمانيا. هاي سيارة الغاز! هم كتبوها، وإحنا عرفنا شو نعمل فيها.",
+    "arF": "ولا تنسي: إذا صحيتِ الصبح على بيتهوفن، لا تفكّري إنِّك لسّا بألمانيا. هاي سيارة الغاز! هم كتبوها، وإحنا عرفنا شو نعمل فيها.",
+    "en": "And do not forget: if you wake up in the morning to Beethoven, do not think you are still in Germany. It is the gas truck! They wrote it, and we knew what to do with it.",
+    "checked": false
+   }
+  ],
+  "picks": [
+   {
+    "say": {
+     "id": "t-jo-gas-a",
+     "ar": "بيتهوفن ببيع غاز؟!",
+     "en": "Beethoven sells gas?!",
+     "checked": false
+    },
+    "back": {
+     "id": "t-jo-gas-a-re",
+     "ar": "من زمان يا رجل! أقدم موظّف عنا. ولا مرة طلب إجازة.",
+     "arF": "من زمان يا بنت الحلال! أقدم موظّف عنا. ولا مرة طلب إجازة.",
+     "en": "For a long time, man! Our oldest worker. He never once asked for a holiday.",
+     "enF": "For a long time, my dear! Our oldest worker. He never once asked for a holiday.",
+     "checked": false
+    }
+   },
+   {
+    "say": {
+     "id": "t-jo-gas-b",
+     "ar": "حلوة! بتصحّي الواحد.",
+     "en": "Nice! It wakes you up.",
+     "checked": false
+    },
+    "back": {
+     "id": "t-jo-gas-b-re",
+     "ar": "بتصحّي الحارة كلها! وبتشوف الناس عالبلكونات بالبيجامات، بصيحوا: «أبو الغاز! استنى!»",
+     "arF": "بتصحّي الحارة كلها! وبتشوفي الناس عالبلكونات بالبيجامات، بصيحوا: «أبو الغاز! استنى!»",
+     "en": "It wakes up the whole street! You see people on their balconies in pyjamas, shouting: \"Gas man! Wait!\"",
+     "checked": false
+    }
+   }
+  ]
+ },
+ "bus-age": {
+  "he": {
+   "id": "t-bus-age",
+   "ar": "طيب، سيبك من البلد. اطلّع عليّ أنا. كم بتعطيني عمر؟ بصراحة يا رجل، بس مش كثير بصراحة.",
+   "arF": "طيب، سيبِك من البلد. اطلّعي عليّ أنا. كم بتعطيني عمر؟ بصراحة يا بنت الحلال، بس مش كثير بصراحة.",
+   "en": "All right, forget the city. Look at me. How old do you think I am? Be honest, man, but not too honest.",
+   "enF": "All right, forget the city. Look at me. How old do you think I am? Be honest, my dear, but not too honest.",
+   "checked": false
+  },
+  "picks": [
+   {
+    "say": {
+     "id": "t-bus-age-a",
+     "ar": "ثلاثين.",
+     "en": "Thirty.",
+     "checked": false
+    },
+    "back": {
+     "id": "t-bus-age-a-re",
+     "ar": "ثلاثين! يا رجل، إنت رح توصل بهالبلد. خلص، من اليوم إنت صاحبي.",
+     "arF": "ثلاثين! يا بنت الحلال، إنتِ رح توصلي بهالبلد. خلص، من اليوم إنتِ زي أختي.",
+     "en": "Thirty! Man, you will go far in this country. That is it, from today you are family.",
+     "enF": "Thirty! My dear, you will go far in this country. That is it, from today you are family.",
+     "checked": false
+    }
+   },
+   {
+    "say": {
+     "id": "t-bus-age-b",
+     "ar": "ستين؟",
+     "en": "Sixty?",
+     "checked": false
+    },
+    "back": {
+     "id": "t-bus-age-b-re",
+     "ar": "ستين؟! ول! أنا ثلاثة وأربعين! هاي الأزمة يا رجل، الأزمة عملت فيّ هيك.",
+     "arF": "ستين؟! ول! أنا ثلاثة وأربعين! هاي الأزمة يا بنت الحلال، الأزمة عملت فيّ هيك.",
+     "en": "Sixty?! Hey! I am forty-three! It is the traffic, man, the traffic did this to me.",
+     "enF": "Sixty?! Hey! I am forty-three! It is the traffic, my dear, the traffic did this to me.",
+     "checked": false
+    }
+   },
+   {
+    "say": {
+     "id": "t-bus-age-c",
+     "ar": "قد عمر التكسي.",
+     "en": "As old as the taxi.",
+     "checked": false
+    },
+    "back": {
+     "id": "t-bus-age-c-re",
+     "ar": "التكسي أكبر منّي! وهي اللي بترتاح هسّا، مش أنا. أنا لسّا واقف عرجليّ.",
+     "en": "The taxi is older than me! And she is the one resting now, not me. I am still on my feet.",
+     "checked": false
+    }
+   }
+  ]
+ },
+ "bus-age-2": {
+  "groups": [
+   {
+    "if": {
+     "bus-age": [
+      0
+     ]
+    },
+    "picks": [
+     {
+      "say": {
+       "id": "t-bus-age-2-g1-a",
+       "ar": "وعنجد، كم عمرك؟",
+       "en": "And how old are you really?",
+       "checked": false
+      },
+      "back": {
+       "id": "t-bus-age-2-g1-a-re",
+       "ar": "ثلاثة وأربعين. بس خلّيها بيناتنا، والباص كله سمع.",
+       "en": "Forty-three. But keep it between us, and the whole bus heard it.",
+       "checked": false
+      }
+     },
+     {
+      "say": {
+       "id": "t-bus-age-2-g1-b",
+       "ar": "تسلم، عمّو.",
+       "en": "Thank you, uncle.",
+       "checked": false
+      },
+      "back": {
+       "id": "t-bus-age-2-g1-b-re",
+       "ar": "عمّو؟! قبل دقيقة كنت ثلاثين يا رجل!",
+       "arF": "عمّو؟! قبل دقيقة كنت ثلاثين يا بنت الحلال!",
+       "en": "Uncle?! One minute ago I was thirty, man!",
+       "enF": "Uncle?! One minute ago I was thirty, my dear!",
+       "checked": false
+      }
+     }
+    ]
+   },
+   {
+    "if": {
+     "bus-age": [
+      1
+     ]
+    },
+    "picks": [
+     {
+      "say": {
+       "id": "t-bus-age-2-g2-a",
+       "ar": "آسف!",
+       "arF": "آسفة!",
+       "en": "Sorry!",
+       "checked": false
+      },
+      "back": {
+       "id": "t-bus-age-2-g2-a-re",
+       "ar": "خلص، مسامحك. بس لا تحكيها قدّام مرتي، بتصير تعيدها كل يوم.",
+       "arF": "خلص، مسامحِك. بس لا تحكيها قدّام مرتي، بتصير تعيدها كل يوم.",
+       "en": "Fine, I forgive you. Just don't say it in front of my wife, she will repeat it every day.",
+       "checked": false
+      }
+     },
+     {
+      "say": {
+       "id": "t-bus-age-2-g2-b",
+       "ar": "الأزمة ظلمتك.",
+       "en": "The traffic was unfair to you.",
+       "checked": false
+      },
+      "back": {
+       "id": "t-bus-age-2-g2-b-re",
+       "ar": "ظلمتني والله! كنت حلو. اسأل مرتي. لأ، أقلّك، لا تسألها.",
+       "arF": "ظلمتني والله! كنت حلو. اسألي مرتي. لأ، أقلّك، لا تسأليها.",
+       "en": "It was, I swear! I was handsome. Ask my wife. No, you know what, do not ask her.",
+       "checked": false
+      }
+     }
+    ]
+   },
+   {
+    "if": {
+     "bus-age": [
+      2
+     ]
+    },
+    "picks": [
+     {
+      "say": {
+       "id": "t-bus-age-2-g3-a",
+       "ar": "خلص، خمسة وعشرين.",
+       "en": "All right, twenty-five.",
+       "checked": false
+      },
+      "back": {
+       "id": "t-bus-age-2-g3-a-re",
+       "ar": "هيك الحكي! أنا ثلاثة وأربعين، بس كمّل يا رجل، كمّل.",
+       "arF": "هيك الحكي! أنا ثلاثة وأربعين، بس كمّلي يا بنت الحلال، كمّلي.",
+       "en": "Now you are talking! I am forty-three, but go on, man, go on.",
+       "enF": "Now you are talking! I am forty-three, but go on, my dear, go on.",
+       "checked": false
+      }
+     },
+     {
+      "say": {
+       "id": "t-bus-age-2-g3-b",
+       "ar": "ومين فيكم بدخّن أكثر؟",
+       "en": "And which of you smokes more?",
+       "checked": false
+      },
+      "back": {
+       "id": "t-bus-age-2-g3-b-re",
+       "ar": "هي! أنا بطّلت من زمان. وهي اليوم رجعتلها، قدّام عيونك.",
+       "arF": "هي! أنا بطّلت من زمان. وهي اليوم رجعتلها، قدّام عيونِك.",
+       "en": "She does! I quit long ago. She started again today, in front of your eyes.",
+       "checked": false
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "jo-petra": {
+  "he": {
+   "id": "t-jo-petra",
+   "ar": "وبدك تروح على البترا، ما بدها حكي. من عجايب الدنيا السبعة الجديدة! ناس نحتت مدينة كاملة بالصخر. وإحنا صارلنا سنتين بنصلّح درج العمارة.",
+   "arF": "وبدِّك تروحي على البترا، ما بدها حكي. من عجايب الدنيا السبعة الجديدة! ناس نحتت مدينة كاملة بالصخر. وإحنا صارلنا سنتين بنصلّح درج العمارة.",
+   "en": "And you must go to Petra, no question. One of the new seven wonders of the world! People cut a whole city out of the rock. And we have been fixing the stairs of our building for two years.",
+   "checked": false
+  },
+  "picks": [
+   {
+    "say": {
+     "id": "t-jo-petra-a",
+     "ar": "وكيف عملوها؟",
+     "en": "And how did they do it?",
+     "checked": false
+    },
+    "back": {
+     "id": "t-jo-petra-a-re",
+     "ar": "سهلة: ما كان عندهم تلفونات يلتهوا فيها.",
+     "en": "Easy: they had no phones to waste time on.",
+     "checked": false
+    }
+   },
+   {
+    "say": {
+     "id": "t-jo-petra-b",
+     "ar": "ووادي رم؟",
+     "en": "And Wadi Rum?",
+     "checked": false
+    },
+    "back": {
+     "id": "t-jo-petra-b-re",
+     "ar": "وادي رم؟ يا رجل، لما بدهم يصوّروا فيلم عن المرّيخ، بيجوا عنا! يعني المرّيخ بالأردن، وبلا صاروخ.",
+     "arF": "وادي رم؟ يا بنت الحلال، لما بدهم يصوّروا فيلم عن المرّيخ، بيجوا عنا! يعني المرّيخ بالأردن، وبلا صاروخ.",
+     "en": "Wadi Rum? Man, when they want to make a film about Mars, they come to us! So Mars is in Jordan, and you need no rocket.",
+     "enF": "Wadi Rum? My dear, when they want to make a film about Mars, they come to us! So Mars is in Jordan, and you need no rocket.",
+     "checked": false
+    }
+   }
+  ]
+ },
+ "jo-mansaf": {
+  "he": {
+   "id": "t-jo-mansaf",
+   "ar": "وأهم إشي بالأردن كلها: المنسف. رز، ولحمة، وجميد. حتى اليونسكو سجّلته! يعني إذا ما خلّصت صحنك، بتزعّل العالم كله.",
+   "arF": "وأهم إشي بالأردن كلها: المنسف. رز، ولحمة، وجميد. حتى اليونسكو سجّلته! يعني إذا ما خلّصتِ صحنِك، بتزعّلي العالم كله.",
+   "en": "And the most important thing in all of Jordan: mansaf. Rice, meat and jameed. Even UNESCO put it on its list! So if you do not finish your plate, you upset the whole world.",
+   "checked": false
+  },
+  "picks": [
+   {
+    "say": {
+     "id": "t-jo-mansaf-a",
+     "ar": "باكله بالشوكة؟",
+     "en": "Do I eat it with a fork?",
+     "checked": false
+    },
+    "back": {
+     "id": "t-jo-mansaf-a-re",
+     "ar": "شوكة؟! وطّي صوتك يا رجل، الباص كله سمعك!",
+     "arF": "شوكة؟! وطّي صوتِك يا بنت الحلال، الباص كله سمعِك!",
+     "en": "A fork?! Not so loud, man, the whole bus heard you!",
+     "enF": "A fork?! Not so loud, my dear, the whole bus heard you!",
+     "checked": false
+    }
+   },
+   {
+    "say": {
+     "id": "t-jo-mansaf-b",
+     "ar": "شو الجميد؟",
+     "en": "What is jameed?",
+     "checked": false
+    },
+    "back": {
+     "id": "t-jo-mansaf-b-re",
+     "ar": "لبن ناشف، زي الحجر. أقلّك؟ زي اللي بشنطتك بالزبط.",
+     "arF": "لبن ناشف، زي الحجر. أقلّك؟ زي اللي بشنطتِك بالزبط.",
+     "en": "Dried yoghurt, hard like a stone. You know what? Exactly like what is in your suitcase.",
+     "checked": false
+    }
+   }
+  ]
+ },
+ "bus-missed": {
+  "he": {
+   "id": "t-bus-missed",
+   "ar": "استنى، استنى! مش هاي محطتنا؟ يا رجل، ليش ضلّيت تحكي معي؟!",
+   "arF": "استني، استني! مش هاي محطتنا؟ يا بنت الحلال، ليش ضلّيتِ تحكي معي؟!",
+   "en": "Wait, wait! Wasn't that our stop? Man, why did you keep talking to me?!",
+   "enF": "Wait, wait! Wasn't that our stop? My dear, why did you keep talking to me?!",
+   "checked": false
+  },
+  "picks": [
+   {
+    "say": {
+     "id": "t-bus-missed-a",
+     "ar": "أنا؟!",
+     "en": "Me?!",
+     "checked": false
+    },
+    "back": {
+     "id": "t-bus-missed-a-re",
+     "ar": "آه، إنت! أسئلتك حلوة زيادة عن اللزوم. خلص، بننزل عالجاي.",
+     "arF": "آه، إنتِ! أسئلتِك حلوة زيادة عن اللزوم. خلص، بننزل عالجاي.",
+     "en": "Yes, you! Your questions are too good. Fine, we get off at the next one.",
+     "checked": false
+    }
+   },
+   {
+    "say": {
+     "id": "t-bus-missed-b",
+     "ar": "إنت اللي ما سكتت!",
+     "en": "You are the one who never stopped!",
+     "checked": false
+    },
+    "back": {
+     "id": "t-bus-missed-b-re",
+     "ar": "صح. بس الحق على اللي بسمع. يلا، بننزل عالجاي.",
+     "en": "True. But it is the fault of whoever listens. Come on, we get off at the next one.",
+     "checked": false
+    }
+   }
+  ]
+ },
+ "jo-five": {
+  "he": {
+   "id": "t-jo-five",
+   "ar": "ما دامك معي، خلّيني أعلّمك أهم إشي: الوقت عنا. إذا حدا حكالك «خمس دقايق»، اقعد. اطلب قهوة. واتصل بأهلك.",
+   "arF": "ما دامِك معي، خلّيني أعلّمِك أهم إشي: الوقت عنا. إذا حدا حكالِك «خمس دقايق»، اقعدي. اطلبي قهوة. واتصلي بأهلِك.",
+   "en": "While you are with me, let me teach you the most important thing: our time. If somebody tells you \"five minutes\", sit down. Order a coffee. And call your family.",
+   "checked": false
+  },
+  "picks": [
+   {
+    "say": {
+     "id": "t-jo-five-a",
+     "ar": "وإذا حكى «أنا بالطريق»؟",
+     "en": "And if they say \"I am on the way\"?",
+     "checked": false
+    },
+    "back": {
+     "id": "t-jo-five-a-re",
+     "ar": "يعني لسّا بالتخت. وإذا حكى «وصلت»، يعني بدوّر على الكندرة.",
+     "en": "It means still in bed. And if they say \"I am there\", it means they are looking for their shoes.",
+     "checked": false
+    }
+   },
+   {
+    "say": {
+     "id": "t-jo-five-b",
+     "ar": "وإذا حكى «ساعة»؟",
+     "en": "And if they say \"one hour\"?",
+     "checked": false
+    },
+    "back": {
+     "id": "t-jo-five-b-re",
+     "ar": "ساعة؟ لأ يا سيدي، هاد ما بدّه ييجي. هاد زعلان منّك.",
+     "arF": "ساعة؟ لأ يا ستّي، هاد ما بدّه ييجي. هاد زعلان منِّك.",
+     "en": "One hour? No, my friend, this one is not coming. This one is upset with you.",
+     "checked": false
+    }
+   }
+  ]
+ },
+ "jo-invite": {
+  "he": {
+   "id": "t-jo-invite",
+   "ar": "وإذا حدا عزمك عالأكل، احكي لأ. ثلاث مرات. وبالرابعة اقعد وكل، كإنك مجبور.",
+   "arF": "وإذا حدا عزمِك عالأكل، احكي لأ. ثلاث مرات. وبالرابعة اقعدي وكلي، كإنِّك مجبورة.",
+   "en": "And if somebody invites you to eat, say no. Three times. The fourth time sit down and eat, as if they forced you.",
+   "checked": false
+  },
+  "picks": [
+   {
+    "say": {
+     "id": "t-jo-invite-a",
+     "ar": "وإذا حكيت آه من أول مرة؟",
+     "en": "And if I say yes the first time?",
+     "checked": false
+    },
+    "back": {
+     "id": "t-jo-invite-a-re",
+     "ar": "بتاكل أول واحد. بس الحارة بتحكي عنّك شهر كامل.",
+     "arF": "بتاكلي أول واحدة. بس الحارة بتحكي عنِّك شهر كامل.",
+     "en": "You eat first. But the street talks about you for a whole month.",
+     "checked": false
+    }
+   },
+   {
+    "say": {
+     "id": "t-jo-invite-b",
+     "ar": "وإذا حكيت لأ أربع مرات؟",
+     "en": "And if I say no four times?",
+     "checked": false
+    },
+    "back": {
+     "id": "t-jo-invite-b-re",
+     "ar": "يا ساتر! هاي صارت قصة كبيرة. بتتدخّل فيها خالتي، والجيران، والحارة كلها.",
+     "en": "Oh no! Now it is a big story. My aunt steps in, and the neighbours, and the whole street.",
+     "checked": false
+    }
+   }
+  ]
+ },
+ "jo-1946": {
+  "he": {
+   "id": "t-jo-1946",
+   "ar": "الأردن صارت مستقلة بالستّة وأربعين. يعني الدولة أصغر من ستّي! وستّي بتحكي عنها: «هاي البنت كبرت بسرعة».",
+   "en": "Jordan became independent in 1946. So the country is younger than my grandmother! And she says about it: \"That girl grew up fast.\"",
+   "checked": false
+  },
+  "picks": [
+   {
+    "say": {
+     "id": "t-jo-1946-a",
+     "ar": "وستّك كيفها؟",
+     "en": "And how is your grandmother?",
+     "checked": false
+    },
+    "back": {
+     "id": "t-jo-1946-a-re",
+     "ar": "الحمد لله، مستقلة من زمان. ما حدا بقدر يحكيلها إشي.",
+     "en": "Fine, thank God. She has been independent for a long time. Nobody can tell her anything.",
+     "checked": false
+    }
+   },
+   {
+    "say": {
+     "id": "t-jo-1946-b",
+     "ar": "ومين كان هون قبل؟",
+     "en": "And who was here before?",
+     "checked": false
+    },
+    "back": {
+     "id": "t-jo-1946-b-re",
+     "ar": "الكل مرق من هون! عمّونيين، ورومان، وأمويين، وعثمانيين. وكلهم طلعوا الجبل وحكوا نفس الكلمة: «يا ساتر».",
+     "en": "Everybody passed by here! Ammonites, Romans, Umayyads, Ottomans. And all of them climbed the hill and said the same words: \"Oh no.\"",
+     "checked": false
+    }
+   }
+  ]
+ },
+ "jo-horn": {
+  "he": {
+   "id": "t-jo-horn",
+   "ar": "والزمّور عنا لغة، يا سيدي. واحدة يعني «مرحبا». ثنتين يعني «امشي». وطويلة يعني: هاد ابن عمي.",
+   "arF": "والزمّور عنا لغة، يا ستّي. واحدة يعني «مرحبا». ثنتين يعني «امشي». وطويلة يعني: هاد ابن عمي.",
+   "en": "And the horn is a language here, my friend. One means \"hello\". Two means \"go\". And a long one means: that is my cousin.",
+   "checked": false
+  },
+  "picks": [
+   {
+    "say": {
+     "id": "t-jo-horn-a",
+     "ar": "وإذا الإشارة حمرا؟",
+     "en": "And if the light is red?",
+     "checked": false
+    },
+    "back": {
+     "id": "t-jo-horn-a-re",
+     "ar": "بنزمّرلها. يمكن تستحي وتخضرّ.",
+     "en": "We use the horn at it. Maybe it gets shy and turns green.",
+     "checked": false
+    }
+   },
+   {
+    "say": {
+     "id": "t-jo-horn-b",
+     "ar": "وأنا كيف بتعلّمها؟",
+     "en": "And how do I learn it?",
+     "checked": false
+    },
+    "back": {
+     "id": "t-jo-horn-b-re",
+     "ar": "سوق يوم واحد بعمّان، وبتطلع معك شهادة.",
+     "arF": "سوقي يوم واحد بعمّان، وبتطلع معِك شهادة.",
+     "en": "Drive one day in Amman, and you get a certificate.",
+     "checked": false
+    }
+   }
+  ]
+ },
+ "jo-tomorrow": {
+  "he": {
+   "id": "t-jo-tomorrow",
+   "ar": "وإحنا يا رجل كلمتنا كلمة. إذا حكينالك «بكرا»، يعني بكرا. بس ما حدا بحكيلك أي بكرا.",
+   "arF": "وإحنا يا بنت الحلال كلمتنا كلمة. إذا حكينالِك «بكرا»، يعني بكرا. بس ما حدا بحكيلِك أي بكرا.",
+   "en": "And we keep our word, man. If we tell you \"tomorrow\", it is tomorrow. But nobody tells you which tomorrow.",
+   "enF": "And we keep our word, my dear. If we tell you \"tomorrow\", it is tomorrow. But nobody tells you which tomorrow.",
+   "checked": false
+  },
+  "picks": [
+   {
+    "say": {
+     "id": "t-jo-tomorrow-a",
+     "ar": "وكيف بعرف أي بكرا؟",
+     "en": "And how do I know which tomorrow?",
+     "checked": false
+    },
+    "back": {
+     "id": "t-jo-tomorrow-a-re",
+     "ar": "إذا حكالك «بكرا الصبح»، يعني الأسبوع الجاي. وإذا حكالك «بكرا أكيد»، انسى الموضوع.",
+     "arF": "إذا حكالِك «بكرا الصبح»، يعني الأسبوع الجاي. وإذا حكالِك «بكرا أكيد»، انسي الموضوع.",
+     "en": "If they say \"tomorrow morning\", it means next week. If they say \"tomorrow for sure\", forget it.",
+     "checked": false
+    }
+   },
+   {
+    "say": {
+     "id": "t-jo-tomorrow-b",
+     "ar": "وإنت، كم بكرا عندك؟",
+     "en": "And you, how many tomorrows do you have?",
+     "checked": false
+    },
+    "back": {
+     "id": "t-jo-tomorrow-b-re",
+     "ar": "كثير! صارلي سنتين بدّي أصلّح التكسي بكرا. وشفت شو صار.",
+     "arF": "كثير! صارلي سنتين بدّي أصلّح التكسي بكرا. وشفتِ شو صار.",
+     "en": "Many! For two years I have been fixing the taxi tomorrow. And you saw what happened.",
+     "checked": false
+    }
+   }
+  ]
+ },
+ "jo-door": {
+  "he": {
+   "id": "t-jo-door",
+   "ar": "وإذا زرت حدا، دير بالك من الباب. بتحكي «يلا بروّح» الساعة تسعة، وبتطلع الساعة إحدعشر. ساعة عالكنباية، وساعة عالباب.",
+   "arF": "وإذا زرتِ حدا، ديري بالِك من الباب. بتحكي «يلا بروّح» الساعة تسعة، وبتطلعي الساعة إحدعشر. ساعة عالكنباية، وساعة عالباب.",
+   "en": "And if you visit somebody, be careful of the door. You say \"I am going\" at nine, and you leave at eleven. One hour on the sofa, and one hour at the door.",
+   "checked": false
+  },
+  "picks": [
+   {
+    "say": {
+     "id": "t-jo-door-a",
+     "ar": "وشو بتحكوا عالباب؟",
+     "en": "And what do you talk about at the door?",
+     "checked": false
+    },
+    "back": {
+     "id": "t-jo-door-a-re",
+     "ar": "كل الإشي المهم! اللي جوّا كان بس مقدّمة.",
+     "en": "Everything important! What you said inside was only the introduction.",
+     "checked": false
+    }
+   },
+   {
+    "say": {
+     "id": "t-jo-door-b",
+     "ar": "وإذا طلعت بسرعة؟",
+     "en": "And if I leave quickly?",
+     "checked": false
+    },
+    "back": {
+     "id": "t-jo-door-b-re",
+     "ar": "بفكّروك زعلان. وبلحقوك عالدرج بصحن أكل.",
+     "arF": "بفكّروكِ زعلانة. وبلحقوكِ عالدرج بصحن أكل.",
+     "en": "They think you are upset. And they run after you on the stairs with a plate of food.",
+     "checked": false
+    }
+   }
+  ]
+ },
+ "fast-lane": {
+  "he": {
+   "id": "t-fast-lane",
+   "ar": "هسّا يا سيدي، الباص السريع. إله طريقه لحاله، لا أزمة ولا صياح. أقلّك الصراحة؟ ما بحبّه. أنا بحب الصياح.",
+   "arF": "هسّا يا ستّي، الباص السريع. إله طريقه لحاله، لا أزمة ولا صياح. أقلّك الصراحة؟ ما بحبّه. أنا بحب الصياح.",
+   "en": "Now, my friend, the fast bus. It has its own road, no traffic, no shouting. Shall I tell you the truth? I do not like it. I like shouting.",
+   "checked": false
+  },
+  "picks": [
+   {
+    "say": {
+     "id": "t-fast-lane-a",
+     "ar": "هادي كثير.",
+     "en": "It is so quiet.",
+     "checked": false
+    },
+    "back": {
+     "id": "t-fast-lane-a-re",
+     "ar": "هدوء بخوّف يا رجل! بدّي زمّور. زمّور واحد بس، بترجّاك!",
+     "arF": "هدوء بخوّف يا بنت الحلال! بدّي زمّور. زمّور واحد بس، بترجّاكِ!",
+     "en": "Scary quiet, man! I need a horn. Just one horn, please!",
+     "enF": "Scary quiet, my dear! I need a horn. Just one horn, please!",
+     "checked": false
+    }
+   },
+   {
+    "say": {
+     "id": "t-fast-lane-b",
+     "ar": "أنا بحبّه هيك.",
+     "en": "I like it like this.",
+     "checked": false
+    },
+    "back": {
+     "id": "t-fast-lane-b-re",
+     "ar": "اصبر أسبوع بعمّان، وبتصير تشتاق للزمّور.",
+     "arF": "اصبري أسبوع بعمّان، وبتصيري تشتاقي للزمّور.",
+     "en": "Wait one week in Amman, and you will miss the horns.",
+     "checked": false
+    },
+    "vars": [
+     {
+      "if": {
+       "ride-where": [
+        2
+       ]
+      },
+      "id": "t-fast-lane-b-re-if1",
+      "ar": "طبعاً، جاي من ألمانيا! اصبر أسبوع هون، وبتصير تزمّر وإنت ماشي عرجليك.",
+      "arF": "طبعاً، جاية من ألمانيا! اصبري أسبوع هون، وبتصيري تزمّري وإنتِ ماشية عرجليكِ.",
+      "en": "Of course, you come from Germany! Wait one week here, and you will use the horn even when you walk.",
+      "checked": false
+     }
+    ]
+   }
+  ]
+ },
+ "jo-brt": {
+  "he": {
+   "id": "t-jo-brt",
+   "ar": "هالباص بلّشنا فيه بالألفين وعشرة، وركبناه بالألفين وواحد وعشرين. وشو سمّيناه؟ «السريع»!",
+   "en": "We started this bus in 2010, and we got on it in 2021. And what did we call it? \"The fast one\"!",
+   "checked": false
+  },
+  "picks": [
+   {
+    "say": {
+     "id": "t-jo-brt-a",
+     "ar": "إحدعشر سنة؟!",
+     "en": "Eleven years?!",
+     "checked": false
+    },
+    "back": {
+     "id": "t-jo-brt-a-re",
+     "ar": "آه، الباص سريع. إحنا اللي على مهلنا.",
+     "en": "Yes, the bus is fast. We are the ones who take our time.",
+     "checked": false
+    }
+   },
+   {
+    "say": {
+     "id": "t-jo-brt-b",
+     "ar": "المهم إنه مشي.",
+     "en": "The main thing is that it runs.",
+     "checked": false
+    },
+    "back": {
+     "id": "t-jo-brt-b-re",
+     "ar": "والله صح. هاد أحلى إشي فينا يا سيدي: بنتأخّر، بس بنوصل.",
+     "arF": "والله صح. هاد أحلى إشي فينا يا ستّي: بنتأخّر، بس بنوصل.",
+     "en": "True, I swear. That is the best thing about us, my friend: we are late, but we arrive.",
+     "checked": false
+    }
+   }
+  ]
+ },
+ "jo-train": {
+  "he": {
+   "id": "t-jo-train",
+   "ar": "وعلى فكرة، عنا قطار من أكثر من مية وعشرين سنة! سكة الحجاز. كان ينزل من الشام لحد المدينة، ويوقف بعمّان يشرب شاي.",
+   "en": "By the way, we have had a train for more than a hundred and twenty years! The Hejaz railway. It went from Damascus down to Medina, and stopped in Amman to drink tea.",
+   "checked": false
+  },
+  "picks": [
+   {
+    "say": {
+     "id": "t-jo-train-a",
+     "ar": "ووين القطار هسّا؟",
+     "en": "And where is the train now?",
+     "checked": false
+    },
+    "back": {
+     "id": "t-jo-train-a-re",
+     "ar": "طلع عالتقاعد. بس مرّات بطلّعوه رحلة، عشان ما يزعل.",
+     "en": "It is retired. But sometimes they take it out for a trip, so that it does not get sad.",
+     "checked": false
+    }
+   },
+   {
+    "say": {
+     "id": "t-jo-train-b",
+     "ar": "وكان يوصل عالموعد؟",
+     "en": "And did it arrive on time?",
+     "checked": false
+    },
+    "back": {
+     "id": "t-jo-train-b-re",
+     "ar": "والله ما بعرف. بس إذا كان يوصل عالموعد، أكيد السوّاق مش من عنا.",
+     "en": "I swear I do not know. But if it was on time, the driver was surely not one of us.",
+     "checked": false
+    }
+   }
+  ]
+ },
+ "ride-stone": {
+  "he": {
+   "id": "t-ride-stone",
+   "ar": "شايف البيوت؟ كلها حجر أبيض، هيك القانون. حلوة والله، بس ما حدا بعرف يلاقي بيته.",
+   "arF": "شايفة البيوت؟ كلها حجر أبيض، هيك القانون. حلوة والله، بس ما حدا بعرف يلاقي بيته.",
+   "en": "See the houses? All white stone, that is the rule. Beautiful, I swear, but nobody can find their own house.",
+   "checked": false
+  },
+  "picks": [
+   {
+    "say": {
+     "id": "t-ride-stone-a",
+     "ar": "وأنا، أي واحد بيتي؟",
+     "en": "And which one is mine?",
+     "checked": false
+    },
+    "back": {
+     "id": "t-ride-stone-a-re",
+     "ar": "سهلة يا رجل. الأبيض.",
+     "arF": "سهلة يا بنت الحلال. الأبيض.",
+     "en": "Easy, man. The white one.",
+     "enF": "Easy, my dear. The white one.",
+     "checked": false
+    }
+   },
+   {
+    "say": {
+     "id": "t-ride-stone-b",
+     "ar": "بس كلهم نفس اللون!",
+     "en": "But they are all the same colour!",
+     "checked": false
+    },
+    "back": {
+     "id": "t-ride-stone-b-re",
+     "ar": "نفس اللون؟! لأ! في أبيض، وفي أبيض، وفي أبيض عتيق. ركّز يا رجل.",
+     "arF": "نفس اللون؟! لأ! في أبيض، وفي أبيض، وفي أبيض عتيق. ركّزي يا بنت الحلال.",
+     "en": "The same colour?! No! There is white, and white, and old white. Look better, man.",
+     "enF": "The same colour?! No! There is white, and white, and old white. Look better, my dear.",
+     "checked": false
+    }
+   }
+  ]
+ },
+ "jo-rainbow": {
+  "he": {
+   "id": "t-jo-rainbow",
+   "ar": "بتعرف ليش اسمه شارع الرينبو؟ كان في سينما اسمها رينبو. السينما سكّرت، والاسم ضل.",
+   "arF": "بتعرفي ليش اسمه شارع الرينبو؟ كان في سينما اسمها رينبو. السينما سكّرت، والاسم ضل.",
+   "en": "Do you know why it is called Rainbow Street? There was a cinema called Rainbow. The cinema closed, and the name stayed.",
+   "checked": false
+  },
+  "picks": [
+   {
+    "say": {
+     "id": "t-jo-rainbow-a",
+     "ar": "زي الدوّار اللي مش دوّار!",
+     "en": "Like the circle that is not a circle!",
+     "checked": false
+    },
+    "back": {
+     "id": "t-jo-rainbow-a-re",
+     "ar": "هيك بالزبط! خلص، صرت ابن البلد.",
+     "arF": "هيك بالزبط! خلص، صرتِ بنت البلد.",
+     "en": "Exactly! That is it, now you are one of us.",
+     "checked": false
+    },
+    "vars": [
+     {
+      "if": {
+       "jo-circles": [
+        0
+       ]
+      },
+      "id": "t-jo-rainbow-a-re-if1",
+      "ar": "هيك بالزبط! من أول دوّار عرفت إنك بتفهم. خلص، صرت ابن البلد.",
+      "arF": "هيك بالزبط! من أول دوّار عرفت إنِّك بتفهمي. خلص، صرتِ بنت البلد.",
+      "en": "Exactly! At the first circle I knew that you understand. That is it, now you are one of us.",
+      "checked": false
+     }
+    ]
+   },
+   {
+    "say": {
+     "id": "t-jo-rainbow-b",
+     "ar": "وكنت تروح عليها؟",
+     "en": "And did you use to go there?",
+     "checked": false
+    },
+    "back": {
+     "id": "t-jo-rainbow-b-re",
+     "ar": "أنا بتفرّج عالناس بالشارع. نفس الفيلم، وببلاش، وما بخلص.",
+     "en": "I watch the people in the street. The same film, it is free, and it never ends.",
+     "checked": false
+    }
+   }
+  ]
+ },
+ "fast-lunch": {
+  "he": {
+   "id": "t-fast-lunch",
+   "ar": "هسّا اسمع، هاد مهم. لما أم خالد تعطيك أكل، بتاكل. مفتاح بيت جدّك معها. وما حدا بجادل أم خالد يا رجل، ولا حتى مرتي.",
+   "arF": "هسّا اسمعي، هاد مهم. لما أم خالد تعطيكِ أكل، بتاكلي. مفتاح بيت جدِّك معها. وما حدا بجادل أم خالد يا بنت الحلال، ولا حتى مرتي.",
+   "en": "Now listen, this is important. When Um Khaled gives you food, you eat. She has the key of your grandfather's house. And nobody argues with Um Khaled, man, not even my wife.",
+   "enF": "Now listen, this is important. When Um Khaled gives you food, you eat. She has the key of your grandfather's house. And nobody argues with Um Khaled, my dear, not even my wife.",
+   "checked": false
+  },
+  "vars": [
+   {
+    "if": {
+     "ride-why": [
+      1
+     ]
+    },
+    "id": "t-fast-lunch-if1",
+    "ar": "مش إنت جاي عشان الأكل؟ وصلت، يا سيدي. لما أم خالد تعطيك أكل، بتاكل. مفتاح بيت جدّك معها. وما حدا بجادل أم خالد، ولا حتى مرتي.",
+    "arF": "مش إنتِ جاية عشان الأكل؟ وصلتِ، يا ستّي. لما أم خالد تعطيكِ أكل، بتاكلي. مفتاح بيت جدِّك معها. وما حدا بجادل أم خالد، ولا حتى مرتي.",
+    "en": "Didn't you come for the food? You are in the right place, my friend. When Um Khaled gives you food, you eat. She has the key of your grandfather's house. And nobody argues with Um Khaled, not even my wife.",
+    "checked": false
+   }
+  ],
+  "picks": [
+   {
+    "say": {
+     "id": "t-fast-lunch-a",
+     "ar": "مفتاح بيت جدّي؟",
+     "en": "The key of my grandfather's house?",
+     "checked": false
+    },
+    "back": {
+     "id": "t-fast-lunch-a-re",
+     "ar": "آه، معها. بس لا تجيب سيرته قبل ما تخلّص صحنك. أنا حذّرتك.",
+     "arF": "آه، معها. بس لا تجيبي سيرته قبل ما تخلّصي صحنِك. أنا حذّرتِك.",
+     "en": "Yes, she has it. But do not mention it before you finish your plate. I warned you.",
+     "checked": false
+    }
+   },
+   {
+    "say": {
+     "id": "t-fast-lunch-b",
+     "ar": "أنا جوعان من هسّا.",
+     "arF": "أنا جوعانة من هسّا.",
+     "en": "I am already hungry.",
+     "checked": false
+    },
+    "back": {
+     "id": "t-fast-lunch-b-re",
+     "ar": "ممتاز! وخلّي محل للصحن الثاني. والثالث. والرابع هدية.",
+     "en": "Excellent! And leave room for the second plate. And the third. The fourth is a present.",
+     "checked": false
+    }
+   },
+   {
+    "say": {
+     "id": "t-fast-lunch-c",
+     "ar": "وإذا شبعت؟",
+     "en": "And if I am full?",
+     "checked": false
+    },
+    "back": {
+     "id": "t-fast-lunch-c-re",
+     "ar": "شبعت؟ أم خالد ما بتعرف هالكلمة. والله ولا مرة سمعتها.",
+     "arF": "شبعتِ؟ أم خالد ما بتعرف هالكلمة. والله ولا مرة سمعتها.",
+     "en": "Full? Um Khaled does not know that word. I swear, she has never heard it.",
+     "checked": false
+    }
+   }
+  ]
+ },
+ "fast-here": {
+  "he": {
+   "id": "t-fast-here",
+   "ar": "يلا، هون محطتنا. هسّا بس بدنا نطلع لفوق. قريب يا رجل، كل إشي هون قريب. ولفوق.",
+   "arF": "يلا، هون محطتنا. هسّا بس بدنا نطلع لفوق. قريب يا بنت الحلال، كل إشي هون قريب. ولفوق.",
+   "en": "Come on, this is our stop. Now we only have to go up. It is close, man, everything here is close. And up.",
+   "enF": "Come on, this is our stop. Now we only have to go up. It is close, my dear, everything here is close. And up.",
+   "checked": false
+  },
+  "picks": [
+   {
+    "say": {
+     "id": "t-fast-here-a",
+     "ar": "متأكّد قريب؟",
+     "en": "Are you sure it is close?",
+     "checked": false
+    },
+    "back": {
+     "id": "t-fast-here-a-re",
+     "ar": "خمس دقايق يا ابني. بس خمس دقايق أردنية.",
+     "arF": "خمس دقايق يا بنتي. بس خمس دقايق أردنية.",
+     "en": "Five minutes, my son. But five Jordanian minutes.",
+     "enF": "Five minutes, my daughter. But five Jordanian minutes.",
+     "checked": false
+    },
+    "vars": [
+     {
+      "if": {
+       "bus-age": [
+        0
+       ]
+      },
+      "add": true,
+      "id": "t-fast-here-a-re-if1",
+      "ar": "أنا ابن الثلاثين، نسيت؟ بطلعها وأنا بغنّي. إنت دير بالك على حالك.",
+      "arF": "أنا ابن الثلاثين، نسيتِ؟ بطلعها وأنا بغنّي. إنتِ ديري بالِك على حالِك.",
+      "en": "I am thirty, did you forget? I climb it singing. You take care of yourself.",
+      "checked": false
+     },
+     {
+      "if": {
+       "bus-age": [
+        1
+       ]
+      },
+      "add": true,
+      "id": "t-fast-here-a-re-if2",
+      "ar": "إذا الختيار اللي عمره ستين بيطلعها، إنت كمان بتطلعها يا ابني.",
+      "arF": "إذا الختيار اللي عمره ستين بيطلعها، إنتِ كمان بتطلعيها يا بنتي.",
+      "en": "If the old man of sixty can climb it, so can you, my child.",
+      "checked": false
+     },
+     {
+      "if": {
+       "bus-age": [
+        2
+       ]
+      },
+      "add": true,
+      "id": "t-fast-here-a-re-if3",
+      "ar": "التكسي ما بتطلعها، بتتعب من أول الشارع. بس أنا وإنت أصغر منها.",
+      "arF": "التكسي ما بتطلعها، بتتعب من أول الشارع. بس أنا وإنتِ أصغر منها.",
+      "en": "The taxi cannot climb it, she gets tired at the start. But you and I are younger.",
+      "checked": false
+     }
+    ]
+   },
+   {
+    "say": {
+     "id": "t-fast-here-b",
+     "ar": "لفوق؟ كمان؟",
+     "en": "Up? Again?",
+     "checked": false
+    },
+    "back": {
+     "id": "t-fast-here-b-re",
+     "ar": "اسمه جبل عمّان يا رجل. مش سهل عمّان.",
+     "arF": "اسمه جبل عمّان يا بنت الحلال. مش سهل عمّان.",
+     "en": "It is called Jabal Amman, man, the hill of Amman. Not the flat of Amman.",
+     "enF": "It is called Jabal Amman, my dear, the hill of Amman. Not the flat of Amman.",
+     "checked": false
+    },
+    "vars": [
+     {
+      "if": {
+       "ride-hills": [
+        1
+       ]
+      },
+      "id": "t-fast-here-b-re-if1",
+      "ar": "حكيتلك يا رجل، نصها نزول. هاد النص الثاني.",
+      "arF": "حكيتلِك يا بنت الحلال، نصها نزول. هاد النص الثاني.",
+      "en": "I told you, man, half of it is downhill. This is the other half.",
+      "enF": "I told you, my dear, half of it is downhill. This is the other half.",
+      "checked": false
+     }
+    ]
+   }
+  ]
+ },
+ "recap": {
+  "he": {
+   "id": "t-recap",
+   "ar": "استنى يا سيدي، قبل ما نطلع. خلّيني أشوف شو حفظت عنّك.",
+   "arF": "استني يا ستّي، قبل ما نطلع. خلّيني أشوف شو حفظت عنِّك.",
+   "en": "Wait, my friend, before we climb. Let me see what I remember about you.",
+   "checked": false
+  },
+  "recap": [
+   [
+    {
+     "if": {
+      "ride-where": [
+       0
+      ]
+     },
+     "id": "t-recap-r1",
+     "ar": "جاي من دبي، وابن عمي بسلّم عليك.",
+     "arF": "جاية من دبي، وابن عمي بسلّم عليكِ.",
+     "en": "You come from Dubai, and my cousin says hello.",
+     "checked": false
+    },
+    {
+     "if": {
+      "ride-where": [
+       1
+      ]
+     },
+     "id": "t-recap-r2",
+     "ar": "جاي من أمريكا، وسامر لسّا ما ردّ.",
+     "arF": "جاية من أمريكا، وسامر لسّا ما ردّ.",
+     "en": "You come from America, and Samer still has not answered.",
+     "checked": false
+    },
+    {
+     "if": {
+      "ride-where": [
+       2
+      ]
+     },
+     "id": "t-recap-r3",
+     "ar": "جاي من ألمانيا، ومن أول يوم فاتتك المحطة.",
+     "arF": "جاية من ألمانيا، ومن أول يوم فاتتِك المحطة.",
+     "en": "You come from Germany, and on the first day you missed your stop.",
+     "checked": false
+    }
+   ],
+   [
+    {
+     "if": {
+      "ride-why": [
+       0
+      ]
+     },
+     "id": "t-recap-r4",
+     "ar": "وجدّك تركلك بيت، ولهسّا مش عارف أي واحد. الأبيض، حكيتلك.",
+     "arF": "وجدِّك تركلِك بيت، ولهسّا مش عارفة أي واحد. الأبيض، حكيتلِك.",
+     "en": "Your grandfather left you a house, and you still do not know which one. The white one, I told you.",
+     "checked": false
+    },
+    {
+     "if": {
+      "ride-why": [
+       1
+      ]
+     },
+     "id": "t-recap-r5",
+     "ar": "وراجع عشان الأكل. الله يعينك على أم خالد.",
+     "arF": "وراجعة عشان الأكل. الله يعينِك على أم خالد.",
+     "en": "You came back for the food. God help you with Um Khaled.",
+     "checked": false
+    },
+    {
+     "if": {
+      "ride-why": [
+       2
+      ]
+     },
+     "id": "t-recap-r6",
+     "ar": "وقصتك طويلة، بس قصصي طلعت أطول.",
+     "arF": "وقصتِك طويلة، بس قصصي طلعت أطول.",
+     "en": "Your story is long, but mine were longer.",
+     "checked": false
+    }
+   ],
+   [
+    {
+     "if": {
+      "ride-married": [
+       0
+      ]
+     },
+     "id": "t-recap-r7",
+     "ar": "ومش متجوّز، لحد يوم الجمعة.",
+     "arF": "ومش متجوّزة، لحد يوم الجمعة.",
+     "en": "You are not married, until Friday.",
+     "checked": false
+    },
+    {
+     "if": {
+      "ride-married": [
+       1
+      ]
+     },
+     "id": "t-recap-r8",
+     "ar": "ومتجوّز، وما حكيتلي كم ولد.",
+     "arF": "ومتجوّزة، وما حكيتيلي كم ولد.",
+     "en": "You are married, and you did not tell me how many children.",
+     "checked": false
+    },
+    {
+     "if": {
+      "ride-married": [
+       2
+      ]
+     },
+     "id": "t-recap-r9",
+     "ar": "وما جاوبتني إذا متجوّز. يعني في قصة.",
+     "arF": "وما جاوبتيني إذا متجوّزة. يعني في قصة.",
+     "en": "You did not answer if you are married. So there is a story.",
+     "checked": false
+    }
+   ],
+   [
+    {
+     "if": {
+      "bus-age": [
+       0
+      ]
+     },
+     "id": "t-recap-r10",
+     "ar": "وعيونك ممتازة: عطيتني ثلاثين.",
+     "arF": "وعيونِك ممتازة: عطيتيني ثلاثين.",
+     "en": "Your eyes are excellent: you gave me thirty.",
+     "checked": false
+    },
+    {
+     "if": {
+      "bus-age": [
+       1
+      ]
+     },
+     "id": "t-recap-r11",
+     "ar": "وعيونك بدها دكتور: عطيتني ستين.",
+     "arF": "وعيونِك بدها دكتور: عطيتيني ستين.",
+     "en": "Your eyes need a doctor: you gave me sixty.",
+     "checked": false
+    },
+    {
+     "if": {
+      "bus-age": [
+       2
+      ]
+     },
+     "id": "t-recap-r12",
+     "ar": "وشبّهتني بالتكسي. أنا زعلت، وهي زعلت.",
+     "arF": "وشبّهتيني بالتكسي. أنا زعلت، وهي زعلت.",
+     "en": "You compared me to the taxi. I was upset, and she was upset.",
+     "checked": false
+    }
+   ],
+   [
+    {
+     "if": {
+      "jo-mansaf": [
+       0
+      ]
+     },
+     "id": "t-recap-r13",
+     "ar": "وبدك تاكل المنسف بالشوكة! هاي ما رح أحكيها لحدا.",
+     "arF": "وبدِّك تاكلي المنسف بالشوكة! هاي ما رح أحكيها لحدا.",
+     "en": "And you want to eat mansaf with a fork! That one I will not tell anybody.",
+     "checked": false
+    },
+    {
+     "if": {
+      "ride-where-2": [
+       0
+      ],
+      "ride-where": [
+       1
+      ]
+     },
+     "id": "t-recap-r14",
+     "ar": "وبتعرف سامر! هاي لازم أحكيها لأمه.",
+     "arF": "وبتعرفي سامر! هاي لازم أحكيها لأمه.",
+     "en": "And you know Samer! That one I must tell his mother.",
+     "checked": false
+    },
+    {
+     "if": {
+      "arr-bag": [
+       1
+      ]
+     },
+     "id": "t-recap-r15",
+     "ar": "ومعك هدايا، ولهسّا ما شفت هديتي.",
+     "arF": "ومعِك هدايا، ولهسّا ما شفت هديتي.",
+     "en": "And you have presents, and I still have not seen mine.",
+     "checked": false
+    },
+    {
+     "if": {
+      "jo-quiz": [
+       1
+      ]
+     },
+     "id": "t-recap-r16",
+     "ar": "ولما وصلت كنت أخفض من البحر الميت. هسّا أحسن.",
+     "arF": "ولما وصلتِ كنتِ أخفض من البحر الميت. هسّا أحسن.",
+     "en": "And when you arrived you were lower than the Dead Sea. Now you look better.",
+     "checked": false
+    },
+    {
+     "if": {
+      "jo-empty": [
+       1
+      ]
+     },
+     "id": "t-recap-r17",
+     "ar": "وسألت مين إجا على عمّان. وهسّا إجيت إنت.",
+     "arF": "وسألتِ مين إجا على عمّان. وهسّا إجيتِ إنتِ.",
+     "en": "And you asked who came to Amman. Now you came.",
+     "checked": false
+    }
+   ],
+   [
+    {
+     "if": {},
+     "id": "t-recap-r18",
+     "ar": "وعليك خمس دنانير. ما نسيتها.",
+     "arF": "وعليكِ خمس دنانير. ما نسيتها.",
+     "en": "And you owe me five dinars. I did not forget.",
+     "checked": false
+    }
+   ]
+  ],
+  "picks": [
+   {
+    "say": {
+     "id": "t-recap-a",
+     "ar": "إنت ما بتنسى إشي!",
+     "en": "You never forget anything!",
+     "checked": false
+    },
+    "back": {
+     "id": "t-recap-a-re",
+     "ar": "ولا إشي يا سيدي! إلا عيد جوازي. مرة وحدة، ولهسّا بدفع الثمن.",
+     "arF": "ولا إشي يا ستّي! إلا عيد جوازي. مرة وحدة، ولهسّا بدفع الثمن.",
+     "en": "Nothing, my friend! Except my wedding anniversary. Only once, and I am still paying for it.",
+     "checked": false
+    }
+   },
+   {
+    "say": {
+     "id": "t-recap-b",
+     "ar": "بترجّاك، لا تحكي لحدا.",
+     "en": "Please, do not tell anybody.",
+     "checked": false
+    },
+    "back": {
+     "id": "t-recap-b-re",
+     "ar": "أنا؟! سرّك ببير يا رجل! ما بعرف فيه غير ابن عمي، ومرتي، وأم خالد، والحارة.",
+     "arF": "أنا؟! سرِّك ببير يا بنت الحلال! ما بعرف فيه غير ابن عمي، ومرتي، وأم خالد، والحارة.",
+     "en": "Me?! Your secret is in a deep well, man! Nobody knows except my cousin, my wife, Um Khaled and the whole street.",
+     "enF": "Me?! Your secret is in a deep well, my dear! Nobody knows except my cousin, my wife, Um Khaled and the whole street.",
+     "checked": false
+    }
+   }
+  ]
+ }
+}

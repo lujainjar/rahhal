@@ -2,12 +2,14 @@
 // Every person of one model is drawn in one go: the movements are worked out once, stored in a small
 // picture (a "pose texture"), and the graphics card poses each copy. So 30 people cost about as much as one.
 import * as T from 'three';
+import { soles } from '../moves/feet.js';
 
 const FPS = 20,
   clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
   turn = (a, b) => ((((b - a + Math.PI) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) - Math.PI;
 
-export function bake(gltf, max) {
+// live: so many of them, the near ones, get a pose of their own in a second small picture, with the feet on the steps (crowd() in src/moves/feet.js)
+export function bake(gltf, max, live = 0) {
   const root = gltf.scene,
     meshes = [];
   root.updateMatrixWorld(true);
@@ -42,13 +44,16 @@ export function bake(gltf, max) {
   }
   const tx = new T.DataTexture(data, n * 3, H, T.RGBAFormat, T.HalfFloatType);
   tx.needsUpdate = true;
-  const u = { pose: { value: tx } },
-    head = `attribute vec4 skinIndex, skinWeight, pA, pB; uniform highp sampler2D pose; mat4 PM;
-mat4 bone(int b,int f){vec4 r0=texelFetch(pose,ivec2(b*3,f),0),r1=texelFetch(pose,ivec2(b*3+1,f),0),r2=texelFetch(pose,ivec2(b*3+2,f),0);return transpose(mat4(r0,r1,r2,vec4(0.,0.,0.,1.)));}
+  const own = live ? new T.DataTexture(new Float32Array(n * 3 * live * 4), n * 3, live, T.RGBAFormat, T.FloatType) : null;
+  if (own) own.needsUpdate = true;
+  const u = { pose: { value: tx }, live: { value: own } },
+    head = `attribute vec4 skinIndex, skinWeight, pA, pB; uniform highp sampler2D pose${live ? ',live' : ''}; mat4 PM;
+mat4 bone(int b,int f){${live ? 'if(f<0)return transpose(mat4(texelFetch(live,ivec2(b*3,-1-f),0),texelFetch(live,ivec2(b*3+1,-1-f),0),texelFetch(live,ivec2(b*3+2,-1-f),0),vec4(0.,0.,0.,1.)));' : ''}vec4 r0=texelFetch(pose,ivec2(b*3,f),0),r1=texelFetch(pose,ivec2(b*3+1,f),0),r2=texelFetch(pose,ivec2(b*3+2,f),0);return transpose(mat4(r0,r1,r2,vec4(0.,0.,0.,1.)));}
 mat4 at(int f){return bone(int(skinIndex.x),f)*skinWeight.x+bone(int(skinIndex.y),f)*skinWeight.y+bone(int(skinIndex.z),f)*skinWeight.z+bone(int(skinIndex.w),f)*skinWeight.w;}
 void pm(){PM=at(int(pA.x))*(1.-pA.z)+at(int(pA.y))*pA.z;if(pA.w>.01)PM=PM*(1.-pA.w)+(at(int(pB.x))*(1.-pB.z)+at(int(pB.y))*pB.z)*pA.w;}\n`;
   const patch = (depth) => (s) => {
     s.uniforms.pose = u.pose;
+    if (live) s.uniforms.live = u.live;
     s.vertexShader =
       head +
       s.vertexShader
@@ -72,7 +77,7 @@ void pm(){PM=at(int(pA.x))*(1.-pA.z)+at(int(pA.y))*pA.z;if(pA.w>.01)PM=PM*(1.-pA
     g.setAttribute('pA', A);
     g.setAttribute('pB', B);
     mt.onBeforeCompile = patch(false);
-    mt.customProgramCacheKey = () => 'crowd';
+    mt.customProgramCacheKey = () => (live ? 'crowd-live' : 'crowd');
     if (mt.transparent) {
       mt.transparent = false;
       mt.alphaTest = 0.5;
@@ -87,11 +92,11 @@ void pm(){PM=at(int(pA.x))*(1.-pA.z)+at(int(pA.y))*pA.z;if(pA.w>.01)PM=PM*(1.-pA
       alphaTest: mt.alphaTest,
     });
     dm.onBeforeCompile = patch(true);
-    dm.customProgramCacheKey = () => 'crowd-depth';
+    dm.customProgramCacheKey = () => (live ? 'crowd-depth-live' : 'crowd-depth');
     im.customDepthMaterial = dm;
     return im;
   });
-  return { clips, parts, A, B, n: 0 };
+  return { clips, parts, A, B, n: 0, live: own, rows: live, data, bones: n, soles: live ? soles(meshes) : null };
 }
 
 // which two poses to mix at time t

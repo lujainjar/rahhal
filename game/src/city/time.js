@@ -7,6 +7,9 @@ export const TIMES = {
   day: { el: 38, sun: '#ffdcae', power: 4.7, hemi: oldLook ? 0.42 : 0.8, env: oldLook ? 1 : 1.12, back: 1.2, fog: '#c9d3dc', night: 0, grade: [1.06, 1, 0.92], own: 1, rays: 0.4, exp: oldLook ? 0.92 : 1 },
   gold: { el: 19, sun: '#ffb676', power: 5.6, hemi: 1.5, env: 1.15, back: 1.05, fog: '#e2c6a2', night: 0.12, grade: [1.04, 1, 0.95], own: 0, rays: 0.5, exp: 1.05,
     zen: '#3f7fbd', hor: '#ffd9a0', lit: '#ffe0c0', shade: '#b39f9d', glow: '#ff9a4c', disc: 60 },
+  // the ride from the airport: a low warm sun in a clear blue sky
+  drive: { el: 32, sun: '#ffdcb4', power: 4.9, hemi: 1.05, env: 1.1, back: 1.05, fog: '#d6d2ca', night: 0, grade: [1.03, 1, 0.97], own: 0, rays: 0.16, exp: 1,
+    zen: '#2f6cb4', hor: '#e6e0d6', lit: '#fff8ee', shade: '#aeb1ba', glow: '#ffb27a', disc: 40 },
   night: { el: 44, sun: '#8fa9dc', power: 0.9, hemi: 0.55, env: 2.2, back: 1, fog: '#1b2236', night: 1, grade: [1, 0.99, 1.04], own: 0, rays: 0, exp: 1.15,
     zen: '#060b1c', hor: '#2a2c42', lit: '#2b3350', shade: '#10152a', glow: '#33405f', disc: 5, stars: 1 },
 };
@@ -54,7 +57,7 @@ export function makeTime({ renderer, scene, earthScene, hdr, rot, sun, hemi, sun
       const e = pm.fromCubemap(rt.texture); env?.dispose(); env = e; scene.environment = e.texture;
       scene.environmentIntensity = o.env; scene.backgroundIntensity = o.back;
       sun.color.set(o.sun); sun.intensity = o.power; hemi.intensity = o.hemi;
-      hemi.color.set({ night: '#7f93c4', gold: '#ffe9d2', day: '#dfe9f5' }[name]);
+      hemi.color.set({ night: '#7f93c4', gold: '#ffe9d2', drive: '#e9ecf2', day: '#dfe9f5' }[name]);
       scene.fog.color.set(o.fog); renderer.toneMappingExposure = o.exp;
       mats.wall.userData.U.night.value = o.night; for (const m of city.lamps) m.value = o.night;
       lampLight.value = name === 'night' ? 1 : 0;

@@ -10,6 +10,7 @@ from mathutils.bvhtree import BVHTree
 from mathutils.interpolate import poly_3d_calc
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from shapes import CARS
+import taxi_inside
 
 pi, sin, cos = math.pi, math.sin, math.cos
 MATS = {  # name: colour, roughness, metal, extra
@@ -18,8 +19,9 @@ MATS = {  # name: colour, roughness, metal, extra
     'Chrome': ((.62, .64, .66), .16, 1, ''), 'Alloy': ((.38, .4, .42), .28, .9, ''), 'AlloyD': ((.035, .036, .04), .25, .8, ''), 'Steel': ((.16, .16, .17), .4, .9, ''),
     'LampBody': ((.12, .13, .14), .12, .8, ''), 'LampFront': ((.9, .94, 1), .15, 0, 'glow'), 'LampRear': ((.17, .004, .007), .15, 0, 'glow'), 'LampReverse': ((.75, .72, .7), .2, 0, ''), 'Amber': ((.75, .2, .01), .2, 0, ''),
     'Plate': ((.8, .8, .78), .4, 0, ''), 'Cabin': ((.045, .043, .042), .8, 0, ''), 'Badge': ((.75, .77, .78), .25, .9, ''), 'Name': ((.75, .77, .78), .25, .9, ''), 'Seat': ((.09, .083, .075), .75, 0, ''), 'Screen': ((.02, .05, .08), .1, 0, ''),
-    'Sign': ((.9, .82, .45), .4, 0, 'glow'), 'SirenR': ((.6, .01, .01), .15, 0, 'glow'), 'SirenB': ((.01, .04, .7), .15, 0, 'glow'), 'Green': ((.012, .15, .045), .4, 0, ''),
+    'Sign': ((1., .54, .012), .4, 0, 'glow'), 'SirenR': ((.6, .01, .01), .15, 0, 'glow'), 'SirenB': ((.01, .04, .7), .15, 0, 'glow'), 'Green': ((.004, .044, .026), .35, 0, ''),
 }
+MATS.update(taxi_inside.materials())
 MN = list(MATS)
 
 def pchip(pts):
@@ -375,7 +377,7 @@ sd = lambda pts: [(-z, y) for z, y in pts]  # a side view (z, y) in the frame th
 SIDE = Car.frame(90)
 
 SPORT = {  # spokes, half angle between a pair, width at the hub and at the rim, how deep the middle lies, colour, rim size
-    'split': (5, .17, .035, .026, .52, 'AlloyD', .80), 'mesh': (10, .10, .02, .016, .38, 'AlloyD', .80), 'blade': (5, .15, .05, .03, .30, 'Alloy', .77), 'bright': (10, .075, .022, .017, .30, 'Alloy', .77), 'truck': (6, .13, .05, .04, .40, 'AlloyD', .66), 'solid': (5, 0, .12, .15, .2, 'Alloy', .76)}
+    'split': (5, .17, .035, .026, .52, 'AlloyD', .80), 'mesh': (10, .10, .02, .016, .38, 'AlloyD', .80), 'blade': (5, .15, .05, .03, .30, 'Alloy', .77), 'bright': (10, .075, .022, .017, .30, 'Alloy', .77), 'truck': (6, .13, .05, .04, .40, 'AlloyD', .66), 'cover': (7, 0, .115, .10, .16, 'Alloy', .74), 'solid': (5, 0, .12, .15, .2, 'Alloy', .76)}
 def wheel2(buf, part, R, w, style, q, M):
     """low tyre, wide rim with a lip, thin spokes that dish inwards, brake disc"""
     n, half, w0, w1, dish, mat, rr = SPORT[style]; h = w / 2; r = R * rr; seg = [10, 28, 56][q]; add = lambda bm, m, sm=40, X=None: buf.add_bm(bm, part, m, M @ X if X else M.copy(), sm)
@@ -454,7 +456,7 @@ def mirror2(c, buf, q):
         pt = 'door_body' if e == 1 and q == 2 else 'body'
         def shape(p): t = p.x / (.105 * g); return Vector((e * p.x, p.y * (1 - .16 * t), p.z * (1 - .18 * t) - .035 * t * g + (.02 if p.z > 0 else 0)))
         C = (e * (x + .115 * g), y + .055 * g, z - .01); bm = egg(.21 * g, .125 * g, .15 * g, 2.8, sg, shape); low = lambda f: max((v.co.y - C[1]) / (1 - .16 * e * (v.co.x - C[0]) / (.105 * g)) for v in f.verts) < -.022 * g
-        buf.add_bm(bm, pt, lambda f: 'Gloss' if low(f) else ('Paint' if d.get('mirrorpaint', 1) else 'Trim'), Tr(*C), 60)
+        buf.add_bm(bm, pt, lambda f: 'Gloss' if low(f) and not d.get('plain') else ('Paint' if d.get('mirrorpaint', 1) else 'Trim'), Tr(*C), 60)
         buf.add_bm(egg(.175 * g, .095 * g, .012, 3.4, sg), pt, 'Glass' if q < 2 else 'Chrome', Tr(C[0] + e * .003, C[1], C[2] - .07 * g) @ Rot(e * .17, 'Y'), 50)
         buf.add_bm(egg(.17 * g, .03, .07, 3, (10, 6)), pt, 'Gloss', Tr(e * (x + .03 * g), y - .002, z + .005) @ Rot(e * .28, 'Z'), 60)
 def wheel(buf, part, R, w, style, q, M):
@@ -502,8 +504,10 @@ def build(name, d, q, variant=None):
     for zw in d['wheels']:
         if fine and d.get('clad'):
             cl = d['clad']; A = c.cut(SIDE, circle(-zw, R, Ra + cl, [12, 20, 32][q]), 1, .3, where=lambda m: m.x > W * .5); c.paint(A, 'Trim'); A = c.sink(A, -.012, Vector((1, 0, 0)), 'Trim')
-        elif fine: A = c.cut(SIDE, circle(-zw, R, Ra + .02, [12, 20, 32][q]), 1, .3, where=lambda m: m.x > W * .5); A = c.sink(A, -.006, Vector((1, 0, 0)), 'Paint')
+        elif fine and not d.get('plain'): A = c.cut(SIDE, circle(-zw, R, Ra + .02, [12, 20, 32][q]), 1, .3, where=lambda m: m.x > W * .5); A = c.sink(A, -.006, Vector((1, 0, 0)), 'Paint')
         A = c.cut(SIDE, circle(-zw, R, Ra, [8, 20, 32][q]), 1, .1, where=lambda m: m.x > W * .5)
+        if A: bmesh.ops.delete(c.bm, geom=A, context='FACES')
+        A = c.cut(SIDE, circle(-zw, R, Ra - .002, [8, 20, 32][q]), 1, -2, where=lambda m: m.x > W * .5)  # what looks down under the edge
         if A: bmesh.ops.delete(c.bm, geom=A, context='FACES')
         if fine:
             E = [e for e in c.bm.edges if e.is_boundary and all(abs(math.hypot(v.co.z - zw, v.co.y - R) - Ra) < .004 and v.co.x > .3 for v in e.verts)]
@@ -519,7 +523,7 @@ def build(name, d, q, variant=None):
         fbz, ftz, rbz, rtz = cb['fb'], cb['ft'], cb['rb'], cb['rt']; rr = cb['rr']
         top = lambda z: c.roof(z) - rr * cb.get('head', .62); bot = lambda z: c.belt(z) + cb.get('waist', .025)
         def screen(fr, zb, zt, ins, sg):
-            yb, yt = c.deck(zb) + .012, c.roof(zt) - rr * .3; wbm, wtm = cb['wb'] - ins, cb['wt'] - ins * .75
+            yb, yt = c.deck(zb) + cb.get('sb', .012), c.roof(zt) - rr * .3; wbm, wtm = cb['wb'] - ins, cb['wt'] - ins * .75
             P = rounded([(-wbm, yb), (wbm, yb), (wtm, yt), (-wtm, yt)], .07, 4 if fine else 1); lim = lambda m: sg * (m.z - (ftz + rtz) / 2) > 0
             if fine: c.paint(c.cut(fr, grow(P, .022), 2, .1, where=lim), 'Gloss')
             G = c.cut(fr, P, 2, .1, where=lim); c.paint(G, 'Glass'); return G
@@ -549,6 +553,10 @@ def build(name, d, q, variant=None):
                     if f[c.sid] == 2:
                         m = f.calc_center_median(); l = z0 - lean * (m.y - 1.0) / .4 - .012; a = mix(cb['dlo_f'][0], cb['dlo_f'][1], min(1, max(0, (m.y - bot(m.z)) / max(.1, top(m.z) - bot(m.z))))) + .03
                         if MN[f.material_index] in ('Gloss', 'Trim', 'Gap', 'Chrome') and m.x > .35 and l < m.z < a and f.normal.x > .2 or f[c.keep] == DR: f[c.keep] = DR
+            if d.get('plain') and q == 2 and i == 0:  # the shoulder under the window looks up, so the line above did not take it
+                z0, z1 = -.262, max(p[0] for p in D)
+                for f in c.cut(c.TOP, [(.45, z0), (1.2, z0), (1.2, z1), (.45, z1)], 1, .12, where=lambda m: m.y > c.belt(m.z) - .09): f[c.keep] = DR
+                for f in c.cut(SIDE, [(-z1, .7), (-z0, .7), (-z0, 1.06), (-z1, 1.06)], 2, .1, where=lambda m: m.x > .45 and m.y < bot(m.z) + .02): f[c.keep] = DR
             if d.get('handle', 1) and q > 0:
                 z = min(p[0] for p in D) + .16; y = c.belt(z) - d.get('hy', .13); x = [v for v in [c.surf_x(z, y)]][0]
                 if d.get('handle') == 'flush': c.line(SIDE, rounded([(-z - .1, y - .013), (-z + .1, y - .013), (-z + .1, y + .013), (-z - .1, y + .013)], .012, 3), .004, face=.35, keep=DR + 1 if i == 0 else 0)
@@ -635,7 +643,7 @@ def build(name, d, q, variant=None):
     if d.get('extra'): d['extra'](c, buf, q, globals())
     if variant: VAR[variant](c, d, buf, q)
     c.thin()
-    if q == 2 and cb: interior(c, d, buf)
+    if q == 2 and cb: taxi_inside.build(c, d, buf, globals()) if d.get('inside') else interior(c, d, buf)
     c.finish(DR)
     ww = d.get('ww', .215)
     for zw in d['wheels']:
@@ -697,9 +705,17 @@ def interior(c, d, buf):
 
 d_span = lambda d: (d['wheels'][1] + d.get('Ra', d['R'] + .05) + .02 + d.get('clad', 0), d['wheels'][0] - d.get('Ra', d['R'] + .05) - .02 - d.get('clad', 0))
 def v_taxi(c, d, buf, q):
-    z = d.get('sign', -.35); y = c.roof(z) + .035
-    buf.add_bm(box(.5, .15, .16, .04, 2 if q else 1), 'body', 'Sign', Tr(0, y + .085, z)); buf.add_bm(box(.4, .03, .2, .01, 1), 'body', 'Trim', Tr(0, y + .008, z))
-    if q: c.paint([f for f in c.cut(SIDE, [(-e, y_) for e in d_span(d) for y_ in (.44, .53)], 1, .5) if MN[f.material_index] == 'Paint'], 'Green')
+    """green bumpers and lower edge, a small lit sign on the roof, a green card on the front doors"""
+    z = d.get('sign', -.35); y = c.roof(z) + .034; y1 = d['green']
+    end = lambda m: m.z > d['wheels'][0] + .1 or m.z < d['wheels'][1] - .1
+    for a in (0, 45, 90, 135, 180): c.paint([f for f in c.cut(c.frame(a), [(-6, 0), (6, 0), (6, y1), (-6, y1)], 1, .25, where=end) if MN[f.material_index] == 'Paint'], 'Green')
+    c.paint([f for f in c.cut(SIDE, [(-6, 0), (6, 0), (6, .285), (-6, .285)], 1, .1) if MN[f.material_index] == 'Paint'], 'Green')
+    buf.add_bm(box(.28, .018, .125, .008, 1), 'body', 'Trim', Tr(0, y + .004, z))
+    bm = box(.255, .115, .105, .028, 3 if q == 2 else 1)
+    for v in bm.verts: k = 1 - .28 * (v.co.y / .115 + .5); v.co.z *= k; v.co.x *= 1 - .14 * (v.co.y / .115 + .5)
+    buf.add_bm(bm, 'body', 'Sign', Tr(0, y + .070, z))
+    x0, x1, h0, h1 = d['card'] = (.15, .485, .625, .865)
+    if q: c.paint([f for f in c.cut(SIDE, rounded([(-x0, h0), (-x1, h0), (-x1, h1), (-x0, h1)], .03, 4), 1, .5) if MN[f.material_index] == 'Paint'], 'Green')
 def v_police(c, d, buf, q):
     z = d.get('sign', -.3); y = c.roof(z) + .035
     buf.add_bm(box(1.14, .035, .2, .012, 1), 'body', 'Trim', Tr(0, y + .035, z))
@@ -733,6 +749,20 @@ def to_object(name, tris, at=(0, 0, 0)):
     me.polygons.foreach_set('material_index', MI); me.polygons.foreach_set('use_smooth', [True] * len(F))
     if len(me.polygons) != len(F): print('WARNING faces lost', name)
     me.normals_split_custom_set(N); me.update(); o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o); o.location = G2B(at); return o
+def dressed(car, root, obs, hinge):
+    """the inside of the taxi: pieces with one picture, all named cabin..."""
+    by = {o.name.split('.')[0]: o for o in obs}; new = []; b = car.buf.p; bone = bpy.data.objects.new('hang', None); bpy.context.collection.objects.link(bone); bone.parent = root; bone.location = G2B(car.hang); new.append(bone)
+    where = {'cabin': (root, (0, 0, 0)), 'cabin_door': (by['door'], hinge), 'cabin_steer': (by['steer'], (0, 0, 0)), 'cabin_hang': (bone, (0, 0, 0))}; made = {}
+    for k, (par, at) in where.items(): o = to_object(k, b[k], at); o.location = (0, 0, 0); o.parent = par; made[k] = o; new.append(o)
+    bpy.context.view_layer.update(); M = taxi_inside.dress(car, list(made.values()), obs, 'QUICK' in os.environ)
+    for k, (par, at) in where.items():
+        for lit in (False, True):
+            V, F, U = taxi_inside.written(car, k, at, lit)
+            if not F: continue
+            me = bpy.data.meshes.new(k); me.from_pydata([G2B(v) for v in V], [], F); uv = me.uv_layers.new(name='UVMap'); me.materials.append(M[lit]); me.polygons.foreach_set('use_smooth', [True] * len(F))
+            for l in me.loops: uv.data[l.index].uv = U[l.vertex_index]
+            o = bpy.data.objects.new(k + ('_lit' if lit else '_words'), me); bpy.context.collection.objects.link(o); o.parent = par; new.append(o)
+    print('inside', {k: len(b[k]) for k in where}, {MN[m]: sum(1 for t in b['cabin'] if t[0] == m) for m in {t[0] for t in b['cabin']}}); return new
 def export(car, path):
     b = car.buf.p; d = car.d; root = bpy.data.objects.new(os.path.basename(path)[:-4], None); bpy.context.collection.objects.link(root); obs = [root]; n = 0
     def put(name, tris, at=(0, 0, 0), par=root):
@@ -751,10 +781,11 @@ def export(car, path):
                 if w is None: w = o = put('wheel_' + 'FR'[i] + 'LR'[j], b['wheel'])
                 else: o = bpy.data.objects.new('wheel_' + 'FR'[i] + 'LR'[j], w.data); bpy.context.collection.objects.link(o); o.parent = root; obs.append(o)
                 o.location = G2B((side * car.wheel_x, d['R'], zw)); o.rotation_euler = (0, 0, pi if side < 0 else 0)
+        if d.get('inside'): obs += dressed(car, root, obs, hinge)
         root['seat'] = list(car.seat); root['hinge'] = list(hinge)
     root['size'] = [2 * d['W'], max(c_[1] for c_ in d['roof']) if d.get('cab') else 1.5, d['zf'] - d['zr']]; root['wheels'] = list(d['wheels']); root['R'] = d['R']
     bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in obs]; bpy.context.view_layer.objects.active = root
-    bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True, export_yup=True, export_extras=True, export_texcoords=False, export_animations=False, export_apply=False, export_materials='EXPORT', export_meshopt_compression_enable=True)
+    bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True, export_yup=True, export_extras=True, export_texcoords=bool(car.q == 2 and d.get('inside')), export_image_format='WEBP', export_image_quality=86, export_animations=False, export_apply=False, export_materials='EXPORT', export_meshopt_compression_enable=True)
     t = sum(len(v) * (4 if k == 'wheel' else 1) for k, v in b.items()); print({k: len(v) for k, v in b.items()}, {MN[m]: sum(1 for v in b.values() for t_ in v if t_[0] == m) for m in range(len(MN))}) if 'V' in os.environ else None; print(f'{os.path.basename(path):24} {t:6} triangles {os.path.getsize(path) // 1024:5} KB', flush=True); return obs
 
 def main():

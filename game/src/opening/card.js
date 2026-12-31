@@ -11,6 +11,6 @@ export function card(S, { ranks, again, next }) {
     ['Cups of coffee', S.cups === 1 ? 'One, then you shook it' : `${S.cups} before you shook it`],
     ['Goodbye at the door', '40 minutes. Normal'],
   ];
-  hud.banner(`${pc}% local`, [rank], [['Keep living here', () => { hud.unbanner(); next(); }], ['Copy my result', (b) => { const text = `I am ${pc}% local in Amman: ${rank}. ${rows.map((r) => r.join(': ')).join('. ')}. ${location.origin}${location.pathname}`; const ok = () => (b.textContent = 'Copied'), no = () => (b.textContent = 'Could not copy'); navigator.clipboard ? navigator.clipboard.writeText(text).then(ok, no) : no(); }], ['Play again', again]]);
+  hud.banner(`${pc}% local`, [rank], [['Keep living here', () => { hud.unbanner(); next(); }], ['Copy my result', (b) => { const t = window.lang?.tr ?? ((x) => x), text = `${t(`I am ${pc}% local in Amman: ${rank}`)}. ${rows.map((r) => r.map((x) => t(String(x))).join(': ')).join('. ')}. ${location.origin}${location.pathname}`; const ok = () => (b.textContent = 'Copied'), no = () => (b.textContent = 'Could not copy'); navigator.clipboard ? navigator.clipboard.writeText(text).then(ok, no) : no(); }], ['Play again', again]]);
   const b = document.getElementById('banner'), t = document.createElement('dl'); t.className = 'score'; for (const [a, c] of rows) { const r = el('div', t); el('dt', r, a); el('dd', r, c); } b.insertBefore(t, b.lastElementChild);
 }

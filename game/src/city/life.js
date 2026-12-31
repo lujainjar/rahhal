@@ -2,6 +2,8 @@
 // They follow the real streets from the map. At a corner they pick one of the streets that meet there.
 import * as T from 'three';
 import { bake, frame } from '../street/people.js';
+import { crowd, stride } from '../moves/feet.js';
+import { tick as readGround, top, use } from '../moves/ground.js';
 import { nodeKey } from './geo.js';
 import { KINDS, colourOf, movingKind, newPlate, tint } from './cars.js';
 import cast from '../../content/people.json';
@@ -33,6 +35,7 @@ function spot(r, s, d, off, o) {
 }
 
 export function makeLife({ scene, city, low, loadModel }) {
+  use(city); // the real surface under every shoe
   const { geo, K } = city, people = [], cars = [], others = [], // others: big things on the road that are not ours (buses)
     kinds = {}, a = {}, b = {};
   const MAXP = low ? 20 : 64, MAXC = low ? 9 : 26, RP = low ? 55 : 95, RC = low ? 130 : 240;
@@ -76,12 +79,14 @@ export function makeLife({ scene, city, low, loadModel }) {
   const KID = /-kid$/;
   const walkable = (r) => !r.bridge && (r.pave > 0 || FOOT.test(r.c));
   const side = (p) => (p.r.walk ? 1.7 * p.side : p.r.pave ? p.r.w / 2 + p.r.pave * 0.8 : Math.min(0.7, p.r.w / 4)) * p.side;
+  // two streets side by side: the pavement of one can lie on the lanes of the other. ahead: where this one will walk, 3 to 12 m on. True when all of that is street, so it is no crossing
+  const wet = (x, z) => geo.street(x, z).d < -0.15, swims = (p, from = 3) => { const S = along(p.r), L = S[S.length - 1]; for (let k = from; k <= from + 9; k += 3) { spot(p.r, clamp(p.s + p.d * k, 0, L), p.d, side(p), b); if (!wet(b.x, b.z)) return false; } return true; };
   let who = [];
   (async () => {
     const names = low ? ['hamzeh', 'dana', 'omar-student', 'leen-student', 'salem', 'um-khaled'] : Object.keys(cast.models);
     for (const w of names) {
       try {
-        const k = bake(await loadModel(w), low ? 5 : 8);
+        const k = bake(await loadModel(w), low ? 5 : 8, low ? 3 : 6);
         k.max = low ? 5 : 8; k.info = cast.models[w]; k.used = 0;
         scene.add(...k.parts);
         kinds[w] = k; who.push(w);
@@ -98,7 +103,7 @@ export function makeLife({ scene, city, low, loadModel }) {
     const p = { ...q, w, k, scale, d: Math.random() < 0.5 ? 1 : -1, side: Math.random() < 0.5 ? 1 : -1, want: rnd(1.0, 1.45), pace: (k.info.pace ?? 1.2) * scale, clip: 'idle', prev: 'idle', t: rnd(0, 5), pt: 0, mix: 0, speed: 0, met: 0, wait: 0, yaw: 0, stand: 0 };
     spot(p.r, p.s, p.d, side(p), a);
     [p.x, p.z] = city.push(a.x, a.z, 0.3);
-    if (Math.hypot(p.x - a.x, p.z - a.z) > 1.2) return false;
+    if (Math.hypot(p.x - a.x, p.z - a.z) > 1.2 || wet(p.x, p.z) || swims(p)) return false;
     if (people.some((o) => o.w === w && Math.hypot(o.x - p.x, o.z - p.z) < 22)) return false;
     p.yaw = Math.atan2(a.tx, a.tz);
     p.y = geo.foot(p.x, p.z);
@@ -161,28 +166,29 @@ export function makeLife({ scene, city, low, loadModel }) {
       if (l < 0.35 || (p.late = (p.late ?? 0) + dt) > 9) { p.gone = true; return; }
       p.yaw += turn(p.yaw, Math.atan2(gx, gz)) * Math.min(1, dt * 8); p.speed = 1.3;
       p.x += (gx / l) * 1.3 * dt; p.z += (gz / l) * 1.3 * dt; p.y += (Math.max(geo.foot(p.x, p.z), l < 1.2 ? p.goto[2] : -1e9) - p.y) * Math.min(1, dt * 10);
-      play(p, 'walk'); return;
+      p.board = l < 1.4; play(p, 'walk'); return;
     }
     if (p.stand > 0) { p.stand -= dt; p.speed = 0; play(p, (p.talk = (p.talk ?? rnd(0, 6)) + dt) % 7 < 4 ? 'talk' : 'idle'); return; }
     if (d < 2.3 && p.met < 0 && P.speed < 2 && !P.car) { p.met = 45; p.wait = 2.6; }
     if (p.wait > 0) { p.wait -= dt; p.speed = 0; p.yaw += turn(p.yaw, Math.atan2(dx, dz)) * Math.min(1, dt * 6); play(p, 'wave'); return; }
     // walk towards a point a little further along the pavement
     const alongIt = spot(p.r, p.s, p.d, side(p), a), gap = Math.hypot(alongIt.x - p.x, alongIt.z - p.z);
-    if (gap < 1.6 && !advance(p, (p.speed + 0.2) * dt, walkable, 0.25)) { p.d *= -1; p.side *= -1; }
+    if (gap < 1.6) { const { r, d, s } = p; if (!advance(p, (p.speed + 0.2) * dt, walkable, 0.25)) { p.d *= -1; p.side *= -1; } else if (p.r !== r && swims(p, 1)) { p.side *= -1; if (swims(p, 1)) { p.r = r; p.d = -d; p.s = s; } } }
+    if ((p.dry = (p.dry ?? Math.random()) - dt) < 0) { p.dry = 0.7; if (swims(p)) { p.d *= -1; p.side *= -1; if (swims(p)) p.gone = true; } } // the pavement ends in the lanes of another street: turn round
     // at a light people wait on the pavement until the cars have red
     if (geo.lights && (p.look = (p.look ?? Math.random() * 0.3) - dt) < 0) { p.look = 0.3; p.red = (p.waited ?? 0) < 50 && geo.lights.wait(p.x, p.z, p.x + Math.sin(p.yaw) * 1.3, p.z + Math.cos(p.yaw) * 1.3, (x, z) => geo.street(x, z)); p.waited = p.red ? (p.waited ?? 0) + 0.3 : 0; }
     if (p.red) { p.speed = 0; play(p, 'idle'); return; }
     let gx = alongIt.x - p.x + alongIt.tx * 0.9, gz = alongIt.z - p.z + alongIt.tz * 0.9;
     if (d < 1.6) { gx -= dx * 1.4; gz -= dz * 1.4; }
     p.yaw += turn(p.yaw, Math.atan2(gx, gz)) * Math.min(1, dt * 5);
-    p.speed += (p.want - p.speed) * Math.min(1, dt * 4);
+    p.speed += (p.want * (p.climb ?? 1) - p.speed) * Math.min(1, dt * 4); const y0 = p.y;
     const x = p.x + Math.sin(p.yaw) * p.speed * dt, z = p.z + Math.cos(p.yaw) * p.speed * dt;
     [p.x, p.z] = city.push(x, z, 0.28);
     for (const o of people) if (o !== p && o.speed < p.speed + 0.01 && Math.abs(o.x - p.x) < 0.6 && Math.abs(o.z - p.z) < 0.6) { const ex = p.x - o.x, ez = p.z - o.z, l = Math.hypot(ex, ez) || 0.01; if (l < 0.6) { p.x += ((ex / l) * 0.8 - (ez / l) * 0.6) * (0.6 - l) * 0.5; p.z += ((ez / l) * 0.8 + (ex / l) * 0.6) * (0.6 - l) * 0.5; } }
     { const ex = p.x - P.x, ez = p.z - P.z, l = Math.hypot(ex, ez) || 0.01; if (l < 0.62) { p.x = P.x + (ex / l) * 0.62; p.z = P.z + (ez / l) * 0.62; } } // never through the player
     p.stuck = Math.hypot(p.x - x, p.z - z) > p.speed * dt * 0.7 ? (p.stuck ?? 0) + dt : 0;
     if (p.stuck > 2 || gap > 9) p.gone = true;
-    p.y += (geo.foot(p.x, p.z) - p.y) * Math.min(1, dt * 14);
+    p.y += (geo.foot(p.x, p.z) - p.y) * Math.min(1, dt * 14); if (p.speed > 0.3) p.climb = (p.climb ?? 1) + (stride((p.y - y0) / (p.speed * dt)) - (p.climb ?? 1)) * Math.min(1, dt * 4);
     play(p, 'walk');
   }
 
@@ -279,19 +285,24 @@ export function makeLife({ scene, city, low, loadModel }) {
 
   /* ---------- drawing ---------- */
   const M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), V = new T.Vector3(), W = new T.Vector3(), F = new T.Vector3(), col = new T.Color();
+  const FEET = low ? 4 : 12, FAR = low ? 13 : 28, seen = []; // so many people, so near, have their feet put on the steps one by one
   function draw(dt, cam) {
     cam.getWorldDirection(F);
-    for (const k in kinds) kinds[k].n = 0;
+    for (const k in kinds) kinds[k].n = kinds[k].own = 0;
+    seen.length = 0; for (const p of people) { p.off = Math.hypot(p.x - cam.position.x, p.y + 1 - cam.position.y, p.z - cam.position.z); if (p.off < FAR && !(p.off > 9 && (p.x - cam.position.x) * F.x + (p.z - cam.position.z) * F.z < 0)) seen.push(p.off); }
+    seen.sort((a, b) => a - b); const close = seen.length > FEET ? seen[FEET - 1] : FAR;
     for (const p of people) {
-      p.t += dt * (p.clip === 'walk' ? clamp(p.speed / p.pace, 0.4, 1.8) : 1); p.pt += dt; p.mix = Math.max(0, p.mix - dt * 4);
+      p.t += dt * (p.clip === 'walk' ? clamp(p.speed / p.pace / (p.feet?.q ?? 1), 0.4, 1.8) : 1); p.pt += dt; p.mix = Math.max(0, p.mix - dt * 4);
       const ax = p.x - cam.position.x, az = p.z - cam.position.z;
       if (Math.hypot(ax, az) > 9 && ax * F.x + az * F.z < 0) continue;
       const k = p.k, n = k.n++;
       frame(k.clips[p.clip], p.t, k.A.array, n * 4); k.A.array[n * 4 + 3] = p.mix; frame(k.clips[p.prev], p.pt, k.B.array, n * 4);
-      M.compose(V.set(p.x, p.y, p.z), Q.setFromEuler(E.set(-(p.fall ?? 0) * 1.5, p.yaw, 0, 'YXZ')), W.setScalar(p.scale)); if (p.fall) M.elements[13] += 0.13 * p.fall;
+      let up = null; if (p.off <= close && k.own < k.rows) { up = crowd(p, k, n * 4, k.own, dt, p.down || p.board ? 0 : 1); if (up !== null) k.own++; } else if (p.feet) p.feet.new = true;
+      if (up === null) up = p.down || p.board ? 0 : (p.up = (p.up ?? 0) + (Math.max(0, Math.min(0.3, top(p.x, p.z, p.y) - p.y)) - (p.up ?? 0)) * Math.min(1, dt * 12)); else p.up = Math.max(0, up); // further away: at least not in the stone
+      M.compose(V.set(p.x, p.y + up, p.z), Q.setFromEuler(E.set(-(p.fall ?? 0) * 1.5, p.yaw, 0, 'YXZ')), W.setScalar(p.scale)); if (p.fall) M.elements[13] += 0.13 * p.fall;
       for (const m of k.parts) m.setMatrixAt(n, M);
     }
-    for (const w in kinds) { const k = kinds[w]; k.A.needsUpdate = k.B.needsUpdate = true; for (const m of k.parts) { m.count = k.n; m.visible = k.n > 0; m.instanceMatrix.needsUpdate = true; } }
+    for (const w in kinds) { const k = kinds[w]; if (k.own) k.live.needsUpdate = true; k.A.needsUpdate = k.B.needsUpdate = true; for (const m of k.parts) { m.count = k.n; m.visible = k.n > 0; m.instanceMatrix.needsUpdate = true; } }
     for (const k in shape) shape[k][0].count = shape[k][1].count = 0;
     for (const list of [cars, api.extra]) for (const c of list) {
       if (c.hero) continue; // drawn in full by src/drive
@@ -343,6 +354,7 @@ export function makeLife({ scene, city, low, loadModel }) {
         }
         if (api.fresh > 0 && (api.ready || !who.length)) api.fresh--;
       }
+      readGround(P.x, P.z);
       for (const p of people) walk(p, dt, P);
       for (const c of cars) drive(c, dt, P);
       draw(dt, cam);

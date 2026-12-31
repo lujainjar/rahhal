@@ -257,7 +257,7 @@
    "stability": 0.3
   },
   "abu-sakhra": {
-   "voiceId": "",
+   "voiceId": "LBWTcQo7Ie6Rzp2s8Xff",
    "sex": "male",
    "age": "old",
    "sound": "Deep, slow, heavy; a boss who never needs to shout",
@@ -272,7 +272,7 @@
    "stability": 0.5
   },
   "nos-dinar": {
-   "voiceId": "",
+   "voiceId": "7r8CE8j59WtfYqbFVyQt",
    "sex": "male",
    "age": "young",
    "sound": "Fast, cheeky, always selling something",
@@ -287,7 +287,7 @@
    "stability": 0.35
   },
   "doctor": {
-   "voiceId": "",
+   "voiceId": "rglT4lSkUHko3qctoAuv",
    "sex": "male",
    "age": "middle_aged",
    "sound": "Dry and serious, like a tired teacher",
@@ -302,7 +302,7 @@
    "stability": 0.55
   },
   "kilo": {
-   "voiceId": "",
+   "voiceId": "HRaipzPqzrU15BUS5ypU",
    "sex": "male",
    "age": "middle_aged",
    "sound": "Loud, proud, a little out of breath",
@@ -317,7 +317,7 @@
    "stability": 0.4
   },
   "thug-a": {
-   "voiceId": "",
+   "voiceId": "kbQgAyUace4oTif0D980",
    "sex": "male",
    "age": "young",
    "sound": "Rough street voice, not very clever",
@@ -332,7 +332,7 @@
    "stability": 0.4
   },
   "thug-b": {
-   "voiceId": "",
+   "voiceId": "YADdynTcddAbgfVcYcNQ",
    "sex": "male",
    "age": "middle_aged",
    "sound": "Hoarse, threatening, then suddenly scared",
@@ -345,6 +345,36 @@
    "pitch": 0.95,
    "speed": 1,
    "stability": 0.4
+  },
+  "player-man": {
+   "voiceId": "jN2L0WufWIAXnexEWTfh",
+   "sex": "male",
+   "age": "young",
+   "sound": "The player, a man of about 27: relaxed, curious, a little cheeky; grew up abroad but speaks Amman Arabic",
+   "find": [
+    "jordanian",
+    "palestinian",
+    "levantine",
+    "syrian"
+   ],
+   "pitch": 1,
+   "speed": 1.03,
+   "stability": 0.45
+  },
+  "player-woman": {
+   "voiceId": "Wim44P0dU9HtjyzNnFsv",
+   "sex": "female",
+   "age": "young",
+   "sound": "The player, a woman of about 27: warm, quick, a little cheeky; clearly different from Raneem and Dana",
+   "find": [
+    "jordanian",
+    "palestinian",
+    "levantine",
+    "syrian"
+   ],
+   "pitch": 1,
+   "speed": 1.03,
+   "stability": 0.45
   }
  }
 }

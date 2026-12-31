@@ -29,7 +29,9 @@ import { hero } from '../ui/hero.js';
 import { design } from '../ui/designer.js';
 import { body } from '../characters/body.js';
 import places from '../../content/places.json';
+import { jumper, until, UP, G } from '../moves/jump.js';
 import { mover } from '../moves/layer.js';
+import { stride } from '../moves/feet.js';
 
 const $ = (i) => document.getElementById(i), q = new URLSearchParams(location.search), 
   base = import.meta.env.VITE_DATA ?? import.meta.env.BASE_URL, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -92,13 +94,13 @@ const lights = makeLightPosts({ scene, geo: city.geo, low });
 const buses = await makeBuses({ scene, city, life, low, base });
 
 /* ---------- the walker ---------- */
-const { geo } = city; let me, mixer, act, meOf, move;
+const { geo } = city; let me, mixer, act, meOf, move, leap = jumper();
 function become(g) {
   const old = me; me = g.scene; meOf = g.of;
   me.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.frustumCulled = false; } });
   mixer = new T.AnimationMixer(me); act = Object.fromEntries(g.animations.map((a) => [a.name.toLowerCase(), mixer.clipAction(a)]));
   for (const k of ['idle', 'walk', 'run']) { act[k].play(); act[k].setEffectiveWeight(k === 'idle' ? 1 : 0); }
-  body.apply(me, g.of.id, hero.look); move = mover(me, mixer, { ground: (x, z, y) => geo.foot(x, z, y), push: (x, z, r) => city.push(x, z, r) }); mixer.update(0); body.pose(me);
+  body.apply(me, g.of.id, hero.look); leap = jumper(g.of.id); move = mover(me, mixer, { ground: (x, z, y) => geo.foot(x, z, y), push: (x, z, r) => city.push(x, z, r), shape: () => body.pose(me), pace: () => climb, feet: () => !(air || air2 || ride || world_.hold || buses.riding || dist > 60) }); { const m = move, o = me; m?.after.push(() => buses.sit(o, m)); } mixer.update(0); body.pose(me);
   if (old) {
     me.position.copy(old.position); me.rotation.copy(old.rotation); me.visible = old.visible; scene.remove(old);
     old.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); for (const m of [o.material].flat()) { for (const v of Object.values(m)) if (v?.isTexture) v.dispose(); m.dispose(); } } });
@@ -138,7 +140,7 @@ const busUI = makeBusUI({ buses, base, go: (x, z, y) => { if (air2) { fp.set(x, 
 let tick = 0;
 let ride = null; // ride: what the player sits in, see src/drive. (dt, forward, right) => { x, y, z, face, v }
 const key = {}, st = { x: 0, y: 0 }; let jump = false, runToggle = false;
-addEventListener('keydown', (e) => { if (e.ctrlKey || e.metaKey) return; key[e.code] = 1; if (e.code === 'KeyF' && !e.repeat) setFly(!air2); if (e.code === 'Equal' || e.code === 'NumpadAdd') zoom(-240); if (e.code === 'Minus' || e.code === 'NumpadSubtract') zoom(240); if (/Arrow|Space/.test(e.code)) e.preventDefault(); if (e.code === 'Space') jump = true; });
+addEventListener('keydown', (e) => { if (e.ctrlKey || e.metaKey) return; key[e.code] = 1; if (e.code === 'KeyF' && !e.repeat) setFly(!air2); if (e.code === 'Equal' || e.code === 'NumpadAdd') zoom(-240); if (e.code === 'Minus' || e.code === 'NumpadSubtract') zoom(240); if (/Arrow|Space/.test(e.code)) e.preventDefault(); if (e.code === 'Space' && !e.repeat) jump = true; });
 addEventListener('keyup', (e) => (key[e.code] = 0));
 addEventListener('blur', () => { for (const k in key) key[k] = 0; });
 const cv = renderer.domElement;
@@ -147,7 +149,7 @@ const MAXD = 2.6e7, lerp = (a, b, t) => a + (b - a) * t, ease = (a, b, v) => { v
 let intro = 0, seen = 0;
 const skip = () => { if (intro) { intro = 0; distT = 3.6; document.body.classList.remove('intro'); } };
 for (const e of ['pointerdown', 'wheel', 'keydown']) addEventListener(e, skip, { capture: true });
-let distT = 3.6, air2 = false, alt = 2, shown = 1;
+let climb = 1, distT = 3.6, air2 = false, alt = 2, shown = 1;
 const fp = new T.Vector3(), fv = new T.Vector3(), lift = { up: 0 };
 function zoom(d) { distT = clamp(distT * Math.exp(d * (distT < 14 ? 0.0013 : 0.0021)), 1.8, world_.lock ? 9 : MAXD); if (distT > 14) earth.load(); }
 function setFly(on) {
@@ -194,7 +196,7 @@ const pad = $('pad'), kn = pad.firstElementChild, mv = (e) => {
 pad.onpointerdown = (e) => { pad.setPointerCapture(e.pointerId); mv(e); };
 pad.onpointermove = (e) => pad.hasPointerCapture(e.pointerId) && mv(e);
 pad.onpointerup = pad.onpointercancel = () => { st.x = st.y = 0; kn.style.transform = ''; };
-$('jump').onclick = () => (jump = true);
+$('jump').onpointerdown = () => (jump = true); $('jump').onclick = (e) => { if (!e.detail) jump = true; }; // the finger going down is enough
 const runButton = $('run');
 runButton.onclick = () => { runToggle = !runToggle; runButton.setAttribute('aria-pressed', String(runToggle)); };
 const list = $('places');
@@ -211,14 +213,15 @@ function step(dt) {
     if (t >= 1) { intro = 0; dist = distT = 3.6; document.body.classList.remove('intro'); } else { const k = t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t); dist = distT = Math.exp(lerp(Math.log(1.9e7), Math.log(3.6), k)); }
   } else dist = Math.abs(Math.log(distT / dist)) < 0.002 ? distT : dist * Math.exp(Math.log(distT / dist) * (1 - Math.exp(-dt * 6)));
   const f = (key.ArrowUp || key.KeyW || 0) - (key.ArrowDown || key.KeyS || 0) - st.y, r = (key.ArrowRight || key.KeyD || 0) - (key.ArrowLeft || key.KeyA || 0) + st.x, l = Math.hypot(f, r),
-    still = air2 || dist > 60 || !!buses.riding || !!ride || !!world_.hold, fast = runToggle || key.ShiftLeft || key.ShiftRight, want = l > 0.08 && !still ? Math.min(1, l) * (fast ? 5.2 : 1.6) * world_.pace : 0;
+    still = air2 || dist > 60 || !!buses.riding || !!ride || !!world_.hold, fast = runToggle || key.ShiftLeft || key.ShiftRight, want = l > 0.08 && !still ? Math.min(1, l) * (fast ? 5.2 : 1.6) * world_.pace * climb : 0;
+  if (still && leap.state) leap.clear(); // sat down, got in, flew off
   if (want) {
     const d = ((((yaw + Math.atan2(-r, f) - face + Math.PI) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) - Math.PI;
     face += d * Math.min(1, dt * 9);
     yaw -= r * dt * 0.75;
   }
   if (l > 0.08 && dist > 60 && !ride && !air2 && dist < 3e5 && !buses.riding) { setFly(true); fp.copy(pos); fv.set(0, 0, 0); }
-  speed += (want - speed) * Math.min(1, dt * 8);
+  speed += (want - speed) * Math.min(1, dt * (air ? 1.5 : 8)); // in the air there is nothing to push against
   if (ride) { // in a car: the car moves you, and the camera slowly comes back behind it
     const o = ride(dt, f, r, dist > 60);
     pos.set(o.x, o.y, o.z); face = o.face; speed = air = 0; jump = false; seen = touch.size ? 0 : seen + dt;
@@ -237,11 +240,12 @@ function step(dt) {
     g = geo.foot(x, z, pos.y);
     if (g - pos.y > 0.55) { x = pos.x; z = pos.z; g = Math.min(geo.foot(x, z, pos.y), pos.y + 0.5); }
   } else if (pos.y - g > 0.6 && !air) { air = 1; vy = 0; }
-  if (jump && !air) { vy = 5; air = 1; }
-  jump = false;
+  if (jump) leap.press(); jump = false; // the clips and the bending knees: src/moves/jump.js
+  if (!air && leap.ground(dt, move, act, speed)) { vy = UP; air = 1; }
   if (world_.hold && (l > 0.5 || air2)) world_.hold.off?.(); // move to get up
   let y = pos.y;
-  if (air) { vy -= 14 * dt; y += vy * dt; if (y <= g) { y = g; air = 0; } } else y += (g - y) * Math.min(1, dt * 16);
+  if (air) { y += (vy - 0.5 * G * dt) * dt; vy -= G * dt; if (y <= g && vy < 0) { y = g; air = 0; leap.land(move, act, speed, -vy); } else { const s = speed * until(vy, y - g); leap.flight(dt, move, act, { vy, fall: y - Math.max(geo.foot(x + Math.sin(face) * s, z + Math.cos(face) * s, y), y - 60) }); } } else y += (g - y) * Math.min(1, dt * 16);
+  { const m = Math.hypot(x - pos.x, z - pos.z); if (air || speed < 0.3) climb += (1 - climb) * Math.min(1, dt * 3); else if (m > 0.2 * speed * dt) climb += (stride((y - pos.y) / m) - climb) * Math.min(1, dt * 5); } // steps and steep streets are taken slower
   pos.set(x, y, z);
   if (buses.riding) { const c = buses.riding; buses.seat(pos); face = c.yaw; yaw += c.dyaw ?? 0; air = vy = 0; }
   if (world_.hold) { const h = world_.hold; pos.set(h.x, h.y, h.z); face = h.face; speed = air = vy = 0; }
@@ -249,7 +253,7 @@ function step(dt) {
   }
   const w = clamp(speed / 1.1, 0, 1), rn = clamp((speed - 1.8) / 1.4, 0, 1);
   act.idle.setEffectiveWeight(1 - w); act.walk.setEffectiveWeight(w * (1 - rn)); act.run.setEffectiveWeight(rn);
-  act.walk.timeScale = clamp(speed / 1.2, 0.6, 1.6); act.run.timeScale = clamp(speed / 2.9, 0.8, 1.7);
+  { const q = move?.feet?.q ?? 1; act.walk.timeScale = clamp(speed / 1.2 / q, 0.6, 1.6); act.run.timeScale = clamp(speed / 2.9 / q, 0.8, 1.7); }
   mixer.update(dt); body.pose(me); ride?.pose?.(me);
   for (const f of world_.pose) f(me, dt); // sitting, holding a cup: src/shops
   if (air2) {
@@ -374,7 +378,7 @@ const gradeP = new ShaderPass({
 });
 if (lite) lite.use(swap, gradeP); else comp.addPass(gradeP);
 const time = makeTime({ renderer, scene, earthScene: earth.scene, hdr, rot: skyRot, sun, hemi, sunDir, mats: city.mats, city, low, grade: gradeP.uniforms.tint });
-const NEXT = { gold: 'night', night: 'day', day: 'gold' }, NAME = { gold: 'Sunset', night: 'Night', day: 'Day' }, setTime = (n) => { if (n === 'night' && !swap.uniforms.lights.value) (swap.uniforms.lights.value = tex('../earth/lights')).wrapS = swap.uniforms.lights.value.wrapT = T.ClampToEdgeWrapping; time.set(n); $('time').textContent = NAME[NEXT[n]]; buses.night = n === 'night' ? 1 : 0; };
+const NEXT = { gold: 'night', night: 'day', day: 'gold', drive: 'day' }, NAME = { gold: 'Sunset', night: 'Night', day: 'Day' }, setTime = (n) => { if (n === 'night' && !swap.uniforms.lights.value) (swap.uniforms.lights.value = tex('../earth/lights')).wrapS = swap.uniforms.lights.value.wrapT = T.ClampToEdgeWrapping; time.set(n); $('time').textContent = NAME[NEXT[n]]; buses.night = n === 'night' ? 1 : 0; };
 $('time').onclick = () => { setTime(NEXT[time.name]); $('time').blur(); };
 addEventListener('keydown', (e) => { if (e.code === 'KeyT' && !e.repeat && !e.ctrlKey && !e.metaKey) setTime(NEXT[time.name]); });
 setTime(NAME[q.get('time')] ? q.get('time') : 'gold');

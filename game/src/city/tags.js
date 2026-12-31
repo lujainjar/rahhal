@@ -8,6 +8,7 @@ const JORDAN = [['عمّان', 'Amman', 31.95, 35.9275, 1], ['الزرقاء', '
 export function makeTags(root, { geo, places, high }) {
   const all = [], v = new T.Vector3();
   const add = (ar, en, p, lo, hi, big) => {
+    window.lang?.learn(en, ar); // the same names stand in other places on the screen
     const e = document.createElement('span'); e.className = big ? 'big' : ''; e.dir = 'auto';
     e.append(ar || en); if (ar && en) { const s = document.createElement('small'); s.textContent = en; s.dir = 'ltr'; e.append(s); }
     e.append(document.createElement('i')); e.style.opacity = 0; root.append(e); all.push({ e, p, lo, hi, w: Math.max((ar || en).length * (big ? 15 : 9), (en || '').length * 8) + 14, h: big ? 62 : 44, on: false });

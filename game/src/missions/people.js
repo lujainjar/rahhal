@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { blows } from './blows.js';
 import { mover } from '../moves/layer.js';
+import { top } from '../moves/ground.js';
 import { oldLook } from '../city/oldlook.js';
 
 const turn = (a, b) => ((((b - a + Math.PI) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) - Math.PI;
@@ -18,14 +19,14 @@ export function makePeople(w) {
     for (const a of g.animations) acts[a.name.toLowerCase()] = mixer.clipAction(a);
     const p = { model, name: model, x, z, y: geo.foot(x, z), yaw, root, mixer, acts, hp: 60, max: 60, foe: false, v: 0, to: null, fast: false, fall: 0, down: false, clip: null, base: 'idle', ...more };
     p.moves = blows(root, mixer, acts.idle?.getClip());
-    p.m = mover(root, mixer, { ground: (x, z, y) => geo.foot(x, z, y), push: (x, z, r) => city.push(x, z, r) }); p.m?.after.push(() => p.swing?.pose()); // recorded moves and the body that falls: src/moves
+    p.m = mover(root, mixer, { ground: (x, z, y) => geo.foot(x, z, y), push: (x, z, r) => city.push(x, z, r), feet: () => !(p.held || p.down || p.ko || p.fall > 0 || p.far) }); p.m?.after.push(() => p.swing?.pose()); // recorded moves and the body that falls: src/moves
     p.play = (c) => { if (!acts[c]) c = 'idle'; if (p.clip === c || !acts[c]) return; const old = acts[p.clip]; p.clip = c; const a = acts[c]; a.reset().setEffectiveWeight(1).fadeIn(0.22).play(); a.time = Math.random() * a.getClip().duration * 0.5; old?.fadeOut(0.22); };
     p.look = (x, z) => { p.want = Math.atan2(x - p.x, z - p.z); };
     p.go = (to, fast = false) => { if (!to || !p.to || Math.hypot(to[0] - p.to[0], to[1] - p.to[1]) > 2) { p.least = 1e9; p.slow = 0; } p.to = to; p.fast = fast; }; // to: [x, z], or null to stay
     p.remove = () => { const i = list.indexOf(p); if (i < 0) return; list.splice(i, 1); scene.remove(root); mixer.stopAllAction(); root.traverse((o) => { if (o.isSkinnedMesh) o.skeleton.dispose(); }); w.renderer.shadowMap.needsUpdate = true; };
     p.want = yaw; p.play(p.base); root.rotation.order = 'YXZ'; scene.add(root); list.push(p); set(p); return p;
   }
-  const set = (p) => { if (p.m?.falling) return; p.root.position.set(p.x, p.y + 0.13 * p.fall, p.z); p.root.rotation.set(-1.5 * p.fall, p.yaw, 0); };
+  const set = (p) => { if (p.m?.falling) return; p.root.position.set(p.x, p.y + 0.13 * p.fall + (p.far && !p.held && !p.down ? Math.max(0, Math.min(0.3, top(p.x, p.z, p.y) - p.y)) : 0), p.z); p.root.rotation.set(-1.5 * p.fall, p.yaw, 0); };
   function walk(p, dt) {
     // somebody who falls: the body does it by itself. The one who still has strength gets up again after a while
     if ((p.down || p.ko) && p.m && !p.held) {
@@ -56,7 +57,7 @@ export function makePeople(w) {
     list, add, load, thing, ready: (m) => models.has(m) && models.get(m).ok, // ready: this one can stand there at once
     update(dt) {
       const c = w.cam.position;
-      for (const p of [...list]) { if (!p.held) walk(p, dt); set(p); const d = Math.hypot(p.x - c.x, p.z - c.z); p.root.visible = d < 170 && !p.hide; if (p.root.visible && (d < 50 || (p.n = (p.n ?? 0) + 1) % 3 === 0)) { p.mixer.update(d < 50 ? dt : dt * 3); p.after?.(p); } }
+      for (const p of [...list]) { if (!p.held) walk(p, dt); const d = Math.hypot(p.x - c.x, p.z - c.z); p.far = d >= 50; /* far away the legs are not worked out one by one: the body stands on top of the step */ set(p); p.root.visible = d < 170 && !p.hide; if (p.root.visible && (d < 50 || (p.n = (p.n ?? 0) + 1) % 3 === 0)) { p.mixer.update(d < 50 ? dt : dt * 3); p.after?.(p); } }
       if (list.length && (oldLook || w.alt >= 60)) w.renderer.shadowMap.needsUpdate = true; // near the ground main.js already redraws the shadows every second or third picture
     },
     // do not walk through them

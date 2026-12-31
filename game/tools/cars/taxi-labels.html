@@ -1,0 +1,49 @@
+<!doctype html><meta charset="utf-8"><title>Everything written inside and on Abu Laith's taxi</title>
+<!-- tools/cars/labels.sh makes tools/cars/taxi-labels.png from this page. The places of the pictures are in taxi_inside.py (LABEL). -->
+<style>body{margin:0;background:#000}canvas{display:block}</style><canvas id="c" width="2048" height="640"></canvas><script>
+const g = c.getContext('2d'), T = Math.PI * 2, F = '"Segoe UI",Tahoma,sans-serif';
+const at = (x, y, w, h, bg, f) => { g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x, y); g.fillStyle = bg; g.fillRect(0, 0, w, h); f(w, h); g.restore(); };
+const text = (s, x, y, size, col, o = {}) => { g.font = `${o.w ?? 600} ${size}px ${F}`; g.fillStyle = col; g.textAlign = o.a ?? 'center'; g.textBaseline = 'middle'; g.direction = o.rtl ? 'rtl' : 'ltr'; g.fillText(s, x, y); };
+const rr = (x, y, w, h, r, col, line) => { g.beginPath(); g.roundRect(x, y, w, h, r); if (col) { g.fillStyle = col; g.fill(); } if (line) { g.strokeStyle = line[0]; g.lineWidth = line[1]; g.stroke(); } };
+function dial(x, y, r, n, step, size, v, small, red = 99) {
+  const a0 = T * 0.375, A = T * 0.75; const q = g.createRadialGradient(x, y, r * 0.2, x, y, r); q.addColorStop(0, '#15181b'); q.addColorStop(1, '#0a0b0d'); g.beginPath(); g.arc(x, y, r, 0, T); g.fillStyle = q; g.fill(); g.strokeStyle = '#4a4e52'; g.lineWidth = 3; g.stroke();
+  for (let i = 0; i <= n * 2; i++) { const a = a0 + (A * i) / (n * 2), big = i % 2 === 0; g.strokeStyle = i / 2 >= red ? '#ff4030' : '#e8ece8'; g.lineWidth = big ? 5 : 2.5; g.beginPath(); g.moveTo(x + Math.cos(a) * r * 0.93, y + Math.sin(a) * r * 0.93); g.lineTo(x + Math.cos(a) * r * (big ? 0.8 : 0.86), y + Math.sin(a) * r * (big ? 0.8 : 0.86)); g.stroke(); if (big) text(String((i / 2) * step), x + Math.cos(a) * r * 0.64, y + Math.sin(a) * r * 0.64, size, '#e8ece8'); }
+  if (small) text(small, x, y + r * 0.36, size * 0.8, '#b9beb9'); const a = a0 + A * v; g.strokeStyle = '#ff5a2a'; g.lineCap = 'round'; g.lineWidth = r * 0.045; g.beginPath(); g.moveTo(x - Math.cos(a) * r * 0.12, y - Math.sin(a) * r * 0.12); g.lineTo(x + Math.cos(a) * r * 0.82, y + Math.sin(a) * r * 0.82); g.stroke(); g.lineCap = 'butt'; g.beginPath(); g.arc(x, y, r * 0.1, 0, T); g.fillStyle = '#1c1e20'; g.fill();
+}
+const seg = (s, x, y, h, col) => { // the lit numbers of the meter
+  const w = h * 0.52, t = h * 0.12, M = { 0: 'abcdef', 1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'fgbc', 5: 'afgcd', 6: 'afgedc', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg' };
+  for (const k of s) { if (k === '.') { g.fillStyle = col; g.beginPath(); g.arc(x - t * 0.6, y + h - t / 2, t * 0.7, 0, T); g.fill(); x += t; continue; }
+    const R = { a: [t, 0, w - 2 * t, t], b: [w - t, t, t, h / 2 - t], c: [w - t, h / 2, t, h / 2 - t], d: [t, h - t, w - 2 * t, t], e: [0, h / 2, t, h / 2 - t], f: [0, t, t, h / 2 - t], g: [t, h / 2 - t / 2, w - 2 * t, t] };
+    for (const q in R) { g.fillStyle = M[k]?.includes(q) ? col : 'rgba(255,60,30,.05)'; g.fillRect(x + R[q][0], y + R[q][1], R[q][2], R[q][3]); } x += w + t * 1.6; }
+};
+const star = (x, y, r, col) => { g.fillStyle = col; g.beginPath(); for (let i = 0; i < 16; i++) { const a = (i / 16) * T - T / 4, q = i % 2 ? r * 0.45 : r; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.fill(); };
+// 1. the dials behind the wheel
+at(0, 0, 1000, 480, '#060708', () => { dial(300, 235, 200, 9, 20, 34, 0.42, 'km/h'); dial(700, 235, 200, 7, 1, 38, 0.3, 'x1000', 6); dial(75, 360, 66, 2, 1, 1, 0.55); dial(925, 360, 66, 2, 1, 1, 0.48); text('E', 40, 420, 24, '#e8ece8'); text('F', 112, 420, 24, '#e8ece8'); text('C', 890, 420, 24, '#6db7ff'); text('H', 962, 420, 24, '#ff5040');
+  rr(430, 392, 140, 40, 6, '#c9d6b8'); text('487 213', 500, 413, 26, '#1b2210', { w: 700 }); text('◀', 470, 40, 32, '#1c3a22'); text('▶', 530, 40, 32, '#1c3a22'); });
+// 2. the meter
+at(1010, 0, 420, 190, '#100504', () => { seg('1.25', 40, 45, 96, '#ff3a1e'); text('JD', 340, 70, 44, '#ff6a40'); text('دينار', 340, 118, 34, '#ff6a40', { rtl: 1 }); text('عدّاد', 90, 24, 22, '#9a3a28', { rtl: 1 }); text('العدّاد شغّال', 200, 170, 24, '#c9583c', { rtl: 1 }); });
+// 3. the radio
+at(1010, 200, 490, 140, '#0b0c0d', () => { rr(100, 14, 290, 62, 6, '#10241c'); text('FM  87.6', 245, 46, 42, '#7dffb8', { w: 700 }); for (let i = 0; i < 6; i++) { rr(104 + i * 48, 90, 42, 32, 5, '#24272a', ['#3a3e42', 2]); text(String(i + 1), 125 + i * 48, 107, 20, '#dfe3e0'); } for (const x of [48, 442]) { g.beginPath(); g.arc(x, 66, 36, 0, T); g.fillStyle = '#24272a'; g.fill(); g.strokeStyle = '#565b60'; g.lineWidth = 3; g.stroke(); text(x < 99 ? 'VOL' : 'TUNE', x, 120, 17, '#cfd3d0'); } });
+// 4. heating
+at(1010, 350, 490, 130, '#141517', () => { const m = ['#4aa0ff', '#dfe3e0', '#ff5040']; for (let i = 0; i < 3; i++) { const x = 90 + i * 155; for (let k = 0; k <= 8; k++) { const a = T * (0.4 + (0.7 * k) / 8); g.fillStyle = i === 0 ? (k < 4 ? m[0] : m[2]) : m[1]; g.beginPath(); g.arc(x + Math.cos(a) * 55, 68 + Math.sin(a) * 55, 3.6, 0, T); g.fill(); } } });
+// 5. the card on the front doors, 6. the sign on the roof
+at(1510, 0, 350, 250, '#0a3b2c', () => { rr(9, 9, 332, 232, 20, null, ['#d8b04a', 4]); text('مكتب تاكسي', 175, 42, 30, '#f0ead2', { rtl: 1 }); text('أبو ليث', 175, 112, 92, '#e2bd55', { rtl: 1, w: 700 }); g.strokeStyle = '#d8b04a'; g.lineWidth = 4; g.beginPath(); g.moveTo(60, 168); g.quadraticCurveTo(190, 184, 300, 160); g.stroke(); g.font = 'italic 600 40px Georgia,serif'; g.fillStyle = '#f0ead2'; g.textAlign = 'center'; g.fillText('Abu Laith Taxi', 175, 212); });
+at(1870, 0, 168, 40, '#0a3b2c', () => { rr(3, 3, 162, 34, 6, null, ['#d8b04a', 2]); text('عمّان  Amman', 84, 21, 21, '#f0ead2'); });
+at(1510, 260, 150, 62, '#ffc21a', () => { g.font = '700 48px Rockwell,Georgia,serif'; g.fillStyle = '#17120a'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('TAXI', 75, 34, 138); });
+at(1660, 260, 150, 62, '#ffc21a', () => { text('تاكسي', 75, 26, 48, '#17120a', { rtl: 1, w: 700 }); });
+// 7. the maker's star, 8. the gear knob
+at(1820, 260, 110, 110, '#17181a', () => { g.beginPath(); g.arc(55, 55, 50, 0, T); g.fillStyle = '#22252a'; g.fill(); g.strokeStyle = '#c8ccd0'; g.lineWidth = 6; g.stroke(); star(55, 55, 38, '#dfe3e6'); });
+at(1938, 260, 100, 110, '#1b1c1e', () => { g.strokeStyle = '#e8e8e4'; g.lineWidth = 3; g.beginPath(); for (const x of [25, 50, 75]) { g.moveTo(x, 32); g.lineTo(x, 78); } g.moveTo(25, 55); g.lineTo(75, 55); g.stroke(); [['1', 25, 20], ['3', 50, 20], ['5', 75, 20], ['2', 25, 91], ['4', 50, 91], ['R', 75, 91]].forEach(([s, x, y]) => text(s, x, y, 20, '#e8e8e4')); });
+// 9. the woven cloth on the dashboard, with the red and black bands of the desert
+at(0, 490, 1000, 150, '#7d1a1c', (w, h) => { const B = [[0, 9, '#17100f'], [13, 4, '#e6d9bd'], [22, 26, 'tri'], [52, 4, '#e6d9bd'], [60, 30, 'dia'], [94, 4, '#e6d9bd'], [102, 26, 'tri'], [132, 4, '#e6d9bd'], [141, 9, '#17100f']]; for (const [y, d, k] of B) { if (k[0] === '#') { g.fillStyle = k; g.fillRect(0, y, w, d); continue; } g.fillStyle = '#1b1312'; g.fillRect(0, y, w, d); const s = k === 'tri' ? 25 : 40; for (let x = 0; x < w; x += s) { g.fillStyle = k === 'tri' ? '#d9c9a6' : '#c2512a'; g.beginPath(); if (k === 'tri') { g.moveTo(x, y + d); g.lineTo(x + s / 2, y + 2); g.lineTo(x + s, y + d); } else { g.moveTo(x, y + d / 2); g.lineTo(x + s / 2, y + 1); g.lineTo(x + s, y + d / 2); g.lineTo(x + s / 2, y + d - 1); } g.fill(); if (k === 'dia') { g.fillStyle = '#efe4c8'; g.beginPath(); g.moveTo(x + 13, y + d / 2); g.lineTo(x + 20, y + 9); g.lineTo(x + 27, y + d / 2); g.lineTo(x + 20, y + d - 9); g.fill(); } } } for (let x = 0; x < w; x += 3) { g.fillStyle = `rgba(0,0,0,${0.07 + 0.09 * (x % 2)})`; g.fillRect(x, 0, 1, h); } for (let y = 0; y < h; y += 3) { g.fillStyle = 'rgba(255,255,255,.05)'; g.fillRect(0, y, w, 1); } });
+// 10. the box of tissues: long side and top
+at(1010, 490, 400, 150, '#e9f1ee', (w, h) => { const q = g.createLinearGradient(0, 0, w, h); q.addColorStop(0, '#2f8f86'); q.addColorStop(1, '#bfe0d6'); g.fillStyle = q; g.fillRect(0, 0, w, h); for (let i = 0; i < 9; i++) { g.save(); g.translate(30 + i * 45, 136 - (i % 3) * 7); g.rotate(i); g.fillStyle = '#f6fbf7'; for (let k = 0; k < 5; k++) { g.rotate(T / 5); g.beginPath(); g.ellipse(0, -11, 6, 11, 0, 0, T); g.fill(); } g.fillStyle = '#e9b83a'; g.beginPath(); g.arc(0, 0, 5, 0, T); g.fill(); g.restore(); } text('مناديل', 200, 34, 56, '#ffffff', { rtl: 1, w: 700 }); text('ناعمة جدّاً', 200, 80, 26, '#eafff8', { rtl: 1 }); });
+// 11. the air freshener
+at(1420, 490, 130, 150, '#3f7d3a', () => { rr(6, 6, 118, 138, 14, '#5d9a48', ['#e9f0d8', 4]); text('زعتر', 65, 52, 40, '#fbfdf0', { rtl: 1, w: 700 }); g.fillStyle = '#dcebc0'; for (let i = 0; i < 6; i++) { g.beginPath(); g.ellipse(65 + (i % 2 ? 11 : -11), 84 + i * 8, 10, 5, i % 2 ? -0.6 : 0.6, 0, T); g.fill(); } g.fillRect(64, 78, 2.5, 56); });
+// 12. welcome, 13. the paper of the driver
+at(1560, 380, 478, 125, '#f3ead0', () => { rr(8, 8, 462, 109, 12, null, ['#8a2a22', 4]); text('أهلاً وسهلاً', 239, 46, 52, '#8a2a22', { rtl: 1, w: 700 }); text('Welcome to Amman', 239, 92, 28, '#3a3226'); });
+at(1560, 515, 230, 125, '#eef1ee', () => { g.fillStyle = '#0b4a37'; g.fillRect(0, 0, 230, 28); text('سائق تاكسي', 115, 15, 19, '#fff', { rtl: 1 }); g.fillStyle = '#b9c2c0'; g.fillRect(14, 40, 58, 72); g.fillStyle = '#6d5a4c'; g.beginPath(); g.arc(43, 66, 14, 0, T); g.fill(); g.beginPath(); g.ellipse(43, 112, 27, 28, 0, Math.PI, T); g.fill(); text('أبو ليث', 150, 58, 30, '#222', { rtl: 1 }); g.fillStyle = '#9aa3a0'; for (const y of [80, 92, 104]) g.fillRect(90, y, 120 - (y % 7) * 6, 5); });
+// 14. holes of a loudspeaker
+at(1800, 515, 238, 125, '#1a1a1b', (w, h) => { g.fillStyle = '#050505'; for (let y = 5; y < h; y += 9) for (let x = 5 + ((y / 9) & 1) * 4.5; x < w; x += 9) { g.beginPath(); g.arc(x, y, 2.7, 0, T); g.fill(); } });
+document.title = 'ready';
+</script>

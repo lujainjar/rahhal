@@ -26,7 +26,7 @@ kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 
 #askNew{width:min(440px,100%);padding:22px;border-radius:12px;background:#101416f0;box-shadow:0 0 0 1px #f5f3ec33}#askNew p{color:var(--ink-on,#f5f3ec);font-size:17px;line-height:1.45}#askNew .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}#askNew .yes{color:var(--bad)}@media(max-width:700px){#newGame,#askNew .btns button{width:100%}}
 .hero{position:relative;width:clamp(130px,19vw,250px);aspect-ratio:3/4;border-radius:10px;overflow:hidden;background:#2a3135;box-shadow:0 0 0 2px #f5f3ec55;transition:transform .2s}
 .hero img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block}
-.hero span{position:absolute;left:0;right:0;bottom:0;padding:34px 14px 10px;text-align:left;font-weight:800;font-size:22px;background:linear-gradient(#10141600,#101416e6)}
+.hero span{position:absolute;left:0;right:0;bottom:0;padding:34px 14px 10px;text-align:start;font-weight:800;font-size:22px;background:linear-gradient(#10141600,#101416e6)}
 .hero:hover{transform:translateY(-4px)}
 #heroList [aria-pressed=true],#who.done [aria-pressed=true]{box-shadow:0 0 0 4px var(--go)}#who.done [aria-pressed=false]{opacity:.35}
 @media(min-width:701px){#load{justify-content:space-between;gap:32px}}
@@ -62,7 +62,7 @@ kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 
 #hud button,#pad{pointer-events:auto}
 .intro #hud,.menu #hud{opacity:0;visibility:hidden}
 #tl{position:absolute;left:var(--gap);top:16px;width:min(340px,calc(100vw - 170px))}
-#goal{display:block;text-align:left;text-shadow:inherit;max-width:100%}
+#goal{display:block;text-align:start;text-shadow:inherit;max-width:100%}
 #goal b{display:block;font-weight:600;font-size:15px;color:var(--go)}
 #goal span{display:block;font-weight:800;font-size:22px;line-height:1.15;text-wrap:balance}
 #goal i{display:block;font-style:normal;font-size:16px;color:var(--text);font-variant-numeric:tabular-nums;min-height:22px}
@@ -103,7 +103,7 @@ kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 
 #where span{font-weight:600}#where .ar{font-weight:800;font-size:24px}#where .hood{font-weight:400;font-size:15px;color:var(--dim)}
 #speed{margin-bottom:6px;line-height:1}
 #speed b{display:inline-block;min-width:3ch;font-weight:600;font-size:56px;font-variant-numeric:tabular-nums}
-#speed span{margin-left:6px}#speed em{display:block;font-style:normal;font-weight:600;margin-top:2px}
+#speed span{margin-inline-start:6px}#speed em{display:block;font-style:normal;font-weight:600;margin-top:2px}
 #credit{position:absolute;right:var(--gap);bottom:4px;font-weight:400;font-size:12px;padding:4px 0;color:var(--text);text-shadow:inherit}
 
 /* things you can do here: "E  Enter Rima's Bakery" */
@@ -130,7 +130,7 @@ kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 
 #say .ar{font-weight:800;font-size:26px;line-height:1.35;text-align:left}
 #say p{margin:0 0 12px;font-size:19px;line-height:1.35;text-wrap:pretty}
 #say ol{margin:0;padding:0;list-style:none;display:grid;gap:6px}
-#say li button{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:6px 14px 6px 10px;text-align:left;background:#3b464c;border-radius:8px}
+#say li button{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:6px 14px 6px 10px;text-align:start;background:#3b464c;border-radius:8px}
 #say li button:hover{background:var(--text);color:var(--ink)}#say li button:hover kbd{box-shadow:none;background:var(--go)}
 
 /* mission passed, busted */
@@ -149,12 +149,12 @@ kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 
 #menu nav{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:36px 28px 28px clamp(24px,5vw,72px);position:relative}
 #menu nav::after{content:"";position:absolute;right:0;top:0;bottom:0;width:16px;background:var(--shemagh) 0 0/16px}
 #menu h2{margin:0 0 18px;font:700 64px/1.1 "Aref Ruqaa",serif}
-#menu nav button{font-weight:800;font-size:28px;line-height:1.1;min-height:50px;color:var(--dim);text-align:left}
+#menu nav button{font-weight:800;font-size:28px;line-height:1.1;min-height:50px;color:var(--dim);text-align:start}
 #menu nav button:hover{color:var(--text)}#menu nav button[aria-current=true]{color:var(--go)}
 #menu nav #resume{margin-top:auto;font-size:18px;font-weight:600;color:var(--text)}
 #menu section{display:none;overflow:auto;padding:52px clamp(20px,5vw,72px) 40px 40px}#menu section.on{display:block}
 #menu h3{margin:0 0 14px;font-weight:800;font-size:28px;line-height:1.1}
-#menu .item{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 16px;width:100%;max-width:560px;min-height:58px;padding:8px 16px;margin-bottom:6px;text-align:left;background:#2a3135;border-radius:8px}
+#menu .item{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 16px;width:100%;max-width:560px;min-height:58px;padding:8px 16px;margin-bottom:6px;text-align:start;background:#2a3135;border-radius:8px}
 #menu .item span{font-size:19px}#menu .item small{font-weight:400;font-size:15px;color:var(--dim)}#menu .item small{grid-area:2/1}#menu .item em{grid-area:1/2/3/3;font-style:normal;color:var(--go);white-space:nowrap}
 #menu .item:hover{background:var(--text);color:var(--ink)}#menu .item:hover :is(small,em){color:var(--ink)}
 #menu .row{display:flex;justify-content:space-between;align-items:center;max-width:560px;padding:8px 0;border-bottom:1px solid #f5f3ec2b;font-size:19px}
@@ -188,7 +188,7 @@ body:is(.talking,.bannered) #room .note,.bannered #room nav,.flying #prompts{dis
 }
 @media(max-width:700px){
   #keys{display:none}
-  #info{position:fixed;left:var(--gap);bottom:172px;text-align:left;padding:0;max-width:150px}#where{align-items:flex-start}#where .ar{font-size:19px}#where span{font-size:14px}
+  #info{position:fixed;left:var(--gap);bottom:172px;text-align:start;padding:0;max-width:150px}#where{align-items:flex-start}#where .ar{font-size:19px}#where span{font-size:14px}
   #speed{position:fixed;left:142px;right:146px;bottom:44px;margin:0;text-align:center}#speed b{font-size:40px;display:block;min-width:0}#speed span{margin:0}#speed em{font-size:13px}
   #goal span{font-size:19px}#high{top:104px}#prompts{bottom:260px}#stars svg{width:24px;height:24px}
   #touch,#hold{max-width:200px;flex-wrap:wrap;justify-content:flex-end}
@@ -200,7 +200,7 @@ body:is(.talking,.bannered) #room .note,.bannered #room nav,.flying #prompts{dis
   #menu nav button{font-size:18px;min-height:44px}#menu section{flex:1;padding:20px 14px 40px}
 }
 @media(max-height:500px){
-  #touch,#hold{bottom:34px;right:calc(var(--map) + var(--gap) + 14px)}#info{position:fixed;left:150px;bottom:36px;padding:0;text-align:left}#where{align-items:flex-start}#prompts{bottom:104px}#banner{top:4vh}
+  #touch,#hold{bottom:34px;right:calc(var(--map) + var(--gap) + 14px)}#info{position:fixed;left:150px;bottom:36px;padding:0;text-align:start}#where{align-items:flex-start}#prompts{bottom:104px}#banner{top:4vh}
   .hero{width:130px}#load h1{font-size:64px}
   #load{padding:18px 24px;gap:20px}#band{width:min(230px,30vw)}#who h3{font-size:20px;margin-bottom:8px}#who .newrow{margin-top:10px;flex-wrap:nowrap}#who .newrow p{font-size:14px;max-width:150px}#newGame{white-space:nowrap}#askNew{width:min(430px,56vw);padding:16px}#askNew p{font-size:15px}#askNew .btns{margin-top:12px;flex-wrap:nowrap}#askNew .btns button{padding:0 14px;white-space:nowrap}
   #menu nav{padding-top:14px}#menu nav button{font-size:19px;min-height:44px}#menu section{padding-top:20px}
@@ -210,12 +210,12 @@ body:is(.talking,.bannered) #room .note,.bannered #room nav,.flying #prompts{dis
 
 /* buses: the map of all lines (src/city/busui.js) */
 #prompts{width:max-content;max-width:calc(100vw - 28px)}
-#prompts button{max-width:min(560px,calc(100vw - 28px));white-space:normal;text-align:left;line-height:1.25}
+#prompts button{max-width:min(560px,calc(100vw - 28px));white-space:normal;text-align:start;line-height:1.25}
 .busmap #hud,.busmap #tags{visibility:hidden}.busmap #hud :is(button,#pad){pointer-events:none}
 #busmap{position:fixed;inset:0;z-index:15;display:none;background:var(--ink)}.busmap #busmap{display:grid;grid-template-columns:320px 1fr}
 #busmap canvas{width:100%;height:100%;min-height:0;min-width:0;touch-action:none;cursor:grab}
 #buslist{overflow:auto;padding:20px 14px 40px}#buslist h2{margin:16px 6px 8px;font-weight:800;font-size:20px}
-#buslist button{display:flex;width:100%;gap:12px;align-items:center;text-align:left;padding:8px 6px;border-radius:8px;font-weight:400;font-size:14px;min-height:44px}
+#buslist button{display:flex;width:100%;gap:12px;align-items:center;text-align:start;padding:8px 6px;border-radius:8px;font-weight:400;font-size:14px;min-height:44px}
 #buslist button:hover{background:#2a3135}#buslist [aria-pressed=true]{background:var(--text);color:var(--ink)}#buslist button:disabled{opacity:.6;cursor:default}
 .busno{flex:none;width:48px;padding:5px 0;border-radius:6px;text-align:center;font-weight:800;font-size:17px;line-height:1.1;color:#fff}
 #buslist i{display:block;font:800 16px/1.3 Tajawal,sans-serif}#buslist p{margin:14px 6px;font-size:14px;color:var(--dim)}
@@ -225,7 +225,7 @@ body:is(.talking,.bannered) #room .note,.bannered #room nav,.flying #prompts{dis
 /* src/drive: black for a moment after an arrest; no Run and Jump buttons in a car */
 #dark{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .8s;z-index:40}#dark.on{opacity:1}
 .incar #run,.incar #jump,.incar #fly{display:none}
-#jd{display:inline-flex;align-items:baseline;gap:5px;margin-left:16px}
+#jd{display:inline-flex;align-items:baseline;gap:5px;margin-inline-start:16px}
 @media (max-width:600px){#wasta{position:relative}#jd{position:absolute;right:0;top:100%;margin-top:2px}#jd b{font-size:20px}}
 /* buying and selling: src/shops/trade.js */
 #trade{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(8,12,15,.5);padding:14px}
@@ -233,7 +233,7 @@ body:is(.talking,.bannered) #room .note,.bannered #room nav,.flying #prompts{dis
 #trade .top{display:flex;justify-content:space-between;gap:12px;padding:16px 18px 10px}#trade h4{margin:0;color:var(--go);font-size:17px}#trade .ar{font-size:21px;font-weight:700;margin:2px 0;text-align:left}#trade p{margin:0;opacity:.85}
 #trade button{cursor:pointer;border:0;border-radius:6px;font:inherit;color:inherit}#trade .x{background:none;font-size:30px;line-height:1;width:44px;height:44px;flex:none}
 #trade .tabs{display:flex;gap:6px;padding:0 18px 10px}#trade .tabs button{flex:1;padding:10px;background:#2c363c;font-weight:600}#trade .tabs .on{background:var(--go);color:var(--ink)}
-#trade .list{overflow:auto;padding:0 18px;flex:1;min-height:120px}#trade .line{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid #334047}#trade .line>div{flex:1;min-width:0}#trade .line b,#trade .line span{display:block}#trade .line span{opacity:.65;font-size:14px;text-align:left}#trade i{font-style:normal;opacity:.7}#trade em{font-style:normal;font-variant-numeric:tabular-nums;white-space:nowrap}
+#trade .list{overflow:auto;padding:0 18px;flex:1;min-height:120px}#trade .line{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid #334047}#trade .line>div{flex:1;min-width:0}#trade .line b,#trade .line span{display:block}#trade .line span{opacity:.65;font-size:14px;text-align:start}#trade i{font-style:normal;opacity:.7}#trade em{font-style:normal;font-variant-numeric:tabular-nums;white-space:nowrap}
 #trade .line button{background:#3b7a57;padding:11px 16px;font-weight:600;min-width:68px}#trade .line button:disabled{background:#3a4449;opacity:.6;cursor:default}#trade .none{padding:18px 0}
 #trade .foot{padding:12px 18px 16px;border-top:1px solid #334047;font-weight:600}
 body.trading #tr{z-index:31}
@@ -265,10 +265,42 @@ body:not(.driving):not(.incar) #hold{margin-bottom:68px}
 @media(max-width:600px){#tr{row-gap:20px}}
 @media(max-width:700px){#arm svg{width:28px;height:28px}.bag .grid{grid-template-columns:1fr 1fr}}
 /* the score of the first mission, and words on the black screen */
-#banner .score{display:block;width:min(440px,100%);margin:12px auto 0;text-align:left;font-size:16px}#banner .score div{display:flex;justify-content:space-between;gap:14px;margin:0;padding:5px 0;border-top:1px solid #ffffff26}#banner .score dt{opacity:.75}#banner .score dd{margin:0;font-weight:600;text-align:right}
+#banner .score{display:block;width:min(440px,100%);margin:12px auto 0;text-align:start;font-size:16px}#banner .score div{display:flex;justify-content:space-between;gap:14px;margin:0;padding:5px 0;border-top:1px solid #ffffff26}#banner .score dt{opacity:.75}#banner .score dd{margin:0;font-weight:600;text-align:right}
 #banner:has(.score){top:max(8px,calc(50vh - 250px));background:#101416e8;padding-bottom:22px}#banner:has(.score) h2{color:var(--go)}
 #dark.words{display:grid;place-items:center;color:#fff;font-size:clamp(20px,4vw,34px);text-align:center;padding:20px}
 /* at Um Khaled's table: nothing in front of the faces */
 .attable :is(#pad,#touch){display:none}.attable #toasts div:not(:last-child){display:none}
 /* the ride from the airport: like a film, without the map and the buttons */
 .film :is(#pad,#touch,#map,#goal,#keys){visibility:hidden}
+.film::before,.film::after{content:'';position:fixed;left:0;right:0;height:max(0px,calc((100vh - 100vw / 2.35) / 2));max-height:12vh;background:#000;z-index:1;pointer-events:none;animation:bars .9s ease-out both}
+.film::before{top:0}.film::after{bottom:0}
+@media (max-aspect-ratio:1/1){.film::before,.film::after{display:none}}
+@keyframes bars{from{height:0}}
+.film :is(#info,#tr,#credit){visibility:hidden}
+/* the words stand low like in a film, so the faces stay free */
+.film #say{padding:46px 20px 16px;background:linear-gradient(#10141600,#101416b8 45%)}
+@media(min-aspect-ratio:1/1){.film #say>div{width:min(1040px,96%)}.film #say h4{font-size:15px;text-align:center}.film #say .ar{font-size:clamp(19px,2.9vh,26px);text-align:center;line-height:1.3;text-shadow:0 1px 6px #000a}.film #say p{font-size:clamp(14px,2.1vh,18px);text-align:center;margin:0 0 9px;text-shadow:0 1px 6px #000a}
+  .film #say ol{grid-auto-flow:column;grid-auto-columns:minmax(0,auto);justify-content:center;gap:10px}.film #say li button{min-height:40px;font-size:15px;padding:4px 16px 4px 8px;background:#39444aeb}}
+
+/* ---------- language: src/ui/lang.js ---------- */
+#langBtn{position:absolute;z-index:2;top:max(16px,env(safe-area-inset-top));inset-inline-end:var(--gap);min-height:46px;padding:0 18px;border-radius:8px;background:#2a3135;border:2px solid #f5f3ec8c;font-weight:800;font-size:18px}#langBtn:hover{background:#3a4349}
+#askLang{position:absolute;inset:0;z-index:3;display:grid;place-items:center;padding:20px;background:#101416f2}#askLang[hidden]{display:none}#askLang>div{width:min(420px,100%)}#askLang h3{margin:0 0 18px;font-weight:800;font-size:28px;line-height:1.3;text-align:center}#askLang h3 span{display:block}#askLang h3 span+span{font-size:20px;opacity:.85}
+#askLang .btns{display:grid;grid-template-columns:1fr 1fr;gap:12px}#askLang button{min-height:64px;font-size:24px;font-weight:800}
+/* from right to left. The buttons for the thumbs and the map stay where the thumbs are */
+[dir=rtl] #tl{left:auto;right:var(--gap)}[dir=rtl] #tr{right:auto;left:var(--gap)}[dir=rtl] :is(#br,#touch,#hold,#pad){direction:ltr}[dir=rtl] #say .ar,[dir=rtl] #trade .ar{text-align:start}[dir=rtl] #info{text-align:right}
+[dir=rtl] #menu nav::after{right:auto;left:0}[dir=rtl] #design .panel{left:auto;right:0}[dir=rtl] #design .panel::after{right:auto;left:-16px}[dir=rtl] #design .tools{right:auto;left:var(--gap)}
+[dir=rtl] :is(#hud,#menu,#say,#banner,#load,#design) *{letter-spacing:0}
+@media(max-width:700px){[dir=rtl] #menu nav::after,[dir=rtl] #design .panel::after{left:0;right:0}[dir=rtl] #design .panel{left:0}}
+[dir=rtl] :is(#tags small,#buslist .en,[data-twin],#where .ar~span:not(.hood)){display:none}[dir=rtl] #time::before{content:"خلّيها: "}
+[dir=rtl] #busx{right:auto;left:var(--gap)}@media(min-width:701px){[dir=rtl] #bustip{left:14px;right:340px}}
+[dir=rtl] #trade .line b+span{display:none}
+@media(max-height:440px){[dir=rtl] #design .panel button{padding-inline:12px;white-space:nowrap}}
+
+/* design window in Arabic: the sliders run from the right, so their yellow part does too; ◀ stays on the left of ▶ */
+[dir=rtl] #design input::-webkit-slider-runnable-track{background:linear-gradient(270deg,var(--go) var(--at),#48545a var(--at))}
+[dir=rtl] #design input::-moz-range-track{background:linear-gradient(270deg,var(--go) var(--at),#48545a var(--at))}
+[dir=rtl] #design .tools{direction:ltr}
+/* low windows: the whole menu list, with "Back to the street", stays on the screen */
+@media(min-width:701px) and (min-height:501px) and (max-height:700px){#menu nav{padding-top:12px;padding-bottom:12px;overflow-y:auto;min-height:0}#menu h2{font-size:40px;margin-bottom:4px}#menu nav button{font-size:20px;min-height:36px}}
+/* a story card (black screen with words) must not cover the menu or the design window */
+body:is(.menu,.design) #dark{visibility:hidden}

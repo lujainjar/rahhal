@@ -5,12 +5,15 @@
 //   m.hit(yaw, 1)          the upper body jerks towards yaw        m.hands.R = 'fist'      fingers: 'fist', 'cup', 'food', 'spoon', 'flat' or null
 //   m.after.push((dt) => ...)   runs after all that, for hands that must reach something
 //   play(..., { travel: (left, ahead) => ... })   the steps of the clip, in metres, for whoever moves the person
+//   env.feet: () => bool   may the feet be put on the ground now (feet.js)? Not in a car, on a chair, in the air. Without it: always, when env.push is there; then nobody sits by code
+//   env.shape: () => ...   changes the length of the legs before that (the player, characters/body.js)
 //   m.fall(yaw, 3)         the body falls by itself (ragdoll.js)    m.rise() -> { x, z, yaw, len }     and gets up again
 // It hangs itself behind mixer.update(), so whoever moves the mixer moves all of it.
 import * as T from 'three';
 import { loadMoves, place, sample } from './clips.js';
 import { skirt } from './cloth.js';
 import { ragdoll } from './ragdoll.js';
+import { stand } from './feet.js';
 
 const all = new WeakMap(), clamp = T.MathUtils.clamp, ease = (x) => x * x * (3 - 2 * x);
 const q0 = new T.Quaternion(), q1 = new T.Quaternion(), q2 = new T.Quaternion(), q3 = new T.Quaternion(), v0 = new T.Vector3(), v1 = new T.Vector3(), v2 = new T.Vector3(), AX = new T.Vector3();
@@ -60,17 +63,19 @@ export function mover(root, mixer, env = {}) {
   function grip(s, kind, k) { const g = GRIP[kind]; for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) { const o = b[`${s}Finger${i}${j || ''}`]; if (!o) continue; const a = g[i][j]; q1.copy(rest[o.name] ?? o.quaternion); if (i) q0.setFromAxisAngle(AX.set(0, 0, 1), -a); else if (j) q0.setFromAxisAngle(AX.set(0, 0, 1), g[0][3] * (j > 1 ? 0.8 : 1)); else q0.setFromEuler(EU.set(s === 'L' ? -g[0][0] : g[0][0], s === 'L' ? -g[0][1] : g[0][1], g[0][2])); q1.multiply(q0); o.quaternion.slerp(q1, k); } }
   const rest = {}; { let sk = null; root.traverse((o) => { if (o.isSkinnedMesh) sk ??= o.skeleton; }); const p0 = new T.Vector3(), s0 = new T.Vector3(); sk?.bones.forEach((o, i) => { const p = /Finger/.test(o.name) ? sk.bones.indexOf(o.parent) : -1; if (p >= 0) sk.boneInverses[p].clone().multiply(sk.boneInverses[i].clone().invert()).decompose(p0, (rest[o.name] = new T.Quaternion()), s0); }); }
 
-  const update = mixer.update.bind(mixer);
+  const update = mixer.update.bind(mixer), feet = env.push ? stand(root, b) : null; let loose = 0;
   mixer.update = (dt) => {
     for (const k of keep) k.o.quaternion.copy(k.q); b.Pelvis.position.copy(hip); // a clip that does not move a bone does not write it: put back what we changed
     update(dt); for (const k of keep) k.q.copy(k.o.quaternion); hip.copy(b.Pelvis.position);
     const s = m.stopped > 0 ? 0.04 : 1; m.stopped -= dt; // the short stop when a blow lands
     apply(dt * s); for (const f of m.after) f(dt * s); if (rag) { rag.step(dt); rag.pose(); } else if (back) { back.k -= dt / back.len; if (back.k <= 0) back = null; else { const k = ease(back.k); for (const [o, q, p] of back.list) { o.quaternion.slerp(q, k); if (p) o.position.lerp(p, k); } } }
-    const legs = rag || back || list.some((h) => h.legNow * h.w > 0.02) || m.drape; if (legs && cloth === undefined) cloth = skirt(root, b, env); if (cloth) cloth.step(dt, !!legs, m.seat, rag);
+    const clip = list.some((h) => h.legNow * h.w > 0.02), own = rag || back || clip || m.drape; // a clip or the fall has the legs
+    if (feet && dt > 0) { env.shape?.(); feet.step(dt, !(rag || back || m.drape || list.some((h) => !h.ground && h.legNow * h.w > 0.02)) && (env.feet?.() ?? true)); loose = feet.k > 0 && (feet.split > 0.05 || env.pace?.() < 0.93) ? 0.8 : loose - dt; } // one foot higher than the other: the skirt follows the legs
+    const legs = own || loose > 0; if (legs && cloth === undefined) cloth = skirt(root, b, env); if (cloth) cloth.step(dt, !!legs, m.seat, rag, !own || (!rag && !back && !m.drape && list.every((h) => h.ground)));
     return mixer;
   };
   const m = {
-    b, env, root, mixer, sex, load, after: [], hands: fing, stopped: 0, seat: null, drape: false, get clips() { return clips; }, get falling() { return rag; }, get busy() { return list.length > 0; }, list,
+    b, env, root, mixer, sex, load, feet, after: [], hands: fing, stopped: 0, seat: null, drape: false, get clips() { return clips; }, get falling() { return rag; }, get busy() { return list.length > 0; }, list,
     play(name, { from = 0, to, speed = 1, fade = 0.12, out = 0.22, legs = 1, loop, hold = false, weight = 1, arms = null, at = null, travel = null } = {}) {
       const c = clips?.[name]; if (!c) return null; if (!c.by) { c.by = {}; for (const t of c.q) { t.key = t.bone.replace(/ /g, ''); c.by[t.key] = t; } }
       const h = { name, clip: c, t: from, from, to: to ?? c.len, speed, fade, out, gone: out, legs, legNow: legs, loop: loop ?? !!c.loop, hold, weight, arms, at, travel, firm: false, w: fade <= 0 ? 1 : 0, on: true, get len() { return (h.to - h.from) / h.speed; }, stop(s = 0.2) { if (!h.on) return; h.on = false; h.gone = Math.max(0.01, s); } };

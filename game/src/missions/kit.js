@@ -7,6 +7,7 @@ import { voice } from '../game/voice.js';
 import { wallet } from '../game/wallet.js';
 import words from '../../content/gang-lines.json';
 import local from '../../content/voice-lines.json';
+import { MORE, choices, answer } from '../story/more.js';
 import opening from '../../content/opening-lines.json';
 import arrival from '../../content/story-lines.json';
 
@@ -49,7 +50,7 @@ export function makeKit(w, people, fight, more) {
     const goal = (text, at = null, r) => { hud.goal(m.title, text, at); show(at, r); };
     const k = {
       w, people, fight, from, hud, wallet, far, inCar, pave, lot, road, goal, until, show,
-      get t() { return j.t; }, get stars() { return w.police?.stars ?? 0; },
+      get t() { return j.t; }, get on() { return job === j; },  get stars() { return w.police?.stars ?? 0; },
       own(f) { j.clean.push(f); return f; }, // undone when the mission ends, however it ends
       rule(f) { j.rules.push(f); return () => { const i = j.rules.indexOf(f); if (i >= 0) j.rules.splice(i, 1); }; }, // f() gives a reason to fail, or nothing
       fail(why) { settle(new Fail(why)); throw j.dead; },
@@ -71,8 +72,13 @@ export function makeKit(w, people, fight, more) {
       async talk(id, answers = ['Continue'], who = null) {
         const l = LINE[id]; if (!l) throw new Error(`no line ${id}`); let pick = null; const p = who ?? people.list.find((q) => q.model === l.who && !q.down && !q.hide); if (p && !p.seated) { p.go(null); p.look(pos.x, pos.z); } if (p) p.base = 'talk';
         if (p && !w.ride && !w.hold) { const f = Math.atan2(p.x - pos.x, p.z - pos.z); w.place(pos.x, pos.z, f); w.look(f + (w.rooms?.at(pos.x, pos.z) ? 0.5 : 0.62), 0.1, 2.7); } // look past the player at whoever speaks
-        voice.say(l.who, l.en); hud.say({ name: l.by ? NAMES[l.by] : p?.title ?? NAMES[l.who], ar: voice.ar(l.who, l.en) ?? l.ar, text: l.en, answers: answers.map((t, i) => [t, () => { pick = i; }]) });
-        try { await until(() => { if (p && !p.seated && !p.down) p.look(pos.x, pos.z); return pick !== null; }); } finally { if (p) p.base = p.rest ?? 'idle'; if (job === j) { voice.stop(); hud.quiet(); } } return pick;
+        const name = l.by ? NAMES[l.by] : p?.title ?? NAMES[l.who], more = MORE[id]; voice.say(l.who, l.en); hud.say({ name, ar: voice.ar(l.who, l.en) ?? l.ar, text: l.en, answers: more ? choices(id, (i) => { pick = i; }) : answers.map((t, i) => [t, () => { pick = i; }]) });
+        try { await until(() => { if (p && !p.seated && !p.down) p.look(pos.x, pos.z); return pick !== null; }); if (more) await answer(id, pick, name, until); } finally { if (p) p.base = p.rest ?? 'idle'; if (job === j) { voice.stop(); hud.quiet(); } } return pick;
+      },
+      // a question with no line of its own: only your replies (content/more.json)
+      async ask(key, name) {
+        let pick = null; hud.say({ name, text: '', answers: choices(key, (i) => { pick = i; }) });
+        try { await until(() => pick !== null); await answer(key, pick, name, until); } finally { if (job === j) { voice.stop(); hud.quiet(); } } return pick;
       },
       // they shout it while the game goes on
       shout(id, who = null) { const l = LINE[id], p = who ?? people.list.find((q) => q.model === l.who); voice.say(l.who, l.en); hud.toast(`${p?.title ?? NAMES[l.who]}: \u2068${voice.ar(l.who, l.en) ?? l.ar}\u2069 ${l.en}`); },

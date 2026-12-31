@@ -56,7 +56,7 @@ export function design(o) {
   }
   function open(t) {
     focus = t.focus ?? 'body'; zoom = 1; list.textContent = ''; list.scrollTop = 0; rows.length = 0;
-    for (const b of bar.children) b.setAttribute('aria-selected', String(b.textContent === t.tab));
+    [...bar.children].forEach((b, i) => b.setAttribute('aria-selected', String(tabs[i] === t)));
     for (const i of t.items) rows.push(row(i)); for (const r of rows) r.show();
   }
   for (const t of tabs) { const b = make('button', bar, t.tab); b.setAttribute('role', 'tab'); b.onclick = () => open(t); }
@@ -90,11 +90,11 @@ export function design(o) {
     mixer.update(dt); body.pose(me); me.rotation.y = turn;
     if (me.head) { me.updateMatrixWorld(true); headY = me.head.getWorldPosition(hv).y; }
     // the free part of the screen, beside or above the panel
-    const r = panel.getBoundingClientRect(), side = r.height > innerHeight * 0.8, W = side ? innerWidth - r.right : innerWidth, H = side ? innerHeight : r.top;
+    const r = panel.getBoundingClientRect(), side = r.height > innerHeight * 0.8, W = side ? innerWidth - r.width : innerWidth, H = side ? innerHeight : r.top;
     const [y, h] = { face: [headY + 0.06, 0.52], legs: [0.45, 1.15] }[focus] ?? [(headY + 0.18) / 2, headY + 0.42];
     now.y += (y - now.y) * e; now.h += (h * zoom - now.h) * e;
     const need = Math.max(now.h, (now.h * (focus === 'body' ? 0.5 : 0.9) * H) / W); // tall enough, and wide enough for the shoulders
-    cam.aspect = innerWidth / innerHeight; cam.setViewOffset(innerWidth, innerHeight, side ? -(r.right) / 2 : 0, side ? 0 : (innerHeight - H) / 2, innerWidth, innerHeight);
+    cam.aspect = innerWidth / innerHeight; cam.setViewOffset(innerWidth, innerHeight, side ? (r.left > 1 ? r.width : -r.width) / 2 : 0, side ? 0 : (innerHeight - H) / 2, innerWidth, innerHeight);
     const d = ((need * innerHeight) / H) / (2 * Math.tan((cam.fov * Math.PI) / 360));
     cam.position.set(0, now.y + d * 0.05, d); cam.lookAt(0, now.y, 0);
     renderer.toneMappingExposure = 0.95; renderer.shadowMap.needsUpdate = true; renderer.setRenderTarget(null); renderer.render(scene, cam);

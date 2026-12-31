@@ -10,7 +10,7 @@ Keep the credits line on the screen. These are the terms of what is inside:
 - **Hills of street.html:** SRTM data courtesy of the U.S. Geological Survey.
 - **Dead Sea road (`game/public/deadsea`):** road (c) OpenStreetMap contributors via Overture Maps (ODbL); heights Copernicus GLO-30, (c) DLR, Airbus, ESA. The drift lot is made up. The gang (6 men) is built on Microsoft Rocketbox like the other people.
 - **People:** built on Microsoft Rocketbox, MIT. See `LICENSE-rocketbox.md`. The shop window dummies in Abdali are made from the same people.
-- **Cars:** our own models, made in Blender with `game/tools/cars`. The makers, logos and model names are invented. Number plates follow the layout used in Jordan, drawn by our own code, with made-up numbers.
+- **Cars:** our own models, made in Blender with `game/tools/cars`. Abu Laith's taxi with its inside is our own work too: photos of real Amman taxis were only looked at, and no ready model or picture was used. The makers, logos and model names are invented. Number plates follow the layout used in Jordan, drawn by our own code, with made-up numbers.
 - **Objects and surfaces:** Poly Haven, CC0. Asphalt: asphalt_02 by Rob Tuytel.
 - **Letters:** Aref Ruqaa, Tajawal and Mulish, loaded from Google Fonts (SIL Open Font License).
 - **Code:** three.js, postprocessing, n8ao, Rapier, Vite, Express, compression. All free to use in this game.

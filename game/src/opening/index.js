@@ -45,13 +45,12 @@ export function makeOpening(w, shops, game) {
     if (w.intro) await go(); else if (fresh) { await go(); $('dark').textContent = ''; $('dark').className = ''; } else await k.dark(go); const came = fresh; fresh = false;
     const raneem = await k.npc('raneem-lite', ...k.free(...ahead(8)), TOWN + Math.PI, { title: 'Raneem', hp: 9999, max: 9999 });
     const park = k.lot(...ahead(22)); if (Math.cos(park.yaw - TOWN) < 0) park.yaw += Math.PI;
-    const taxi = await k.car('taxi', park, '#f2b80c'), side = (o, l, f = 0) => [o.x + Math.cos(o.yaw) * l + Math.sin(o.yaw) * f, o.z - Math.sin(o.yaw) * l + Math.cos(o.yaw) * f];
+    const taxi = await k.car('taxi', park, '#f0c22e'), side = (o, l, f = 0) => [o.x + Math.cos(o.yaw) * l + Math.sin(o.yaw) * f, o.z - Math.sin(o.yaw) * l + Math.cos(o.yaw) * f];
     const abu = await k.npc('abu-laith', ...w.city.push(...side(taxi, -(taxi.hw + 0.7), 0.6), 0.35), TOWN + Math.PI, { hp: 9999, max: 9999 }); taxi.free = false; // not before he says so
     goal(''); await until(() => !w.intro && document.body.classList.contains('ready')); await wait(0.8);
     let up = false, next = 0; goal('Your phone is ringing'); hud.action('open', { key: 'KeyE', label: 'Answer: Um Khaled', press: () => (up = true) });
     await until(() => { if (k.t > next) { next = k.t + 1.7; ring(); navigator.vibrate?.(120); } return up; }); hud.action('open', null);
-    const said = await k.talk('open-call', ["I'm on the way!", 'I just woke up', 'Who is this?']);
-    await k.talk(['open-call-way', 'open-call-woke', 'open-call-who'][said], ['Sorry, auntie']);
+    await k.talk('open-call', ["I'm on the way!", 'I just woke up', 'Who is this?']);
     await k.talk('open-nothing', ['Nothing. I promise']);
 
     /* ---------- 2. Raneem knows how it works ---------- */
@@ -62,8 +61,8 @@ export function makeOpening(w, shops, game) {
     await k.go([abu.x, abu.z], 'Go to Abu Laith, by the yellow taxi', { r: 2.6 });
     if (came) await k.talk('open-fixed', ['A coat hanger?'], abu);
     const ask = await k.talk('abu-laith-get-in-dont-you-worry', ['The meter, please', 'How much do you want?', 'Thank you! (get in)'], abu), meter = ask === 0;
-    if (meter) { await k.talk('abu-laith-the-meter-who-taught-you', ['Everybody knows'], abu); give(3); } else await k.talk('open-five', [ask === 1 ? 'Five?!' : 'Wait, what?'], abu);
-    if (await k.talk('open-you-drive', ['Me?', 'And I still pay you?'], abu)) await k.talk('open-still-pay', ['Fine, fine'], abu); else await k.talk('open-still-pay', ['I did not even ask'], abu);
+    if (meter) { await k.talk('abu-laith-the-meter-who-taught-you', ['Everybody knows'], abu); give(3); } else if (ask === 1) await k.talk('open-five', ['Five?!'], abu);
+    if (await k.talk('open-you-drive', ['Me?', 'And I still pay you?'], abu)) await k.talk('open-still-pay', ['Fine, fine'], abu);
     taxi.free = true; await k.enter(taxi, touch ? 'Get in the taxi' : 'Get in the taxi with G'); raneem.go(ahead(-14));
     { // he sits next to you with his cup
       const cup = meal('togo', '#24120a', lights()); w.scene.add(cup.group); k.own(() => { cup.group.removeFromParent(); cup.free(); }); abu.held = abu.seated = true; let old = 1;
@@ -93,12 +92,12 @@ export function makeOpening(w, shops, game) {
     k.show(null);
     drive(); unhook(); await k.leaveCar(); hud.bar('cup', null); hud.bar('fare', null);
     abu.after = null; abu.held = abu.seated = abu.hide = false; [abu.x, abu.z] = w.city.push(...side(taxi, -(taxi.hw + 0.8)), 0.35); abu.root.rotation.set(0, 0, 0); abu.y = w.geo.foot(abu.x, abu.z); taxi.free = taxi.own = false;
-    const fine = S.spill < 25; await k.talk(fine ? 'open-good' : 'open-bad', [`Pay ${S.fare.toFixed(2)} JD`], abu); if (wallet.jd >= S.fare) wallet.pay(S.fare, 'Taxi'); else hud.toast('You have no money. He writes it in his notebook'); give(fine ? 3 : S.spill < 60 ? 2 : 0);
+    const fine = S.spill < 25; await k.ask('arrive', 'Abu Laith'); await k.talk(fine ? 'open-good' : 'open-bad', [`Pay ${S.fare.toFixed(2)} JD`], abu); if (wallet.jd >= S.fare) wallet.pay(S.fare, 'Taxi'); else hud.toast('You have no money. He writes it in his notebook'); give(fine ? 3 : S.spill < 60 ? 2 : 0);
 
     /* ---------- 4. who pays at Rima's ---------- */
     at = 'bakery'; await k.go(bakery.door, "Go into Rima's bakery", { r: 2.2, foot: true });
     const rima = shops.get('bakery').owner; goal('Talk to Rima', rima); await until(() => shops.at() === 'bakery' && k.far(shops.get('bakery').owner) < 2.6); k.show(null);
-    if (await tell('bakery', 'rima-baker-for-um-khaled-take-the', ['No, I pay!', 'Oh, thank you! (take it)'])) await k.talk('raneem-she-only-said-it-to-tip', ['Oh. Right']); else S.points++;
+    if (!(await tell('bakery', 'rima-baker-for-um-khaled-take-the', ['No, I pay!', 'Oh, thank you! (take it)']))) S.points++;
     {
       let v = 45, shout = 1.2, i = 0; const lines = ['open-never', 'open-shame', 'open-upset'], who = { title: 'Rima' }, t = k.t;
       goal(touch ? 'Tap "I pay!" as fast as you can' : 'Press E as fast as you can. Do not let her win'); hud.action('open', { key: 'KeyE', label: 'I pay!', press: () => { v += 5; tap(); } });
@@ -108,6 +107,7 @@ export function makeOpening(w, shops, game) {
         hud.bar('bill', v > 50 ? 'You are paying' : 'She is winning', v, v > 50 ? '#57d08b' : '#ff4b3e'); return v >= 100 || (v <= 0 && k.t - t > 2.5);
       });
       hud.action('open', null); hud.bar('bill', null); S.bill = v >= 100 && wallet.jd >= BOX; goal(''); if (S.bill) { good(); wallet.pay(BOX, "Ma'amoul, one kilo"); }
+      if (!S.bill) await k.ask('lost', 'Rima');
       await tell('bakery', S.bill ? 'rima-baker-good-we-both-knew-you' : 'open-won', [S.bill ? 'Finally' : 'I will come back for this']); give(S.bill ? 2 : 0);
     }
     shops.carry('box', '#f4efe4');
@@ -125,7 +125,7 @@ export function makeOpening(w, shops, game) {
     await k.wait(0.3); shops.serve('home', 1); goal('Lunch is coming'); await until(() => shops.eating); shops.eating.left = 0.75; let full = 10; const FULL = (n) => { full = clamp(n, 0, 100); hud.bar('full', full < 45 ? 'Stomach: fine' : full < 80 ? 'Stomach: full' : 'Stomach: help', full, full < 45 ? '#57d08b' : full < 80 ? '#ffb13c' : '#ff4b3e'); }; FULL(10);
     goal('Eat. She is watching'); await until(() => { const e = shops.eating; FULL(10 + 45 * (e ? 1 - e.left : 1) * (e ? 1 : 1)); return !e; });
     await spoons();
-    goal(''); shops.clear(); hud.bar('full', null); await k.talk('um-khaled-fine-ill-pack-it-for', ['God bless your hands']);
+    goal(''); shops.clear(); hud.bar('full', null); await k.ask('plate', 'Um Khaled'); await k.talk('um-khaled-fine-ill-pack-it-for', ['God bless your hands']);
     await cups();
     shops.clear(); view = null; w.fly(false); document.body.classList.remove('attable'); shops.stay = false; shops.getUp(); shops.carry('tub', '#f1ece0'); hud.toast('She gave you the rest of the lunch, in an ice cream box');
 
@@ -166,7 +166,7 @@ export function makeOpening(w, shops, game) {
         if (drunk && !shake) { drunk = false; S.cups++; wait0 = k.t + 1.1; } if (wait0 && k.t > wait0 && !shake) { wait0 = 0; if (!shops.eating) fill(); k.shout('open-again', who); hint(); }
         hud.bar('cup', `Cups of coffee: ${S.cups}`, 30 + S.cups * 14, S.cups < 4 ? '#b9793a' : '#ff4b3e'); return done;
       });
-      off(); hud.action('open', null); hud.action('open2', null); hud.bar('cup', null); hand = null; good(); goal(''); await k.talk('open-shake', ['Raneem']); give(S.cups < 3 && !no ? 3 : S.cups + no < 5 ? 2 : 1);
+      off(); hud.action('open', null); hud.action('open2', null); hud.bar('cup', null); hand = null; good(); goal(''); await k.ask('coffee', 'Um Khaled'); await k.talk('open-shake', ['Raneem']); give(S.cups < 3 && !no ? 3 : S.cups + no < 5 ? 2 : 1);
     }
 
     /* ---------- 6. the goodbye ---------- */

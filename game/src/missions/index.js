@@ -14,6 +14,7 @@ import { makePeople } from './people.js';
 import { makeFight } from './fight.js';
 import { makeKit, NAMES } from './kit.js';
 import { JOBS } from './jobs.js';
+import { answer, MORE } from '../story/more.js';
 
 const save = { done: {}, best: {}, respect: 0, ending: null }; try { Object.assign(save, JSON.parse(localStorage.ammanGang)); } catch {}
 const keep = () => { try { localStorage.ammanGang = JSON.stringify(save); } catch {} };
@@ -98,7 +99,7 @@ async function start(w) {
   // the boss, when nothing else is going on
   function chat() {
     const next = JOBS.filter((m) => open(m) && !(m.id in save.done)).slice(0, 3), l = next.length ? next : JOBS.filter((m) => m.race);
-    kit.run({ title: 'The tea room', run: async (k) => { const n = await k.talk('boss-idle', [...l.map((m) => m.title), 'Just tea']); if (l[n]) setTimeout(() => begin(l[n]), 0); } }).then(() => { if (!kit.now) idle(); });
+    kit.run({ title: 'The tea room', run: async (k) => { const n = await k.talk('boss-idle', [...l.map((m) => m.title), ...MORE.tea.picks.map((p) => ({ en: p.say.en, ar: p.say.ar }))]); if (n >= l.length) await answer('tea', n - l.length, NAMES[n === l.length ? 'abu-sakhra' : 'doctor']); if (l[n]) setTimeout(() => begin(l[n]), 0); } }).then(() => { if (!kit.now) idle(); });
   }
 
   let t = 0;

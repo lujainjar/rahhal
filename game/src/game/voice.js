@@ -4,6 +4,7 @@
 //   voice.ar(who, english)       its Arabic text, or undefined
 //   voice.react(who, 'hit', at)  someone on the street shouts; also 'theft'. at = { x, y, z }
 // Arabic changes when you speak to a woman: arF is that version of a line, recorded as <id>-f.mp3. The player's choice decides.
+//   voice.line(l, who)           a line of content/talks.json; gives { level(), length }: how loud it is now (null: nothing recorded) and its seconds
 //   voice.stop()                 stop the mission line
 import local from '../../content/voice-lines.json';
 import gang from '../../content/gang-lines.json';
@@ -25,7 +26,7 @@ let made = null, turn = 0, playing = [], quietUntil = 0;
 const list = fetch(`${base}list.json`).then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((j) => (made = j));
 const sound = () => window.world?.sound;
 
-const her = (l) => hero.id === 'woman' && !!l.arF, words = (l) => (her(l) ? l.arF : l.ar);
+const her = (l) => hero.id === 'woman' && (!!l.arF || l.who === 'player'), words = (l) => (her(l) && l.arF ? l.arF : l.ar);
 // some voices were recorded quieter than others, so each recording is played at the same peak loudness
 const gains = new WeakMap();
 function level(b) {
@@ -53,7 +54,7 @@ function clip(l) {
 // through the game's own sound, so Mute works for voices too
 function start(l, buffer, at) {
   const s = sound(), C = s.context, src = C.createBufferSource(), g = C.createGain();
-  src.buffer = buffer; src.playbackRate.value = cast.people[l.by ?? l.who]?.pitch ?? 1; src.connect(g);
+  src.buffer = buffer; src.playbackRate.value = cast.people[l.by ?? (l.who === 'player' ? (her(l) ? 'player-woman' : 'player-man') : l.who)]?.pitch ?? 1; src.connect(g);
   let end = g;
   if (at) {
     end = C.createPanner(); end.panningModel = 'equalpower'; end.refDistance = 4; end.rolloffFactor = 1.4;
@@ -61,8 +62,9 @@ function start(l, buffer, at) {
     g.connect(end);
   }
   g.gain.value = (at ? 1.3 : 1.6) * (gains.get(buffer) ?? 1); end.connect(s.out); src.start();
-  const done = new Promise((f) => { src.onended = () => { end.disconnect(); f(); }; });
-  return { src, done };
+  const ear = C.createAnalyser(); ear.fftSize = 512; g.connect(ear); const wave = new Float32Array(512), level = () => { ear.getFloatTimeDomainData(wave); let e = 0; for (const v of wave) e += v * v; return Math.min(1, Math.sqrt(e / 512) * 3.2); };
+  const done = new Promise((f) => { src.onended = () => { end.disconnect(); ear.disconnect(); f(); }; });
+  return { src, done, level };
 }
 const ready = () => sound()?.on && sound().context?.state === 'running';
 
@@ -83,6 +85,11 @@ export const voice = {
       quietUntil = performance.now() + buffers[i].duration * 1000 + 1500;
       await p.done;
     }
+  },
+  line(l, who) {
+    voice.stop(); const mine = turn; let p = null, over = false;
+    const length = list.then(() => (ready() ? clip({ ...l, who }) : null)).then((b) => { if (!b || mine !== turn || !ready()) return 0; p = start({ ...l, who }, b); playing = [p]; p.done.then(() => (over = true)); quietUntil = performance.now() + b.duration * 1000 + 1500; return b.duration; }).catch(() => 0);
+    return { level: () => (p ? (over ? 0 : p.level()) : null), length };
   },
   async react(who, use, at) {
     const l = street[who]?.[use];

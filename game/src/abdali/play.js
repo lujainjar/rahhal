@@ -82,7 +82,11 @@ export function startAbdali(w) {
   const NAMES = ['leen-student', 'omar-student', 'dana', 'hamzeh', 'um-khaled', 'salem', 'yazan-coffee-seller', 'rima-baker'], loader = new GLTFLoader(), ways = new Map();
   const chairs = new Map(), chair = (a, b, f) => { let l = chairs.get(f); if (!l) chairs.set(f, (l = (ab.seats ?? []).filter((s) => s.f === f))); return l.some((s) => Math.abs(s.a - a) < 0.6 && Math.abs(s.b - b) < 0.6); };
   const okay = (a, b, f) => plate(a, b, f, 1) && !mall().beside(a, b, f) && !mall().solid.some((s) => s.f === f && Math.hypot(s.a - a, s.b - b) < s.r + 0.5) && !chair(a, b, f), line = (p, q, f) => { const d = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.ceil(d / 0.8); for (let i = 1; i <= n; i++) if (!okay(p[0] + ((q[0] - p[0]) * i) / n, p[1] + ((q[1] - p[1]) * i) / n, f)) return false; return true; };
-  const some = (a, b, f, r0, r1) => { for (let k = 0; k < 14; k++) { const s = Math.random() * 6.28, r = r0 + Math.random() * (r1 - r0), p = [a + Math.cos(s) * r, b + Math.sin(s) * r]; if (okay(...p, f)) return p; } return null; };
+  // nobody is put, or sent, to where another shopper stands or is going, or where the player is
+  const taken = (a, b, f) => { const at = toLocal(pos.x, pos.z); return Math.hypot(at[0] - a, at[1] - b) < 1 || people.some((q) => q.f === f && (Math.hypot(q.a - a, q.b - b) < 1 || (q.to && Math.hypot(q.to[0] - a, q.to[1] - b) < 1))); };
+  // two who still touch each other step apart
+  const apart = (p, dt) => { for (const q of people) { if (q === p || q.f !== p.f) continue; let x = p.a - q.a, y = p.b - q.b, d = Math.hypot(x, y); if (d >= 0.62) continue; if (d < 0.01) { x = Math.cos(people.indexOf(p) * 2.4); y = Math.sin(people.indexOf(p) * 2.4); d = 1; } const s = Math.min(0.9 * dt, 0.62 - (d === 1 ? 0 : d)), a = p.a + (x / d) * s, b = p.b + (y / d) * s; if (okay(a, b, p.f)) { p.a = a; p.b = b; } } };
+  const some = (a, b, f, r0, r1) => { for (let k = 0; k < 14; k++) { const s = Math.random() * 6.28, r = r0 + Math.random() * (r1 - r0), p = [a + Math.cos(s) * r, b + Math.sin(s) * r]; if (okay(...p, f) && !taken(...p, f)) return p; } return null; };
   let mirrored = 0;
   function shoppers(dt, a, b) {
     if (!low && w.me && (mirrored += dt) > 1) { mirrored = 0; shiny(w.me); } // the player shows in the polished floor too
@@ -90,6 +94,7 @@ export function startAbdali(w) {
     const inside = f === 3 && hallAt(a, b, 3, 0)?.name === 'ARCADE'; // on a phone the arcade has its own visitors, so the others rest
     for (const p of people) { p.root.visible = m.me && f !== 'B2' && !(low && inside) && !(f === 'B1' && laser.busy(a, b)); if (!p.root.visible) continue; if (p.f !== f || Math.hypot(p.a - a, p.b - b) > 45) { const q = some(a, b, f, 9, 34); if (q) { [p.a, p.b] = q; p.f = f; p.to = null; p.wait = 0; } }
       let go = 0; if (p.to) { const da = p.to[0] - p.a, db = p.to[1] - p.b, d = Math.hypot(da, db), me = Math.hypot(a - p.a - (da / d) * 0.6, b - p.b - (db / d) * 0.6) < 0.7 || people.some((q) => q !== p && q.root.visible && q.f === p.f && Math.hypot(q.a - p.a - (da / d) * 0.55, q.b - p.b - (db / d) * 0.55) < 0.6); if (me && (p.held = (p.held ?? 0) + dt) > 1.2) { p.held = 0; p.to = null; p.wait = 0; } if (!me) p.held = 0; if (!p.to) ; else if (d < 0.3) { p.to = null; p.wait = Math.random() < 0.4 ? 3 + Math.random() * 6 : 0; } else if (!me) { go = p.v; p.a += (da / d) * go * dt; p.b += (db / d) * go * dt; p.want = Math.atan2(da, db); } } else if ((p.wait -= dt) < 0) { const q = some(p.a, p.b, f, 4, 18); if (q && line([p.a, p.b], q, f)) p.to = q; else p.wait = 0.3; }
+      apart(p, dt);
       p.yaw += (((((p.want ?? 0) - p.yaw + Math.PI) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) - Math.PI) * Math.min(1, dt * 6); const n = go ? 'walk' : 'idle'; if (p.is !== n && p.c[n]) { p.c[p.is]?.fadeOut(0.25); p.c[n].reset().fadeIn(p.is ? 0.25 : 0).play(); p.is = n; } p.mix.update(dt); p.root.position.set(p.a, m.floorAt(p.a, p.b, p.f), p.b); p.root.rotation.y = p.yaw; }
   }
 

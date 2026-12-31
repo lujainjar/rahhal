@@ -1,0 +1,2117 @@
+{
+ "open-call": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m1a",
+     "who": "player",
+     "ar": "أنا يا دوب وصلت.",
+     "en": "I only just arrived.",
+     "new": true
+    },
+    "back": {
+     "id": "t-m1a-re",
+     "who": "um-khaled",
+     "ar": "واصل؟ يعني جوعان! ممتاز.",
+     "en": "Arrived? So you're hungry! Excellent.",
+     "new": true,
+     "arF": "واصلة؟ يعني جوعانة! ممتاز."
+    }
+   },
+   {
+    "say": {
+     "id": "t-m1b",
+     "who": "player",
+     "ar": "بالطريق يا خالتو!",
+     "en": "I'm on the way, auntie!",
+     "new": true
+    },
+    "back": {
+     "id": "t-m1b-re",
+     "who": "um-khaled",
+     "ar": "بالطريق! كلكم بالطريق. والرز هو الوحيد اللي وصل.",
+     "en": "On the way! Everybody is on the way. The rice is the only one who got here.",
+     "new": true
+    }
+   },
+   {
+    "say": {
+     "id": "t-m1c",
+     "who": "player",
+     "ar": "مين معي؟",
+     "en": "Who is this?",
+     "new": true
+    },
+    "back": {
+     "id": "open-call-who",
+     "who": "um-khaled",
+     "ar": "مين أنا؟ أنا بطبخلك من يوم التلات!",
+     "en": "Who am I? I have been cooking for you since Tuesday!",
+     "arF": "مين أنا؟ أنا بطبخلِك من يوم التلات!"
+    }
+   }
+  ]
+ },
+ "open-nothing": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m2a",
+     "who": "player",
+     "ar": "ولا إشي، وعد.",
+     "en": "Nothing, I promise.",
+     "new": true
+    },
+    "back": {
+     "id": "t-m2a-re",
+     "who": "um-khaled",
+     "ar": "شاطر. وأنا مش مصدقتك.",
+     "en": "Good. And I don't believe you.",
+     "new": true,
+     "arF": "شاطرة. وأنا مش مصدقتك."
+    }
+   },
+   {
+    "say": {
+     "id": "t-m2b",
+     "who": "player",
+     "ar": "طب شو بدك من الدكانة؟",
+     "en": "So what do you need from the shop?",
+     "new": true
+    },
+    "back": {
+     "id": "t-m2b-re",
+     "who": "um-khaled",
+     "ar": "إشي! ...يعني كيلو بندورة، إذا على طريقك.",
+     "en": "Nothing! ...Well, a kilo of tomatoes, if it's on your way.",
+     "new": true
+    }
+   }
+  ]
+ },
+ "open-sweets": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m3a",
+     "who": "player",
+     "ar": "بس هي حكت ولا إشي!",
+     "en": "But she said nothing!",
+     "new": true
+    },
+    "back": {
+     "id": "t-m3a-re",
+     "who": "raneem",
+     "ar": "وإنت صدقت؟ يا حرام، جديد عالبلد.",
+     "en": "And you believed her? Poor thing, new here.",
+     "new": true,
+     "arF": "وإنتِ صدقتي؟ يا حرام، جديدة عالبلد."
+    }
+   },
+   {
+    "say": {
+     "id": "t-m3b",
+     "who": "player",
+     "ar": "أنا جبت هدايا من المطار.",
+     "en": "I brought presents from the airport.",
+     "new": true
+    },
+    "back": {
+     "id": "t-m3b-re",
+     "who": "raneem",
+     "ar": "شاطر، بس الهدية ما بتتاكل. جيب حلو.",
+     "en": "Smart, but you can't eat a present. Bring sweets.",
+     "new": true,
+     "arF": "شاطرة، بس الهدية ما بتتاكل. جيبي حلو."
+    }
+   }
+  ],
+  "ifs": [
+   {
+    "if": "food",
+    "line": {
+     "id": "t-m3-if",
+     "who": "raneem",
+     "ar": "سمعت إنك جاي عشان الأكل. اليوم رح تندم.",
+     "en": "I hear you came for the food. Today you'll regret it.",
+     "new": true,
+     "arF": "سمعت إنك جاية عشان الأكل. اليوم رح تندمي."
+    }
+   }
+  ]
+ },
+ "open-taxi": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m4a",
+     "who": "player",
+     "ar": "العدّاد. حفظت.",
+     "en": "The meter. Got it.",
+     "new": true
+    },
+    "back": {
+     "id": "t-m4a-re",
+     "who": "raneem",
+     "ar": "برافو! هسّا صرت نص أردني.",
+     "en": "Bravo! You're half Jordanian now.",
+     "new": true,
+     "arF": "برافو! هسّا صرتِ نص أردنية."
+    }
+   },
+   {
+    "say": {
+     "id": "t-m4b",
+     "who": "player",
+     "ar": "وإذا ما بده يشغّله؟",
+     "en": "And if he won't turn it on?",
+     "new": true
+    },
+    "back": {
+     "id": "t-m4b-re",
+     "who": "raneem",
+     "ar": "بتفتح الباب كأنك نازل. بشتغل لحاله.",
+     "en": "Open the door as if you're leaving. It starts by itself.",
+     "new": true,
+     "arF": "بتفتحي الباب كأنك نازلة. بشتغل لحاله."
+    }
+   }
+  ]
+ },
+ "abu-laith-get-in-dont-you-worry": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m5a",
+     "who": "player",
+     "ar": "العدّاد، لو سمحت.",
+     "en": "The meter, please.",
+     "new": true
+    },
+    "back": null
+   },
+   {
+    "say": {
+     "id": "t-m5b",
+     "who": "player",
+     "ar": "قديش بدك؟",
+     "en": "How much do you want?",
+     "new": true
+    },
+    "back": null
+   },
+   {
+    "say": {
+     "id": "t-m5c",
+     "who": "player",
+     "ar": "يسلمو، إنت ذوق.",
+     "en": "Thank you, you're kind.",
+     "new": true
+    },
+    "back": {
+     "id": "t-m5c-re",
+     "who": "abu-laith",
+     "ar": "ذوق، آه. والذوق بخمس دنانير.",
+     "en": "Kind, yes. And kindness costs five dinars.",
+     "new": true
+    }
+   }
+  ]
+ },
+ "open-you-drive": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m6a",
+     "who": "player",
+     "ar": "أنا؟!",
+     "en": "Me?!",
+     "new": true
+    },
+    "back": {
+     "id": "t-m6a-re",
+     "who": "abu-laith",
+     "ar": "آه إنت! أنا ما بقدر أسوق وأشرب قهوة.",
+     "en": "Yes, you! I can't drive and drink coffee.",
+     "new": true,
+     "arF": "آه إنتِ! أنا ما بقدر أسوق وأشرب قهوة."
+    }
+   },
+   {
+    "say": {
+     "id": "t-m6b",
+     "who": "player",
+     "ar": "وكمان بدي أدفعلك؟",
+     "en": "And I still pay you?",
+     "new": true
+    },
+    "back": null
+   }
+  ],
+  "ifs": [
+   {
+    "if": "grandpa",
+    "line": {
+     "id": "t-m6-if",
+     "who": "abu-laith",
+     "ar": "جدك كان يسوقها أحسن منك، بس يلا.",
+     "en": "Your grandfather drove it better than you, but come on.",
+     "new": true
+    }
+   }
+  ]
+ },
+ "arrive": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m7a",
+     "who": "player",
+     "ar": "شفت؟ ولا نقطة.",
+     "en": "See? Not one drop.",
+     "new": true
+    },
+    "back": null
+   },
+   {
+    "say": {
+     "id": "t-m7b",
+     "who": "player",
+     "ar": "والله المطبات هي السبب.",
+     "en": "I swear it was the speed bumps.",
+     "new": true
+    },
+    "back": {
+     "id": "t-m7b-re",
+     "who": "abu-laith",
+     "ar": "المطبات من قبل ما تنولد وهي هون. إنت الجديد!",
+     "en": "The bumps were here before you were born. You're the new one!",
+     "new": true,
+     "arF": "المطبات من قبل ما تنولدي وهي هون. إنتِ الجديدة!"
+    }
+   }
+  ]
+ },
+ "rima-baker-for-um-khaled-take-the": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m8a",
+     "who": "player",
+     "ar": "لا، لازم أدفع.",
+     "en": "No, I have to pay.",
+     "new": true
+    },
+    "back": null
+   },
+   {
+    "say": {
+     "id": "t-m8b",
+     "who": "player",
+     "ar": "يسلمو، باخده.",
+     "en": "Thanks, I'll take it.",
+     "new": true
+    },
+    "back": {
+     "id": "t-m8b-re",
+     "who": "rima-baker",
+     "ar": "هيك؟ من أول مرة؟ إمك ما علمتك تتقاتل عالحساب؟",
+     "en": "Just like that? First time? Didn't your mother teach you to fight over the bill?",
+     "new": true
+    }
+   }
+  ]
+ },
+ "lost": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m9a",
+     "who": "player",
+     "ar": "عيب عليّ ما أدفع.",
+     "en": "It's shameful if I don't pay.",
+     "new": true
+    },
+    "back": {
+     "id": "t-m9a-re",
+     "who": "rima-baker",
+     "ar": "عيب عليّ أنا! إنت ضيف الحارة.",
+     "en": "Shameful for me! You're the street's guest.",
+     "new": true,
+     "arF": "عيب عليّ أنا! إنتِ ضيفة الحارة."
+    }
+   },
+   {
+    "say": {
+     "id": "t-m9b",
+     "who": "player",
+     "ar": "طب نص بنص.",
+     "en": "Half and half, then.",
+     "new": true
+    },
+    "back": {
+     "id": "t-m9b-re",
+     "who": "rima-baker",
+     "ar": "نص؟ شو إحنا، بأوروبا؟",
+     "en": "Half? Where are we, Europe?",
+     "new": true
+    }
+   }
+  ]
+ },
+ "rima-baker-good-we-both-knew-you": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m10a",
+     "who": "player",
+     "ar": "المرة الجاي أنا بغلبك.",
+     "en": "Next time I'll beat you.",
+     "new": true
+    },
+    "back": {
+     "id": "t-m10a-re",
+     "who": "rima-baker",
+     "ar": "احلم. أنا بتقاتل من قبل ما تنخلق.",
+     "en": "Dream on. I've been fighting since before you existed.",
+     "new": true,
+     "arF": "احلمي. أنا بتقاتل من قبل ما تنخلقي."
+    }
+   },
+   {
+    "say": {
+     "id": "t-m10b",
+     "who": "player",
+     "ar": "يسلمو إيديك.",
+     "en": "Bless your hands.",
+     "new": true
+    },
+    "back": {
+     "id": "t-m10b-re",
+     "who": "rima-baker",
+     "ar": "وإيديك. وسلّم على أم خالد.",
+     "en": "And yours. Say hello to Um Khaled.",
+     "new": true,
+     "arF": "وإيديكِ. وسلّمي على أم خالد."
+    }
+   }
+  ]
+ },
+ "open-won": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m10a",
+     "who": "player",
+     "ar": "المرة الجاي أنا بغلبك.",
+     "en": "Next time I'll beat you.",
+     "new": true
+    },
+    "back": {
+     "id": "t-m10a-re",
+     "who": "rima-baker",
+     "ar": "احلم. أنا بتقاتل من قبل ما تنخلق.",
+     "en": "Dream on. I've been fighting since before you existed.",
+     "new": true,
+     "arF": "احلمي. أنا بتقاتل من قبل ما تنخلقي."
+    }
+   },
+   {
+    "say": {
+     "id": "t-m10b",
+     "who": "player",
+     "ar": "يسلمو إيديك.",
+     "en": "Bless your hands.",
+     "new": true
+    },
+    "back": {
+     "id": "t-m10b-re",
+     "who": "rima-baker",
+     "ar": "وإيديك. وسلّم على أم خالد.",
+     "en": "And yours. Say hello to Um Khaled.",
+     "new": true,
+     "arF": "وإيديكِ. وسلّمي على أم خالد."
+    }
+   }
+  ]
+ },
+ "open-brought": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m11a",
+     "who": "player",
+     "ar": "هاد بس إشي صغير.",
+     "en": "It's only a little something.",
+     "new": true
+    },
+    "back": {
+     "id": "t-m11a-re",
+     "who": "um-khaled",
+     "ar": "صغير! لكان المرة الجاي جيب إشي كبير.",
+     "en": "Little! Then bring something big next time.",
+     "new": true,
+     "arF": "صغير! لكان المرة الجاي جيبي إشي كبير."
+    }
+   },
+   {
+    "say": {
+     "id": "t-m11b",
+     "who": "player",
+     "ar": "رنيم أجبرتني.",
+     "en": "Raneem made me.",
+     "new": true
+    },
+    "back": {
+     "id": "t-m11b-re",
+     "who": "um-khaled",
+     "ar": "رنيم هاي بدها تسمنّي.",
+     "en": "That Raneem wants to make me fat.",
+     "new": true
+    }
+   }
+  ]
+ },
+ "open-thin": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m12a",
+     "who": "player",
+     "ar": "شكرًا، كنت بعمل دايت.",
+     "en": "Thanks, I was on a diet.",
+     "new": true
+    },
+    "back": {
+     "id": "t-m12a-re",
+     "who": "um-khaled",
+     "ar": "دايت؟ ببيتي؟ استغنى عنه.",
+     "en": "A diet? In my house? Give it up.",
+     "new": true,
+     "arF": "دايت؟ ببيتي؟ استغني عنه."
+    }
+   },
+   {
+    "say": {
+     "id": "t-m12b",
+     "who": "player",
+     "ar": "أكل الطيارة هو السبب.",
+     "en": "It's the plane food.",
+     "new": true
+    },
+    "back": {
+     "id": "t-m12b-re",
+     "who": "um-khaled",
+     "ar": "هداك مش أكل، هداك بلاستيك سخن.",
+     "en": "That isn't food, that's warm plastic.",
+     "new": true
+    }
+   }
+  ]
+ },
+ "plate": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m13a",
+     "who": "player",
+     "ar": "والله شبعت.",
+     "en": "I swear I'm full.",
+     "new": true
+    },
+    "back": {
+     "id": "open-spoon-2",
+     "who": "um-khaled",
+     "ar": "هاد أكل؟ العصفور بوكل أكتر!",
+     "en": "You call that eating? A bird eats more!"
+    }
+   },
+   {
+    "say": {
+     "id": "t-m13b",
+     "who": "player",
+     "ar": "زاكي كثير، حطي كمان.",
+     "en": "So good, give me more.",
+     "new": true
+    },
+    "back": {
+     "id": "t-m13b-re",
+     "who": "um-khaled",
+     "ar": "يا روحي! هاد أحسن حكي سمعته من آخر عرس.",
+     "en": "My darling! The best thing I've heard since the last wedding.",
+     "new": true
+    }
+   }
+  ]
+ },
+ "coffee": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m14a",
+     "who": "player",
+     "ar": "دايمة.",
+     "en": "(Shake the cup) May your table always be full.",
+     "new": true
+    },
+    "back": null
+   },
+   {
+    "say": {
+     "id": "t-m14b",
+     "who": "player",
+     "ar": "شكرًا!",
+     "en": "Thank you!",
+     "new": true
+    },
+    "back": {
+     "id": "open-thanks",
+     "who": "um-khaled",
+     "ar": "شكرًا؟ يعني عجبتك. كمان واحد!",
+     "en": "Thank you? So you liked it. One more!",
+     "arF": "شكرًا؟ يعني عجبتِك. كمان واحد!"
+    }
+   }
+  ]
+ },
+ "open-knee": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m15a",
+     "who": "player",
+     "ar": "مالها ركبتك؟",
+     "en": "What's wrong with your knee?",
+     "new": true
+    },
+    "back": {
+     "id": "t-m15a-re",
+     "who": "um-khaled",
+     "ar": "أخيرًا حدا سأل! اقعد، القصة من سنة التسعين.",
+     "en": "Finally someone asks! Sit, the story starts in 1990.",
+     "new": true,
+     "arF": "أخيرًا حدا سأل! اقعدي، القصة من سنة التسعين."
+    }
+   },
+   {
+    "say": {
+     "id": "t-m15b",
+     "who": "player",
+     "ar": "المرة الجاي، وعد.",
+     "en": "Next time, promise.",
+     "new": true
+    },
+    "back": {
+     "id": "t-m15b-re",
+     "who": "um-khaled",
+     "ar": "المرة الجاي ركبتين.",
+     "en": "Next time it's both knees.",
+     "new": true
+    }
+   }
+  ]
+ },
+ "open-money": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m16a",
+     "who": "player",
+     "ar": "لا والله ما باخد.",
+     "en": "No, I swear I won't take it.",
+     "new": true
+    },
+    "back": {
+     "id": "t-m16a-re",
+     "who": "um-khaled",
+     "ar": "حلفت؟ وأنا حلفت قبلك بدقيقة، بالمطبخ. خد!",
+     "en": "You swore? I swore a minute before you, in the kitchen. Take it!",
+     "new": true,
+     "arF": "حلفتِ؟ وأنا حلفت قبلك بدقيقة، بالمطبخ. خدي!"
+    }
+   },
+   {
+    "say": {
+     "id": "t-m16b",
+     "who": "player",
+     "ar": "يسلمو خالتو.",
+     "en": "Thank you, auntie.",
+     "new": true
+    },
+    "back": null
+   }
+  ]
+ },
+ "nos-hey": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m17b",
+     "who": "player",
+     "ar": "مين إنت؟",
+     "en": "Who are you?",
+     "new": true
+    },
+    "back": null
+   },
+   {
+    "say": {
+     "id": "t-m17a",
+     "who": "player",
+     "ar": "بحب الثلاثين أكتر.",
+     "en": "I like thirty more.",
+     "new": true
+    },
+    "back": {
+     "id": "t-m17a-re",
+     "who": "nos-dinar",
+     "ar": "ثلاثين؟ ما شاء الله، بتعرف تعد!",
+     "en": "Thirty? Wow, you can count!",
+     "new": true,
+     "arF": "ثلاثين؟ ما شاء الله، بتعرفي تعدي!"
+    }
+   }
+  ]
+ },
+ "boss-welcome": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m18b",
+     "who": "player",
+     "ar": "أنا ما دخّلني بعصابات.",
+     "en": "I don't do gangs.",
+     "new": true
+    },
+    "back": {
+     "id": "t-m18b-re",
+     "who": "abu-sakhra",
+     "ar": "عصابة؟ إحنا ناس بتشرب شاي. بعنف شوي.",
+     "en": "Gang? We are people who drink tea. A bit violently.",
+     "new": true
+    }
+   },
+   {
+    "say": {
+     "id": "t-m18a",
+     "who": "player",
+     "ar": "الساعة خمسة عند مين؟",
+     "en": "Five o'clock by whose watch?",
+     "new": true
+    },
+    "back": {
+     "id": "t-m18a-re",
+     "who": "abu-sakhra",
+     "ar": "عند ساعتي. وساعتي واقفة من سنين.",
+     "en": "By mine. And mine stopped years ago.",
+     "new": true
+    }
+   }
+  ]
+ },
+ "thug-envelope": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m19a",
+     "who": "player",
+     "ar": "الظرف، بالمنيح.",
+     "en": "The envelope, nicely.",
+     "new": true
+    },
+    "back": {
+     "id": "t-m19a-re",
+     "who": "thug-a",
+     "ar": "المنيح خلص من الصبح!",
+     "en": "I ran out of nice this morning!",
+     "new": true
+    }
+   },
+   {
+    "say": {
+     "id": "t-m19b",
+     "who": "player",
+     "ar": "شكلها سندويشات غالية.",
+     "en": "Expensive sandwiches.",
+     "new": true
+    },
+    "back": {
+     "id": "t-m19b-re",
+     "who": "thug-a",
+     "ar": "مع البطاطا!",
+     "en": "With fries!",
+     "new": true
+    }
+   }
+  ]
+ },
+ "boss-envelope-done": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m20a",
+     "who": "player",
+     "ar": "وين الشاي تبعي؟",
+     "en": "Where's my tea?",
+     "new": true
+    },
+    "back": {
+     "id": "t-m20a-re",
+     "who": "abu-sakhra",
+     "ar": "الشاي للي بستنى. إنت لسّا بتحكي.",
+     "en": "Tea is for people who wait. You're still talking.",
+     "new": true,
+     "arF": "الشاي للي بستنى. إنتِ لسّا بتحكي."
+    }
+   },
+   {
+    "say": {
+     "id": "t-m20b",
+     "who": "player",
+     "ar": "هاد شغل سهل.",
+     "en": "That was easy.",
+     "new": true
+    },
+    "back": {
+     "id": "t-m20b-re",
+     "who": "abu-sakhra",
+     "ar": "سهل؟ ممتاز، المرة الجاي بنص المصاري.",
+     "en": "Easy? Excellent, half pay next time.",
+     "new": true
+    }
+   }
+  ]
+ },
+ "doc-wedding": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m21a",
+     "who": "player",
+     "ar": "الخطة عالمحرمة؟",
+     "en": "The plan is on a napkin?",
+     "new": true
+    },
+    "back": {
+     "id": "t-m21a-re",
+     "who": "doctor",
+     "ar": "كانت محرمتين. واحدة مسحت فيها تمّي.",
+     "en": "It was two napkins. I wiped my mouth with one.",
+     "new": true
+    }
+   }
+  ]
+ },
+ "boss-wedding": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m21b",
+     "who": "player",
+     "ar": "وإذا خدشتها؟",
+     "en": "And if I scratch it?",
+     "new": true
+    },
+    "back": {
+     "id": "t-m21b-re",
+     "who": "abu-sakhra",
+     "ar": "بتتجوز إنت مكان العريس.",
+     "en": "Then you marry instead of the groom / bride.",
+     "new": true,
+     "arF": "بتتجوزي إنتِ مكان العروس."
+    }
+   }
+  ]
+ },
+ "nos-wedding-good": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m22a",
+     "who": "player",
+     "ar": "العريس مبسوط؟",
+     "en": "Is the groom happy?",
+     "new": true
+    },
+    "back": {
+     "id": "t-m22a-re",
+     "who": "nos-dinar",
+     "ar": "لا، بس بطّل يبكي. هاد عنا اسمه مبسوط.",
+     "en": "No, but he stopped crying. Here we call that happy.",
+     "new": true
+    }
+   },
+   {
+    "say": {
+     "id": "t-m22b",
+     "who": "player",
+     "ar": "أنا بستاهل عزومة عالعرس.",
+     "en": "I deserve an invitation.",
+     "new": true
+    },
+    "back": {
+     "id": "t-m22b-re",
+     "who": "nos-dinar",
+     "ar": "إنت معزوم. بس صفّ السيارات.",
+     "en": "You're invited. To park the cars.",
+     "new": true,
+     "arF": "إنتِ معزومة. بس صفّي السيارات."
+    }
+   }
+  ]
+ },
+ "nos-wedding-bad": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m22a",
+     "who": "player",
+     "ar": "العريس مبسوط؟",
+     "en": "Is the groom happy?",
+     "new": true
+    },
+    "back": {
+     "id": "t-m22a-re",
+     "who": "nos-dinar",
+     "ar": "لا، بس بطّل يبكي. هاد عنا اسمه مبسوط.",
+     "en": "No, but he stopped crying. Here we call that happy.",
+     "new": true
+    }
+   },
+   {
+    "say": {
+     "id": "t-m22b",
+     "who": "player",
+     "ar": "أنا بستاهل عزومة عالعرس.",
+     "en": "I deserve an invitation.",
+     "new": true
+    },
+    "back": {
+     "id": "t-m22b-re",
+     "who": "nos-dinar",
+     "ar": "إنت معزوم. بس صفّ السيارات.",
+     "en": "You're invited. To park the cars.",
+     "new": true,
+     "arF": "إنتِ معزومة. بس صفّي السيارات."
+    }
+   }
+  ]
+ },
+ "boss-mansaf": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m23a",
+     "who": "player",
+     "ar": "وإذا أكلت منه بالطريق؟",
+     "en": "What if I eat some on the way?",
+     "new": true
+    },
+    "back": {
+     "id": "t-m23a-re",
+     "who": "abu-sakhra",
+     "ar": "بتصير الصلحة عليك إنت.",
+     "en": "Then the peace talks will be about you.",
+     "new": true,
+     "arF": "بتصير الصلحة عليكِ إنتِ."
+    }
+   },
+   {
+    "say": {
+     "id": "t-m23b",
+     "who": "player",
+     "ar": "أسوق على مهلي؟",
+     "en": "Should I drive slowly?",
+     "new": true
+    },
+    "back": {
+     "id": "t-m23b-re",
+     "who": "abu-sakhra",
+     "ar": "على مهلك وبسرعة. الاثنين.",
+     "en": "Slowly and fast. Both.",
+     "new": true
+    }
+   }
+  ],
+  "ifs": [
+   {
+    "if": "mansaf",
+    "line": {
+     "id": "t-m23-if",
+     "who": "abu-sakhra",
+     "ar": "إنت سمعت عن المنسف بالطريق. اليوم امتحان.",
+     "en": "You heard all about mansaf on the way. Today is the exam.",
+     "new": true,
+     "arF": "إنتِ سمعتي عن المنسف بالطريق. اليوم امتحان."
+    }
+   }
+  ]
+ },
+ "doc-hot": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m24a",
+     "who": "player",
+     "ar": "وصل صحن واحد ناقص رز.",
+     "en": "It's a bit short of rice.",
+     "new": true
+    },
+    "back": {
+     "id": "t-m24a-re",
+     "who": "doctor",
+     "ar": "الرز بتعوّض. المهم اللحمة ما طارت.",
+     "en": "Rice we can replace. The meat didn't fly off.",
+     "new": true
+    }
+   },
+   {
+    "say": {
+     "id": "t-m24b",
+     "who": "player",
+     "ar": "أنا وين صحني؟",
+     "en": "Where's my plate?",
+     "new": true
+    },
+    "back": {
+     "id": "t-m24b-re",
+     "who": "doctor",
+     "ar": "صحنك بعد الصلحة. إذا في صلحة.",
+     "en": "After the peace. If there is peace.",
+     "new": true
+    }
+   }
+  ]
+ },
+ "doc-warm": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m24a",
+     "who": "player",
+     "ar": "وصل صحن واحد ناقص رز.",
+     "en": "It's a bit short of rice.",
+     "new": true
+    },
+    "back": {
+     "id": "t-m24a-re",
+     "who": "doctor",
+     "ar": "الرز بتعوّض. المهم اللحمة ما طارت.",
+     "en": "Rice we can replace. The meat didn't fly off.",
+     "new": true
+    }
+   },
+   {
+    "say": {
+     "id": "t-m24b",
+     "who": "player",
+     "ar": "أنا وين صحني؟",
+     "en": "Where's my plate?",
+     "new": true
+    },
+    "back": {
+     "id": "t-m24b-re",
+     "who": "doctor",
+     "ar": "صحنك بعد الصلحة. إذا في صلحة.",
+     "en": "After the peace. If there is peace.",
+     "new": true
+    }
+   }
+  ]
+ },
+ "boss-shanab": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m25a",
+     "who": "player",
+     "ar": "هاي مش شغلة شاي.",
+     "en": "This isn't tea business.",
+     "new": true
+    },
+    "back": {
+     "id": "t-m25a-re",
+     "who": "abu-sakhra",
+     "ar": "كل إشي شغلة شاي، إذا شربته بعدها.",
+     "en": "Everything is tea business if you drink some after.",
+     "new": true
+    }
+   }
+  ]
+ },
+ "doc-shanab": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m25b",
+     "who": "player",
+     "ar": "ليش اسمه أبو شنب؟",
+     "en": "Why is he called Moustache?",
+     "new": true
+    },
+    "back": {
+     "id": "t-m25b-re",
+     "who": "doctor",
+     "ar": "بتشوفه. شنبه بوصل قبله بخمس دقايق.",
+     "en": "You'll see. His moustache arrives five minutes before him.",
+     "new": true,
+     "arF": "بتشوفيه. شنبه بوصل قبله بخمس دقايق."
+    }
+   }
+  ]
+ },
+ "shanab-talk": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m26a",
+     "who": "player",
+     "ar": "شنبك حلو، حرام عليه.",
+     "en": "Nice moustache. Shame about it.",
+     "new": true
+    },
+    "back": {
+     "id": "t-m26a-re",
+     "who": "thug-b",
+     "ar": "لا تجيب سيرة الشنب!",
+     "en": "Leave the moustache out of this!",
+     "new": true,
+     "arF": "لا تجيبي سيرة الشنب!"
+    }
+   },
+   {
+    "say": {
+     "id": "t-m26b",
+     "who": "player",
+     "ar": "جاي أحكي بس.",
+     "en": "I only came to talk.",
+     "new": true
+    },
+    "back": {
+     "id": "t-m26b-re",
+     "who": "thug-b",
+     "ar": "احكي مع الشباب. هم ما بحكوا.",
+     "en": "Talk to my boys. They don't talk.",
+     "new": true
+    }
+   }
+  ]
+ },
+ "boss-shanab-done": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m27a",
+     "who": "player",
+     "ar": "وهسّا شو؟",
+     "en": "Now what?",
+     "new": true
+    },
+    "back": {
+     "id": "t-m27a-re",
+     "who": "abu-sakhra",
+     "ar": "هسّا بنشرب شاي وبنعمل حالنا ما شفنا إشي.",
+     "en": "Now we drink tea and act like we saw nothing.",
+     "new": true
+    }
+   },
+   {
+    "say": {
+     "id": "t-m27b",
+     "who": "player",
+     "ar": "ما بدي أحكي عنها.",
+     "en": "I don't want to talk about it.",
+     "new": true
+    },
+    "back": {
+     "id": "t-m27b-re",
+     "who": "abu-sakhra",
+     "ar": "منيح. ولا إحنا.",
+     "en": "Good. Neither do we.",
+     "new": true
+    }
+   }
+  ]
+ },
+ "nos-race": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m28a",
+     "who": "player",
+     "ar": "أنا مش من الزرقا!",
+     "en": "I'm not from Zarqa!",
+     "new": true
+    },
+    "back": {
+     "id": "t-m28a-re",
+     "who": "nos-dinar",
+     "ar": "من اليوم إنت من الزرقا. دفعنا عالاسم.",
+     "en": "From today you are. We paid for the name.",
+     "new": true,
+     "arF": "من اليوم إنتِ من الزرقا. دفعنا عالاسم."
+    }
+   },
+   {
+    "say": {
+     "id": "t-m28b",
+     "who": "player",
+     "ar": "وإذا ما معي عشرين؟",
+     "en": "What if I don't have twenty?",
+     "new": true
+    },
+    "back": {
+     "id": "t-m28b-re",
+     "who": "nos-dinar",
+     "ar": "روح اطبخ، ما في سباق.",
+     "en": "Then go cook, no race.",
+     "new": true,
+     "arF": "روحي اطبخي، ما في سباق."
+    }
+   }
+  ]
+ },
+ "kilo-race": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m29a",
+     "who": "player",
+     "ar": "دهانك خايف منك أصلًا.",
+     "en": "Your paint is already scared of you.",
+     "new": true
+    },
+    "back": {
+     "id": "t-m29a-re",
+     "who": "kilo",
+     "ar": "دهاني أغلى من بيتكم!",
+     "en": "My paint costs more than your house!",
+     "new": true
+    }
+   },
+   {
+    "say": {
+     "id": "t-m29b",
+     "who": "player",
+     "ar": "ماشي، على مهلي عليك.",
+     "en": "Fine, I'll go easy on you.",
+     "new": true
+    },
+    "back": {
+     "id": "t-m29b-re",
+     "who": "kilo",
+     "ar": "عليّ أنا؟ شغّل محركك وشوف.",
+     "en": "On me? Start your engine and see.",
+     "new": true,
+     "arF": "عليّ أنا؟ شغّلي محركك وشوفي."
+    }
+   }
+  ]
+ },
+ "nos-race-win": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m30a",
+     "who": "player",
+     "ar": "حصتك قديش؟",
+     "en": "What's your cut?",
+     "new": true
+    },
+    "back": {
+     "id": "t-m30a-re",
+     "who": "nos-dinar",
+     "ar": "نص. عشان اسمي نص دينار.",
+     "en": "Half. My name is Half Dinar.",
+     "new": true
+    }
+   }
+  ]
+ },
+ "nos-race-lose": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m30b",
+     "who": "player",
+     "ar": "كانت أزمة!",
+     "en": "There was traffic!",
+     "new": true
+    },
+    "back": {
+     "id": "t-m30b-re",
+     "who": "nos-dinar",
+     "ar": "الأزمة للكل. بس هو بعرف يزمّر.",
+     "en": "Traffic is for everyone. He just knows how to honk.",
+     "new": true
+    }
+   }
+  ]
+ },
+ "boss-tray": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m31a",
+     "who": "player",
+     "ar": "صينية؟ كل هاد عشان صينية؟",
+     "en": "All this for a tray?",
+     "new": true
+    },
+    "back": {
+     "id": "t-m31a-re",
+     "who": "abu-sakhra",
+     "ar": "صينية شاف عليها شاي أكتر من عمرك!",
+     "en": "That tray has carried more tea than you've been alive!",
+     "new": true
+    }
+   },
+   {
+    "say": {
+     "id": "t-m31b",
+     "who": "player",
+     "ar": "رايح!",
+     "en": "Going!",
+     "new": true
+    },
+    "back": {
+     "id": "t-m31b-re",
+     "who": "abu-sakhra",
+     "ar": "رايح وبعدك واقف!",
+     "en": "Going, and still standing there!",
+     "new": true,
+     "arF": "رايحة وبعدك واقفة!"
+    }
+   }
+  ]
+ },
+ "thief-stop": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m32b",
+     "who": "player",
+     "ar": "وكف عشان الركض.",
+     "en": "And a slap for the running.",
+     "new": true
+    },
+    "back": {
+     "id": "t-m32b-re",
+     "who": "thug-a",
+     "ar": "آخ! أنا اللي ركضت، مش إنت!",
+     "en": "Ow! I did the running, not you!",
+     "new": true,
+     "arF": "آخ! أنا اللي ركضت، مش إنتِ!"
+    }
+   },
+   {
+    "say": {
+     "id": "t-m32a",
+     "who": "player",
+     "ar": "هات الصينية وروح.",
+     "en": "Give me the tray and go.",
+     "new": true
+    },
+    "back": {
+     "id": "t-m32a-re",
+     "who": "thug-a",
+     "ar": "يعني بلا كف؟ الله يخليلك أهلك.",
+     "en": "No slap? Bless your family.",
+     "new": true
+    }
+   }
+  ]
+ },
+ "boss-tray-done": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m33a",
+     "who": "player",
+     "ar": "الطعجة مش مني!",
+     "en": "The dent wasn't me!",
+     "new": true
+    },
+    "back": {
+     "id": "t-m33a-re",
+     "who": "abu-sakhra",
+     "ar": "بعرف. هاي من ستي، لما زعلت.",
+     "en": "I know. That was my grandmother, when she got upset.",
+     "new": true
+    }
+   },
+   {
+    "say": {
+     "id": "t-m33b",
+     "who": "player",
+     "ar": "بتستاهل صينية جديدة.",
+     "en": "You need a new tray.",
+     "new": true
+    },
+    "back": {
+     "id": "t-m33b-re",
+     "who": "abu-sakhra",
+     "ar": "وبتستاهل راس جديد. اقعد.",
+     "en": "And you need a new head. Sit.",
+     "new": true,
+     "arF": "وبتستاهلي راس جديد. اقعدي."
+    }
+   }
+  ]
+ },
+ "nos-sea": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m34a",
+     "who": "player",
+     "ar": "السندويشات شو فيها؟",
+     "en": "What's in the sandwiches?",
+     "new": true
+    },
+    "back": {
+     "id": "t-m34a-re",
+     "who": "nos-dinar",
+     "ar": "مرتديلا وأمل.",
+     "en": "Mortadella and hope.",
+     "new": true
+    }
+   },
+   {
+    "say": {
+     "id": "t-m34b",
+     "who": "player",
+     "ar": "وقديش البنزين؟",
+     "en": "And the petrol?",
+     "new": true
+    },
+    "back": {
+     "id": "t-m34b-re",
+     "who": "nos-dinar",
+     "ar": "لا تسأل. سؤال بوجّع.",
+     "en": "Don't ask. It's a painful question.",
+     "new": true,
+     "arF": "لا تسألي. سؤال بوجّع."
+    }
+   }
+  ]
+ },
+ "kilo-sea-lose": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m35a",
+     "who": "player",
+     "ar": "بدك نظارة شمس؟",
+     "en": "Want sunglasses?",
+     "new": true
+    },
+    "back": {
+     "id": "t-m35a-re",
+     "who": "kilo",
+     "ar": "بدي تسكت.",
+     "en": "I want you quiet.",
+     "new": true,
+     "arF": "بدي تسكتي."
+    }
+   },
+   {
+    "say": {
+     "id": "t-m35b",
+     "who": "player",
+     "ar": "المرة الجاي بعطيك دقيقة.",
+     "en": "Next time I'll give you a minute.",
+     "new": true
+    },
+    "back": {
+     "id": "t-m35b-re",
+     "who": "kilo",
+     "ar": "أعطيني دقيقتين. بيني وبينك.",
+     "en": "Make it two. Between us.",
+     "new": true
+    }
+   }
+  ]
+ },
+ "nos-drift-good": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m36a",
+     "who": "player",
+     "ar": "وجهك أبيض من قبل.",
+     "en": "Your face was already pale.",
+     "new": true
+    },
+    "back": {
+     "id": "t-m36a-re",
+     "who": "nos-dinar",
+     "ar": "هاد من الدخان!",
+     "en": "That's the smoke!",
+     "new": true
+    }
+   }
+  ]
+ },
+ "nos-drift-bad": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m36b",
+     "who": "player",
+     "ar": "الأقماع هي اللي ضربتني.",
+     "en": "The cones hit me first.",
+     "new": true
+    },
+    "back": {
+     "id": "t-m36b-re",
+     "who": "nos-dinar",
+     "ar": "أكيد. معروف عنهم شرسين.",
+     "en": "Sure. Famously violent, cones.",
+     "new": true
+    }
+   }
+  ]
+ },
+ "doc-final": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m37a",
+     "who": "player",
+     "ar": "دينار كامل؟ حرامية.",
+     "en": "A whole dinar? Robbery.",
+     "new": true
+    },
+    "back": {
+     "id": "t-m37a-re",
+     "who": "doctor",
+     "ar": "هاد اللي قهرني!",
+     "en": "That's what hurts!",
+     "new": true
+    }
+   }
+  ]
+ },
+ "boss-final": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m37b",
+     "who": "player",
+     "ar": "أنا بجيبه، ببلاش.",
+     "en": "I'll bring him, for free.",
+     "new": true
+    },
+    "back": {
+     "id": "t-m37b-re",
+     "who": "abu-sakhra",
+     "ar": "ببلاش؟ ممتاز، هيك متفقين.",
+     "en": "Free? Excellent, we have a deal.",
+     "new": true
+    }
+   }
+  ]
+ },
+ "kilo-beg": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m38a",
+     "who": "player",
+     "ar": "اشرب شاي معه، وخلص.",
+     "en": "Have tea with him and finish it.",
+     "new": true
+    },
+    "back": null
+   },
+   {
+    "say": {
+     "id": "t-m38b",
+     "who": "player",
+     "ar": "لا، حسابك معي.",
+     "en": "No, you answer to me.",
+     "new": true
+    },
+    "back": {
+     "id": "t-m38b-re",
+     "who": "kilo",
+     "ar": "طب... بس مش بالوجه.",
+     "en": "Fine... but not the face.",
+     "new": true
+    },
+    "tag": {
+     "en": "(Kill him)",
+     "ar": "(خلّص عليه)"
+    }
+   }
+  ]
+ },
+ "boss-peace": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m39a",
+     "who": "player",
+     "ar": "وأنا بشرب؟",
+     "en": "Do I get a cup?",
+     "new": true
+    },
+    "back": {
+     "id": "t-m39a-re",
+     "who": "abu-sakhra",
+     "ar": "إنت بتصب.",
+     "en": "You pour.",
+     "new": true,
+     "arF": "إنتِ بتصبي."
+    }
+   },
+   {
+    "say": {
+     "id": "t-m39b",
+     "who": "player",
+     "ar": "هاي أغرب صلحة.",
+     "en": "Strangest peace ever.",
+     "new": true
+    },
+    "back": {
+     "id": "t-m39b-re",
+     "who": "abu-sakhra",
+     "ar": "ما شفت صلحة عمي. خلصت بطوشة.",
+     "en": "You never saw my uncle's. It ended in a brawl.",
+     "new": true,
+     "arF": "ما شفتي صلحة عمي. خلصت بطوشة."
+    }
+   }
+  ]
+ },
+ "tea": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m40a",
+     "who": "player",
+     "ar": "بس جاي أشرب شاي.",
+     "en": "I only came for tea.",
+     "new": true
+    },
+    "back": {
+     "id": "t-m40a-re",
+     "who": "abu-sakhra",
+     "ar": "هاد أحسن شغل عنا.",
+     "en": "That's the best job we have.",
+     "new": true
+    }
+   },
+   {
+    "say": {
+     "id": "t-m40b",
+     "who": "player",
+     "ar": "دكتور، إنت دكتور بشو؟",
+     "en": "Doctor, a doctor of what?",
+     "new": true
+    },
+    "back": {
+     "id": "gang-doc-idle",
+     "who": "doctor",
+     "ar": "رسبت بالتوجيهي ثلاث مرات. يعني خبرتي أكتر من غيري بثلاث مرات.",
+     "en": "I failed the tawjihi three times. That's three times more experience than the others."
+    }
+   }
+  ]
+ },
+ "Medium sugar, right?": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m41a",
+     "who": "player",
+     "ar": "آه، صرت حافظني.",
+     "en": "Yes, you know me by now.",
+     "new": true
+    },
+    "back": {
+     "id": "yazan-coffee-seller-i-do-now",
+     "who": "yazan-coffee-seller",
+     "ar": "هسّا صرت أعرفك.",
+     "en": "I do now.",
+     "arF": "هسّا صرت أعرفِك."
+    }
+   },
+   {
+    "say": {
+     "id": "t-m41b",
+     "who": "player",
+     "ar": "عندك لاتيه بحليب شوفان؟",
+     "en": "Got an oat milk latte?",
+     "new": true
+    },
+    "back": {
+     "id": "yazan-coffee-seller-i-have-coffee-and-optimism",
+     "who": "yazan-coffee-seller",
+     "ar": "عندي قهوة... وتفاؤل.",
+     "en": "I have coffee. And optimism."
+    }
+   }
+  ]
+ },
+ "Coffee! My English test is in an hour. Ask me something.": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m42a",
+     "who": "player",
+     "ar": "How are you finding Amman?",
+     "en": "How are you finding Amman?",
+     "new": true
+    },
+    "back": {
+     "id": "faris-cashier-uphill-full-mark",
+     "who": "faris-cashier",
+     "ar": "كلها طلعات. علامة كاملة!",
+     "en": "Uphill. Full mark."
+    }
+   },
+   {
+    "say": {
+     "id": "t-m42b",
+     "who": "player",
+     "ar": "اتهجّى \"جبل\".",
+     "en": "Spell \"Jabal\".",
+     "new": true
+    },
+    "back": {
+     "id": "faris-cashier-that-is-not-english",
+     "who": "faris-cashier",
+     "ar": "هاي مش إنجليزي.",
+     "en": "That is not English."
+    }
+   }
+  ]
+ },
+ "Taste first, then buy.": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m43a",
+     "who": "player",
+     "ar": "ما شاء الله! مزرعة أخوك؟",
+     "en": "Wonderful! Your brother's farm?",
+     "new": true
+    },
+    "back": {
+     "id": "abu-mahmoud-vegetables-take-extra-write-nothing",
+     "who": "abu-mahmoud-vegetables",
+     "ar": "خد زيادة، وما في داعي نكتب إشي.",
+     "en": "Take extra. Write nothing.",
+     "arF": "خدي زيادة، وما في داعي نكتب إشي."
+    }
+   },
+   {
+    "say": {
+     "id": "t-m43b",
+     "who": "player",
+     "ar": "باخد بدون ما أذوق.",
+     "en": "I'll buy without tasting.",
+     "new": true
+    },
+    "back": {
+     "id": "abu-mahmoud-vegetables-you-dont-trust-me-or",
+     "who": "abu-mahmoud-vegetables",
+     "ar": "مش واثق فيّي، ولا ما بتحب البندورة؟",
+     "en": "You don't trust me, or you don't like tomatoes?",
+     "arF": "مش واثقة فيّي، ولا ما بتحبي البندورة؟"
+    }
+   }
+  ]
+ },
+ "Abu Mahmoud's? Did he put it in the blue notebook?": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m44a",
+     "who": "player",
+     "ar": "حكى ما تكتبوا إشي.",
+     "en": "He said write nothing.",
+     "new": true
+    },
+    "back": {
+     "id": "rima-baker-then-we-feed-him-on",
+     "who": "rima-baker",
+     "ar": "لكان الخميس غداه عنّا.",
+     "en": "Then we feed him on Thursday."
+    }
+   },
+   {
+    "say": {
+     "id": "t-m44b",
+     "who": "player",
+     "ar": "دفعتله دوبل.",
+     "en": "I paid him double.",
+     "new": true
+    },
+    "back": {
+     "id": "rima-baker-he-will-chase-you-to",
+     "who": "rima-baker",
+     "ar": "هسّا بيركض وراك ليرجّعلك المصاري.",
+     "en": "He will chase you to give it back.",
+     "arF": "هسّا بيركض وراكِ ليرجّعلِك المصاري."
+    }
+   }
+  ]
+ },
+ "I have no change. Gum?": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m45a",
+     "who": "player",
+     "ar": "ولا يهمك، المرة الجاي.",
+     "en": "Never mind, next time.",
+     "new": true
+    },
+    "back": {
+     "id": "faris-cashier-a-gentleman",
+     "who": "faris-cashier",
+     "ar": "والله إنك ذوق.",
+     "en": "A gentleman.",
+     "arF": "والله إنِّك ذوق."
+    }
+   },
+   {
+    "say": {
+     "id": "t-m45b",
+     "who": "player",
+     "ar": "ماشي، هات العلكة.",
+     "en": "Fine, give me the gum.",
+     "new": true
+    },
+    "back": {
+     "id": "faris-cashier-welcome-to-the-economy",
+     "who": "faris-cashier",
+     "ar": "أهلًا وسهلًا بالاقتصاد.",
+     "en": "Welcome to the economy."
+    }
+   },
+   {
+    "say": {
+     "id": "t-m45c",
+     "who": "player",
+     "ar": "بدي فاتورة.",
+     "en": "I want a receipt.",
+     "new": true
+    },
+    "back": {
+     "id": "faris-cashier-for-gum",
+     "who": "faris-cashier",
+     "ar": "فاتورة؟ على علكة؟",
+     "en": "For gum?"
+    }
+   }
+  ]
+ },
+ "This one has my grandmother's stitch. What do you think?": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m46a",
+     "who": "player",
+     "ar": "شو قصة هالتطريز؟",
+     "en": "What's the story of the stitch?",
+     "new": true
+    },
+    "back": {
+     "id": "dana-finally-someone-asks",
+     "who": "dana",
+     "ar": "أخيرًا حدا سأل!",
+     "en": "Finally, someone asks."
+    }
+   },
+   {
+    "say": {
+     "id": "t-m46b",
+     "who": "player",
+     "ar": "آخر سعر؟",
+     "en": "Last price?",
+     "new": true
+    },
+    "back": {
+     "id": "dana-you-havent-heard-the-first",
+     "who": "dana",
+     "ar": "لسّا ما سمعت أول سعر!",
+     "en": "You haven't heard the first one.",
+     "arF": "لسّا ما سمعتي أول سعر!"
+    }
+   }
+  ]
+ },
+ "Nice jacket. It's August.": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m47a",
+     "who": "player",
+     "ar": "ليالي عمّان باردة.",
+     "en": "Amman nights get cold.",
+     "new": true
+    },
+    "back": {
+     "id": "yazan-coffee-seller-spoken-like-a-local",
+     "who": "yazan-coffee-seller",
+     "ar": "هاد حكي ابن البلد.",
+     "en": "Spoken like a local.",
+     "arF": "هاد حكي بنت البلد."
+    }
+   },
+   {
+    "say": {
+     "id": "t-m47b",
+     "who": "player",
+     "ar": "خلص، بشلحه.",
+     "en": "Fine, I'll take it off.",
+     "new": true
+    },
+    "back": {
+     "id": "t-m47b-re",
+     "who": "yazan-coffee-seller",
+     "ar": "استسلمت بسرعة. السوّاح هيك.",
+     "en": "You gave up fast. Tourists.",
+     "new": true,
+     "arF": "استسلمتي بسرعة. السوّاح هيك."
+    }
+   }
+  ]
+ },
+ "Ammo! Pass it!": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m48a",
+     "who": "player",
+     "ar": "خد، بس على مهلك.",
+     "en": "Here, but gently.",
+     "new": true
+    },
+    "back": {
+     "id": "kareem-kid-play-with-us-tomorrow",
+     "who": "kareem-kid",
+     "ar": "تعال العب معنا بكرا!",
+     "en": "Play with us tomorrow!",
+     "arF": "تعالي العبي معنا بكرا!"
+    }
+   },
+   {
+    "say": {
+     "id": "t-m48b",
+     "who": "player",
+     "ar": "شوف هالحركة!",
+     "en": "Watch this trick!",
+     "new": true
+    },
+    "back": {
+     "id": "kareem-kid-it-went-down-the-stairs",
+     "who": "kareem-kid",
+     "ar": "نزلت عن الدرج... الدرج كله!",
+     "en": "It went down the stairs. All of them."
+    }
+   }
+  ]
+ },
+ "A third cup?": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m49a",
+     "who": "player",
+     "ar": "دايمة.",
+     "en": "(Shake the cup) May it always be.",
+     "new": true
+    },
+    "back": {
+     "id": "salem-you-know-the-desert",
+     "who": "salem",
+     "ar": "والله إنك تعرف البادية.",
+     "en": "You know the desert.",
+     "arF": "والله إنِّك تعرفين البادية."
+    }
+   },
+   {
+    "say": {
+     "id": "t-m49b",
+     "who": "player",
+     "ar": "صبّ كمان.",
+     "en": "Pour again.",
+     "new": true
+    },
+    "back": {
+     "id": "salem-you-will-not-sleep-until",
+     "who": "salem",
+     "ar": "ما راح تنام لين الجمعة.",
+     "en": "You will not sleep until Friday.",
+     "arF": "ما راح تنامين لين الجمعة."
+    }
+   }
+  ]
+ },
+ "end-me": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m50a",
+     "who": "player",
+     "ar": "إنتِ؟!",
+     "en": "YOU?!",
+     "new": true
+    },
+    "back": {
+     "id": "t-m50a-re",
+     "who": "um-khaled",
+     "ar": "أنا! شو، العجايز ما بصيروا زعما؟",
+     "en": "Me! What, old women can't be bosses?",
+     "new": true
+    }
+   },
+   {
+    "say": {
+     "id": "t-m50b",
+     "who": "player",
+     "ar": "كنت عارف من الأول.",
+     "en": "I knew all along.",
+     "new": true,
+     "arF": "كنت عارفة من الأول."
+    },
+    "back": {
+     "id": "t-m50b-re",
+     "who": "um-khaled",
+     "ar": "عارف؟ وإنت لسّا ما عرفت تهز الفنجان.",
+     "en": "You knew? You couldn't even shake a cup.",
+     "new": true,
+     "arF": "عارفة؟ وإنتِ لسّا ما عرفتي تهزي الفنجان."
+    }
+   }
+  ]
+ },
+ "end-test": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m51a",
+     "who": "player",
+     "ar": "يعني كله كان من ترتيبك؟",
+     "en": "So you set up all of it?",
+     "new": true
+    },
+    "back": {
+     "id": "t-m51a-re",
+     "who": "um-khaled",
+     "ar": "كله! إلا نص دينار. هاد من حاله هيك.",
+     "en": "All of it! Except Half Dinar. He's like that by himself.",
+     "new": true
+    }
+   },
+   {
+    "say": {
+     "id": "t-m51b",
+     "who": "player",
+     "ar": "ولو ما أكلت المنسف؟",
+     "en": "What if I hadn't finished my plate?",
+     "new": true
+    },
+    "back": {
+     "id": "t-m51b-re",
+     "who": "um-khaled",
+     "ar": "كان البيت للبسس. وهم مستنيين.",
+     "en": "The house would go to the cats. They're waiting.",
+     "new": true
+    }
+   }
+  ]
+ },
+ "end-key": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m52a",
+     "who": "player",
+     "ar": "يسلمو.",
+     "en": "Thank you.",
+     "new": true
+    },
+    "back": {
+     "id": "t-m52a-re",
+     "who": "um-khaled",
+     "ar": "لا تشكرني. رجّع العلبة. ومش فاضية!",
+     "en": "Don't thank me. Bring my box back. Not empty!",
+     "new": true,
+     "arF": "لا تشكريني. رجّعي العلبة. ومش فاضية!"
+    }
+   },
+   {
+    "say": {
+     "id": "t-m52b",
+     "who": "player",
+     "ar": "الساعة خمسة وأربعة؟ أنا عالموعد!",
+     "en": "Four past five? I'm on time!",
+     "new": true
+    },
+    "back": {
+     "id": "t-m52b-re",
+     "who": "um-khaled",
+     "ar": "عالموعد؟ لكان لسّا مش أردني مية بالمية.",
+     "en": "On time? Then you're not a hundred percent Jordanian yet.",
+     "new": true,
+     "arF": "عالموعد؟ لكان لسّا مش أردنية مية بالمية."
+    }
+   }
+  ]
+ },
+ "end-laith": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-m53a",
+     "who": "player",
+     "ar": "أي خمس دنانير؟",
+     "en": "What five dinars?",
+     "new": true
+    },
+    "back": {
+     "id": "t-m53a-re",
+     "who": "abu-laith",
+     "ar": "هيك! ورثت البيت ونسيت الدين!",
+     "en": "Just like that! You inherit the house and forget the debt!",
+     "new": true,
+     "arF": "هيك! ورثتي البيت ونسيتي الدين!"
+    }
+   },
+   {
+    "say": {
+     "id": "t-m53b",
+     "who": "player",
+     "ar": "مع السلامة أبو ليث.",
+     "en": "Goodbye, Abu Laith.",
+     "new": true
+    },
+    "back": {
+     "id": "t-m53b-re",
+     "who": "abu-laith",
+     "ar": "وين مع السلامة؟ العدّاد لسّا شغّال.",
+     "en": "Goodbye where? The meter's still running.",
+     "new": true
+    }
+   }
+  ],
+  "ifs": [
+   {
+    "if": "single",
+    "line": {
+     "id": "t-m53-if",
+     "who": "abu-laith",
+     "ar": "ومرتي جاية ومعها القائمة!",
+     "en": "And my wife is coming with the list!",
+     "new": true
+    }
+   }
+  ]
+ }
+}

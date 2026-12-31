@@ -14,6 +14,7 @@ import { startAbdali } from '../abdali/play.js';
 import { makeOpening } from '../opening/index.js';
 import { startInbox } from '../story/inbox.js';
 import { story } from '../story/state.js';
+import { MORE, choices, answer, sayLine } from '../story/more.js';
 // one mission at a time in the whole game, when src/game/desk.js is there
 const desk = Object.values(import.meta.glob('./desk.js', { eager: true }))[0]?.desk ?? null;
 
@@ -58,7 +59,7 @@ async function start(w) {
   // Abu Laith's own taxi, parked at the kerb beside his stand: one of the game's cars, so you can use it like any other
   let ownTaxi = null; w.tick.push(() => {
     if (ownTaxi || !w.drive || !w.garage || w.intro || w.alt > 400) return; const a = path[Math.min(path.length - 1, Math.round(67 / 5))]; if (Math.hypot(w.pos.x - a.x, w.pos.z - a.z) > 120) return;
-    const at = w.garage.kerb(a.x, a.z, 24); ownTaxi = at ? w.drive.spawn('taxi', { ...at, color: '#f2b80c' }) : {};
+    const at = w.garage.kerb(a.x, a.z, 24); ownTaxi = at ? w.drive.spawn('taxi', { ...at, color: '#f0c22e' }) : {};
   });
 
   // A football is staged with the existing four kid characters near Kareem's play area.
@@ -129,13 +130,17 @@ async function start(w) {
     talking = true; beam.visible = false;
     const who = step.who ?? shops[step.shop].owner, name = step.name ?? shops[step.shop].name_owner;
     voice.say(who, step.say);
-    hud.say({ name, ar: voice.ar(who, step.say) ?? step.ar, text: step.say, answers: step.choices.map(([text, points, reply], choiceIndex) => [text, () => {
+    const more = MORE[step.say]; // what you can say in your own words: content/more.json
+    hud.say({ name, ar: voice.ar(who, step.say) ?? step.ar, text: step.say, answers: step.choices.map(([text, points, reply], choiceIndex) => [more ? { en: more.picks[choiceIndex].say.en, ar: choices(step.say, () => {})[choiceIndex][0].ar } : text, async () => {
       score += points;
       if (mission?.title === "The kids' football" && choiceIndex === 0) {
         const end = atOffset(94, -1, 9.4); ballPass = { from: ball.position.clone(), to: new T.Vector3(end[0], geo.foot(...end) + 0.24, end[1]), t: 0 };
       }
-      voice.say(who, reply);
       if (points) hud.toast(`+${points} respect`, 'good');
+      if (more) { // your line, then their answer
+        const { say, back } = more.picks[choiceIndex]; await sayLine(say, name); if (back?.new) { await sayLine(back, name); i++; go(); return; }
+      }
+      voice.say(who, reply);
       hud.say({ name, ar: voice.ar(who, reply), text: reply, answers: [['Continue', () => { i++; go(); }]] });
     }]) });
   }
