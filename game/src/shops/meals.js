@@ -41,7 +41,7 @@ export function meal(kind, color, U) {
   if (one) { one(); k.cut(); morsel = k.outside; morsel.visible = false; group.add(morsel); } else if (tool) { k.ball('cloth', 0.0125, 0, 0, 0, inner, 0.7, 10); k.cut(); morsel = k.outside; morsel.visible = false; group.add(morsel); }
   group.traverse((m) => { if (m.isMesh) { m.castShadow = false; m.frustumCulled = true; } }); const lay = () => lie && (rest.position.set(lie[0], lie[1], lie[2]), rest.rotation.set(lie[3], lie[4], lie[5])); lay();
   const whole = new Map(); let gone = 0; const RIM = { cup: 0.066, tea: 0.095, mug: 0.075, togo: 0.117, bottle: 0.22, glass: 0.2 }, WIDE = { cup: 0.036, tea: 0.033, mug: 0.048, togo: 0.041, bottle: 0.013, glass: 0 };
-  return { group, rest, stay, eat, grip, kind, hand, tool, morsel, free_: k, rim: RIM[kind] ?? 0, wide: WIDE[kind] ?? 0, get top() { return bread ? -0.012 + (top + 0.012) * full : top - 0.35 * top * (1 - full); },
+  return { group, rest, stay, eat, grip, girth: { cup: 0.034, tea: 0.032, glass: 0.036, mug: 0.048, togo: 0.0385, bottle: 0.031, tub: 0.05, sandwich: 0.0345, fruit: 0.039 }[kind] ?? 0.033, kind, hand, tool, morsel, free_: k, rim: RIM[kind] ?? 0, wide: WIDE[kind] ?? 0, get top() { return bread ? -0.012 + (top + 0.012) * full : top - 0.35 * top * (1 - full); },
     // the cup leaves its saucer, the sandwich its plate
     lift(up) { if (stay && up !== (stay.parent !== group)) { (up ? group.parent : group).attach(stay); if (lie) up ? (rest.position.set(0, 0, 0), rest.rotation.set(0, 0, 0)) : lay(); } },
     // for the hand only, without a plate

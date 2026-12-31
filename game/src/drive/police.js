@@ -78,7 +78,7 @@ export function makePolice(w, G, D) { // G: ground.js. D: { me(): { x, y, z, car
     for (let n = 0; n < 24; n++) {
       const a = Math.random() * 6.28, d = 75 + Math.random() * 95, q = life.place(P.x + Math.sin(a) * d, P.z + Math.cos(a) * d, (r) => FAST[r.c] && r.w >= 5 && !r.bridge); if (!q) continue;
       const s = life.spot(q.r, q.s, 1, 0, {}); if (!unseen(s.x, s.z) || Math.hypot(s.x - P.x, s.z - P.z) < 45) continue;
-      if ([...life.cars, ...life.extra].some((c) => Math.hypot(c.x - s.x, c.z - s.z) < 7)) continue; const way = route(geo, life, s.x, s.z, P.x, P.z); if (!way || way.length < 2) continue;
+      if ([...life.cars, ...life.extra, ...(w.buses?.near ?? [])].some((c) => Math.hypot(c.x - s.x, c.z - s.z) < 5 + (c.hl ?? 2)) || w.city.parkedNear(s.x, s.z, 4).length) continue; const way = route(geo, life, s.x, s.z, P.x, P.z); if (!way || way.length < 2) continue;
       const b = way.find((p) => Math.hypot(p[0] - s.x, p[1] - s.z) > 4) ?? way[way.length - 1], f = Math.atan2(b[0] - s.x, b[1] - s.z), dir = Math.abs(wrap(f - Math.atan2(s.tx, s.tz))) < 1.57 ? 1 : -1, yaw = Math.atan2(s.tx * dir, s.tz * dir), k = cars.length % 3 === 1 ? 'police-suv' : 'police';
       const o = G.body(k, { x: s.x, z: s.z, y: geo.foot(s.x, s.z), yaw, color: '#eef0f0', vx: Math.sin(yaw) * 8, vz: Math.cos(yaw) * 8 }); o.off = false; o.police = true; life.extra.push(o);
       cars.push({ o, way, at: 0, plan: 2 + Math.random(), stuck: 0, back: 0, bad: 0, siren: true, lost: 0 }); return true;

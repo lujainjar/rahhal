@@ -3,7 +3,8 @@
 //   const c = roller('#23485c'); scene.add(c.group);   c.step(b, { x, z, face, speed, hold }, dt, foot)   after the walking animation. b: the bones (mover().b), foot(x, z): height of the ground
 //   c.set(x, y, z, yaw)       it stands there by itself          c.to(x, z)   the person at x, z takes it over
 import * as T from 'three';
-import { grasp, dirTo } from '../moves/ik.js';
+import { dirTo } from '../moves/ik.js';
+import { bar, hold as grab } from '../moves/hold.js';
 import { box, rod, soft, join } from './airport-make.js';
 
 const wrap = (a) => ((((a + Math.PI) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) - Math.PI, soft_ = (k) => k * k * (3 - 2 * k), near = (dt, k) => 1 - Math.exp(-dt * k);
@@ -26,7 +27,7 @@ export function roller(color = '#23485c', { hand = 'R' } = {}) {
   const group = new T.Group(), body = new T.Mesh(shapes.get(color), surface()), grip = new T.Mesh(shapes.get('pull'), surface()), sd = hand === 'L' ? 1 : -1; group.rotation.order = 'YXZ'; group.add(body, grip); for (const m of [body, grip]) m.castShadow = m.receiveShadow = true;
   let L = 1, low = 0, a = null, r = 0, yaw = 0, lean = 0, rest = 1, k = 0, y = 0, lx = 0, lz = 0, bump = 0, last = [0, 0]; grip.position.set(0, L, -ROD);
   const api = {
-    group, get held() { return k; }, get lean() { return lean; }, get length() { return L; },
+    group, grip, slide: 0, /* metres along the handle, when two hands are on it */ handle(o, along = 0) { group.updateMatrixWorld(true); return o.set(along, grip.position.y, -ROD).applyMatrix4(group.matrixWorld); }, get held() { return k; }, get lean() { return lean; }, get length() { return L; },
     set(x, h, z, f) { group.position.set(x, h, z); group.rotation.set(0, f, 0); a = null; k = 0; lean = 0; },
     // somebody else takes it: from where the handle is now it comes to them
     to(x, z) { const [hx, hz] = last; a = Math.atan2(hx - x, hz - z); r = Math.hypot(hx - x, hz - z); lx = x; lz = z; k = 0; low = 0; },
@@ -35,7 +36,7 @@ export function roller(color = '#23485c', { hand = 'R' } = {}) {
       const far = a === null || Math.hypot(x - lx, z - lz) > 3; const cold = !low; lx = x; lz = z;
       // walking: the hand is a little behind the hip, as low as an almost straight arm reaches. The handle is pulled out as far as this person needs it
       const back = 0.36 * arm + 0.07, out = side + 0.07, want = S.y - ground - Math.sqrt(Math.max(0.01, (0.955 * arm) ** 2 - (0.36 * arm) ** 2 - 0.07 ** 2)) - 0.09; if (far || cold) low = want; low += (want - low) * near(dt, 1.5);
-      L = T.MathUtils.clamp(low * 1.2, 0.76, 1.16); grip.position.y = L;
+      L = T.MathUtils.clamp(low * 1.1, 0.74, 1.08); grip.position.y = L;
       rest = speed > 0.22 ? 0 : rest + dt; const go = rest < 0.22 ? 1 : 0; if (far) lean = go; lean += (go - lean) * near(dt, go ? 7 : 5); const e = soft_(T.MathUtils.clamp(lean, 0, 1));
       // upright it stands beside the foot; pulled, the hand goes back
       const ox = out + 0.13 * (1 - e), oz = back * e + 0.03, A = face + Math.PI + sd * -Math.atan2(ox, oz), R = Math.hypot(ox, oz); // seen from the person: straight back, turned to the side of the hand
@@ -46,8 +47,8 @@ export function roller(color = '#23485c', { hand = 'R' } = {}) {
       let q = wrap(yaw - face); if (sd * q > 1.1) q -= sd * Math.PI * 2; const turn = Math.abs(q) > 0.7 ? 5 : 1.1; if (speed > 0.22 || e < 0.5) yaw -= q * near(dt, turn * (e < 0.5 ? 1.4 : Math.min(1.6, 0.4 + speed * 0.5)));
       const px = hx - Math.sin(yaw) * d, pz = hz - Math.cos(yaw) * d, g = foot(px, pz); y += (g - y) * near(dt, 18); bump += dt * speed * 9; group.position.set(px, y, pz); group.rotation.set(tilt + 0.006 * e * Math.sin(bump * 2.3), yaw, 0);
       // the hand
-      group.updateMatrixWorld(true); AT.set(0, L, -ROD).applyMatrix4(group.matrixWorld); const reach = S.distanceTo(AT) - 0.115; k += ((hold && reach < arm * 1.12 ? 1 : 0) - k) * near(dt, hold ? 9 : 7); if (far && hold) k = 1;
-      if (k > 0.01) { UP.set(-sd * Math.cos(yaw), 0, sd * Math.sin(yaw)); if (UP.x * Math.cos(face) * -sd + UP.z * Math.sin(face) * sd < 0) UP.negate(); dirTo(face, -0.1 - 0.22 * e, -1, 0, FWD); dirTo(face, -1, -0.15, sd * 0.45, POLE); grasp(b, hand, AT, UP, soft_(Math.min(1, k)), { fwd: FWD, face, pole: POLE }); }
+      group.updateMatrixWorld(true); AT.set(api.slide, L, -ROD).applyMatrix4(group.matrixWorld); const reach = S.distanceTo(AT) - 0.115; k += ((hold && reach < arm * 1.12 ? 1 : 0) - k) * near(dt, hold ? 9 : 7); if (far && hold) k = 1;
+      if (k > 0.01) { UP.set(-sd * Math.cos(yaw), 0, sd * Math.sin(yaw)); if (UP.x * Math.cos(face) * -sd + UP.z * Math.sin(face) * sd < 0) UP.negate(); dirTo(face, -1, -0.3, -sd * -0.3, POLE); grab(b, hand, AT, UP, soft_(Math.min(1, k)), bar(b, hand, 0.0155), { face, pole: POLE }); }
       return k;
     },
     free() { group.removeFromParent(); },

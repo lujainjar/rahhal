@@ -220,7 +220,14 @@ def build(c, d, buf, G):
     for s in (1, -1): add(pad(.25, .13, .085, 3.4, 5), 'cSide', B @ Tr(s * .33, .345, -.005))
     add(box(1.36, .22, .40, .02, 1), 'cCarpet', Tr(0, fl + .10, zr + .05))
     # shelf under the back window, with loudspeakers
-    XS = np.linspace(-.72, .72, 17); sheet([[Vector((x, .955, -1.17)) for x in XS], [Vector((x, .985, -1.20)) for x in XS], [Vector((x, 1.0, mix(-1.20, zback(x), .5))) for x in XS], [Vector((x, ground(x, zback(x)) + .014, zback(x) - .004)) for x in XS]], 'cCarpet', (0, 1, 0))
+    def behind(x, z, up):  # a place at the foot of the back window, just inside the glass
+        for k in range(12):
+            o = Vector((0, 0, -.9)); y = ground(x, z) + up + k * .008; o.y = y; t = Vector((max(abs(x), 1e-3), y, z)) - o; h = c.base[2][0].ray_cast(o, t.normalized())[0]
+            if h and (h - o).length < t.length: break
+        r_ = ((h - o).length - .008) / t.length if h and (h - o).length < t.length else .8
+        while r_ > .5 and not c.base[2][0].ray_cast(Vector((abs(o.x + t.x * r_), y + .004, o.z + t.z * r_)), Vector((0, 1, 0)))[0]: r_ -= .02  # it must be under the glass, or it shows on the boot
+        return Vector((x * r_, y, o.z + t.z * r_))
+    XS = np.linspace(-.72, .72, 17); sheet([[Vector((x, .955, -1.17)) for x in XS], [Vector((x, .985, -1.20)) for x in XS], [Vector((x, 1.0, mix(-1.20, zback(x), .5))) for x in XS], [behind(x, zback(x), .022) for x in XS]], 'cCarpet', (0, 1, 0))
     for s in (1, -1): add(box(.24, .035, .15, .012, 2), 'cRubber', Tr(s * .40, 1.022, -1.37) @ Rot(-.05, 'X')); flat('holes', .215, .125, Tr(s * .40, 1.0402, -1.37) @ Rot(-.05, 'X') @ Rot(pi, 'Y') @ Rot(-pi / 2, 'X'))
 
     # ---- doors from inside: soft upper edge, cloth in the middle, arm rest, pocket ----
@@ -244,7 +251,7 @@ def build(c, d, buf, G):
         add(box(.035, .74, .085, .012, 2), 'cTrim', Tr(s * .772, .63, -.253)); add(box(.10, .045, 1.95, .012, 1), 'cDark', Tr(s * .755, .285, -.20))
         # side of the footwell, and beside the back seat
         sheet([[Vector((s * x, y, z)) for z in (.70, .85, 1.02)] for x, y in ((.762, .97), (.760, .60), (.745, .28))], 'cCarpet', (-s, 0, 0)); sheet([[Vector((s * x, y, z)) for z in (-1.40, -1.25, -1.08)] for x, y in ((.752, .92), (.70, .60), (.70, .30))], 'cTrim', (-s, 0, .3))
-        E = [(x, z) for x, z in ring[:half + 2] if z < -1.02 and x > .02]; sheet([[Vector((s * x * k, ground(x, z) + h if h > 0 else -h, z)) for x, z in E] for k, h in ((1.015, .055), (.985, .045), (.975, .01), (.97, -.90))], 'cTrim', lambda m: Vector((-m.x, .3, .4)))
+        E = [(x, z) for x, z in ring[:half + 2] if z < -1.02 and x > .02]; sheet([[behind(s * x, z, h) for x, z in E] for h in (.040, .022, .004)] + [[Vector((s * x * .95, .90, z)) for x, z in E]], 'cTrim', lambda m: Vector((-m.x, .3, .4)))
 
     # ---- under the roof: sun shades, handles, lamp, mirror ----
     ry = lambda x, z: c.roof(z) + .034 * (1 - (abs(x) / .55) ** 2 if abs(x) < .55 else 0) - .02

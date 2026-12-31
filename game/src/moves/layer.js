@@ -19,7 +19,7 @@ const all = new WeakMap(), clamp = T.MathUtils.clamp, ease = (x) => x * x * (3 -
 const q0 = new T.Quaternion(), q1 = new T.Quaternion(), q2 = new T.Quaternion(), q3 = new T.Quaternion(), v0 = new T.Vector3(), v1 = new T.Vector3(), v2 = new T.Vector3(), AX = new T.Vector3();
 const LEG = /^(L|R)(Calf|Foot|Toe0)$/;
 // how far each finger closes, in radians, at its three joints: [thumb, first, second, third, little]. The thumb: how it turns at its root (x, y, z), then the bend
-const GRIP = { fist: [[0.38, 0.17, 0.21, 0.28], [1.45, 1.7, 1.1], [1.5, 1.7, 1.1], [1.5, 1.7, 1.1], [1.5, 1.7, 1.1]], cup: [[1.1, 0.14, -0.15, 0.55], [1.0, 1.12, 0.75], [1.02, 1.12, 0.8], [1.05, 1.15, 0.8], [1.08, 1.2, 0.85]], food: [[1.1, 0.14, -0.15, 0.6], [1.1, 1.22, 0.8], [1.12, 1.22, 0.85], [1.15, 1.25, 0.85], [1.18, 1.3, 0.9]], spoon: [[0.35, 0.3, 0.42, 0], [0.75, 1.3, 0.55], [1.15, 1.4, 0.8], [1.35, 1.5, 0.9], [1.4, 1.5, 0.9]], flat: [[0, 0, 0, 0], [0.12, 0.15, 0.1], [0.12, 0.15, 0.1], [0.14, 0.18, 0.1], [0.16, 0.2, 0.1]] }, EU = new T.Euler();
+const GRIP = { fist: [[0.38, 0.17, 0.21, 0.28], [1.45, 1.7, 1.1], [1.5, 1.7, 1.1], [1.5, 1.7, 1.1], [1.5, 1.7, 1.1]], cup: [[1.1, 0.14, -0.15, 0.55], [1.0, 1.12, 0.75], [1.02, 1.12, 0.8], [1.05, 1.15, 0.8], [1.08, 1.2, 0.85]], food: [[1.1, 0.14, -0.15, 0.6], [1.1, 1.22, 0.8], [1.12, 1.22, 0.85], [1.15, 1.25, 0.85], [1.18, 1.3, 0.9]], spoon: [[0.35, 0.3, 0.42, 0], [0.75, 1.3, 0.55], [1.15, 1.4, 0.8], [1.35, 1.5, 0.9], [1.4, 1.5, 0.9]], flat: [[0, 0, 0, 0], [0.12, 0.15, 0.1], [0.12, 0.15, 0.1], [0.14, 0.18, 0.1], [0.16, 0.2, 0.1]] }, EU = new T.Euler(); GRIP.pinch = [[0.95, 0.15, -0.1, 0.25], [0.8, 0.7, 0.3], [0.85, 0.8, 0.35], [1.0, 1.0, 0.5], [1.1, 1.1, 0.6]];
 
 export function skeleton(root) { const b = {}; root.traverse((o) => { if (o.isBone || /^(Bip01|s[kl])/.test(o.name)) b[o.name.replace(/^Bip01[_ ]?/, '').replace(/[_ ]/g, (c) => (/^s[kl]/.test(o.name) ? '_' : ''))] ??= o; }); return b; }
 
@@ -45,7 +45,7 @@ export function mover(root, mixer, env = {}) {
       if (Math.abs(bend.p) + Math.abs(bend.r) + Math.abs(bend.y) + (Math.abs(bend.vp) + Math.abs(bend.vr) + Math.abs(bend.vy)) * 0.05 < 0.003) bend.on = false;
       root.updateWorldMatrix(true, true); for (const [n, k] of [['Spine1', 0.3], ['Spine2', 0.3], ['Neck', 0.45], ['Head', 0.55]]) if (b[n]) lean(b[n], bend.p * k, bend.r * k, bend.y * k);
     }
-    for (const s of ['L', 'R']) { const want = fing[s]; if (want) shape[s] = want; amount[s] += ((want ? 1 : 0) - amount[s]) * Math.min(1, dt * 14); if (amount[s] > 0.01 && shape[s]) grip(s, shape[s], amount[s]); }
+    for (const s of ['L', 'R']) { const want = fing[s]; if (want) shape[s] = want; amount[s] += ((want ? 1 : 0) - amount[s]) * Math.min(1, dt * 14); if (amount[s] > 0.01 && shape[s]) grip(s, shape[s], amount[s], dt); else now_[s] = null; }
     const J = b.MJaw; if (J) { chewT = Math.max(0, chewT - dt); chew += dt * 9.5; const open = Math.max(jaw, chewT > 0 ? (0.5 + 0.5 * Math.sin(chew)) * 0.32 * Math.min(1, chewT * 3) : 0); if (open > 0.01) { q0.setFromAxisAngle(AX.set(0, 0, 1), open * 0.32); J.quaternion.multiply(q0); } }
   }
   // turn a bone in the world: p towards `yaw`, r to the side of it, y round the upright
@@ -60,7 +60,9 @@ export function mover(root, mixer, env = {}) {
     if (L > 0) { place(c, f, v0); if (h.travel) { const x = v0.x, z = v0.z; if (!h.was) { place(c, h.from * c.fps, v2); h.was = [v2.x, v2.z]; } h.travel((x - h.was[0]) * root.scale.x * w, (z - h.was[1]) * root.scale.x * w); h.was = [x, z]; v0.x = v0.z = 0; } if (h.at) { v0.add(h.at); if (h.firm) { v1.copy(P.position).applyMatrix4(bipM).add(h.at); P.position.copy(v1.applyMatrix4(bipI)); } } v0.applyMatrix4(bipI); P.position.lerp(v0, L); }
     for (const t of c.q) { const n = t.key; if (n === 'Pelvis' || n === 'Spine' || n === 'LThigh' || n === 'RThigh') continue; const o = b[n]; if (!o) continue; const k = LEG.test(n) ? L : h.arms && !(h.arms.test(n)) ? 0 : w; if (k > 0) o.quaternion.slerp(sample(t, f, q0), k); }
   }
-  function grip(s, kind, k) { const g = GRIP[kind]; for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) { const o = b[`${s}Finger${i}${j || ''}`]; if (!o) continue; const a = g[i][j]; q1.copy(rest[o.name] ?? o.quaternion); if (i) q0.setFromAxisAngle(AX.set(0, 0, 1), -a); else if (j) q0.setFromAxisAngle(AX.set(0, 0, 1), g[0][3] * (j > 1 ? 0.8 : 1)); else q0.setFromEuler(EU.set(s === 'L' ? -g[0][0] : g[0][0], s === 'L' ? -g[0][1] : g[0][1], g[0][2])); q1.multiply(q0); o.quaternion.slerp(q1, k); } }
+  const now_ = { L: null, R: null }; // the fingers glide from one shape to the next
+  function grip(s, kind, k, dt) { const w = GRIP[kind] ?? kind; let g = now_[s]; if (!g) g = now_[s] = w.map((a) => [...a]); else { const n = Math.min(1, dt * 14); for (let i = 0; i < 5; i++) for (let j = 0; j < w[i].length; j++) g[i][j] += (w[i][j] - g[i][j]) * n; } // kind: a word, or the angles themselves (hold.js)
+    for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) { const o = b[`${s}Finger${i}${j || ''}`]; if (!o) continue; const a = g[i][j]; q1.copy(rest[o.name] ?? o.quaternion); if (i) q0.setFromAxisAngle(AX.set(0, 0, 1), a); else if (j) q0.setFromAxisAngle(AX.set(0, 0, 1), g[0][3] * (j > 1 ? 0.8 : 1)); else q0.setFromEuler(EU.set(s === 'L' ? -g[0][0] : g[0][0], s === 'L' ? -g[0][1] : g[0][1], g[0][2])); q1.multiply(q0); o.quaternion.slerp(q1, k); } }
   const rest = {}; { let sk = null; root.traverse((o) => { if (o.isSkinnedMesh) sk ??= o.skeleton; }); const p0 = new T.Vector3(), s0 = new T.Vector3(); sk?.bones.forEach((o, i) => { const p = /Finger/.test(o.name) ? sk.bones.indexOf(o.parent) : -1; if (p >= 0) sk.boneInverses[p].clone().multiply(sk.boneInverses[i].clone().invert()).decompose(p0, (rest[o.name] = new T.Quaternion()), s0); }); }
 
   const update = mixer.update.bind(mixer), feet = env.push ? stand(root, b) : null; let loose = 0;
@@ -74,6 +76,7 @@ export function mover(root, mixer, env = {}) {
     const legs = own || loose > 0; if (legs && cloth === undefined) cloth = skirt(root, b, env); if (cloth) cloth.step(dt, !!legs, m.seat, rag, !own || (!rag && !back && !m.drape && list.every((h) => h.ground)));
     return mixer;
   };
+  b.hands = fing;
   const m = {
     b, env, root, mixer, sex, load, feet, after: [], hands: fing, stopped: 0, seat: null, drape: false, get clips() { return clips; }, get falling() { return rag; }, get busy() { return list.length > 0; }, list,
     play(name, { from = 0, to, speed = 1, fade = 0.12, out = 0.22, legs = 1, loop, hold = false, weight = 1, arms = null, at = null, travel = null } = {}) {

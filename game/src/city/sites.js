@@ -1,6 +1,7 @@
 // The famous places: where they are, which ordinary houses to leave out there, and how the ground is shaped.
 // The 3D shapes are in landmarks.js. Positions and outlines come from the open map; sizes in the notes beside them.
 import { smooth } from './geo.js';
+import { C1, nearCircle } from './firstcircle.js';
 import { CITADEL, citadelTidy } from '../landmarks/citadel.js';
 
 export const THEATRE = { x: 1117.4, z: -191, dx: 0.24, dz: 0.971, orch: 8.6, rows: [14, 20, 10], tread: 0.76, rise: 0.46, walk: 2.4, wall: 1.3 };
@@ -54,6 +55,7 @@ export function odeonSeat(r) {
 }
 // where nothing wild grows and nobody parks: the jail and the stone floors of the old places
 export const tidy = (x, z) => {
+  if (nearCircle(x, z, 47)) return true;
   if (inJail(x, z, 3) || citadelTidy(x, z)) return true;
   if (Math.abs(x - 1115) < 130 && Math.abs(z + 225) < 110) { const l = local(x, z); if (l.r < THEATRE_R + 1.5 || (l.a < 2 && l.a > -86 && Math.abs(l.b) < 36) || Math.hypot(x - ODEON.x, z - ODEON.z) < 23) return true; }
   if (Math.hypot(x - MOSQUE.x, z - MOSQUE.z) < 60) { const [s, l] = inside(MOSQUE, x, z); return Math.abs(s) < 27 && l > -24 && l < 43 && l - 22.3 < Math.max(0, forecourt(s)) + 0.5; }
@@ -100,6 +102,7 @@ export const SITES = [
     foot(x, z, geo) { const [s, l] = inside(MOSQUE, x, z); return l > 22 && l < 42.2 && s > -26 && s < 21.4 && l - 22.3 < forecourt(s) ? mosqueY(geo) : null; } },
   { id: 'darwish', x: 953, z: 941, r: 11, ground: level(953, 941, 21, 40, () => [953, 941]) },
   { id: 'paris', x: 40.6, z: -639.7, r: 15 },
+  { id: 'circle1', x: C1.x, z: C1.z, r: 20, foot: (x, z) => C1.top?.(x, z) ?? null }, // the First Circle: firstcircle.js
   { id: 'kamosque', x: -1381, z: -1237, r: 14, ground: level(-1386, -1239, 30, 78, () => [-1370, -1222]) },
   { id: 'jail', x: JAIL.x, z: JAIL.z, r: 72, ground: level(JAIL.x, JAIL.z, 66, 90, () => [JAIL.x, JAIL.z]),
     foot(x, z) { return inJail(x, z, 1) ? this.y + 0.16 : null; } },

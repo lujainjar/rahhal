@@ -1,4 +1,5 @@
 // Keeps the right pieces of Amman loaded: full detail close by, plain houses further out.
+import { nearCircle, ballsAt } from './firstcircle.js';
 import { glowMat, greenMat } from './time.js';
 import * as T from 'three';
 import { Geo } from './geo.js';
@@ -192,6 +193,7 @@ export async function makeCity({ scene, renderer, cam, base, tex, low, near = lo
       if (taken.has(spotKey(q[0] + o.i * S, q[2] + o.j * S))) continue; // somebody drove it away
       if (api.standing?.().some((e) => { const dx = q[0] + o.i * S - e.x, dz = q[2] + o.j * S - e.z; return dx * dx + dz * dz < 36 && boxes(e, { x: e.x + dx, z: e.z + dz, yaw: q[3], hw: 0.95, hl: 2.4 }); })) continue; // another car stands there now: a bought one, a taxi, one that somebody left
       const u = q[4], k = parkedKind(((u * 0.618034) % 1 + 1) % 1);
+      if (geo.busOn?.({ x: q[0] + o.i * S, y: q[1], z: q[2] + o.j * S, yaw: q[3], hw: K[k].dim.wide, hl: K[k].dim.long })) continue; // a bus drives here (solid.js)
       q.color = colourOf(k, u / 7); q.plate = Math.floor(Math.abs(u) * 13.7) % 240;
       cars[k].push(q);
     }
@@ -254,6 +256,7 @@ export async function makeCity({ scene, renderer, cam, base, tex, low, near = lo
     for (const [k, n, r] of [['tree', 6, 0.18], ['cypress', 6, 0.45], ['palm', 6, 0.24], ['lamp', 5, 0.14], ['pole', 5, 0.16], ['blue', 5, 0.06], ['noentry', 5, 0.06]]) for (let i = 0, a = o.inst[k]; i < a.length; i += n) put({ c, x: a[i] + o.i * S, z: a[i + 2] + o.j * S, r }, r + 0.6);
     for (const { pole: p } of geo.lights?.near((o.i + 0.5) * S, (o.j + 0.5) * S, S) ?? []) if (p && Math.floor(p.x / S) === o.i && Math.floor(p.z / S) === o.j) put({ c, x: p.x, z: p.z, r: 0.16 }, 0.76);
     for (const [x, z, r] of c.extra ?? []) put({ c, x: x + o.i * S, z: z + o.j * S, r }, r + 0.6);
+    if (nearCircle((o.i + 0.5) * S, (o.j + 0.5) * S, S + 40)) for (const [x, z] of ballsAt(geo)) if (Math.floor(x / S) === o.i && Math.floor(z / S) === o.j) put({ c, x, z, r: 0.28 }, 0.9); // stone balls of the First Circle
     for (const q of c.cars) put({ c, x: q.x, z: q.z, s: Math.sin(q.yaw), k: Math.cos(q.yaw), hw: q.hw, hl: q.hl, car: q }, 3);
   }
   const drop = (c) => {

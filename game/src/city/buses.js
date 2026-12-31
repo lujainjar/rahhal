@@ -7,16 +7,17 @@ import { furniture, WHEEL, CUSHION } from './busshape.js';
 import { busShapes, busMeshes } from './bus-model.js';
 import { makeLanes } from './bus-lane.js';
 import { makeFolk, sitOn, holdOn } from './bus-people.js';
-import { makeTraffic, deep } from './bus-traffic.js';
+import { makeTraffic } from './bus-traffic.js';
 import { hash } from './geo.js';
+import { clearWays, deep } from './solid.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), RED = '#8e1029', BLUE = '#1c659f';
 export async function makeBuses({ scene, city, life, low, base, loadModel }) {
-  const { geo } = city, [data, stops, places] = await Promise.all(['lines', 'stops', 'places'].map((f) => fetch(`${base}bus/${f}.json`).then((r) => r.json())));
+  const { geo } = city, [data, stops, places, apart] = await Promise.all(['lines', 'stops', 'places', 'apart'].map((f) => fetch(`${base}bus/${f}.json`).then((r) => r.json())));
   const NEAR = low ? 170 : 330, FINE = low ? 32 : 60, tell = new Set(), say = (what, bus) => { for (const f of tell) f(what, bus); };
 
   /* ---------- the ways ---------- */
-  const routes = data.routes, rows = [];
+  const routes = data.routes, rows = []; let ways = 0;
   for (const r of routes) {
     const ar = r.ar.split(/\s*[/–]\s*/), en = r.en.split(' – ');
     r.ways.forEach((w, k) => {
@@ -30,14 +31,17 @@ export async function makeBuses({ scene, city, life, low, base, loadModel }) {
       w.lights = geo.lights?.way({ x, z, S, B }) ?? []; // the stop lines it passes: [metres, light]
       w.row = rows.push([r.no, ar[last], en[k ? 0 : en.length - 1]]) - 1; w.to = { ar: ar[last], en: en[k ? 0 : en.length - 1] };
       Object.assign(w, { x, z, S, V, B, len: S[n - 1], r, k }); delete w.p; delete w.v;
+      // a little to the right where both directions lie on one line, so that two buses can pass: tools/bus/7-apart.mjs, one sample every 4 m
+      w.tight = apart.tight.filter((q) => q[0] === ways).map((q) => q.slice(1)); for (const q of apart.move[ways++] ?? []) { w.off ??= new Int16Array((Math.floor(w.len / 4) + 3) * 2); w.off.set(q.slice(1, 1 + w.off.length - q[0] * 2), q[0] * 2); }
     });
   }
   // the place s metres along a way
   function at(w, s, o) {
     s = clamp(s, 0, w.len); let a = 0, b = w.S.length - 1; while (b - a > 1) { const m = (a + b) >> 1; w.S[m] <= s ? (a = m) : (b = m); }
-    const l = w.S[b] - w.S[a] || 1, t = (s - w.S[a]) / l; o.x = w.x[a] + (w.x[b] - w.x[a]) * t; o.z = w.z[a] + (w.z[b] - w.z[a]) * t; o.v = w.V[a] + (w.V[b] - w.V[a]) * t; o.b = w.B[a]; return o;
+    const l = w.S[b] - w.S[a] || 1, t = (s - w.S[a]) / l; o.x = w.x[a] + (w.x[b] - w.x[a]) * t; o.z = w.z[a] + (w.z[b] - w.z[a]) * t; o.v = w.V[a] + (w.V[b] - w.V[a]) * t; o.b = w.B[a]; if (w.off) { const k = Math.floor(s / 4), u = s / 4 - k, f = w.off, i = k * 2; if (f[i] || f[i + 1] || f[i + 2] || f[i + 3]) { o.x += (f[i] + (f[i + 2] - f[i]) * u) / 100; o.z += (f[i + 1] + (f[i + 3] - f[i + 1]) * u) / 100; } } return o;
   }
 
+  { const o = {}; clearWays(city, routes.flatMap((r) => r.ways.map((w) => { if (!w.off) return w; const x = [], z = []; for (const s of w.S) { at(w, s, o); x.push(o.x); z.push(o.z); } return { x, z }; }))); } // no parked cars where a bus drives
   const lanes = makeLanes({ scene, geo, low, routes, stops, at }), folk = makeFolk({ scene, low, base, loadModel }), traffic = makeTraffic({ life, city, low });
   // nobody, the player or a walker, goes through the glass, the rails and the benches of a stop
   { const old = city.push; city.push = (x, z, r, ...more) => { const o = old.call(city, x, z, r, ...more), [a, b] = lanes.push(o[0], o[1], r ?? 0.3); o[0] = a; o[1] = b; return o; }; }
@@ -53,6 +57,8 @@ export async function makeBuses({ scene, city, life, low, base, loadModel }) {
   }
   const a = {}, b = {}, near = [];
   function turnRound(c) { c.w = c.r.ways[(c.w.k + 1) % c.r.ways.length]; c.s = 0; c.next = c.w.stops.length ? 0 : -1; c.fresh = 1; }
+  // is there room for the body of this bus at s metres on way w? For buses that come into sight or start their way back
+  const room = {}, roomAt = (c, w, s) => { const f = base_(c).axles; at(w, Math.max(0, s + f[0]), a); at(w, Math.max(0, s + f[1]), b); if (s + f[1] < 0) { at(w, 6, a); at(w, 0, b); } const l = Math.hypot(a.x - b.x, a.z - b.z) || 1, ux = (a.x - b.x) / l, uz = (a.z - b.z) / l, back = s + f[1] < 0 ? s : -f[1]; Object.assign(room, { x: b.x + ux * back, z: b.z + uz * back, yaw: Math.atan2(ux, uz), hl: base_(c).H + 0.5, hw: base_(c).W + 0.015 }); for (const o of list) if (o !== c && o.near && o.hl && Math.abs(o.x - room.x) < 16 && Math.abs(o.z - room.z) < 16 && deep(room, o)) return false; return true; };
   const nextStop = (c) => { const i = c.w.stops.findIndex((q) => q[0] > c.s + 0.5); return i < 0 ? -1 : i; };
   function far(c, dt) {
     c.near = false;
@@ -76,8 +82,16 @@ export async function makeBuses({ scene, city, life, low, base, loadModel }) {
     c.dyaw = k === 1 ? 0 : d; c.yaw = yaw; c.roll += (c.v * dt) / WHEEL; if (jumped && (c.jam ?? 0) > 9) for (const o of near) if (o !== c && o !== api.riding && o.x && deep(o, c, 3)) { o.s = Math.max(0, o.s - 50); o.fresh = 1; o.next = nextStop(o); o.hold = 0; } // the bus of the story needs the place
     if (jumped) traffic.clear({ x: c.x, z: c.z, y: c.y, yaw, hl: base_(c).H }, 5);
   }
-  const path = [], touch = (c) => { let m = 0; for (const o of life.cars) if (Math.abs(o.x - c.x) < 10 && Math.abs(o.z - c.z) < 10 && Math.abs(o.y - c.y) < 2.6) m = Math.max(m, deep(o, c, 0.04)); if (!((c.stuck ?? 0) > 20)) for (const o of near) if (o !== c && o.near && Math.abs(o.x - c.x) < 14 && Math.abs(o.z - c.z) < 14 && Math.abs(o.y - c.y) < 2.6) m = Math.max(m, deep(o, c, 0.04)); return m; };
+  const gates = []; let clock = 0;
+  const path = [], was = {}, keep = (c) => { was.x = c.x; was.z = c.z; was.y = c.y; was.yaw = c.yaw; was.hl = c.hl; was.hw = c.hw; return was; };
   function drive(c, dt, P) {
+    c.by = null;
+    if (c.back > 0 && c.back0 !== c.back) { for (const [from, to] of c.w.tight) if (c.s + base_(c).H > from && c.s < to + 20) c.back = Math.max(c.back, c.s + base_(c).H - from + 6); } // out of the narrow piece
+    if (c.back > 0 && P && api.riding !== c && Math.hypot(P.x - c.x, P.z - c.z) < c.hl + 3 && (P.x - c.x) * Math.sin(c.yaw) + (P.z - c.z) * Math.cos(c.yaw) < 0) { c.v = 0; return pose(c, dt); } // not over you
+    if (c.back > 0) { // two that block each other: this one goes back a few metres and lets the other pass
+      const s0 = c.s, w = keep(c); c.back -= 1.4 * dt; c.s = Math.max(0, c.s - 1.4 * dt); c.v = 0; c.stuck = c.still = 0; pose(c, dt); const q = life.solid.worse(c, w, 0.04); if (q || c.s <= 0) { c.s = s0; pose(c, 0); c.back = 0; } if (!(c.back > 0)) { c.back = 0; c.rest = 6; } c.back0 = c.back; return;
+    }
+    if (c.rest > 0) { c.rest -= dt; c.v = 0; c.still = 0; return pose(c, dt); }
     at(c.w, c.s, a); let want = a.v, stopAt = null;
     const ux = Math.sin(c.yaw), uz = Math.cos(c.yaw), H = base_(c).H, q = c.w.stops[c.next];
     if (q) stopAt = q[0]; if (c.pull !== undefined && (stopAt === null || c.pull < stopAt - 30)) stopAt = c.pull;
@@ -90,25 +104,30 @@ export async function makeBuses({ scene, city, life, low, base, loadModel }) {
     if (stopAt !== null) { const d = stopAt - c.s; if (d < 0.35) { c.hold = c.pull !== undefined ? 9 : 10; c.at = c.pull === undefined || !q ? c.w.stops[c.next]?.[1] : (Math.abs(q[0] - c.s) < 3 ? q[1] : undefined); if (q && Math.abs(q[0] - c.s) < 3) c.at = q[1]; c.v = 0; arrive(c); say('stop', c); return pose(c, dt); } want = Math.min(want, Math.sqrt(2 * 1.0 * Math.max(0.02, d))); }
     let block = 0;
     const see = (x, z, len, wide, r) => { const ax = x - c.x, az = z - c.z, f = ax * ux + az * uz - H - r; if (f > -1.5 && f < len && Math.abs(ax * uz - az * ux) < wide) { want = Math.min(want, Math.sqrt(2 * 1.6 * Math.max(0, f - 1.6))); block = 1; } };
-    // stuck for a while: the cars in front turn off, and after that it no longer waits for a car that somebody left on the road
-    const long = c.stuck ?? 0, hurry = (c.jam ?? 0) > 9, free = long > (hurry ? 6 : 14); if (long > (hurry ? 2.5 : P && Math.hypot(P.x - c.x, P.z - c.z) < 40 ? 9 : 4)) traffic.clear(c);
-    { // the cars on its way: the place it will take up, two metres after two metres, also round a bend
-      let n = 0; const far = Math.min(26, (c.v * c.v) / 3 + 7); for (const l of [life.cars, near]) for (const o of l) { if (o === c || (l === near && (free || !o.near || (o.v > 1 && o.id > c.id))) || Math.abs(o.y - c.y) > 3 || Math.hypot(o.x - c.x, o.z - c.z) > H + far + 4) continue;
-        if (!n) for (let d = 0; d <= far; d += 2, n++) { const p = (path[n] ??= { hl: 1.1, hw: 1.36 }); at(c.w, c.s + H + d - 2, a); at(c.w, c.s + H + d, b); if (Math.hypot(b.x - a.x, b.z - a.z) > 0.5) { p.yaw = Math.atan2(b.x - a.x, b.z - a.z); p.x = b.x; p.z = b.z; } else { p.yaw = c.yaw; p.x = c.x + ux * (H + d); p.z = c.z + uz * (H + d); } }
-        for (let i = 0; i < n; i++) if (deep(path[i], o)) { want = Math.min(want, Math.sqrt(2 * 1.6 * Math.max(0, i * 2 - 1.6))); block = 1; break; } }
-      if (!free) for (const o of life.extra) if (!(Math.abs(o.y - c.y) > 3)) see(o.x, o.z, 24, 1.95, o.hl ?? 2.3); if (!free) for (const o of near) if (o !== c && !(Math.abs((o.y ?? c.y) - c.y) > 3) && Math.sin(o.yaw) * ux + Math.cos(o.yaw) * uz > -0.3 && !(o.id > c.id && Math.hypot(o.x - c.x, o.z - c.z) < 11)) see(o.x, o.z, 26, 1.9, base_(o).H); }
-    for (const p of life.people) if (Math.abs(p.x - c.x) < 22 && Math.abs(p.y - c.y) < 3 && !p.goto) see(p.x, p.z, 12, 1.5, 0.3);
+    // stuck for a while: the cars in front turn off, and a car that somebody left on the road is pushed aside slowly
+    const long = c.stuck ?? 0, hurry = (c.jam ?? 0) > 9, shove = long > (hurry ? 5 : 14); if (long > (hurry ? 4 : 9)) traffic.clear(c);
+    { // what is on its way: the place it will take up, two metres after two metres, also round a bend
+      let n = 0, best = 1e9; const far = Math.min(26, (c.v * c.v) / 3 + 7); for (const l of [life.cars, near, life.extra]) for (const o of l) { if (o === c || !o.hl || (l === near && (!o.near || (o.v > 1 && o.id > c.id))) || (l === life.extra && shove && o.v < 1) || Math.abs(o.y - c.y) > 3 || Math.hypot(o.x - c.x, o.z - c.z) > H + far + 8) continue;
+        if (!n) for (let d = 0; d <= far; d += 2, n++) { const p = (path[n] ??= { hl: 1.1 }); p.hw = c.hw + 0.07; at(c.w, c.s + H + d - 2, a); at(c.w, c.s + H + d, b); if (Math.hypot(b.x - a.x, b.z - a.z) > 0.5) { p.yaw = Math.atan2(b.x - a.x, b.z - a.z); p.x = b.x; p.z = b.z; } else { p.yaw = c.yaw; p.x = c.x + ux * (H + d); p.z = c.z + uz * (H + d); } }
+        for (let i = 0; i < n; i++) if (deep(path[i], o)) { if (i < best) { best = i; c.by = o; } want = Math.min(want, Math.sqrt(2 * 1.6 * Math.max(0, i * 2 - 1.6))); block = 1; break; } } }
+    for (const p of life.people) if (Math.abs(p.x - c.x) < 22 && Math.abs(p.y - c.y) < 3 && !p.goto) { see(p.x, p.z, 12, 1.5, 0.3);
+      if (long > 3 && !p.flee && !p.down) { const ax = p.x - c.x, az = p.z - c.z, f = ax * ux + az * uz, e = ax * uz - az * ux; if (f > H - 1 && f < H + 5 && Math.abs(e) < 1.6) { const g = e < 0 ? 0.5 : -0.5; p.stand = p.wait = 0; p.flee = { x: c.x + ux * f + uz * (e + g), z: c.z + uz * f - ux * (e + g), t: 1.8, v: 1.7 }; } } } // it has waited: people step aside
     if (P && api.riding !== c) see(P.x, P.z, 16, lanes.foot(P.x, P.z) === null ? 1.6 : 1.34, 0.4); // on a station you may stand close to the edge
+    if (shove) { if (!block && !life.extra.some((o) => o.hl && !(o.v > 1) && Math.abs(o.y - c.y) < 3 && Math.hypot(o.x - c.x, o.z - c.z) < H + o.hl + 3)) c.stuck = c.jam = 0; else want = Math.min(want, 1.2); } // the way is free again: normal speed
+    // a piece where two buses cannot pass: only one direction at a time, and nobody waits there for ever
+    c.queue = 0; for (const [from, to, n] of c.w.tight) { if (c.s - H > to || from - c.s - H > 30) continue; const g = (gates[n] ??= { k: null, in: new Map(), ask: null, t: 0 });
+      const m = from - c.s - H - 5; if (g.in.has(c) || m < -3) { g.in.set(c, clock); break; } let others = 0; for (const [o, t] of g.in) if (clock - t > 0.5 || !o.near) g.in.delete(o); else if (Math.cos(o.yaw - c.yaw) < 0) others++;
+      const ask = g.ask && clock - g.t < 0.5 && Math.cos(g.ask.yaw - c.yaw) < 0 && g.ask.queued > 15; if (!others && !(ask && g.in.size)) { if (m < 14) g.in.set(c, clock); } else { want = Math.min(want, m < 0.3 ? 0 : Math.sqrt(2 * m)); c.queue = 1; if (!g.ask || clock - g.t > 0.5 || (c.queued ?? 0) >= (g.ask.queued ?? 0)) { g.ask = c; g.t = clock; } } break; }
+    c.queued = c.queue ? (c.queued ?? 0) + dt : 0;
     c.red = false; // traffic lights
     for (const [s, a] of c.w.lights) { const m = s - c.s - H - 0.7; if (m < -0.6) continue; if (m > 45) break; if (geo.lights.stop(a, m, c.v, 2.8, 4)) { want = Math.min(want, m < 0.2 ? 0 : Math.sqrt(2.4 * m)); c.red = m < 14; } break; }
     if (!c.red && c.v < 3) for (const l of [life.cars, near]) for (const o of l) if (o !== c && o.red) { const ax = o.x - c.x, az = o.z - c.z, f = ax * ux + az * uz; if (f > 0 && f < H + 12 && Math.abs(ax * uz - az * ux) < 1.95) c.red = true; }
     c.jam = c.red ? 0 : c.v < 0.3 && block ? (c.jam ?? 0) + dt : c.v > 2 ? 0 : c.jam;
     c.stuck = c.red ? 0 : c.v < 0.3 && block ? (c.stuck ?? 0) + dt : c.v > 2 ? 0 : c.stuck ?? 0;
-    // two buses that wait for each other at a corner: one of them comes a little later
-    if (c.stuck > 6) for (const o of near) if (o !== c && o !== api.riding && o.near && !(o.hold > 0) && !o.red && (api.riding === c || o.id > c.id) && Math.hypot(o.x - c.x, o.z - c.z) < 16 && Math.abs(o.y - c.y) < 3) { o.s = Math.max(0, o.s - 32); o.fresh = 1; o.next = nextStop(o); }
-    c.v = Math.max(0, c.v + clamp(want - c.v, -4.5 * dt, 1.15 * dt)); const s0 = c.s, t0 = touch(c); c.s += c.v * dt; c.door = 0;
-    if (c.s >= c.w.len - 0.6) { if (api.riding === c) { c.hold = 9; c.end = 1; say('end', c); api.leave(); } else turnRound(c); }
-    pose(c, dt); if (c.s > s0 && c.s - s0 < 2 && touch(c) > t0 + 1e-4) { c.s = s0; c.v = 0; c.stuck = (c.stuck ?? 0) + dt; pose(c, 0); } // never into a car
+    c.still = c.v < 0.3 && !c.red ? (c.still ?? 0) + dt : 0;
+    c.v = Math.max(0, c.v + clamp(want - c.v, -4.5 * dt, 1.15 * dt)); const s0 = c.s, w0 = c.w, w = keep(c); c.s += c.v * dt; c.door = 0;
+    if (c.s >= c.w.len - 0.6) { if (api.riding === c) { c.hold = 9; c.end = 1; say('end', c); api.leave(); } else if (roomAt(c, c.r.ways[(c.w.k + 1) % c.r.ways.length], 0)) turnRound(c); else { c.s = s0; c.v = 0; } }
+    pose(c, dt); if (c.w === w0 && c.s > s0 && c.s - s0 < 2) { const q = life.solid.worse(c, w, 0.04); if (q && !(shove && q.mass && q.v < 2)) { c.s = s0; c.v = 0; c.by = q; c.stuck = (c.stuck ?? 0) + dt; pose(c, 0); } } // never into another vehicle: solid.js
   }
   const inWay = (c, P) => { const dx = P.x - c.x, dz = P.z - c.z, s = Math.sin(c.yaw), k = Math.cos(c.yaw), f = dx * s + dz * k, e = dx * k - dz * s; return Math.abs(e) < (lanes.foot(P.x, P.z) === null ? 1.7 : 1.34) && f > 0 && f < base_(c).H + 2.5; };
   const local = (c, x, y, z) => { const s = Math.sin(c.yaw), k = Math.cos(c.yaw); return [c.x + x * k + z * s, c.y + y - z * Math.sin(c.tilt) * -1, c.z - x * s + z * k]; };
@@ -220,8 +239,8 @@ export async function makeBuses({ scene, city, life, low, base, loadModel }) {
     update(dt, P, cam, show = true) {
       // far buses take turns: an eighth of them in every picture
       turn = (turn + 1) % 8; near.length = 0; const R = NEAR;
-      for (const c of list) { const d = Math.hypot(c.x - P.x, c.z - P.z); c.hl = base_(c).H; c.hw = base_(c).W + 0.015; if (show && (d < R || api.riding === c) && c.x) near.push(c); else if (c.id % 8 === turn || !c.x) far(c, c.x ? dt * 8 : 0.01); }
-      const on = api.riding; if (on) frameOf(on, N0).invert();
+      for (const c of list) { const d = Math.hypot(c.x - P.x, c.z - P.z); c.hl = base_(c).H; c.hw = base_(c).W + 0.015; if (show && (d < R || api.riding === c) && c.x && (c.near || c.fresh || api.riding === c || c.jam > 9 || roomAt(c, c.w, c.s))) near.push(c); else if (c.id % 8 === turn || !c.x) far(c, c.x ? dt * 8 : 0.01); }
+      clock += dt; const on = (life.solid.riding = api.riding); if (on) frameOf(on, N0).invert();
       for (const c of near) drive(c, dt, P);
       // who sits inside was placed before the bus moved: they, and the camera in there, come along
       if (on && riders.length) { frameOf(on, N1).multiply(N0); QT.setFromRotationMatrix(N1); for (const o of riders) { o.position.applyMatrix4(N1); o.quaternion.premultiply(QT); } } riders.length = 0;

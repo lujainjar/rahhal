@@ -7,13 +7,14 @@ import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { limb, turnTo, grasp, lean } from '../moves/ik.js';
+import { bar, hold, shut, EASY } from '../moves/hold.js';
 import { skeleton } from '../moves/layer.js';
 import { CUSHION, DRIVER } from './busshape.js';
 import { hash } from './geo.js';
 
-const v = () => new T.Vector3(), HIP = v(), F = v(), S = v(), A = v(), B = v(), C = v(), D = v(), POLE = v(), UP = new T.Vector3(0, 1, 0), HIPS = 0.095, SIDES = [['L', 1], ['R', -1]];
+const v = () => new T.Vector3(), HIP = v(), F = v(), S = v(), A = v(), B = v(), C = v(), D = v(), POLE = v(), UP = new T.Vector3(0, 1, 0), HIPS = 0.095, POLE_R = 0.018, SIDES = [['L', 1], ['R', -1]];
 const dirs = (face) => { F.set(Math.sin(face), 0, Math.cos(face)); S.set(Math.cos(face), 0, -Math.sin(face)); }; // ahead, and to the person's left
-const curl = (b, s, a) => { for (let i = 1; i < 5; i++) for (const [j, k] of [['', 1], ['1', 1.15], ['2', 0.8]]) { const o = b[`${s}Finger${i}${j}`]; if (o) o.rotateZ(-a * k); } };
+const curl = (b, s, a) => { for (let i = 1; i < 5; i++) for (const [j, k] of [['', 1], ['1', 1.15], ['2', 0.8]]) { const o = b[`${s}Finger${i}${j}`]; if (o) o.rotateZ(a * k); } };
 // at: the point on the floor under the middle of the seat (world)
 export function sitOn(b, root, at, face, { hands = 'lap', turn = 0, k = 1, wheel = null, wide = 0.1, back = 0.05 } = {}) {
   dirs(face); root.position.copy(at); root.rotation.set(0, face, 0); root.updateWorldMatrix(true, true); const scale = root.scale.y, toes = {};
@@ -22,15 +23,15 @@ export function sitOn(b, root, at, face, { hands = 'lap', turn = 0, k = 1, wheel
   POLE.copy(F).addScaledVector(UP, 0.7).normalize();
   for (const [s, e] of SIDES) { b[s + 'Thigh'].getWorldPosition(A); const p = C.copy(A).addScaledVector(F, 0.41 * scale).addScaledVector(S, e * (wide - 0.09)); p.y = at.y + toes[s][0]; limb(b[s + 'Thigh'], b[s + 'Calf'], b[s + 'Foot'], p, k, POLE.clone()); if (b[s + 'Toe0']) { b[s + 'Foot'].getWorldPosition(A); turnTo(b[s + 'Foot'], b[s + 'Toe0'], B.copy(A).addScaledVector(F, Math.max(0.05, toes[s][1])).addScaledVector(S, e * 0.02).addScaledVector(UP, toes[s][2])); } }
   if (turn) { lean(b.Neck, face, 0, 0, turn * 0.45); lean(b.Head, face, 0, 0, turn * 0.55); }
-  if (hands === 'wheel') for (const [s, e] of SIDES) { grasp(b, s, wheel[s].at, wheel[s].up, 1, { face }); curl(b, s, 1.15); const t = b[s + 'Finger0']; if (t) t.rotateY(e * 0.3); }
+  if (hands === 'wheel') for (const [s, e] of SIDES) { const g = bar(b, s, 0.0165); hold(b, s, wheel[s].at, wheel[s].up, 1, g, { face, pole: C.copy(S).multiplyScalar(e * 0.6).addScaledVector(UP, -1) }); shut(b, s, g.shape); }
   else if (hands) for (const [s, e] of SIDES) {
     b[s + 'Thigh'].getWorldPosition(A); b[s + 'Calf'].getWorldPosition(B); if (hands === 'phone') { A.copy(HIP.copy(b.Pelvis.getWorldPosition(HIP))).addScaledVector(F, 0.33).addScaledVector(S, e * 0.045); A.y += 0.27; grasp(b, s, A, B.copy(UP).multiplyScalar(0.55).addScaledVector(F, 0.5).addScaledVector(S, -e * 0.1), 1, { fwd: C.copy(S).multiplyScalar(-e).addScaledVector(F, 0.6), face }); curl(b, s, 0.45); continue; }
     A.lerp(B, hands === 'fold' ? 0.42 : 0.62); A.y += 0.088 * scale; if (hands === 'fold') { A.addScaledVector(S, -e * 0.085); if (e > 0) A.y += 0.035; } // the palm lies on the thigh, or on the other hand
-    grasp(b, s, A, B.copy(S).multiplyScalar(-e), 1, { fwd: C.copy(F).addScaledVector(S, -e * (hands === 'fold' ? 0.9 : 0.15)).addScaledVector(UP, -0.12), face, pole: D.copy(S).multiplyScalar(e * 0.7).addScaledVector(UP, -1).addScaledVector(F, -0.35).clone() });
+    grasp(b, s, A, B.copy(S).multiplyScalar(-e), 1, { fwd: C.copy(F).addScaledVector(S, -e * (hands === 'fold' ? 0.9 : 0.15)).addScaledVector(UP, -0.12), face, pole: D.copy(S).multiplyScalar(e * 0.7).addScaledVector(UP, -1).addScaledVector(F, -0.35).clone() }); shut(b, s, EASY, 0.7);
   }
 }
 export function holdOn(b, root, at, face, pole, side = 'L', high = 1.42) { // pole: [x, z] in the world
-  root.position.copy(at); root.rotation.set(0, face, 0); root.updateWorldMatrix(true, true); grasp(b, side, A.set(pole[0], at.y + high, pole[1]), UP, 1, { face });
+  root.position.copy(at); root.rotation.set(0, face, 0); root.updateWorldMatrix(true, true); const g = bar(b, side, POLE_R), e = side === 'L' ? 1 : -1; dirs(face); hold(b, side, A.set(pole[0], at.y + high, pole[1]), UP, 1, g, { face, pole: C.copy(S).multiplyScalar(e * 0.5).addScaledVector(UP, -1) }); if (b.hands) b.hands[side] = g.shape; else shut(b, side, g.shape);
 }
 
 // a real person in a pose, as an ordinary shape

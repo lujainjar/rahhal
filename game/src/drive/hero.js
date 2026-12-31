@@ -1,5 +1,8 @@
 // The car you sit in, drawn in full: a door that opens, wheels that turn and steer, the wheel in your hands, glass you can see through, and dents.
 import * as T from 'three';
+import { bar, hold, shut, EASY } from '../moves/hold.js';
+import { grasp } from '../moves/ik.js';
+import { skeleton } from '../moves/layer.js';
 import { loadHero, melt, tint } from '../city/cars.js';
 
 export function makeHero(w) {
@@ -61,12 +64,19 @@ function reach(up, low_, hand, to, side, k) { // arm: shoulder, elbow and hand t
   const dir = to.clone().sub(A).normalize(), bend = side.clone().sub(dir.clone().multiplyScalar(side.dot(dir))).normalize(); aim(up, low_, dir.clone().multiplyScalar(Math.cos(a)).addScaledVector(bend, Math.sin(a)).normalize(), k);
   low_.getWorldPosition(A); aim(low_, hand, to.clone().sub(A).normalize(), k);
 }
+// the ring you hold: how big it is and how far it stands out of the column, measured on the model once
+const rims = new WeakMap(), rim = (g) => { let o = rims.get(g); if (o) return o; const V = new T.Vector3(), l = []; g.steer.updateWorldMatrix(true, true); const M = new T.Matrix4().copy(g.steer.matrixWorld).invert(); g.turn.traverse((m) => { const p = m.isMesh && m.geometry.attributes.position; if (p) for (let i = 0; i < p.count; i++) { V.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld).applyMatrix4(M); l.push([Math.hypot(V.x, V.y), V.z]); } }); const R = l.reduce((a, q) => Math.max(a, q[0]), 0), edge = l.filter((q) => q[0] > R - 0.034), z = edge.map((q) => q[1]); o = edge.length ? { r: R - 0.015, z: (Math.min(...z) + Math.max(...z)) / 2 } : { r: 0.17, z: 0 }; rims.set(g, o); return o; };
+const sk = new WeakMap(), UPW = new T.Vector3(), AT = new T.Vector3();
 export function sit(me, g, o, k = 1, r = 0.17) { // k: 0 standing, 1 seated. r: how far the hands are from the middle of the wheel
   const b = get(me), s = g.info.seat, at = (x, y, z) => g.body.localToWorld(new T.Vector3(x, y, z)), dir = (x, y, z) => new T.Vector3(x, y, z).applyQuaternion(CQ.copy(g.body.getWorldQuaternion(new T.Quaternion()))).normalize();
   g.root.updateWorldMatrix(true, true); g.body.getWorldQuaternion(me.quaternion); me.updateWorldMatrix(true, true);
   aim(b.Bip01Spine, b.Bip01Neck, dir(0, 1, -0.42), k); aim(b.Bip01Neck, b.Bip01Head, dir(0, 1, 0.3), k);
   for (const [S, x] of [['L', 0.13], ['R', -0.1]]) { aim(b[`Bip01${S}Thigh`], b[`Bip01${S}Calf`], dir(x * 0.6, 0.2, 1), k); aim(b[`Bip01${S}Calf`], b[`Bip01${S}Foot`], dir(x * 0.1, -0.85, 0.55), k); }
   b.Bip01Pelvis.getWorldPosition(H); me.position.add(at(s[0], s[1] - (g.kind === 'classic' ? 0.07 : 0.02), s[2] + 0.02).sub(H).multiplyScalar(k)); me.updateWorldMatrix(true, true);
-  const st = g.steer.position, c = Math.cos(-(o?.steer ?? 0) * 2.2), n = Math.sin(-(o?.steer ?? 0) * 2.2);
-  for (const [S, x] of [['L', 1], ['R', -1]]) reach(b[`Bip01${S}UpperArm`], b[`Bip01${S}Forearm`], b[`Bip01${S}Hand`], at(st.x + x * r * c, st.y + 0.05 + x * r * n, st.z - 0.07), dir(x * 0.7, -1, -0.1), k);
+  // the hands stay at ten to three; when it turns they go along a little and slide back
+  let q = sk.get(me); if (!q) sk.set(me, (q = skeleton(me))); const wheel = g.steer.isObject3D, R = wheel ? rim(g) : null, turn = T.MathUtils.clamp(-(o?.steer ?? 0) * 2.2, -1.1, 1.1); if (wheel) g.steer.updateWorldMatrix(true, false);
+  if (q.LFinger1 && !wheel) for (const [S, x] of [['L', 1], ['R', -1]]) { // beside the driver: the hands lie on the thighs, the fingers a little bent
+    q[S + 'Thigh'].getWorldPosition(AT); q[S + 'Calf'].getWorldPosition(UPW); AT.lerp(UPW, x > 0 ? 0.6 : 0.52).add(dir(0, 1, 0).multiplyScalar(0.074)); grasp(q, S, AT, dir(-x, 0.12, 0), k, { fwd: dir(-x * 0.32, -0.05, 1), pole: dir(x * 0.7, -1, -0.35) }); shut(q, S, EASY, 0.55 * k);
+  } else if (q.LFinger1) for (const [S, x] of [['L', 1], ['R', -1]]) { const a = (x > 0 ? 0.12 : Math.PI - 0.12) + turn; AT.set(Math.cos(a) * R.r, Math.sin(a) * R.r, R.z).applyMatrix4(g.steer.matrixWorld); UPW.set(-Math.sin(a) * x, Math.cos(a) * x, 0).transformDirection(g.steer.matrixWorld); if (UPW.y < 0 && Math.abs(turn) < 0.8) UPW.negate(); const c = bar(q, S, 0.0145); hold(q, S, AT, UPW, k, c, { pole: dir(x * 0.75, -1, -0.1) }); shut(q, S, c.shape, k); }
+  else { const st = g.steer.position, c = Math.cos(turn), n = Math.sin(turn); for (const [S, x] of [['L', 1], ['R', -1]]) reach(b[`Bip01${S}UpperArm`], b[`Bip01${S}Forearm`], b[`Bip01${S}Hand`], at(st.x + x * r * c, st.y + 0.05 + x * r * n, st.z - 0.07), dir(x * 0.7, -1, -0.1), k); }
 }

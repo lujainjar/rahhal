@@ -2,7 +2,8 @@
 //   speak(w, who, { text, sound }) -> { done, end() }     who: null for the player, or a person of src/missions/people.js
 // With a recording the mouth follows its loudness (sound() gives 0 to 1); without one it follows the letters of the text at the speed people talk.
 import * as T from 'three';
-import { limb } from '../moves/ik.js';
+import { limb, palm } from '../moves/ik.js';
+import { shut } from '../moves/hold.js';
 
 const RATE = 13.5, OPEN = /[اأآإىةويaeiou]/i, SHUT = /[بمفpbmf]/i, talking = new Map(); let hooked = false;
 export const seconds = (text) => Math.max(1.1, text.replace(/[^\p{L}\p{N} ]/gu, '').length / RATE + (text.match(/[.!?؟،,]/g)?.length ?? 0) * 0.16);
@@ -35,7 +36,13 @@ export function gesture(w, who, body, { hands = ['L', 'R'], face = 0, size = 1 }
   for (const h of hands) {
     const d = h === 'L' ? 1 : -1, t = s.t + (h === 'L' ? 0 : 0.9), up = Math.max(0, Math.sin(t * 2.1) * 0.6 + Math.sin(t * 3.7 + 1) * 0.4), k = s.k * (0.8 + 0.2 * up) * size;
     b.Spine1.getWorldPosition(target).addScaledVector(right, d * (0.25 + 0.06 * Math.sin(t * 1.7))).addScaledVector(fwd, 0.3 + 0.05 * Math.sin(t * 2.6)); target.y += 0.1 + 0.11 * up; // chest height, below the chin: the camera in front sees the hands and the face
-    limb(b[h + 'UpperArm'], b[h + 'Forearm'], b[h + 'Hand'], target, k); b[h + 'Hand'].quaternion.multiply(q.setFromAxisAngle(right.set(1, 0, 0), d * 0.35 * s.k * Math.sin(t * 2.9))); right.set(Math.cos(face), 0, -Math.sin(face));
+    limb(b[h + 'UpperArm'], b[h + 'Forearm'], b[h + 'Hand'], target, k); // the palm looks a little up and to the middle, the wrist goes on in the line of the arm and turns with the words; the fingers open and close loosely
+    turnPalm(b, h, face, d, k, t); const o = 0.5 + 0.5 * Math.sin(t * 2.1 + 0.6) * up; for (let i = 1; i < 5; i++) { const c = 0.16 + 0.1 * i - 0.2 * o + 0.07 * Math.sin(t * 2.7 - i * 0.5); LOOSE[i][0] = c * 0.75; LOOSE[i][1] = c * 1.1 + 0.08; LOOSE[i][2] = c * 0.6 + 0.05; } shut(b, h, LOOSE, Math.min(1, k * 1.2)); right.set(Math.cos(face), 0, -Math.sin(face));
   }
+}
+const LOOSE = [[0.2, 0.1, 0, 0.18], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]], M = new T.Matrix4(), F = new T.Vector3(), U = new T.Vector3(), X = new T.Vector3(), W = new T.Vector3(), HQ = new T.Quaternion(), PQ = new T.Quaternion(), GQ = new T.Quaternion();
+function turnPalm(b, h, face, d, k, t) {
+  const hand = b[h + 'Hand'], p = palm(b, h); hand.getWorldPosition(W); b[h + 'Forearm'].getWorldPosition(F); F.subVectors(W, F).normalize(); F.y += 0.12 * Math.sin(t * 2.9); F.addScaledVector(right, -d * (0.15 + 0.1 * Math.sin(t * 1.9))).normalize();
+  U.set(0, 0.75, 0).addScaledVector(right, d * (0.6 + 0.25 * Math.sin(t * 1.3))); U.addScaledVector(F, -U.dot(F)).normalize(); X.crossVectors(U, F); GQ.setFromRotationMatrix(M.makeBasis(X, U, F)).multiply(PQ.copy(p.q).invert()); hand.getWorldQuaternion(HQ); GQ.multiply(HQ); HQ.slerp(GQ, Math.min(1, k)); hand.parent.getWorldQuaternion(PQ).invert(); hand.quaternion.copy(PQ.multiply(HQ)); hand.updateWorldMatrix(false, true);
 }
 export const speaking = (w, who = null) => talking.has(who ?? w);

@@ -387,6 +387,8 @@ export function surfaceMaterials(tex) {
     a*=1.-.33*smoothstep(.55,.0,e)*(.6+.4*mid);                                                       // dirt in the gutter
     vec2 mc=floor(p/23.); vec2 mp=(mc+.3+.4*vec2(h1(vec3(mc,1.)),h1(vec3(mc,2.))))*23.; float md=length(p-mp);
     float man=smoothstep(.34+px,.34,md)*step(1.2,e); a=mix(a,vec3(.075)*(.7+.6*step(.5,fract(md*14.))),man); a*=1.-.4*smoothstep(.05+px,.0,abs(md-.38))*step(1.2,e);
+    float cr=length(p-vec2(-425.3,-76.1)), rg=1.-smoothstep(25.,31.,cr);                               // First Circle: newer, smooth asphalt, polished where the wheels go round
+    if(rg>0.){ vec3 s=vec3(.094,.0935,.097)*(.8+.14*big+.2*mid+.12*fine)*(.55+.45*clamp(l/.1,.5,1.5))*(.9+.2*h1(vec3(floor(p*90.),2.))*(1.-smoothstep(.004,.02,px))); s*=1.+.13*smoothstep(1.,.2,abs(abs(cr-13.4)-1.1)); s*=1.-.10*smoothstep(.5,.75,no(p*.5+3.)); a=mix(a,s,rg*(1.-man)); n=mix(n,vec3(n.xy*.35,1.),rg*(1.-man)); }
     vec3 cb=texture2D(cobD,p/2.4).rgb*.92,nb=texture2D(cobN,p/2.4).xyz*2.-1.; float cob=step(.5,vR.y);
     ${oldLook ? '' : `if(cob>.5){float cl=dot(cb,vec3(.33)); cb=mix(cb,vec3(.115,.108,.098)*(.55+.45*cl/.115),.45);     // stones closer to each other in shade, so the street reads as one surface
       float lane=smoothstep(.75,.1,abs(e-1.25))+smoothstep(.75,.1,abs(e-2.95)); cb*=1.+.16*lane*(.6+.8*mid);                  // polished where the wheels run

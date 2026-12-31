@@ -2,6 +2,7 @@
 import { DataUtils, ShapeUtils, Vector2 } from 'three';
 import { RISE, Geo, hash, inPoly } from './geo.js';
 import { tidy as clear, siteAt } from './sites.js';
+import { C1, nearCircle, CIRCLE_THINGS, edgeAt } from './firstcircle.js';
 import { Space, rim } from './space.js';
 import { openingAt, looks, shopLook, pick, seedOf } from './openings.js';
 import { zoned, hipOf } from './zones.js';
@@ -9,6 +10,7 @@ import { roomsOf, floorAt, cutFloor, roomKey, out as roomOut } from './rooms.js'
 import { KIND_SIGN } from './facade-kinds.js';
 import { streetSurface, streetLines, KERB, CLASS } from './streets.js';
 import { lightPaint, lit } from './lights.js';
+import { makeWalls } from './walls.js';
 import { CUT, STRIP, onStreet, WEST, EAST } from '../abdali/plan.js';
 let geo, ready, busStops = [];
 const FH = 3.4; // floor height
@@ -118,37 +120,10 @@ function build(data) {
     }
   };
   if (detail) {
-    // a terrace wall: rough stone face, and a flat cap a little above the upper ground
-    const uphill = (v) => { const a = geo.tf(v.x + 1.5, v.z) - geo.tf(v.x - 1.5, v.z), b = geo.tf(v.x, v.z + 1.5) - geo.tf(v.x, v.z - 1.5), l = Math.hypot(a, b) || 1; return [a / l, b / l]; };
-    // the concrete walls between two streets are first collected: the line of their top is then drawn smooth, without teeth, and a short loose piece gets no wall on top
-    const banks = [], knots = new Map(), knot = (v, top) => { const k = Math.round(v.x * 20) + ',' + Math.round(v.z * 20); let o = knots.get(k); if (!o) knots.set(k, (o = { t: 0, n: 0, to: [], len: 0 })); o.t += top; o.n++; return o; };
-    const smoothTops = () => {
-      for (const o of knots.values()) o.y = o.y0 = o.t / o.n;
-      for (let i = 0; i < 8; i++) { for (const o of knots.values()) if (o.to.length) { let s = 0; for (const q of o.to) s += q.y; o.z = o.y * 0.4 + (s / o.to.length) * 0.6; } else o.z = o.y; for (const o of knots.values()) o.y = o.z; }
-      for (const o of knots.values()) if (!o.seen) { const l = [o]; o.seen = 1; let n = 0; for (let i = 0; i < l.length; i++) for (const q of l[i].to) { n += l[i].step; if (!q.seen) { q.seen = 1; l.push(q); } } for (const q of l) q.len = n / 2; }
-    };
-    streetSurface({ geo, X, Z, S, areas, road, pave, land, ledge: (a, b, low, up, dir) => {
-      if (Math.hypot(a.x - b.x, a.z - b.z) < 0.02 || Math.max(up(a) - low(a), up(b) - low(b)) < (dir ? 0.3 : 0.12)) return;
-      const [ax, az] = dir ?? uphill(a), [bx, bz] = dir ?? uphill(b);
-      if ((b.x - a.x) * az - (b.z - a.z) * ax > 0) return void put(b, bx, bz, a, ax, az); put(a, ax, az, b, bx, bz);
-      function put(a, ax, az, b, bx, bz) {
-        if (dir) { // between two streets: smooth concrete like the bridges, with a low wall on top
-          const H = up(a), K = up(b), h = low(a) - 0.4, k = low(b) - 0.4, over = (v, y) => { for (const q of geo.roadsAt(v.x, v.z)) if (q.r.bridge && q.e < 0.6) y = Math.min(y, geo.level(q) - 0.9); return y; }, cap = (v, y, r) => Math.max(y - 0.02, over(v, y + 0.8 * Math.max(0, Math.min(1, r - 1)))), T = 0.3, C = [0.5, 0.475, 0.43], D = [0.38, 0.365, 0.335];
-          const A = knot(a, cap(a, H, H - h)), B = knot(b, cap(b, K, K - k)); A.to.push(B); B.to.push(A); A.step = B.step = Math.hypot(a.x - b.x, a.z - b.z);
-          banks.push(() => { const top = (o, y) => (o.len < 3 ? y - 0.02 : Math.max(y - 0.02, o.y)), ca = top(A, H), cb = top(B, K);
-          const P = (v, d, y, n, c) => { extra.a.position.v.push(v.x + ax * d - X, y, v.z + az * d - Z); extra.a.normal.v.push(...n); extra.a.color.v.push(...c); return extra.n++; }, Q = (p, q, r, s) => extra.i.push(p, q, r, p, r, s, p, r, q, p, s, r), f = [-ax, 0, -az], g = [ax, 0, az], u = [0, 1, 0];
-          Q(P(a, 0, h, f, C), P(a, 0, ca, f, C), P(b, 0, cb, f, C), P(b, 0, k, f, C)); Q(P(a, 0, ca, u, D), P(a, T, ca, u, D), P(b, T, cb, u, D), P(b, 0, cb, u, D)); Q(P(a, T, H - 0.3, g, C), P(a, T, ca, g, C), P(b, T, cb, g, C), P(b, T, K - 0.3, g, C)); });
-          return;
-        }
-        const alongZ = Math.abs(ax + bx) > Math.abs(az + bz);
-        const P = (v, nx, ny, nz, d, y, gx, gz, t) => { wall.a.position.v.push(v.x + gx * d - X, y, v.z + gz * d - Z); wall.a.normal.v.push(nx, ny, nz); wall.a.fa.v.push(alongZ ? v.z : v.x, t, 60, 1.72); wall.a.fb.v.push(0.31, 9, 0, 1); wall.a.fg.v.push(-99, -99, 0, 1); return wall.n++; };
-        const Q = (...q) => wall.i.push(q[0], q[1], q[2], q[0], q[2], q[3]), H = up(a), K = up(b), h = low(a), k = low(b), ca = 0.16 * Math.min(1, a.w * 2), cb = 0.16 * Math.min(1, b.w * 2);
-        Q(P(a, -ax, 0, -az, 0, h - 0.25, ax, az, -0.25), P(a, -ax, 0, -az, 0, H + ca, ax, az, H + ca - h), P(b, -bx, 0, -bz, 0, K + cb, bx, bz, K + cb - k), P(b, -bx, 0, -bz, 0, k - 0.25, bx, bz, -0.25));
-        Q(P(a, 0, 1, 0, 0, H + ca, ax, az, 0.5), P(a, 0, 1, 0, 0.42, H - 0.04, ax, az, 0.84), P(b, 0, 1, 0, 0.42, K - 0.04, bx, bz, 0.84), P(b, 0, 1, 0, 0, K + cb, bx, bz, 0.5));
-      }
-    } });
-    smoothTops(); for (const f of banks) f();
-    cutFloor(wall, [...geo.roomsIn(X - 30, Z - 30, X + S + 30, Z + S + 30), ...STRIP.filter((s) => boxHit(s.poly.flat(), X, Z, S))], X, Z); // no terrace wall inside a walk-in shop (only terrace walls are in here so far)
+    const walls = makeWalls({ geo, X, Z, wall, extra });
+    streetSurface({ geo, X, Z, S, areas, road, pave, land, ledge: walls.add });
+    walls.done();
+    for (const b of [wall, extra]) cutFloor(b, [...geo.roomsIn(X - 30, Z - 30, X + S + 30, Z + S + 30), ...STRIP.filter((s) => boxHit(s.poly.flat(), X, Z, S))], X, Z); // no terrace wall inside a walk-in shop (only terrace walls are in here so far)
     for (let p = Math.floor(X / 17) - 1; p <= Math.ceil((X + S) / 17); p++) for (let q = Math.floor(Z / 17) - 1; q <= Math.ceil((Z + S) / 17); q++) {
       const s = geo.stair(p, q);
       if (!s || !inCell(s.x, s.z)) continue;
@@ -335,6 +310,7 @@ function build(data) {
         // signs near the corners
         if (k === 2 && n > 8 && s > 0 && RK[o.c] >= 1 && R(30) < 0.6 && onPave(px(hw + 0.35), pz(hw + 0.35)))
           (o.one && R(31) < 0.45 ? inst.noentry : inst.blue).push(px(hw + 0.35) - X, geo.ground(px(hw + 0.35), pz(hw + 0.35)) + 0.14, pz(hw + 0.35) - Z, yaw, 1);
+        if (nearCircle(mx, mz, 48)) continue; // the First Circle has its own trees
         // tall palms along the big streets
         if (RK[o.c] >= 3 && hash(o.n, 5) < 0.45 && clear > 1.5 && every(14) && onPave(px(hw + pw * 0.5), pz(hw + pw * 0.5))) {
           inst.palm.push(px(hw + pw * 0.5) - X, geo.ground(px(hw + 1), pz(hw + 1)) + 0.1, pz(hw + pw * 0.5) - Z, R(2) * 6.28, 0.85 + R(3) * 0.45);
@@ -861,6 +837,7 @@ function build(data) {
         last = at;
       }
     }
+    if (inCell(C1.x, C1.z) || nearCircle(X + S / 2, Z + S / 2, S)) for (const [k, a, d, s] of CIRCLE_THINGS) { const e = edgeAt(geo, a, d); if (e && inCell(e[0], e[1]) && !geo.found.some((r) => Math.hypot(r.x - e[0], r.z - e[1]) < 2.6)) { inst[k].push(e[0] - X, geo.ground(e[0], e[1]) + (k === 'lamp' ? 0.15 : 0.1), e[1] - Z, k === 'lamp' ? -a - Math.PI / 2 : a * 7, s); } }
     each('lamp', (x, y, z, t, s) => post('lamp', x, y, z, 0.3, 4.1) && [s]);
     for (const k of ['blue', 'noentry']) each(k, (x, y, z, t, s) => [[0.15, 0], [-0.15, 0], [0, 0.15], [0, -0.15]].every(([a, b]) => geo.street(x + a, z + b).d > 0.12) && post(k, x, y, z, 0.4, 3) && [s]); // not on a rounded corner
     each('palm', (x, y, z, t, s) => ok(x, z) && geo.wallDist(x, z, 2.8) > 2.2 * s && space.take({ k: 'palm', x, z, w: 1.7 * s, d: 1.7 * s, t: 0, y0: y + 6.4 * s, y1: y + 10 * s }) && post('palmfoot', x, y, z, 0.3, 6.3 * s) && [s, s]);
@@ -1247,10 +1224,12 @@ function parking(geo, a) {
     let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9;
     for (let i = 0; i < p.length; i += 2) { const u = (p[i] - ox) * c + (p[i + 1] - oz) * s, v = -(p[i] - ox) * s + (p[i + 1] - oz) * c; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); }
     const good = (u, v, all) => {
+      let h0;
       for (const [a, b] of all ? [[0, 0], [1, 1], [1, -1], [-1, 1], [-1, -1], [0, 1], [0, -1]] : [[0, 0], [0, 1], [0, -1]]) {
         const U = u + a * 1.2, V = v + b * 2.5, x = ox + U * c - V * s, z = oz + U * s + V * c;
         if (!inPoly(p, x, z)) return 0;
         for (const q of geo.roadsAt(x, z)) if (q.r.drive ? (q.r.bridge ? q.e < 0.5 : q.e < (q.r.c === 'service' ? 0 : q.r.pave + 0.6)) : q.r.c === 'steps' && q.e < 1) return 0;
+        if (a === 0 || all) { const y = geo.ground(x, z); if (Math.abs(y - (h0 ??= y)) > (all ? 0.75 : 1)) return 0; } // not across a wall
         if (all && (geo.edge(p, x, z) < 0.25 || geo.wallDist(x, z, 1) < 0.8 || geo.pad(x, z, 1) || siteAt(x, z, 3))) return 0;
       }
       return 1;

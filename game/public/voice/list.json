@@ -1150,5 +1150,11 @@
  "t-m53a-re": "a35dd2b680",
  "t-m53b-re": "2f5b114207",
  "t-m53-if": "52e339b582",
- "t-m53a-re-f": "15f07c6e73"
+ "t-m53a-re-f": "15f07c6e73",
+ "t-arr-bag-give": "c0184a5af8",
+ "t-arr-bag-give-f": "eb71518d1f",
+ "t-arr-bag-stones": "a55938c269",
+ "t-arr-bag-stones-f": "fe17a663d8",
+ "t-arr-bag-never": "f0a7e7381e",
+ "t-arr-bag-never-f": "8213b98536"
 }

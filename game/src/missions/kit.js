@@ -34,7 +34,7 @@ export function makeKit(w, people, fight, more) {
   // the nearest place on a big street
   function road(x, z) { for (const big of [/prim|trunk|sec/, /./]) for (let d = 0; d < 80; d += 5) for (let i = 0; i < 12; i++) { const a = (i / 12) * 6.28, q = life.place(x + Math.sin(a) * d, z + Math.cos(a) * d, (r) => r.w >= 5 && !r.bridge && /prim|trunk|sec|tert|resid|uncl/.test(r.c) && big.test(r.c)); if (q) { const o = life.spot(q.r, q.s, 1, 0, {}); return [o.x, o.z]; } } return [x, z]; }
   function lot(x, z, gap = 6.5) {
-    const full = (a, b) => [...city.parkedNear(a, b, 12), ...life.extra, ...life.cars].some((c) => Math.hypot(c.x - a, c.z - b) < gap);
+    const full = (a, b) => [...city.parkedNear(a, b, 12), ...life.extra, ...life.cars, ...(w.buses?.near ?? [])].some((c) => Math.hypot(c.x - a, c.z - b) < gap + (c.hl > 3 ? c.hl - 2 : 0));
     let any = null; for (let d = 0; d < 90; d += 6) for (let i = 0; i < 8; i++) { const a = (i / 8) * 6.28 + d, q = life.place(x + Math.sin(a) * d, z + Math.cos(a) * d, (r) => r.w >= 5 && !r.bridge && /prim|sec|tert|resid|uncl/.test(r.c)); if (!q) continue;
       for (const s of [1, -1]) { const o = life.spot(q.r, q.s, s, q.r.w / 2 - 1.15, {}), p = { x: o.x, z: o.z, yaw: Math.atan2(o.tx, o.tz) }; any ??= p; const f = [Math.sin(p.yaw) * 1.6, Math.cos(p.yaw) * 1.6]; if (!full(p.x, p.z) && clear(p.x + f[0], p.z + f[1], 0.95) && clear(p.x - f[0], p.z - f[1], 0.95)) return p; } }
     return any ?? { x, z, yaw: 0 };

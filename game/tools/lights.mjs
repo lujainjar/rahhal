@@ -15,7 +15,7 @@ const real = JSON.parse(fs.readFileSync(path.join(here, 'lights-osm.json'))), st
 const MORE = [
   [645, 30, 'walk', 'King Talal Street, the market'], [407, 409, '', 'King Talal Street and Abu Ali Al Qali'], [104, 450, 'walk', 'Omar Matar, start of the hill'], // bus 36
   [-340, 440, 'walk', 'Omar Matar, fast bus stop of the city hall'], [-1099, 223, 'walk', 'Omar Matar, between bus 36 and the fast bus'],
-  [-330, -32, 'walk', 'Rainbow Street, upper end'], [264, 81, '', 'Rainbow Street, lower end'], [382, 57, '', 'Rainbow Street and Omar Bin Al-Khattab'], [-476, -87, '', 'First Circle, west side'],
+  [-330, -32, 'walk', 'Rainbow Street, upper end'], [264, 81, '', 'Rainbow Street, lower end'], [382, 57, '', 'Rainbow Street and Omar Bin Al-Khattab'],
   [850, -30, 'walk', 'Quraysh Street'], [621, -44, '', 'Basman Street'],
   [-1717, -1511, '', 'Abdali, in front of the mall'], [-2060, -1569, 'walk', 'Abdali, Rafiq Al-Hariri Avenue'], [-2028, -1382, '', 'Abdali, Sulayman Al-Nabulsi'], [-2024, -1390, '', 'Abdali, Sulayman Al-Nabulsi'], [-1538, -1700, '', 'Abdali, King Al-Hussein Street'],
 ];

@@ -427,8 +427,9 @@ def aero(c, buf, q):
     if a.get('split'): strip(1, a['split'], c.sill(d['zf']) - .012, .018, mat)
     if a.get('skirt'):
         z0, z1 = d['wheels'][1] + d['Ra'] + .03, d['wheels'][0] - d['Ra'] - .03; bm = bmesh.new(); V = []
-        for z in np.linspace(z0, z1, 12 if q == 2 else 5):
-            x = c.surf_x(z, c.sill(z) + .05); y = c.sill(z); V.append([bm.verts.new(p) for p in ((x - .06, y - .02, z), (x + .022, y - .015, z), (x + .03, y + .004, z), (x + .016, y + .03, z), (x - .02, y + .075, z))])
+        Z = list(np.linspace(z0, z1, 12 if q == 2 else 5)); pl = d.get('plain'); Z = [z0, z0 + .05] + Z[1:-1] + [z1 - .05, z1] if pl else Z
+        for z in Z:
+            x = c.surf_x(z, c.sill(z) + .05); y = c.sill(z); e = .045 if pl and z in (z0, z1) else 0; V.append([bm.verts.new(p) for p in ((x - .06, y - .02 + e * .6, z), (x + .022 - e, y - .015 + e * .6, z), (x + .03 - e, y + .004 + e * .5, z), (x + .016 - e, y + .03, z), (x - .02, y + .075, z))])
         for A, B in zip(V, V[1:]):
             for i in range(4): bm.faces.new([A[i], A[i + 1], B[i + 1], B[i]])
         buf.add_bm(bm, 'body', mat, None, 35, mirror=True)
@@ -505,9 +506,10 @@ def build(name, d, q, variant=None):
         if fine and d.get('clad'):
             cl = d['clad']; A = c.cut(SIDE, circle(-zw, R, Ra + cl, [12, 20, 32][q]), 1, .3, where=lambda m: m.x > W * .5); c.paint(A, 'Trim'); A = c.sink(A, -.012, Vector((1, 0, 0)), 'Trim')
         elif fine and not d.get('plain'): A = c.cut(SIDE, circle(-zw, R, Ra + .02, [12, 20, 32][q]), 1, .3, where=lambda m: m.x > W * .5); A = c.sink(A, -.006, Vector((1, 0, 0)), 'Paint')
-        A = c.cut(SIDE, circle(-zw, R, Ra, [8, 20, 32][q]), 1, .1, where=lambda m: m.x > W * .5)
+        ns = [8, 28, 48][q] if d.get('plain') else [8, 20, 32][q]
+        A = c.cut(SIDE, circle(-zw, R, Ra, ns), 1, .1, where=lambda m: m.x > W * .5)
         if A: bmesh.ops.delete(c.bm, geom=A, context='FACES')
-        A = c.cut(SIDE, circle(-zw, R, Ra - .002, [8, 20, 32][q]), 1, -2, where=lambda m: m.x > W * .5)  # what looks down under the edge
+        A = c.cut(SIDE, circle(-zw, R, Ra - .002, ns), 1, -2, where=lambda m: m.x > W * .5)  # what looks down under the edge
         if A: bmesh.ops.delete(c.bm, geom=A, context='FACES')
         if fine:
             E = [e for e in c.bm.edges if e.is_boundary and all(abs(math.hypot(v.co.z - zw, v.co.y - R) - Ra) < .004 and v.co.x > .3 for v in e.verts)]
@@ -516,7 +518,9 @@ def build(name, d, q, variant=None):
                 for g in r['geom']:
                     if isinstance(g, bmesh.types.BMVert): g.co.x = W - .32
                     if isinstance(g, bmesh.types.BMFace): g.material_index = MN.index('Gap'); g.smooth = False; g[c.sid] = 1
-        buf.add_bm(lathe([(W - .32, Ra + .02), (W - .321, 0)], [6, 12, 24][q]), 'body', 'Gap', Tr(0, R, zw), mirror=True)
+        disc = lathe([(W - .32, Ra + .02), (W - .321, 0)], [6, 12, 24][q])
+        if d.get('plain'): bmesh.ops.bisect_plane(disc, geom=disc.verts[:] + disc.edges[:] + disc.faces[:], plane_co=(0, max(c.sill(zw - Ra), c.sill(zw + Ra)) + .03 - R, 0), plane_no=(0, -1, 0), clear_outer=True)  # nothing hangs below the bumper
+        buf.add_bm(disc, 'body', 'Gap', Tr(0, R, zw), mirror=True)
     # glass
     DR = 7
     if cb:
@@ -599,7 +603,11 @@ def build(name, d, q, variant=None):
         if fine and f.get('lens'):
             for s_, y, r in f['lens']:
                 p = c.surf(s_, y, f['end']); D = Vector((p.x * .25, 0, 1 * f['end'])).normalized(); M = Tr(*(p + D * (-f.get('d', 0) + .002))) @ Vector((1, 0, 0)).rotation_difference(D).to_matrix().to_4x4()
-                buf.add_bm(lathe([(0, r), (.012, r * .96), (.012, r * .78)], 20 if q == 2 else 10), 'body', 'Chrome', M.copy(), mirror=True); buf.add_bm(lathe([(.006, r * .78), (.016, r * .5), (.02, 0)], 20 if q == 2 else 10), 'body', f.get('lm', 'LampFront'), M.copy(), 60, mirror=True)
+                back = 0
+                if d.get('plain'):  # the lamp slopes: turn the bulb with it and lift it, so its ring is whole
+                    e = .012; n_ = (c.surf(s_ + e, y, f['end']) - c.surf(s_ - e, y, f['end'])).cross(c.surf(s_, y + e, f['end']) - c.surf(s_, y - e, f['end'])); n_ = n_ if n_.z * f['end'] > 0 else -n_; n_.normalize(); D = (n_ * .65 + D * .35).normalized(); lift = r * math.sqrt(max(0, 1 - D.dot(n_) ** 2)); back = -2 * lift - .012
+                    M = Tr(*(p + n_ * (-f.get('d', 0) + .003) + D * lift)) @ Vector((1, 0, 0)).rotation_difference(D).to_matrix().to_4x4(); buf.add_bm(lathe([(back, r), (0, r)], 32 if q == 2 else 12), 'body', 'Chrome', M.copy(), mirror=True)
+                buf.add_bm(lathe([(0, r), (.012, r * .96), (.012, r * .78)] + ([(.003, r * .77)] if d.get('plain') else []), (32 if d.get('plain') else 20) if q == 2 else 10), 'body', 'Chrome', M.copy(), mirror=True); buf.add_bm(lathe([(.006, r * .78), (.016, r * .5), (.02, 0)], (32 if d.get('plain') else 20) if q == 2 else 10), 'body', f.get('lm', 'LampFront'), M.copy(), 60, mirror=True)
     # number plates: white, empty
     for end, y in ((1, d['plate'][0]), (-1, d['plate'][1])):
         if q == 0: break
@@ -737,9 +745,9 @@ G2B = lambda p: (p[0], -p[2], p[1])
 def to_object(name, tris, at=(0, 0, 0)):
     used = sorted(set(t[0] for t in tris)); slot = {m: i for i, m in enumerate(used)}; key = {}; V = []; F = []; N = []; MI = []
     for m, P, Q in tris:
-        f = []
+        f = []; A = (Vector(P[1]) - Vector(P[0])).cross(Vector(P[2]) - Vector(P[0])).length; own = len(F) if A / max(1e-9, max((Vector(P[i]) - Vector(P[i - 1])).length for i in range(3))) < 3e-4 else -1  # a needle gets corners of its own, or it spoils the shine of its neighbours
         for p, u in zip(P, Q):
-            k = (round(p[0], 5), round(p[1], 5), round(p[2], 5), round(u[0], 2), round(u[1], 2), round(u[2], 2), m)
+            k = (round(p[0], 5), round(p[1], 5), round(p[2], 5), round(u[0], 2), round(u[1], 2), round(u[2], 2), m, own)
             if k not in key: key[k] = len(V); V.append(G2B((p[0] - at[0], p[1] - at[1], p[2] - at[2])))
             f.append(key[k])
         if len(set(f)) < 3: continue

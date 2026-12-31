@@ -6,6 +6,7 @@
 // m is a body of src/moves/layer.js. All places are in the world.
 import * as T from 'three';
 import { grasp, palm, lean, dirTo, limb } from '../moves/ik.js';
+import { round } from '../moves/hold.js';
 import { cutlery } from './meals.js';
 const v = () => new T.Vector3(), UP = new T.Vector3(0, 1, 0), A = v(), B = v(), C = v(), H = v(), X = v(), Y = v(), Z = v(), W = v(), M = new T.Matrix4(), Q = new T.Quaternion(), PQ = new T.Quaternion();
 const soft = (a, b, t) => { const k = Math.max(0, Math.min(1, (t - a) / (b - a))); return k * k * k * (k * (6 * k - 15) + 10); }; // a hand that starts and stops softly
@@ -31,7 +32,7 @@ export function sip(m, meal, { home = null, t, face, left = 1, hand = 'R', carry
   const tilt = meal.eat ? 0.5 : meal.kind === 'glass' ? 0.12 : 0.12 + (0.5 + 0.55 * (1 - left)) * drink; atMouth(b, meal, face, tilt, axis, at);
   // on the way: a curve that swings out a little, not a straight line
   A.copy(full); if (!home) { A.copy(from); } const g = meal.grip; P1.copy(A).lerp(at, up); const bow = Math.sin(Math.PI * up) * 0.045; P1.add(dirTo(face, bow, bow * 0.4, 0, B)); axis.lerp(home ? UP : dirTo(face, -0.16, 1, 0.1, B), 1 - up).normalize();
-  const k = out * back, hold = P1.clone().addScaledVector(axis, g); if (k < 1) hold.add(dirTo(face, 0, 0.02 * Math.sin(Math.PI * k), (hand === 'R' ? -1 : 1) * 0.05 * (1 - k), B)); m.hands[hand] = k > 0.75 ? (meal.eat ? 'food' : 'cup') : 'flat'; grasp(b, hand, hold, axis, k, { face });
+  const k = out * back, hold = P1.clone().addScaledVector(axis, g); if (k < 1) hold.add(dirTo(face, 0, 0.02 * Math.sin(Math.PI * k), (hand === 'R' ? -1 : 1) * 0.05 * (1 - k), B)); round(m, hand, meal.girth, k < 0.75); grasp(b, hand, hold, axis, k, { face });
   const inHand = !home || (t > 0.17 && t < 0.89); meal.lift(inHand); if (inHand) { const p = palm(b, hand); stand(meal.group, p.at.clone().addScaledVector(p.up, -g), p.up, face); } else stand(meal.group, home, UP, face);
   return { took: t > 0.5, crumbs: meal.eat && t > 0.5 && t < 0.53 };
 }
@@ -56,7 +57,7 @@ export function setTable(meal, face, scene) { if (!meal.tool) return; const s = 
 export function clearTable(meal) { meal.spoon?.removeFromParent(); meal.spoon = null; }
 // while walking: in front of the chest, a little lower when you run. It moves with the body
 export function handAt(m, meal, face, o, hand = 'R') { const b = m.b, R = hand === 'R' ? -1 : 1; b.Spine2.updateWorldMatrix(true, false); b.Spine2.getWorldPosition(A); b.Pelvis.getWorldPosition(B); o.copy(A).lerp(B, 0.42); o.add(dirTo(face, meal.eat ? 0.27 : 0.3, meal.eat ? 0.02 : -0.03, R * 0.16, C)); return o; }
-export function carry(m, meal, face, hand = 'R') { const p = handAt(m, meal, face, v(), hand); m.hands[hand] = meal.eat ? 'food' : 'cup'; grasp(m.b, hand, p.addScaledVector(dirTo(face, -0.16, 1, hand === 'R' ? 0.1 : -0.1, axis).normalize(), meal.grip), axis, 1, { face }); const h = palm(m.b, hand); stand(meal.group, h.at.clone().addScaledVector(h.up, -meal.grip), h.up, face); }
+export function carry(m, meal, face, hand = 'R') { const p = handAt(m, meal, face, v(), hand); round(m, hand, meal.girth); grasp(m.b, hand, p.addScaledVector(dirTo(face, -0.16, 1, hand === 'R' ? 0.1 : -0.1, axis).normalize(), meal.grip), axis, 1, { face }); const h = palm(m.b, hand); stand(meal.group, h.at.clone().addScaledVector(h.up, -meal.grip), h.up, face); }
 export function both(m, meal, face, lift = 0) {
   const b = m.b, w = meal.kind === 'box' ? 0.12 : 0.086, h = meal.kind === 'box' ? 0.035 : 0.05; b.Spine2.getWorldPosition(A); b.Pelvis.getWorldPosition(B); const c = v().copy(A).lerp(B, 0.55).add(dirTo(face, 0.31, lift, 0, C)); m.hands.L = m.hands.R = 'flat';
   for (const [s, k] of [['R', -1], ['L', 1]]) grasp(b, s, c.clone().add(dirTo(face, -0.02, h, k * (w + 0.004), C)), dirTo(face, 0.1, 1, k * -0.25, axis), 1, { face, fwd: dirTo(face, 1, -0.05, k * -0.25, v()) }); stand(meal.group, c, UP, face);
@@ -64,7 +65,7 @@ export function both(m, meal, face, lift = 0) {
 // a plate or a saucer on the open hand of the one who serves: palm up, thumb outside
 export function tray(m, meal, face, to = null, k = 0, hand = 'R') {
   const R = hand === 'R' ? -1 : 1, b = m.b; b.Spine2.getWorldPosition(A); b.Pelvis.getWorldPosition(B); const c = v().copy(A).lerp(B, 0.35).add(dirTo(face, 0.36, 0, R * 0.13, C)); if (to) c.lerp(to, k); const upright = !meal.eat && !/cup|mug/.test(meal.kind) || meal.hand;
-  if (upright) { m.hands[hand] = 'cup'; grasp(b, hand, c.addScaledVector(UP, meal.grip), UP, 1, { face }); const h = palm(b, hand); stand(meal.group, h.at.clone().addScaledVector(UP, -meal.grip), UP, face); return; }
+  if (upright) { round(m, hand, meal.girth); grasp(b, hand, c.addScaledVector(UP, meal.grip), UP, 1, { face }); const h = palm(b, hand); stand(meal.group, h.at.clone().addScaledVector(UP, -meal.grip), UP, face); return; }
   if (k > 0) lean(b.Spine1, face, 0.25 * k); m.hands[hand] = 'flat'; const r = meal.eat ? 0.07 : 0.03; grasp(b, hand, c.clone().add(dirTo(face, -r, 0, R * 0.01, C)), dirTo(face, 0, 0.05, R, axis), 1, { face, fwd: dirTo(face, 1, 0.05, 0, v()) }); const h = palm(b, hand); stand(meal.group, h.at.clone().add(dirTo(face, r, -0.012, 0, C)), UP, face);
 }
 export function rest(m, p, face, s, k = 1) { const b = m.b, h = b[s + 'Hand']; limb(b[s + 'UpperArm'], b[s + 'Forearm'], h, p, k); m.hands[s] ??= 'flat'; }

@@ -18,7 +18,7 @@ const mark = {};
 // the palm of a hand: up is the side of the thumb, fwd where the fingers go, out away from the palm
 export function palm(b, s, o = (mark[s] ??= { at: v(), up: v(), fwd: v(), out: v(), q: new T.Quaternion() })) {
   const h = b[s + 'Hand']; h.updateWorldMatrix(true, true); h.getWorldPosition(A); (b[s + 'Finger2'] ?? h).getWorldPosition(o.fwd).sub(A).normalize(); (b[s + 'Finger1'] ?? h).getWorldPosition(o.up).sub((b[s + 'Finger4'] ?? h).getWorldPosition(B)); o.up.addScaledVector(o.fwd, -o.up.dot(o.fwd)).normalize();
-  o.out.crossVectors(o.up, o.fwd); if (s === 'L') o.out.negate(); o.at.copy(A).addScaledVector(o.fwd, 0.096).addScaledVector(o.out, 0.041); C.crossVectors(o.up, o.fwd); o.q.setFromRotationMatrix(M.makeBasis(C, o.up, o.fwd)); return o;
+  o.out.crossVectors(o.up, o.fwd); if (s === 'L') o.out.negate(); const g = b.hands?.[s]; o.at.copy(A).addScaledVector(o.fwd, g?.along ?? 0.096).addScaledVector(o.out, g?.out ?? 0.041); /* hold.js knows how thick the thing in the hand is */ C.crossVectors(o.up, o.fwd); o.q.setFromRotationMatrix(M.makeBasis(C, o.up, o.fwd)); return o;
 }
 const w0 = v(), w1 = v(), w2 = v(), w3 = v(), Q = new T.Quaternion(), Q3 = new T.Quaternion(), HQ = new T.Quaternion();
 export function grasp(b, s, at, up, k = 1, { fwd = null, face = 0, pole = null } = {}) {
@@ -26,7 +26,7 @@ export function grasp(b, s, at, up, k = 1, { fwd = null, face = 0, pole = null }
   // the fingers follow the forearm and turn a little inwards
   if (fwd) w0.copy(fwd); else { b[s + 'UpperArm'].getWorldPosition(w0); w0.subVectors(at, w0); w0.y *= 0.4; w0.normalize(); w0.x += -Math.cos(face) * sd * 0.75; w0.z += Math.sin(face) * sd * 0.75; }
   w1.copy(up).normalize(); w0.addScaledVector(w1, -w0.dot(w1)).normalize(); w2.crossVectors(w1, w0); Q.setFromRotationMatrix(M.makeBasis(w2, w1, w0)); if (s === 'L') w2.negate();
-  Q3.copy(Q).multiply(p.q.clone().invert()).multiply(HQ); w3.copy(at).addScaledVector(w0, -0.096).addScaledVector(w2, -0.041);
+  Q3.copy(Q).multiply(p.q.clone().invert()).multiply(HQ); const g = b.hands?.[s]; w3.copy(at).addScaledVector(w0, -(g?.along ?? 0.096)).addScaledVector(w2, -(g?.out ?? 0.041));
   limb(b[s + 'UpperArm'], b[s + 'Forearm'], h, w3, k, pole ?? L2.set(Math.cos(face) * sd * 0.6 - Math.sin(face) * 0.25, -1, -Math.sin(face) * sd * 0.6 - Math.cos(face) * 0.25));
   h.getWorldQuaternion(HQ).slerp(Q3, k); h.parent.getWorldQuaternion(q2).invert(); h.quaternion.copy(q2.multiply(HQ)); h.updateWorldMatrix(false, true);
 }

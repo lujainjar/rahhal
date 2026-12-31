@@ -1,0 +1,60 @@
+{
+ "src/city/city.js": [
+  [
+   "      const u = q[4], k = parkedKind(((u * 0.618034) % 1 + 1) % 1);\n",
+   "      const u = q[4], k = parkedKind(((u * 0.618034) % 1 + 1) % 1);\n      if (geo.busOn?.({ x: q[0] + o.i * S, y: q[1], z: q[2] + o.j * S, yaw: q[3], hw: K[k].dim.wide, hl: K[k].dim.long })) continue; // a bus drives here (solid.js)\n"
+  ]
+ ],
+ "src/city/life.js": [
+  [
+   "import { KINDS, colourOf, movingKind, newPlate, tint } from './cars.js';\n",
+   "import { KINDS, colourOf, movingKind, newPlate, tint } from './cars.js';\nimport { makeDriver, makeSolid } from './solid.js';\n"
+  ],
+  [
+   "  const lane = (c) => (c.r.one ? c.r.w * (c.r.w > 6.5 ? c.pick : 0) : c.r.w < 7.6 ? (c.r.w > 5.9 ? -0.62 * c.d : 0) : c.r.w > 9.4 ? c.r.w / 4 : Math.max(1, c.r.w / 2 - 3.05));\n  const BASE = 2.7;\n  // round the parked cars: how far a car keeps to the side of its lane so that it never drives through one. Looked up four times a second\n  function dodge(c, dt) {\n    if ((c.eye = (c.eye ?? Math.random() * 0.25) - dt) < 0) {\n      c.eye = 0.25; spot(c.r, c.s, c.d, lane(c), b); let lo = -9, hi = 9;\n      for (const q of city.parkedNear(c.x + b.tx * 5, c.z + b.tz * 5, 13)) {\n        if (Math.abs(q.y - c.y) > 2.5) continue; const dx = q.x - b.x, dz = q.z - b.z, f = dx * b.tx + dz * b.tz; if (f < -6 || f > 6 + c.v * 1.3) continue;\n        const l = dz * b.tx - dx * b.tz, t = Math.abs(Math.sin(q.yaw) * b.tz - Math.cos(q.yaw) * b.tx), m = c.hw + q.hw * Math.sqrt(Math.max(0, 1 - t * t)) + q.hl * t + 0.22; if (Math.abs(l) > m + 1.5) continue;\n        if (l > 0) hi = Math.min(hi, l - m); else lo = Math.max(lo, l + m);\n      }\n      c.aside = lo > hi ? (lo + hi) / 2 : clamp(0, lo, hi); c.tight = lo > hi + 0.5;\n    }\n    return (c.side = (c.side ?? 0) + clamp((c.aside ?? 0) - (c.side ?? 0), -1.1 * dt * Math.min(1, c.v), 1.1 * dt * Math.min(1, c.v)));\n  }\n",
+   "  const lane = (c) => (c.r.one ? c.r.w * (c.r.w > 6.5 ? c.pick : 0) : c.r.w < 7.6 ? (c.r.w > 5.9 ? -0.62 * c.d : 0) : c.r.w > 9.4 ? c.r.w / 4 : Math.max(1, c.r.w / 2 - 3.05));\n  const BASE = 2.7;\n"
+  ],
+  [
+   "    if (!drivable(c.r, c.d)) return;\n    colour(c); c.hw = K[c.k].dim.wide; c.hl = K[c.k].dim.long;\n    spot(c.r, c.s, c.d, lane(c), a);\n    if (cars.some((o) => Math.hypot(o.x - a.x, o.z - a.z) < 9) || others.some((o) => Math.hypot(o.x - a.x, o.z - a.z) < 11) || api.extra.some((o) => Math.hypot(o.x - a.x, o.z - a.z) < 9)) return;\n    if (city.parkedNear(a.x, a.z, 9).some((q) => Math.hypot(q.x - a.x, q.z - a.z) < 2.6)) return;\n    c.fx = a.x; c.fz = a.z; c.bx = a.x - a.tx * BASE; c.bz = a.z - a.tz * BASE; c.tx = a.tx; c.tz = a.tz;\n    pose(c);\n",
+   "    if (!drivable(c.r, c.d) || !api.leads(c, c.d)) return;\n    colour(c); c.hw = K[c.k].dim.wide; c.hl = K[c.k].dim.long;\n    spot(c.r, c.s, c.d, lane(c), a);\n    if (cars.some((o) => Math.hypot(o.x - a.x, o.z - a.z) < 9)) return;\n    c.fx = a.x; c.fz = a.z; c.bx = a.x - a.tx * BASE; c.bz = a.z - a.tz * BASE; c.tx = a.tx; c.tz = a.tz;\n    pose(c); if (!api.solid.free(c)) return; // never inside another vehicle\n"
+  ],
+  [
+   "    const f = road(c, c.fx, c.fz), g = road(c, c.bx, c.bz), y = (f + g) / 2, t = Math.atan2(f - g, BASE);\n    c.y = c.y === undefined ? y : c.y + (y - c.y) * 0.3;\n    c.tilt = c.tilt === undefined ? t : c.tilt + (t - c.tilt) * 0.2;\n  }\n  function drive(c, dt, P) {\n    const S = along(c.r), ux = Math.sin(c.yaw), uz = Math.cos(c.yaw);\n    let want = (SPEED[c.r.c] ?? 5) * c.calm;\n    // slow down before a bend and near the end of the street\n    spot(c.r, clamp(c.s + c.d * 7, 0, S[S.length - 1]), c.d, 0, b);\n    want *= clamp(0.25 + 0.75 * (b.tx * ux + b.tz * uz), 0.28, 1);\n    if ((c.d > 0 ? S[S.length - 1] - c.s : c.s) < 9) want = Math.min(want, 5);\n    const see = (x, z, len, wide) => { const ax = x - c.x, az = z - c.z, f = ax * ux + az * uz; return f > 0 && f < len && Math.abs(ax * uz - az * ux) < wide ? f : 0; };\n    let blocked = 0;\n    c.hold -= dt;\n    if (c.hold < 0) for (const l of [cars, others]) for (const o of l) if (o !== c && !(Math.abs((o.y ?? c.y) - c.y) > 3)) { const f = see(o.x, o.z, 16, 1.7); if (f && (Math.sin(o.yaw) * ux + Math.cos(o.yaw) * uz > -0.4 || f < 6)) { want = Math.min(want, Math.max(0, f - 6) * 0.9); blocked = 1; } }\n    for (const o of api.extra) if (!(Math.abs(o.y - c.y) > 3)) { const f = see(o.x, o.z, 16, 1.9); if (f) { want = Math.min(want, Math.max(0, f - 6.2) * 0.9); blocked = 1; } }\n    if (c.fear > 0) { c.fear -= dt; want = Math.max(want, blocked ? 0 : 13); } // somebody drives like mad here\n    const you = P.car || Math.abs((P.y ?? c.y) - c.y) > 3 ? 0 : see(P.x, P.z, 11, 1.6);\n    if (you) want = Math.min(want, Math.max(0, you - 4.6) * 0.8);\n    for (const p of people) { const f = Math.abs(p.x - c.x) < 9 && Math.abs(p.y - c.y) < 3 && see(p.x, p.z, 8, 1.15); if (f) { want = Math.min(want, Math.max(0, f - 4.2)); blocked = 1; } }\n    // traffic lights: stop at the line, and wait behind the others who wait\n    c.red = false;\n    if (geo.lights && !(c.fear > 0)) {\n      const l = geo.lights.ahead(c.r, S, c.s, c.d, 34, (x, z) => geo.nodes.get(nodeKey(x, z)) ?? []), m = l ? l.m - 1.5 : 0;\n      if (l && (geo.lights.stop(l.a, m, c.v, 3.5, 8) || (c.v < 1.5 && geo.lights.stop(l.a, l.m, 0, 1, 1)))) { want = Math.min(want, m < 0.25 ? 0 : Math.sqrt(5 * m)); c.red = m < 12; }\n      if (!c.red && c.v < 3) c.red = [cars, others].some((k) => k.some((o) => o !== c && o.red && see(o.x, o.z, 10, 1.7)));\n    }\n    c.brake = want < c.v - 0.35 || c.v < 0.2;\n    c.v += clamp(want - c.v, -9 * dt, 2.6 * dt);\n    c.still = c.v < 0.3 ? (c.still ?? 0) + dt : 0;\n    c.jam = c.red ? 0 : c.v < 0.4 && !you ? (c.jam ?? 0) + dt : Math.max(0, (c.jam ?? 0) - dt);\n    if (c.jam > 2.5 && Math.hypot(P.x - c.x, P.z - c.z) > 14 && cars.some((o) => o !== c && !o.gone && Math.hypot(o.x - c.x, o.z - c.z) < 2.6)) c.gone = true;\n    if (c.jam > (Math.hypot(P.x - c.x, P.z - c.z) > 30 ? 7 : 13) + c.calm * 4) c.gone = true; // never drive through another car\n    if (!advance(c, c.v * dt, drivable, 0.3)) c.gone = true;\n    spot(c.r, c.s, c.d, lane(c) + dodge(c, dt), a);\n    if (c.tight && Math.hypot(P.x - c.x, P.z - c.z) > 14) c.gone = true; // no way through between the parked cars\n    const e = 1 - Math.exp(-dt * (1.5 + c.v * 0.55)), px = c.fx, pz = c.fz;\n    c.fx += (a.x - c.fx) * e; c.fz += (a.z - c.fz) * e;\n    const m = Math.hypot(c.fx - px, c.fz - pz), lim = (c.v + 1) * dt * 1.25;\n    if (m > lim) { c.fx = px + ((c.fx - px) * lim) / m; c.fz = pz + ((c.fz - pz) * lim) / m; }\n    // the back wheels follow the front ones\n    const dx = c.fx - c.bx, dz = c.fz - c.bz, l = Math.hypot(dx, dz) || 1;\n    c.bx = c.fx - (dx / l) * BASE; c.bz = c.fz - (dz / l) * BASE;\n    pose(c);\n  }\n",
+   "    const m = c.hx === undefined ? 9 : Math.abs(c.fx - c.hx) + Math.abs(c.fz - c.hz); // the height of the street under the wheels: only when it has moved\n    if (m > (low ? 0.4 : 0.15)) { c.hx = c.fx; c.hz = c.fz; c.hf = road(c, c.fx, c.fz); c.hg = road(c, c.bx, c.bz); }\n    const f = c.hf, g = c.hg, y = (f + g) / 2, t = Math.atan2(f - g, BASE);\n    c.y = c.y === undefined ? y : c.y + (y - c.y) * 0.3;\n    c.tilt = c.tilt === undefined ? t : c.tilt + (t - c.tilt) * 0.2;\n  }\n  let drive = null; // how a car drives, keeps its distance and never goes through another one: solid.js\n"
+  ],
+  [
+   "    },\n  };\n",
+   "    },\n  };\n  api.solid = makeSolid({ life: api, city }); drive = makeDriver({ geo, city, life: api, solid: api.solid, low, SPEED, along, spot, drivable, lane, pose });\n"
+  ]
+ ],
+ "src/drive/ground.js": [
+  [
+   "  function heavy(o) { for (const b of w.buses?.near ?? []) { if (b.hl === undefined || b.x === undefined || Math.abs((b.y ?? o.y) - o.y) > 2) continue; const q = { x: b.x, z: b.z, y: o.y, yaw: b.yaw ?? 0, hw: b.hw, hl: b.hl, vx: 0, vz: 0, w: 0, mass: 1e7, I: 1e9, hit() {} }, h = clash(o, q); if (h) hurt(o, h.v, h.x, h.z, 'car'); } }\n",
+   "  function heavy(o) { for (const b of w.buses?.near ?? []) { if (b.hl === undefined || b.x === undefined || Math.abs((b.y ?? o.y) - o.y) > 2) continue; const q = { x: b.x, z: b.z, y: o.y, yaw: b.yaw ?? 0, hw: b.hw, hl: b.hl, vx: Math.sin(b.yaw ?? 0) * (b.v ?? 0), vz: Math.cos(b.yaw ?? 0) * (b.v ?? 0), w: 0, mass: 1e7, I: 1e9, hit() {} }, h = clash(o, q); if (h) hurt(o, h.v, h.x, h.z, 'car'); } }\n"
+  ]
+ ],
+ "src/drive/police.js": [
+  [
+   "      if ([...life.cars, ...life.extra].some((c) => Math.hypot(c.x - s.x, c.z - s.z) < 7)) continue; const way = route(geo, life, s.x, s.z, P.x, P.z); if (!way || way.length < 2) continue;\n",
+   "      if ([...life.cars, ...life.extra, ...(w.buses?.near ?? [])].some((c) => Math.hypot(c.x - s.x, c.z - s.z) < 5 + (c.hl ?? 2)) || w.city.parkedNear(s.x, s.z, 4).length) continue; const way = route(geo, life, s.x, s.z, P.x, P.z); if (!way || way.length < 2) continue;\n"
+  ]
+ ],
+ "src/missions/kit.js": [
+  [
+   "    const full = (a, b) => [...city.parkedNear(a, b, 12), ...life.extra, ...life.cars].some((c) => Math.hypot(c.x - a, c.z - b) < gap);\n",
+   "    const full = (a, b) => [...city.parkedNear(a, b, 12), ...life.extra, ...life.cars, ...(w.buses?.near ?? [])].some((c) => Math.hypot(c.x - a, c.z - b) < gap + (c.hl > 3 ? c.hl - 2 : 0));\n"
+  ]
+ ],
+ "tools/lights.mjs": [
+  [
+   "  [-330, -32, 'walk', 'Rainbow Street, upper end'], [264, 81, '', 'Rainbow Street, lower end'], [382, 57, '', 'Rainbow Street and Omar Bin Al-Khattab'], [-476, -87, '', 'First Circle, west side'],\n",
+   "  [-330, -32, 'walk', 'Rainbow Street, upper end'], [264, 81, '', 'Rainbow Street, lower end'], [382, 57, '', 'Rainbow Street and Omar Bin Al-Khattab'],\n"
+  ]
+ ],
+ "tools/check-lights.mjs": [
+  [
+   "  for (const [t, x, z, r, n] of [['Rainbow Street, start', -388, -62, 120, 2], ['Rainbow Street, tea room', 151, 84, 250, 2], ['Downtown, bus stop 411', 666, -21, 150, 3], ['Omar Matar, stop 514', -1078, 229, 120, 2], ['fast bus, stop 47', -353, 444, 120, 1], ['Abdali, the mall', -1725, -1511, 350, 3], ['Boulevard', -2080, -1605, 250, 2]]) { const l = near(x, z, r); say(l.length >= n, `${t}: ${l.length} within ${r} m, the nearest at ${Math.round(Math.min(...l.map((j) => hyp(j.x - x, j.z - z))))} m`); }\n",
+   "  for (const [t, x, z, r, n] of [['Rainbow Street, start', -388, -62, 120, 1], ['Rainbow Street, tea room', 151, 84, 250, 2], ['Downtown, bus stop 411', 666, -21, 150, 3], ['Omar Matar, stop 514', -1078, 229, 120, 2], ['fast bus, stop 47', -353, 444, 120, 1], ['Abdali, the mall', -1725, -1511, 350, 3], ['Boulevard', -2080, -1605, 250, 2]]) { const l = near(x, z, r); say(l.length >= n, `${t}: ${l.length} within ${r} m, the nearest at ${Math.round(Math.min(...l.map((j) => hyp(j.x - x, j.z - z))))} m`); }\n"
+  ]
+ ]
+}

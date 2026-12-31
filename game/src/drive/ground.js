@@ -89,7 +89,7 @@ export function makeGround(w, on) {
     return true;
   }
   // buses, or other big things that somebody else drives: they do not give way
-  function heavy(o) { for (const b of w.buses?.near ?? []) { if (b.hl === undefined || b.x === undefined || Math.abs((b.y ?? o.y) - o.y) > 2) continue; const q = { x: b.x, z: b.z, y: o.y, yaw: b.yaw ?? 0, hw: b.hw, hl: b.hl, vx: 0, vz: 0, w: 0, mass: 1e7, I: 1e9, hit() {} }, h = clash(o, q); if (h) hurt(o, h.v, h.x, h.z, 'car'); } }
+  function heavy(o) { for (const b of w.buses?.near ?? []) { if (b.hl === undefined || b.x === undefined || Math.abs((b.y ?? o.y) - o.y) > 2) continue; const q = { x: b.x, z: b.z, y: o.y, yaw: b.yaw ?? 0, hw: b.hw, hl: b.hl, vx: Math.sin(b.yaw ?? 0) * (b.v ?? 0), vz: Math.cos(b.yaw ?? 0) * (b.v ?? 0), w: 0, mass: 1e7, I: 1e9, hit() {} }, h = clash(o, q); if (h) hurt(o, h.v, h.x, h.z, 'car'); } }
   // people in front of the car
   function people(o) {
     if (o.v < 1.2) return; const si = Math.sin(o.yaw), co = Math.cos(o.yaw);

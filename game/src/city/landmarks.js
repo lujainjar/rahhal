@@ -5,6 +5,7 @@ import { stoneMaterial } from './facade.js';
 import { greenMat } from './time.js';
 import { lampLight } from './facade.js';
 import { SITES } from './sites.js';
+import { firstCircle, circleHouses } from './circle3d.js';
 import { monuments, monumentBlocks } from './monuments.js';
 import { citadelTidy } from '../landmarks/citadel.js';
 import { plainStone, fieldStone, sheetMetal } from '../landmarks/stone.js';
@@ -178,6 +179,8 @@ export function makeLandmarks({ scene, geo, tex, extra, base, low }) {
     geo.block([F[0] - 5, F[1] - 5, F[0] + 5, F[1] - 5, F[0] + 5, F[1] + 5, F[0] - 5, F[1] + 5]);
   }
 
+  // the First Circle: built when its streets are loaded
+  let circle; geo.onRegion = (k) => { if (k === '-1,-1' && !circle) { circle = firstCircle({ scene: root, geo, tex, low }); circleHouses({ scene: root, geo, low }); } }; geo.regions.get('-1,-1')?.then(() => geo.onRegion('-1,-1'));
   /* ---- Paris Circle: a round garden with a low stone wall to sit on. Size from the map, the rest is our own ---- */
   site((B) => {
     const C = [40.6, -639.7], g = (x, z) => geo.ground(C[0] + x, C[1] + z), R = 9.2;
