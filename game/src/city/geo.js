@@ -511,6 +511,8 @@ export class Geo {
     if (w) w *= 1 - lot * sw; // a car park beside the way is one even slope
     if (w) w *= Math.max(lot, sw, smooth(0.27, 0.36, g), smooth(-0.42, -0.12, Math.sin(x * 0.031 + 1.9 * Math.sin(z * 0.023 + 1)) * Math.cos(z * 0.037 + 1.6 * Math.sin(x * 0.019))));
     if (w) for (const s of SITES) { const d = Math.hypot(x - s.x, z - s.z) - s.r; if (d < 45) w *= smooth(8, 45, d); }
+    // no wall in front of the doors of the stories (roomlist.js): you walk straight in from the street
+    if (w) for (const o of ROOMS) { const c = Math.cos(o.yaw), n = Math.sin(o.yaw), dx = x - o.x, dz = z - o.z; if (dx * dx + dz * dz < 900) { const u = Math.abs(dx * c - dz * n - (o.door ?? 0)), v = Math.abs(dx * n + dz * c - 4); w *= smooth(0, 5, Math.max(u - o.w / 2 - 11, v - 6)); } }
     return w;
   }
   // tw, th: the weight and the height the step is worked out from, kept for streets.js, which cuts the walls out of the same numbers
