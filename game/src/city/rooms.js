@@ -18,12 +18,16 @@ const none = [];
 export const roomKey = (r) => (1 + ((Math.abs(Math.round(r.x * 7)) * 31 + Math.abs(Math.round(r.z * 7)) * 17) % 8191)) * 100;
 export const roomsOf = (b) => (b.rooms ? (byHouse.has(b.id) ? [...byHouse.get(b.id), ...b.rooms] : b.rooms) : byHouse.get(b.id) ?? none);
 const SQ = 24, sq = (x, z) => Math.floor(x / SQ) * 100003 + Math.floor(z / SQ);
-export const STEP = 0.42, STEPW = DOOR + 0.16; // the stone in front of the door: how far out, half its width
+export const STEP = 0.42, STEPW = DOOR + 0.16, LOW = 0.36; // the stone in front of the door: how far out, half its width. LOW: how far out the second, lower stone is
 // where the floor is: a little above the highest pavement anywhere in front of the door, so that no pavement comes up through the floor or the step
 export function floorAt(geo, r) {
   if (r.floor !== undefined) return r.floor;
   let y = -1e9; for (const u of [-1, 0, 1]) for (const v of [0.05, 0.45, 0.9]) y = Math.max(y, geo.walkY(...out(r, r.door + u * STEPW, v)));
-  return (r.floor = y + 0.03);
+  r.floor = y + 0.03;
+  // on a sloping street one step can be too high to climb (the walker takes 0.55 m): then a second stone lies in front of it, half as high
+  const drop = r.level === undefined && !r.mall ? r.floor - geo.walkY(...out(r, r.door, STEP + 0.12)) : 0;
+  r.low = drop > 0.48 ? drop / 2 : 0;
+  return r.floor;
 }
 export const out = (r, x, z) => { const s = Math.sin(r.yaw), c = Math.cos(r.yaw); return [r.x + x * c + z * s, r.z - x * s + z * c]; };
 export const into = (r, x, z) => { const s = Math.sin(r.yaw), c = Math.cos(r.yaw), a = x - r.x, b = z - r.z; return [a * c - b * s, a * s + b * c]; };
@@ -70,12 +74,14 @@ export class Rooms {
       if (Math.abs(x - r.x) > r.R || Math.abs(z - r.z) > r.R) continue;
       const [a, b] = into(r, x, z);
       if ((b < 0 && b > -r.d - 0.3 && Math.abs(a) < r.w / 2) || (b >= 0 && b < STEP && Math.abs(a - r.door) < STEPW)) return floorAt(this.geo, r);
+      if (b >= STEP && b < STEP + LOW && Math.abs(a - r.door) < STEPW) { const y = floorAt(this.geo, r); if (r.low) return Math.max(y - r.low, this.geo.walkY(x, z)); }
     }
     return null;
   }
   // keep a person inside the walls and out of the furniture. null: not in a room
   push(x, z, r) {
-    for (const o of this.here(x, z)) {
+    const all = this.here(x, z), mine = all.length > 1 && all.find((o) => { const [a, b] = into(o, x, z); return b < 0 && b > -o.d && Math.abs(a) < o.w / 2; }); // the room you stand in comes first, or the shop next door pulls you through the wall
+    for (const o of mine ? [mine, ...all.filter((q) => q !== mine)] : all) {
       if (o.shut) continue;
       if (Math.abs(x - o.x) > o.R || Math.abs(z - o.z) > o.R) continue;
       let [a, b] = into(o, x, z);

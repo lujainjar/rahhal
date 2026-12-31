@@ -4,7 +4,7 @@ import { streetFront, special } from './fronts.js';
 import { Kit } from './kit.js';
 import { Things as F, reseed, font, rnd, pick, DARK, OAK, WALNUT, BRASS, STEEL, BLACK } from './things.js';
 import { makeRoom, tileOf } from './kinds.js';
-import { WALL, HIGH, CEIL, DOOR, STEP, STEPW, out as toStreet } from '../city/rooms.js';
+import { WALL, HIGH, CEIL, DOOR, STEP, STEPW, LOW, out as toStreet } from '../city/rooms.js';
 import { inPoly } from '../city/geo.js';
 const PI = Math.PI, H = PI / 2;
 
@@ -15,6 +15,7 @@ function front(k, r, sign, o) {
   const W = r.w, d = r.door, fr = o.frame, m = o.mat ?? 'paint';
   if (!r.mall) k.box('frontStone', W, 2.4, WALL + 0.02, 0, -2.406, -WALL / 2 + 0.01, '#dedbd4'); // the base under the floor, on a sloping street
   if (!r.mall) k.box('frontStone', STEPW * 2, 0.9, STEP, d, -0.904, STEP / 2 + 0.005, '#d2cfc7', { bevel: 0.012 }); // the step, in the middle of the door
+  if (r.low) k.box('frontStone', STEPW * 2, 0.9, LOW, d, -0.904 - r.low, STEP + LOW / 2, '#d2cfc7', { bevel: 0.012 }); // a second one on a steep street
   k.box('frontStone', DOOR * 2, 0.03, WALL + 0.05, d, -0.018, -WALL / 2 + 0.01, '#c4bfb4', { bevel: 0.006 }); // the sill: a clean edge between tiles and street
   if (!o.only) for (const s of [-1, 1]) k.box('frontStone', 0.34, HIGH, WALL + 0.07, s * (W / 2 - 0.17), 0, -WALL / 2 + 0.035, o.pillarColor ?? '#eeebe4');
   if (!o.only) k.box('frontStone', W, 0.12, WALL + 0.12, 0, HIGH - 0.12, -WALL / 2 + 0.06, '#e7e4dd', { bevel: 0.01 });

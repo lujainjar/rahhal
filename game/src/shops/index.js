@@ -192,6 +192,8 @@ export function makeShops(w, { quest = () => false } = {}) {
 
   /* ---------- ordering ---------- */
   const owner = (s) => s.info?.name_owner ?? 'Owner';
+  // paid for a table but never sat down: the order is off and the money comes back
+  function refund(s) { const i = s.queue; s.queue = null; if (i?.price) wallet.earn(i.price, 'Money back'); }
   function ask(s) {
     const m = s.menu; if (!m?.items || s.asking || quest(s.r.id)) return; s.asking = true; s.owner?.play('talk');
     const done = () => { hud.quiet(); s.asking = false; s.owner?.play(s.b.serve ? 'work' : 'idle'); };
@@ -200,7 +202,7 @@ export function makeShops(w, { quest = () => false } = {}) {
       const pay = () => !i.price || !wallet || wallet.pay(i.price, i.en) !== false;
       if (chair) { done(); if (pay()) { say('order', s.r.id, i); serve(s, i, chair.q); } }
       else if (!m.bring) { done(); if (pay()) { say('order', s.r.id, i); trade(s, { pay: !!i.price, give: [i.kind, i.color, i] }); } }
-      else hud.say({ name: owner(s), ar: 'هون ولا سفري؟', text: 'For here, or to go?', answers: [['For here', () => { done(); if (pay()) { say('order', s.r.id, i); s.queue = i; const seat = () => hud.toast('Take a seat. It is coming to your table.'); i.price ? trade(s, {}, seat) : seat(); } }], ['To go', () => { done(); if (pay()) { say('order', s.r.id, i); const drink = /cup|mug|tea|glass/.test(i.kind); trade(s, { pay: !!i.price, give: [drink ? 'togo' : 'sandwich', i.color, i] }); } }]] });
+      else hud.say({ name: owner(s), ar: 'هون ولا سفري؟', text: 'For here, or to go?', answers: [['For here', () => { done(); refund(s); if (pay()) { say('order', s.r.id, i); s.queue = i; const seat = () => hud.toast('Take a seat. It is coming to your table.'); i.price ? trade(s, {}, seat) : seat(); } }], ['To go', () => { done(); if (pay()) { say('order', s.r.id, i); const drink = /cup|mug|tea|glass/.test(i.kind); trade(s, { pay: !!i.price, give: [drink ? 'togo' : 'sandwich', i.color, i] }); } }]] });
     }]), ...(!chair && wants(s.r).length && m.items.length < 6 ? [['I have something to sell', () => { done(); shop(s, 'sell'); }]] : []), ['Nothing, thank you', done]] });
   }
   // the list to buy from and sell to, and what a barber or a laundry does
@@ -329,7 +331,7 @@ export function makeShops(w, { quest = () => false } = {}) {
       }
     }
     const id = rooms.at(pos.x, pos.z), now = id ? live.get(id) : null;
-    if (now !== here) { if (!now) closeTrade(); if (here) say('out', here.r.id); here = now; document.body.classList.toggle('inshop', !!here); if (here) { say('in', id); chime(); } }
+    if (now !== here) { if (!now) closeTrade(); if (here) { say('out', here.r.id); refund(here); } here = now; document.body.classList.toggle('inshop', !!here); if (here) { say('in', id); chime(); } }
     const lightOf = here ?? [...live.values()].find((s) => Math.hypot(s.r.x - pos.x, s.r.z - pos.z) < 12); if (lightOf) for (const k of ['rl', 'rc', 'ra', 'rd', 'rm', 'rb']) mine[k].value = lightOf.U[k].value;
     const n = near(); hud.action('shop', n ? { ...n, key: 'KeyE' } : null); hud.action('up', chair && !api.stay && !document.body.classList.contains('talking') ? { label: 'Get up', key: 'KeyX', press: getUp } : null);
     hud.action('hand', held && !n && !/box|tub/.test(held.m.kind) && !(held.sip > 0) && !document.body.classList.contains('talking') ? { label: held.m.eat ? 'Take a bite' : 'Take a sip', key: 'KeyC', press: () => { held.sip = 1; held.left -= 0.25; } } : null);
