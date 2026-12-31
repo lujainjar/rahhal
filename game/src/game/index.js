@@ -12,6 +12,8 @@ import { hud } from '../ui/hud.js';
 import { makeShops } from '../shops/index.js';
 import { startAbdali } from '../abdali/play.js';
 import { makeOpening } from '../opening/index.js';
+import { startInbox } from '../story/inbox.js';
+import { story } from '../story/state.js';
 // one mission at a time in the whole game, when src/game/desk.js is there
 const desk = Object.values(import.meta.glob('./desk.js', { eager: true }))[0]?.desk ?? null;
 
@@ -53,26 +55,11 @@ async function start(w) {
   startJobs(w, walkIn);
   startPhoneContacts(walkIn, shops);
 
-  // Abu Laith's yellow service taxi: a parked, recognisable street vehicle beside his stand.
-  const taxiSpot = atOffset(67, 1, 5.6), taxiY = geo.foot(...taxiSpot), taxi = new T.Group();
-  const taxiMat = (color, roughness = 0.72, metalness = 0) => new T.MeshStandardMaterial({ color, roughness, metalness });
-  const yellow = taxiMat('#e8b92e'), dark = taxiMat('#20252a'), glass = new T.MeshStandardMaterial({ color: '#6c929d', roughness: 0.22, metalness: 0.25, transparent: true, opacity: 0.78 }), chrome = taxiMat('#b9c1c4', 0.28, 0.7);
-  const taxiBox = (w, h, d, mat, x, y, z) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; taxi.add(m); return m; };
-  taxiBox(1.9, 0.62, 3.75, yellow, 0, 0.78, 0);
-  taxiBox(1.68, 0.66, 1.85, yellow, 0, 1.34, -0.12);
-  taxiBox(1.52, 0.48, 1.65, glass, 0, 1.39, -0.13);
-  taxiBox(1.95, 0.12, 0.34, dark, 0, 0.42, 1.58);
-  taxiBox(1.95, 0.12, 0.34, dark, 0, 0.42, -1.58);
-  taxiBox(0.72, 0.2, 0.34, yellow, 0, 1.76, -0.15);
-  taxiBox(0.56, 0.16, 0.26, chrome, 0, 1.91, -0.15);
-  taxiBox(0.42, 0.13, 0.25, taxiMat('#f7f0d0'), 0, 1.83, 0.98);
-  for (const xw of [-0.98, 0.98]) for (const zw of [-1.18, 1.18]) {
-    const wheel = new T.Mesh(new T.CylinderGeometry(0.36, 0.36, 0.2, 18), dark); wheel.rotation.z = Math.PI / 2; wheel.position.set(xw, 0.42, zw); wheel.castShadow = true; taxi.add(wheel);
-    const hub = new T.Mesh(new T.CylinderGeometry(0.16, 0.16, 0.205, 16), chrome); hub.rotation.z = Math.PI / 2; hub.position.copy(wheel.position); taxi.add(hub);
-  }
-  const taxiSign = sign('TAXI · تاكسي', 1.15, { bg: '#f3d65b', fg: '#202020', fontSize: 58 }); taxiSign.position.set(0, 2.2, -0.12); taxi.add(taxiSign);
-  const plate = sign('AMMAN  TAXI', 1.25, { bg: '#f5f0df', fg: '#202020', fontSize: 42 }); plate.position.set(0, 0.88, 1.91); taxi.add(plate);
-  taxi.position.set(taxiSpot[0], taxiY, taxiSpot[1]); const taxiPath = path[Math.round(67 / 5)]; taxi.rotation.y = Math.atan2(taxiPath.dx, taxiPath.dz); scene.add(taxi);
+  // Abu Laith's own taxi, parked at the kerb beside his stand: one of the game's cars, so you can use it like any other
+  let ownTaxi = null; w.tick.push(() => {
+    if (ownTaxi || !w.drive || !w.garage || w.intro || w.alt > 400) return; const a = path[Math.min(path.length - 1, Math.round(67 / 5))]; if (Math.hypot(w.pos.x - a.x, w.pos.z - a.z) > 120) return;
+    const at = w.garage.kerb(a.x, a.z, 24); ownTaxi = at ? w.drive.spawn('taxi', { ...at, color: '#f2b80c' }) : {};
+  });
 
   // A football is staged with the existing four kid characters near Kareem's play area.
   const ballSpot = atOffset(88, -1, 9.1), ball = new T.Group();
@@ -101,6 +88,7 @@ async function start(w) {
   function list() {
     hud.wasta(wasta());
     hud.missions([...(mission || opening?.on ? [{ title: 'Stop this mission', note: mission?.title ?? main.title, start: () => (opening?.on ? opening.stop() : board()) }] : []),
+      ...(opening ? [{ title: opening.arrival.title, note: 'The start of the story: airport, taxi, buses', result: story.state.arrived ? 'Done' : '', start: () => opening.arrival.begin() }] : []),
       ...all.map((m) => ({ title: m.title, note: m === main ? 'The first mission. About five minutes' : m.steps[0].goal, result: m.title in save.done ? `Passed, +${save.done[m.title]}` : '', start: () => (m === main ? opening.begin() : begin(m)) }))]);
   }
   // no jumping to another place: you walk there, the map and the yellow light show the way
@@ -155,6 +143,8 @@ async function start(w) {
   // the first mission is a story of its own: src/opening
   opening = makeOpening(w, walkIn, { list, idle: () => { list(); if (!desk?.who) hud.goal('Rainbow Street', 'Pick a mission'); }, ranks: main.ranks, title: main.title,
     done(points) { save.done[main.title] = Math.max(points, save.done[main.title] ?? 0); store.set(save); }, get seen() { return main.title in save.done || !!save.skipped; }, skipped() { save.skipped = 1; store.set(save); } });
+  w.local = { begin: (title) => { const m = side.find((q) => q.title === title); if (m) begin(m); }, get done() { return save.done; }, get seen() { return main.title in save.done || !!save.skipped; } };
+  { const t = setInterval(() => { if (w.gang && w.phone) { clearInterval(t); startInbox(w); } }, 300); } // the story goes on by phone
   board(); opening.first();
   setInterval(() => {
     if (document.body.classList.contains('away')) return; // at the Dead Sea

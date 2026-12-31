@@ -266,3 +266,5 @@ body:not(.driving):not(.incar) #hold{margin-bottom:68px}
 #dark.words{display:grid;place-items:center;color:#fff;font-size:clamp(20px,4vw,34px);text-align:center;padding:20px}
 /* at Um Khaled's table: nothing in front of the faces */
 .attable :is(#pad,#touch){display:none}.attable #toasts div:not(:last-child){display:none}
+/* the ride from the airport: like a film, without the map and the buttons */
+.film :is(#pad,#touch,#map,#goal,#keys){visibility:hidden}

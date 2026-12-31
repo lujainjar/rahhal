@@ -224,7 +224,7 @@ export const STRIP = (() => { const xs = [WEST, ...new Set([...SIDE_N, ...SIDE_S
 // the houses along it: number in public/city, look, storeys
 export const HOUSES = { '-1857640456': 'stone', '-1907613018': 'stone', '-1833865609': 'glass', '-1881814862': 'glass', '-1808130805': 'glass', '-1855688463': 'glass' };
 // the tall towers, drawn by towers.js: number in public/city, metres high
-export const TOWERS = { '-1927442021': 188, '-1815694196': 150, '-1677337985': 125, '-1742848661': 125, '-1617289028': 80, '-1541844380': 84 };
+export const TOWERS = { '-1927442021': 188, '-1815694196': 150, '-1677337985': 125, '-1742848661': 125, '-1617289028': 15, '-1541844380': 70 };
 export const own = (id) => id === MALL || HOUSES[id] !== undefined || TOWERS[id] !== undefined;
 const FOOD = ['cafe', 'food', 'cafe', 'sweets', 'grill', 'cafe', 'clothes', 'food', 'juice', 'perfume', 'cafe', 'gifts', 'food', 'bakery'];
 export const BAY = 7.4;

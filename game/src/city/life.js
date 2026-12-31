@@ -196,6 +196,19 @@ export function makeLife({ scene, city, low, loadModel }) {
   const drivable = (r, d = 1) => !!SPEED[r.c] && !r.walk && r.w >= 4.5 && !(r.one && d < 0) && !(r.w < 7.6 && !r.one && cars.some((c) => c.r === r && c.d !== d));
   const lane = (c) => (c.r.one ? c.r.w * (c.r.w > 6.5 ? c.pick : 0) : c.r.w < 7.6 ? (c.r.w > 5.9 ? -0.62 * c.d : 0) : c.r.w > 9.4 ? c.r.w / 4 : Math.max(1, c.r.w / 2 - 3.05));
   const BASE = 2.7;
+  // round the parked cars: how far a car keeps to the side of its lane so that it never drives through one. Looked up four times a second
+  function dodge(c, dt) {
+    if ((c.eye = (c.eye ?? Math.random() * 0.25) - dt) < 0) {
+      c.eye = 0.25; spot(c.r, c.s, c.d, lane(c), b); let lo = -9, hi = 9;
+      for (const q of city.parkedNear(c.x + b.tx * 5, c.z + b.tz * 5, 13)) {
+        if (Math.abs(q.y - c.y) > 2.5) continue; const dx = q.x - b.x, dz = q.z - b.z, f = dx * b.tx + dz * b.tz; if (f < -6 || f > 6 + c.v * 1.3) continue;
+        const l = dz * b.tx - dx * b.tz, t = Math.abs(Math.sin(q.yaw) * b.tz - Math.cos(q.yaw) * b.tx), m = c.hw + q.hw * Math.sqrt(Math.max(0, 1 - t * t)) + q.hl * t + 0.22; if (Math.abs(l) > m + 1.5) continue;
+        if (l > 0) hi = Math.min(hi, l - m); else lo = Math.max(lo, l + m);
+      }
+      c.aside = lo > hi ? (lo + hi) / 2 : clamp(0, lo, hi); c.tight = lo > hi + 0.5;
+    }
+    return (c.side = (c.side ?? 0) + clamp((c.aside ?? 0) - (c.side ?? 0), -1.1 * dt * Math.min(1, c.v), 1.1 * dt * Math.min(1, c.v)));
+  }
   const colour = (c) => { c.color = colourOf(c.k, Math.random() * 1e3); c.plate = newPlate(); };
   function car(x, z) {
     const q = place(x, z, (r) => drivable(r, 1) && r.c !== 'living_street');
@@ -205,6 +218,7 @@ export function makeLife({ scene, city, low, loadModel }) {
     colour(c); c.hw = K[c.k].dim.wide; c.hl = K[c.k].dim.long;
     spot(c.r, c.s, c.d, lane(c), a);
     if (cars.some((o) => Math.hypot(o.x - a.x, o.z - a.z) < 9) || others.some((o) => Math.hypot(o.x - a.x, o.z - a.z) < 11) || api.extra.some((o) => Math.hypot(o.x - a.x, o.z - a.z) < 9)) return;
+    if (city.parkedNear(a.x, a.z, 9).some((q) => Math.hypot(q.x - a.x, q.z - a.z) < 2.6)) return;
     c.fx = a.x; c.fz = a.z; c.bx = a.x - a.tx * BASE; c.bz = a.z - a.tz * BASE; c.tx = a.tx; c.tz = a.tz;
     pose(c);
     cars.push(c);
@@ -251,7 +265,8 @@ export function makeLife({ scene, city, low, loadModel }) {
     if (c.jam > 2.5 && Math.hypot(P.x - c.x, P.z - c.z) > 14 && cars.some((o) => o !== c && !o.gone && Math.hypot(o.x - c.x, o.z - c.z) < 2.6)) c.gone = true;
     if (c.jam > (Math.hypot(P.x - c.x, P.z - c.z) > 30 ? 7 : 13) + c.calm * 4) c.gone = true; // never drive through another car
     if (!advance(c, c.v * dt, drivable, 0.3)) c.gone = true;
-    spot(c.r, c.s, c.d, lane(c), a);
+    spot(c.r, c.s, c.d, lane(c) + dodge(c, dt), a);
+    if (c.tight && Math.hypot(P.x - c.x, P.z - c.z) > 14) c.gone = true; // no way through between the parked cars
     const e = 1 - Math.exp(-dt * (1.5 + c.v * 0.55)), px = c.fx, pz = c.fz;
     c.fx += (a.x - c.fx) * e; c.fz += (a.z - c.fz) * e;
     const m = Math.hypot(c.fx - px, c.fz - pz), lim = (c.v + 1) * dt * 1.25;

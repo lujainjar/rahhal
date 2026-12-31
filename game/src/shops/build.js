@@ -3,7 +3,8 @@
 import { Kit } from './kit.js';
 import { Things as F, reseed, font, rnd, pick, DARK, OAK, WALNUT, BRASS, STEEL, BLACK } from './things.js';
 import { makeRoom, tileOf } from './kinds.js';
-import { WALL, HIGH, CEIL, DOOR, STEP, STEPW } from '../city/rooms.js';
+import { WALL, HIGH, CEIL, DOOR, STEP, STEPW, out as toStreet } from '../city/rooms.js';
+import { inPoly } from '../city/geo.js';
 const PI = Math.PI, H = PI / 2;
 
 /* ---------- the parts every shop has ---------- */
@@ -298,11 +299,25 @@ export const SHOPS = {
   },
 };
 
+// Houses are seldom square, but every room is a box. Where a side wall would come out of the house, the last metre of the room is pressed in along it.
+// p: the walls of the house. null: the room fits as it is
+export function squeezeTo(r, p) {
+  if (!p || r.mall || r.level !== undefined) return null;
+  const V = 0.25, n = Math.ceil((r.d + 0.1) / V), W = r.w / 2, over = [-1, 1].map((s) => Array.from({ length: n + 1 }, (_, i) => { const v = Math.max(0.3, i * V); let a = 0; while (a < 0.9 && !inPoly(p, ...toStreet(r, s * (W + 0.02 - a), -v))) a += 0.02; return a >= 0.9 ? 0 : a; }));
+  if (!over.some((l) => l.some((a) => a > 0))) return null;
+  return (P) => {
+    for (let i = 0; i < P.count; i++) {
+      const x = P.getX(i), z = P.getZ(i), e = (Math.abs(x) - (W - 1)) / 0.9; if (e <= 0 || z > -0.28) continue;
+      const l = over[x < 0 ? 0 : 1], t = Math.min(n, -z / V), j = Math.min(n - 1, Math.floor(t)); P.setX(i, x - Math.sign(x) * Math.min(1, e) * (l[j] + (l[j + 1] - l[j]) * (t - j)));
+    }
+  };
+}
+
 // Builds a shop in small steps, so that the game does not stop: call .next() until it is done. After the first step out.front is there, at the end the rest.
 export function* buildShop(r, U, stone, menu = [], low = false, out = {}) {
   const TILE = { coffee: '#d9cfbb #2c4a44 #b98a4e #7a2f26', falafel: '#e9e2d0 #1f5a4a #c9a24b #b23a24', bakery: '#ecdcbc #a8402a #d9a441 #5a4632', veg: '#cfc8b4 0 0 0', market: '#dfe1de 0 0 0', jackets: '#e6d6c4 #5b2036 #c79a4b #33476b', home: '#e4d8c0 #6d1a20 #c9a24b #2f4a5d', hideout: '#9a917f #5d6660 #83796a #6b3a2c' }[r.id];
   const k = new Kit({ U, stone, tile: TILE ?? tileOf(r), size: (low ? 1024 : 2048) / (SHOPS[r.id] ? 1 : 2) }); k.low = low; out.mats = k;
-  reseed(r.seed ?? 5);
+  reseed(r.seed ?? 5); k.squeeze = out.squeeze ?? null;
   const g = SHOPS[r.id] ? SHOPS[r.id](k, r, menu) : makeRoom(k, r, menu, { front, shell, counter, board, art, packs, vitrine, tray, pastry, bowl });
   let q = g.next(); while (!q.done) { if (q.value === 'front') { out.front = k.outside; yield 'front'; } else yield; q = g.next(); }
   const inside = k.group ?? new T.Group(); yield; for (const _ of k.steps(inside)) yield;

@@ -342,7 +342,7 @@ const world = `varying vec3 vWP;`;
 export const lampLight = { value: 0 };
 const AMT = { cityroad: 1.05, citypaint: 0.9, citypave: 1, cityground: 0.22 };
 // no paving stone much paler or darker than the rest
-const CALM = oldLook ? 'vec3 calm(vec3 c){return c*vec3(1.12,1.08,1.);}float kerb(float s,float px){return 1.;}' : 'vec3 calm(vec3 c){float l=dot(c,vec3(.33));c*=1.+.32*smoothstep(.14,.05,l);c*=mix(1.,.19/max(l,.19),.9);return mix(vec3(dot(c,vec3(.33))),c,.8)*vec3(1.5,1.42,1.28);}float kerb(float s,float px){float j=min(fract(s),1.-fract(s));return (1.-.5*smoothstep(.012+px,.006,j)*(1.-smoothstep(.1,.4,px)))*(.86+.24*fract(sin(floor(s)*12.98)*4375.5));}'; // kerb: one cut stone after another, 1 m long
+const CALM = oldLook ? 'vec3 calm(vec3 c){return c*vec3(1.12,1.08,1.);}float kerb(float s,float px){return 1.;}' : 'vec3 calm(vec3 c){float l=dot(c,vec3(.33));c*=1.+.32*smoothstep(.14,.05,l);c*=mix(1.,.19/max(l,.19),.9);return mix(vec3(dot(c,vec3(.33))),c,.8)*vec3(1.5,1.42,1.28);}float kerb(float s,float px){float j=min(fract(s),1.-fract(s));return (1.-.5*smoothstep(.012+px,.006,j)*(1.-smoothstep(.1,.4,px)))*mix(.86+.24*fract(sin(floor(s)*12.98)*4375.5),.98,smoothstep(.1,.4,px));}'; // kerb: one cut stone after another, 1 m long
 function planar(m, uniforms, varys, vert, frag, key) {
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, uniforms, { lampN: lampLight });
@@ -393,6 +393,9 @@ export function surfaceMaterials(tex) {
       cb*=1.-.3*smoothstep(.52,.78,no(p*.23+3.))*(.5+.5*mid); cb=mix(cb,vec3(.2,.175,.135),.30*smoothstep(.55,.0,e)*mid);}`}
     c=mix(a,cb*(.86+.25*big),cob); n=mix(n,nb,cob); n.xy*=1.-man*.8; fRough=mix(.92,.6,man);${oldLook ? '' : 'fRough=mix(fRough,.50+.38*smoothstep(.30,.08,dot(cb,vec3(.33)))+.12*mid,cob*(1.-man));'}
   }
+  if(vR.z<6.&&vR.y>.4&&vR.y<.6){ float m=(.5-vR.y)*12.-.02, b=smoothstep(.27+px,.27,abs(m-.27));                      // a band of flat stones where cobbles end and asphalt begins
+    if(b>0.){ float u=dot(p,vec2(.8,.6))/.5; float j=smoothstep(.0,.03+px*2.,.5-abs(fract(u)-.5))*smoothstep(.0,.035+px,.27-abs(m-.27));
+      vec3 s=vec3(.21,.2,.18)*(.82+.3*h1(vec3(floor(u),3.,1.)))*(.9+.2*no(p*7.)); c=mix(c,s*mix(1.,mix(.45,1.,j),1.-smoothstep(.04,.2,px)),b); n=mix(n,vec3(0.,0.,1.),b*.8); fRough=mix(fRough,.8,b); } }
   n.xy*=.8*(1.-smoothstep(.05,.3,px));
   fN=normalize(N+vec3(n.x,0.,n.y)); diffuseColor.rgb=c; }`, 'cityroad');
   road.side = T.DoubleSide;
@@ -407,9 +410,9 @@ export function surfaceMaterials(tex) {
   const pave = planar(std({ side: T.DoubleSide }), { walkD: { value: walkD }, walkN: { value: walkN } }, 'attribute vec4 r;varying vec4 vR;attribute float ao;varying float vAO;', 'vR=r;vAO=ao;', `
 { vec2 p=vWP.xz; float k=vR.z; vec3 c,n=vec3(0.,0.,1.); fRough=.92; vec3 N=normalize(cross(dFdx(vWP),dFdy(vWP)));
   if(k<.5){c=calm(texture2D(walkD,p/2.).rgb);n=texture2D(walkN,p/2.).xyz*2.-1.;if(N.y<0.)N=-N;
-    float kb=smoothstep(.02,0.,vR.x-.24);c=mix(c,vec3(.40,.39,.37)*(.75+.45*no(p*6.))*kerb(vR.y,length(fwidth(p))),kb);n.xy*=1.-kb;c*=1.-.35*smoothstep(.02,0.,abs(vR.x-.24)-.008);c*=.86+.28*no(p*.5);
+    float kb=smoothstep(.02,0.,vR.x-.24);c=mix(c,vec3(.40,.39,.37)*(.75+.45*no(p*6.))*kerb(vR.y,max(length(fwidth(p)),step(length(fwidth(p))*2.5,fwidth(vR.y)))),kb);n.xy*=1.-kb;c*=1.-.35*smoothstep(.02,0.,abs(vR.x-.24)-.008);c*=.86+.28*no(p*.5);
     if(vR.w>.5)c=mix(c,(fract(vR.y/2.)<.5?vec3(.75):vec3(.07)),kb*.85);}
-  else if(k<1.5){c=vec3(.40,.39,.37)*(.7+.45*no(vWP.xz*5.))*kerb(vR.y,length(fwidth(p)));if(vR.w>.5)c=fract(vR.y/2.)<.5?vec3(.72):vec3(.06);}
+  else if(k<1.5){c=vec3(.40,.39,.37)*(.7+.45*no(vWP.xz*5.))*kerb(vR.y,max(length(fwidth(p)),step(length(fwidth(p))*2.5,fwidth(vR.y))));if(vR.w>.5)c=fract(vR.y/2.)<.5?vec3(.72):vec3(.06);}
   else c=vec3(.5,.45,.36);
   if(dot(N,cameraPosition-vWP)<0.)N=-N;
   fN=normalize(N+(k<.5?vec3(n.x,0.,n.y)*.8:vec3(0.)));diffuseColor.rgb=c*vAO; }`, 'citypave');

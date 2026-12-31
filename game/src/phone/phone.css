@@ -22,3 +22,13 @@
 #phone .job em{font-style:normal;color:var(--good)}#phone .job small{grid-column:1/-1;color:var(--dim);font-weight:500}#phone .job.locked{opacity:.55}
 #phone .good{color:var(--good)}#phone .bad{color:var(--bad)}
 @media(max-width:700px){#phone{justify-content:center;padding:8px}}
+
+#phone .apps .five i{background:#000!important;border:1px solid #fff5;font-weight:300;font-size:34px;color:#fff}
+#phone .apps .five.loading i{background:conic-gradient(#fff4 var(--p,0%),#000 0)!important;animation:shiver .22s infinite}
+@keyframes shiver{25%{transform:translate(1px,-1px)}75%{transform:translate(-2px,1px)}}
+#phone .card.past{opacity:.55}#phone .card [lang=ar]{font-weight:700}#phone .opt.go{margin-top:8px;width:100%;background:var(--go);color:#17181a;font-weight:800;text-align:center}
+#phone main.five{background:#000}#phone main.five .card{background:none;border:1px solid #fff3;border-radius:2px}#phone main.five .card b{font-weight:300;font-size:26px}#phone main.five .opt{background:none;border:1px solid #fff5;border-radius:2px;color:#fff;text-align:center}#phone main.five .opt.go{background:#fff;color:#000}
+#ping{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:19;width:min(380px,calc(100vw - 150px));display:grid;gap:2px;text-align:left;padding:10px 14px;border-radius:14px;background:#1b2429f2;color:#fff;box-shadow:0 8px 30px #0008;animation:drop .35s ease-out}
+#ping[hidden]{display:none}#ping span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:500}#ping small{color:var(--go)}
+#ping.five{background:#000;border:1px solid #fff6;border-radius:3px}#ping.five b{font-weight:300;font-size:24px}#ping.five small{color:#fff}
+@keyframes drop{from{transform:translate(-50%,-120%)}}

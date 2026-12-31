@@ -15,6 +15,8 @@ import { bones, reach, dir } from '../shops/body.js';
 import { into, out } from '../city/rooms.js';
 import { sit } from '../drive/hero.js';
 import { card } from './card.js';
+import { makeStory } from '../story/index.js';
+import { story as saved } from '../story/state.js';
 
 const START = [-388, -62], TOWN = 1.1, FLAT = 5, BOX = 4; // the First Circle end of Rainbow Street; the way down it; dinars
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), $ = (i) => document.getElementById(i), touch = matchMedia('(pointer:coarse)').matches;
@@ -23,6 +25,8 @@ const V = new T.Vector3(), W = new T.Vector3();
 export function makeOpening(w, shops, game) {
   let on = false, at = null, hand = null, view = null; // at: the shop whose owner is busy with the story; hand(dt): what arms do now
   w.tick.push((dt) => hand?.owner?.(dt)); w.pose.push((me, dt) => { hand?.me?.(me, dt); view?.(dt); me.visible ||= !!view; });
+
+  let fresh = false; const arrival = makeStory(w, { list: () => game.list(), after: () => { fresh = true; begin(); } }); // the airport and the way into the city, before this
 
   /* ---------- small things ---------- */
   const beep = (list, vol = 0.05) => { const S = w.sound, C = S?.context; if (!C || !S.on) return; for (const [f, t, d] of list) { const o = C.createOscillator(), g = C.createGain(), n = C.currentTime + t; o.frequency.value = f; o.type = 'triangle'; g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(vol, n + 0.01); g.gain.exponentialRampToValueAtTime(0.0005, n + d); o.connect(g); g.connect(S.out ?? C.destination); o.start(n); o.stop(n + d + 0.05); } };
@@ -38,7 +42,7 @@ export function makeOpening(w, shops, game) {
     await k.load(...START); w.setTime('day');
     const me = k.pave(...START), ahead = (d, side = 0) => w.city.push(me[0] + Math.sin(TOWN) * d + Math.cos(TOWN) * side, me[1] + Math.cos(TOWN) * d - Math.sin(TOWN) * side, 0.4);
     const go = async () => { if (w.flying) w.setFly(false); if (k.inCar()) await w.drive.leave(); await w.go(...me, TOWN); };
-    if (w.intro) await go(); else await k.dark(go);
+    if (w.intro) await go(); else if (fresh) { await go(); $('dark').textContent = ''; $('dark').className = ''; } else await k.dark(go); const came = fresh; fresh = false;
     const raneem = await k.npc('raneem-lite', ...k.free(...ahead(8)), TOWN + Math.PI, { title: 'Raneem', hp: 9999, max: 9999 });
     const park = k.lot(...ahead(22)); if (Math.cos(park.yaw - TOWN) < 0) park.yaw += Math.PI;
     const taxi = await k.car('taxi', park, '#f2b80c'), side = (o, l, f = 0) => [o.x + Math.cos(o.yaw) * l + Math.sin(o.yaw) * f, o.z - Math.sin(o.yaw) * l + Math.cos(o.yaw) * f];
@@ -56,6 +60,7 @@ export function makeOpening(w, shops, game) {
 
     /* ---------- 3. Abu Laith's taxi: you drive, he holds the coffee ---------- */
     await k.go([abu.x, abu.z], 'Go to Abu Laith, by the yellow taxi', { r: 2.6 });
+    if (came) await k.talk('open-fixed', ['A coat hanger?'], abu);
     const ask = await k.talk('abu-laith-get-in-dont-you-worry', ['The meter, please', 'How much do you want?', 'Thank you! (get in)'], abu), meter = ask === 0;
     if (meter) { await k.talk('abu-laith-the-meter-who-taught-you', ['Everybody knows'], abu); give(3); } else await k.talk('open-five', [ask === 1 ? 'Five?!' : 'Wait, what?'], abu);
     if (await k.talk('open-you-drive', ['Me?', 'And I still pay you?'], abu)) await k.talk('open-still-pay', ['Fine, fine'], abu); else await k.talk('open-still-pay', ['I did not even ask'], abu);
@@ -188,16 +193,16 @@ export function makeOpening(w, shops, game) {
     const kit = w.gang.kit; let result = null; hud.unbanner(); kit.stop(); desk.take('opening', stop); on = true; w.mission = game.title; game.list();
     const r = await kit.run({ id: 'opening', title: game.title, run: async (k) => { result = await story(k); } });
     if (r.how === 'stopped' && !on) return; on = false; w.mission = null; desk.free('opening');
-    if (r.how === 'done') { game.done(result.points); game.idle(); card(result, { ranks: game.ranks, again: begin, next: () => hud.menu('missions'), man: hero.id === 'man' }); return; }
+    if (r.how === 'done') { saved.state.lunch = 1; saved.save(); game.done(result.points); game.idle(); card(result, { ranks: game.ranks, again: begin, next: () => hud.menu('missions'), man: hero.id === 'man' }); return; }
     game.idle(); if (r.how === 'failed') hud.banner('Something went wrong', [r.why], [['Try again', begin], ['Leave it', hud.unbanner]], true);
   }
   function stop() { if (!on) return; on = false; w.mission = null; w.gang.kit.stop(); game.skipped(); desk.free('opening'); game.idle(); }
   return {
-    get on() { return on; }, get at() { return at; }, begin, stop,
+    get on() { return on || arrival.on; }, get at() { return at; }, begin, stop() { if (arrival.on) arrival.stop(); else stop(); }, arrival,
     // for a new player, right after choosing a character. An address with ?at= or ?hero= is for tests: it needs ?opening
     first() {
-      const q = new URLSearchParams(location.search); if (!q.has('opening') && (game.seen || !hero.asks)) return;
-      hero.picked.then(() => { const t = setInterval(() => { if (!w.gang || !w.drive || !(w.intro || document.body.classList.contains('ready'))) return; clearInterval(t); if (!desk.who) begin(); }, 100); });
+      const q = new URLSearchParams(location.search); if (!q.has('opening') && !q.has('arrival') && (game.seen || !hero.asks)) return;
+      hero.picked.then(() => { const t = setInterval(() => { if (!w.gang || !w.drive || !(w.intro || document.body.classList.contains('ready'))) return; clearInterval(t); if (!desk.who) (q.has('opening') ? begin : arrival.begin)(); }, 100); });
     },
   };
 }

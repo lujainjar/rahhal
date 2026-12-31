@@ -500,7 +500,7 @@ export class Geo {
     out.s = b ? b.s.s0 + Math.hypot(b.x - b.s.ax, b.z - b.s.az) : 0;
     let rb = 9;
     for (const q of l) if ((q.r.rb ??= this.meta.names[q.r.n]?.[1] === 'Rainbow Street')) rb = Math.min(rb, q.e);
-    out.cob = Math.max(0, Math.min(1, 0.5 - rb / 3));
+    out.cob = Math.max(0, Math.min(1, 0.5 - rb / 12));
     out.paint = b && /trunk|primary|secondary/.test(b.r.c) ? 1 : 0;
     return out;
   }

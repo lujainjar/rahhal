@@ -190,6 +190,7 @@ export async function makeCity({ scene, renderer, cam, base, tex, low, near = lo
     const cars = Object.fromEntries(KINDS.map((k) => [k, []]));
     for (const q of [...each(o.inst.car, 6, (a) => [...a]), ...each(o.inst.lotcar, 6, (a) => [...a])]) {
       if (taken.has(spotKey(q[0] + o.i * S, q[2] + o.j * S))) continue; // somebody drove it away
+      if (api.standing?.().some((e) => { const dx = q[0] + o.i * S - e.x, dz = q[2] + o.j * S - e.z; return dx * dx + dz * dz < 36 && boxes(e, { x: e.x + dx, z: e.z + dz, yaw: q[3], hw: 0.95, hl: 2.4 }); })) continue; // another car stands there now: a bought one, a taxi, one that somebody left
       const u = q[4], k = parkedKind(((u * 0.618034) % 1 + 1) % 1);
       q.color = colourOf(k, u / 7); q.plate = Math.floor(Math.abs(u) * 13.7) % 240;
       cars[k].push(q);
@@ -288,7 +289,7 @@ export async function makeCity({ scene, renderer, cam, base, tex, low, near = lo
     far, bins,
     lamps: lampU, carM, siren, bk,
     // parked cars near a place, and driving one of them away
-    parkedNear(x, z, r) { const l = []; for (const c of cells.values()) if (c.is === 2 && c.cars && c.d < r) for (const q of c.cars) if (Math.abs(q.x - x) < r && Math.abs(q.z - z) < r) l.push(q); return l; },
+    parkedNear(x, z, r) { const l = []; for (const c of cells.values()) if (c.is === 2 && c.cars && x > c.i * S - r && x < (c.i + 1) * S + r && z > c.j * S - r && z < (c.j + 1) * S + r) for (const q of c.cars) if (Math.abs(q.x - x) < r && Math.abs(q.z - z) < r) l.push(q); return l; },
     takeCar(q) {
       for (const c of cells.values()) if (c.cars?.includes(q)) {
         c.cars.splice(c.cars.indexOf(q), 1); q.gone = true; plainCar(q, false); taken.add(spotKey(q.x, q.z)); shown.delete(q);
@@ -388,4 +389,10 @@ float gl=step(vColor.r+.015,vColor.b)*step(vColor.b,.125);
 {vec3 n=abs(normalize(xN));vec2 q=n.y>.6?xP.xz:n.x>n.z?xP.zy:xP.xy;float a=dot(texture2D(sG,q/2.3).rgb,vec3(.33)),b=dot(texture2D(sG,q/9.+.4).rgb,vec3(.33));float k=mix(.66,1.16,smoothstep(.03,.3,a))*mix(.82,1.1,smoothstep(.06,.25,b));diffuseColor.rgb*=mix(k,1.,gl);}`).replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n${BOUNCE}`).replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(roughness,.05,gl);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=gl*.35;');
   };
   return m;
+}
+
+// do two cars stand in each other? o: { x, z, yaw, hw, hl }
+export function boxes(o, c, gap = 0) {
+  const dx = c.x - o.x, dz = c.z - o.z, A = [Math.sin(o.yaw), Math.cos(o.yaw)], B = [Math.sin(c.yaw), Math.cos(c.yaw)], P = [A[1], -A[0]], Q = [B[1], -B[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1];
+  return [A, P, B, Q].every((e) => Math.abs(dot(A, e)) * o.hl + Math.abs(dot(P, e)) * o.hw + Math.abs(dot(B, e)) * c.hl + Math.abs(dot(Q, e)) * c.hw + gap - Math.abs(dx * e[0] + dz * e[1]) > 0);
 }

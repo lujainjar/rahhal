@@ -7,6 +7,7 @@ import { hud } from '../ui/hud.js';
 import { voice } from '../game/voice.js';
 import { CARS_, coloursOf } from '../city/cars.js';
 import { fullName } from '../city/showroom.js';
+import { boxes } from '../city/city.js';
 import { makeGround } from './ground.js';
 import { makeHero, sit } from './hero.js';
 import { makePolice } from './police.js';
@@ -49,7 +50,7 @@ export function start(w) {
       if ((o.dust = (o.dust ?? 0) - dt) < 0) { o.dust = 0.05; for (const [x, z] of l) puff(x, o.y + 0.15, z, o.vx * 0.15, 0.5, o.vz * 0.15, 1.1, 0.5, 1.5, [0.75, 0.75, 0.76], 0.16 * Math.min(1, o.slip)); }
     }
     if (!o.hard && o.v > 6 && !o.air && (o.dust = (o.dust ?? 0) - dt) < 0) { o.dust = 0.06; puff(o.x - Math.sin(o.yaw) * o.b, o.y + 0.2, o.z - Math.cos(o.yaw) * o.b, 0, 0.6, 0, 1.5, 0.8, 1.8, [0.62, 0.53, 0.4], 0.2); }
-    if (o.hurt > 0.55 && (o.fume = (o.fume ?? 0) - dt) < 0) { o.fume = 0.14 - o.hurt * 0.07; const g = o.hurt > 0.85 ? 0.08 : 0.55; puff(o.x + Math.sin(o.yaw) * (o.hl - 0.7), o.y + 0.95, o.z + Math.cos(o.yaw) * (o.hl - 0.7), (Math.random() - 0.5) * 0.4, 1.3, (Math.random() - 0.5) * 0.4, 2, 0.5, 0.9, [g, g, g], 0.35); }
+    if (o.hurt > 0.55 && (o.fume = (o.fume ?? 0) - dt) < 0) { o.fume = 0.14 - o.hurt * 0.07; const g = o.hurt > 0.85 ? 0.02 : 0.12; puff(o.x + Math.sin(o.yaw) * (o.hl - 0.7), o.y + 0.95, o.z + Math.cos(o.yaw) * (o.hl - 0.7), (Math.random() - 0.5) * 0.4, 1.5, (Math.random() - 0.5) * 0.4, 2, 0.3, 0.8, [g, g, g * 1.04], 0.42); }
   }
   function smoke(dt) {
     for (let i = dots.length; i--; ) { const d = dots[i]; if ((d.t += dt) > d.L) { dots.splice(i, 1); continue; } d.x += d.vx * dt; d.y += d.vy * dt; d.z += d.vz * dt; if (!d.grow) d.vy -= 9 * dt; }
@@ -163,12 +164,15 @@ export function start(w) {
   const list = document.getElementById('keys'), walk = list?.innerHTML; // the row of keys at the bottom left
   function keys(on) { if (!list) return; list.innerHTML = on ? '<li><kbd>W</kbd><kbd>S</kbd> Gas, brake</li><li><kbd>A</kbd><kbd>D</kbd> Steer</li><li><kbd>Space</kbd> Handbrake</li><li><kbd>H</kbd> Horn</li><li><kbd>G</kbd> Get out</li>' : walk; body.remove('quiet'); clearTimeout(flash); flash = setTimeout(() => body.add('quiet'), 14000); }
   // for the missions, on window.world.drive. A Body is a car, see physics.js
+  city.standing = () => life.extra.filter((o) => o.v < 1 && o !== car);
+  // a car that is put somewhere: what was parked or drove there is gone, so two cars never stand in each other
+  const only = (o) => { for (const q of city.parkedNear(o.x, o.z, 8)) if (Math.abs(q.y - o.y) < 2 && boxes(o, q, 0.25)) city.takeCar(q); for (const q of [...life.cars]) if (Math.hypot(q.x - o.x, q.z - o.z) < 7 && Math.abs(q.y - o.y) < 2) life.take(q); return o; };
   const bots = new Map(), api = {
     // a parked, empty car that belongs to nobody
-    spawn(kind, { x, z, yaw = 0, color = '#c3c6c8' }) { const o = G.body(kind, { x, z, y: geo.foot(x, z), yaw, color }); o.driver = false; o.free = o.keep = true; life.extra.push(o); return o; },
+    spawn(kind, { x, z, yaw = 0, color = '#c3c6c8' }) { const o = G.body(kind, { x, z, y: geo.foot(x, z), yaw, color }); o.driver = false; o.free = o.keep = true; only(o); life.extra.push(o); return o; },
     // a car the player has bought: it is theirs, no police, and it stays where they leave it, also after an arrest.
     // kinds, makers and prices are in src/city/showroom.js. plate: 0 to 239, leave it out for a new one. The caller takes the money.
-    buy(kind, { x, z, yaw = 0, color = coloursOf(kind)[0], plate }) { const o = G.body(kind, { x, z, y: geo.foot(x, z), yaw, color, plate }); o.driver = false; o.own = o.bought = true; life.extra.push(o); return o; },
+    buy(kind, { x, z, yaw = 0, color = coloursOf(kind)[0], plate }) { const o = G.body(kind, { x, z, y: geo.foot(x, z), yaw, color, plate }); o.driver = false; o.own = o.bought = true; only(o); life.extra.push(o); return o; },
     get bought() { return life.extra.filter((o) => o.bought).map(({ k, x, z, yaw, color, plate }) => ({ kind: k, x, z, yaw, color, plate })); }, // to save the game: give each one to buy() again
     async enter(o) { if (car) await out(true); if (!life.extra.includes(o)) return false; busy = false; await getIn({ o, how: 'free' }, true); if (!car) return false; if (act) { act.t = 9; boarding(0.01); } return true; },
     async leave() { await out(true); },

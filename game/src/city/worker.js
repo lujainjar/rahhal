@@ -120,15 +120,24 @@ function build(data) {
   if (detail) {
     // a terrace wall: rough stone face, and a flat cap a little above the upper ground
     const uphill = (v) => { const a = geo.tf(v.x + 1.5, v.z) - geo.tf(v.x - 1.5, v.z), b = geo.tf(v.x, v.z + 1.5) - geo.tf(v.x, v.z - 1.5), l = Math.hypot(a, b) || 1; return [a / l, b / l]; };
+    // the concrete walls between two streets are first collected: the line of their top is then drawn smooth, without teeth, and a short loose piece gets no wall on top
+    const banks = [], knots = new Map(), knot = (v, top) => { const k = Math.round(v.x * 20) + ',' + Math.round(v.z * 20); let o = knots.get(k); if (!o) knots.set(k, (o = { t: 0, n: 0, to: [], len: 0 })); o.t += top; o.n++; return o; };
+    const smoothTops = () => {
+      for (const o of knots.values()) o.y = o.y0 = o.t / o.n;
+      for (let i = 0; i < 8; i++) { for (const o of knots.values()) if (o.to.length) { let s = 0; for (const q of o.to) s += q.y; o.z = o.y * 0.4 + (s / o.to.length) * 0.6; } else o.z = o.y; for (const o of knots.values()) o.y = o.z; }
+      for (const o of knots.values()) if (!o.seen) { const l = [o]; o.seen = 1; let n = 0; for (let i = 0; i < l.length; i++) for (const q of l[i].to) { n += l[i].step; if (!q.seen) { q.seen = 1; l.push(q); } } for (const q of l) q.len = n / 2; }
+    };
     streetSurface({ geo, X, Z, S, areas, road, pave, land, ledge: (a, b, low, up, dir) => {
       if (Math.hypot(a.x - b.x, a.z - b.z) < 0.02 || Math.max(up(a) - low(a), up(b) - low(b)) < (dir ? 0.3 : 0.12)) return;
       const [ax, az] = dir ?? uphill(a), [bx, bz] = dir ?? uphill(b);
       if ((b.x - a.x) * az - (b.z - a.z) * ax > 0) return void put(b, bx, bz, a, ax, az); put(a, ax, az, b, bx, bz);
       function put(a, ax, az, b, bx, bz) {
         if (dir) { // between two streets: smooth concrete like the bridges, with a low wall on top
-          const H = up(a), K = up(b), h = low(a) - 0.4, k = low(b) - 0.4, over = (v, y) => { for (const q of geo.roadsAt(v.x, v.z)) if (q.r.bridge && q.e < 0.6) y = Math.min(y, geo.level(q) - 0.9); return y; }, cap = (v, y, r) => Math.max(y - 0.02, over(v, y + 0.8 * Math.max(0, Math.min(1, r - 1)))), ca = cap(a, H, H - h), cb = cap(b, K, K - k), T = 0.3, C = [0.5, 0.475, 0.43], D = [0.38, 0.365, 0.335];
+          const H = up(a), K = up(b), h = low(a) - 0.4, k = low(b) - 0.4, over = (v, y) => { for (const q of geo.roadsAt(v.x, v.z)) if (q.r.bridge && q.e < 0.6) y = Math.min(y, geo.level(q) - 0.9); return y; }, cap = (v, y, r) => Math.max(y - 0.02, over(v, y + 0.8 * Math.max(0, Math.min(1, r - 1)))), T = 0.3, C = [0.5, 0.475, 0.43], D = [0.38, 0.365, 0.335];
+          const A = knot(a, cap(a, H, H - h)), B = knot(b, cap(b, K, K - k)); A.to.push(B); B.to.push(A); A.step = B.step = Math.hypot(a.x - b.x, a.z - b.z);
+          banks.push(() => { const top = (o, y) => (o.len < 3 ? y - 0.02 : Math.max(y - 0.02, o.y)), ca = top(A, H), cb = top(B, K);
           const P = (v, d, y, n, c) => { extra.a.position.v.push(v.x + ax * d - X, y, v.z + az * d - Z); extra.a.normal.v.push(...n); extra.a.color.v.push(...c); return extra.n++; }, Q = (p, q, r, s) => extra.i.push(p, q, r, p, r, s, p, r, q, p, s, r), f = [-ax, 0, -az], g = [ax, 0, az], u = [0, 1, 0];
-          Q(P(a, 0, h, f, C), P(a, 0, ca, f, C), P(b, 0, cb, f, C), P(b, 0, k, f, C)); Q(P(a, 0, ca, u, D), P(a, T, ca, u, D), P(b, T, cb, u, D), P(b, 0, cb, u, D)); Q(P(a, T, H - 0.3, g, C), P(a, T, ca, g, C), P(b, T, cb, g, C), P(b, T, K - 0.3, g, C));
+          Q(P(a, 0, h, f, C), P(a, 0, ca, f, C), P(b, 0, cb, f, C), P(b, 0, k, f, C)); Q(P(a, 0, ca, u, D), P(a, T, ca, u, D), P(b, T, cb, u, D), P(b, 0, cb, u, D)); Q(P(a, T, H - 0.3, g, C), P(a, T, ca, g, C), P(b, T, cb, g, C), P(b, T, K - 0.3, g, C)); });
           return;
         }
         const alongZ = Math.abs(ax + bx) > Math.abs(az + bz);
@@ -138,6 +147,7 @@ function build(data) {
         Q(P(a, 0, 1, 0, 0, H + ca, ax, az, 0.5), P(a, 0, 1, 0, 0.42, H - 0.04, ax, az, 0.84), P(b, 0, 1, 0, 0.42, K - 0.04, bx, bz, 0.84), P(b, 0, 1, 0, 0, K + cb, bx, bz, 0.5));
       }
     } });
+    smoothTops(); for (const f of banks) f();
     cutFloor(wall, geo.roomsIn(X - 30, Z - 30, X + S + 30, Z + S + 30), X, Z); // no terrace wall inside a walk-in shop (only terrace walls are in here so far)
     for (let p = Math.floor(X / 17) - 1; p <= Math.ceil((X + S) / 17); p++) for (let q = Math.floor(Z / 17) - 1; q <= Math.ceil((Z + S) / 17); q++) {
       const s = geo.stair(p, q);
@@ -807,6 +817,7 @@ function build(data) {
     if (q.p > 1.6 && geo.paved(x, z) > 1 && geo.wallDist(x, z, 3) > 2.2 && !geo.inside(x, z) && !geo.ledge(x, z, 1.2)) inst.tree.push(x - X, geo.ground(x, z) - 0.1, z - Z, k, 0.62 + hash(i, j, k + 12900) * 0.3);
   }
   // Car parks: rows of bays the way the lanes (or the longest side) run, with parked cars, and here and there a planted island instead of a bay
+  const onBox = new Set(); // trees in a stone box, not on the ground
   if (detail) for (const a of areas) if (a.c === 7) {
     const g = parking(geo, a); if (!g) continue;
     const { c, s, ox, oz, rows } = g, W = 2.55, at = (u, v) => [ox + u * c - v * s, oz + u * s + v * c], yaw = Math.atan2(-s, c);
@@ -820,7 +831,7 @@ function build(data) {
       line(u - W / 2, back, u - W / 2, front); line(u + W / 2, back, u + W / 2, front); line(u - W / 2, back, u + W / 2, back);
       if ((i % 9 + 9) % 9 === 4) { // an island with a tree
         const o = { k: 'island', x, z, w: 1.1, d: 2.3, t: yaw, y0: geo.ground(x, z) - 0.5, y1: geo.ground(x, z) + 0.35 }, e = rim(o).map(([p, q]) => geo.ground(p, q));
-        if (Math.max(...e) - Math.min(...e) < 0.5 && space.take(o)) { const y = Math.max(...e); boxAt(extra, x, y - 0.6, z, 2.2, 0.78, 4.6, yaw, [0.5, 0.475, 0.43], X, Z); boxAt(extra, x, y + 0.1, z, 1.9, 0.12, 4.3, yaw, [0.1, 0.125, 0.045], X, Z); inst.tree.push(x - X, y + 0.1, z - Z, h * 6.28, 0.62 + h * 0.3); }
+        if (Math.max(...e) - Math.min(...e) < 0.5 && space.take(o)) { const y = Math.max(...e); boxAt(extra, x, y - 0.6, z, 2.2, 0.78, 4.6, yaw, [0.5, 0.475, 0.43], X, Z); boxAt(extra, x, y + 0.1, z, 1.9, 0.12, 4.3, yaw, [0.1, 0.125, 0.045], X, Z); inst.tree.push(x - X, y + 0.1, z - Z, h * 6.28, 0.62 + h * 0.3); onBox.add(x - X); }
         continue;
       }
       if (h > 0.46) continue;
@@ -975,6 +986,7 @@ function build(data) {
     return true;
   }
   { const l = detail ? geo.roomsIn(X - 30, Z - 30, X + S + 30, Z + S + 30) : []; if (boxHit(CUT.poly.flat(), X, Z, S)) l.push(CUT); for (const s of STRIP) if (boxHit(s.poly.flat(), X, Z, S)) l.push(s); if (l.length) for (const b of [land, pave, road, paint]) cutFloor(b, l, X, Z); } // the mall has its own floors
+  if (detail) settle(inst, [land, pave, road], onBox);
   tidy(inst, wire, X, Z, S, detail);
   const wires = new Float32Array(wire);
   T.push(wires.buffer);
@@ -987,6 +999,26 @@ function build(data) {
 }
 
 /* ---------- helpers ---------- */
+// The drawn ground is made of flat triangles, so it is not everywhere exactly as high as the land. Everything that stands on it is put on the triangles themselves:
+// cars with their four wheels, trees and bushes with their foot. A car that would still hang in the air is not parked there
+function settle(inst, bufs, skip) {
+  const G = 3, grid = new Map(), pts = [], want = (x, z, y) => { const o = { x, z, y, h: null }, k = Math.floor(x / G) * 1000 + Math.floor(z / G), l = grid.get(k); l ? l.push(o) : grid.set(k, [o]); pts.push(o); return o; };
+  const cars = [], roots = [];
+  for (const k of ['car', 'lotcar']) for (let q = 0, a = inst[k]; q < a.length; q += 6) { const s = Math.sin(a[q + 3]), c = Math.cos(a[q + 3]); cars.push([k, q, [[1.35, 0.72], [1.35, -0.72], [-1.35, 0.72], [-1.35, -0.72]].map(([f, l]) => want(a[q] + s * f + c * l, a[q + 2] + c * f - s * l, a[q + 1]))]); }
+  for (const k of ['bush', 'rock', 'tree', 'cypress', 'palm']) for (let q = 0, a = inst[k], n = /bush|rock/.test(k) ? 5 : 6; q < a.length; q += n) if (!(k === 'tree' && skip.has(a[q]))) roots.push([a, q, want(a[q], a[q + 2], a[q + 1])]);
+  for (const b of bufs) { const P = b.a.position.v, I = b.i;
+    for (let q = 0; q < I.length; q += 3) {
+      const a = I[q] * 3, c = I[q + 1] * 3, e = I[q + 2] * 3, ax = P[a], az = P[a + 2], bx = P[c], bz = P[c + 2], cx = P[e], cz = P[e + 2], x0 = Math.min(ax, bx, cx), x1 = Math.max(ax, bx, cx), z0 = Math.min(az, bz, cz), z1 = Math.max(az, bz, cz), d = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz); if (Math.abs(d) < 1e-6) continue;
+      for (let i = Math.floor(x0 / G); i <= Math.floor(x1 / G); i++) for (let j = Math.floor(z0 / G); j <= Math.floor(z1 / G); j++) { const l = grid.get(i * 1000 + j); if (l) for (const o of l) {
+        if (o.x < x0 || o.x > x1 || o.z < z0 || o.z > z1) continue; const u = ((bz - cz) * (o.x - cx) + (cx - bx) * (o.z - cz)) / d, v = ((cz - az) * (o.x - cx) + (ax - cx) * (o.z - cz)) / d; if (u < -1e-3 || v < -1e-3 || u + v > 1.001) continue;
+        const h = u * P[a + 1] + v * P[c + 1] + (1 - u - v) * P[e + 1]; if (o.h === null || Math.abs(h - o.y) < Math.abs(o.h - o.y)) o.h = h; } }
+    } }
+  const gone = { car: new Set(), lotcar: new Set() };
+  for (const [k, q, w] of cars) { if (w.some((o) => o.h === null)) continue; const a = inst[k], f = (w[0].h + w[1].h) / 2, b = (w[2].h + w[3].h) / 2, y = (f + b) / 2;
+    if (Math.abs(w[0].h - w[1].h) > 0.4 || Math.abs(w[2].h - w[3].h) > 0.4 || Math.abs(f - b) > 0.95 || Math.abs(y - a[q + 1]) > 1.2) { gone[k].add(q); continue; } a[q + 1] = y + 0.01; a[q + 5] = Math.atan2(f - b, 2.7); }
+  for (const k in gone) if (gone[k].size) inst[k] = inst[k].filter((_, i) => !gone[k].has(i - (i % 6)));
+  for (const [a, q, o] of roots) if (o.h !== null && Math.abs(o.h - o.y) < 1.5) a[q + 1] = o.h - 0.07;
+}
 // nothing by chance on the Boulevard: its trees, lamps and seats are in src/abdali/street.js
 function tidy(inst, wire, X, Z, S, detail) {
   if (X > EAST + 20 || X + S < WEST - 20 || Z > -1560 || Z + S < -1690) return;

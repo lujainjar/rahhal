@@ -5,10 +5,14 @@ import { wallet } from '../game/wallet.js';
 import { jobPay, owed } from '../game/pay.js';
 import { garage } from '../game/garage.js';
 import * as C from '../jobs/career.js';
+import { inbox } from '../story/inbox.js';
+import { story } from '../story/state.js';
 
 const el = (tag, parent, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; e.dir = 'auto'; parent.append(e); return e; };
 const btn = (parent, text, f, cls) => { const b = el('button', parent, text, cls); b.type = 'button'; b.onclick = f; return b; };
 const APPS = [['shughl', 'Shughl', '💼', '#2563a8'], ['lamma', 'Lamma', '📷', '#b0466f'], ['zaqzaq', 'Zaqzaq', '🐦', '#2a8c7a'], ['hakiha', 'Hakiha', '💬', '#4a8f3c'], ['masari', 'Masari', '💰', '#a9791c']];
+
+const FIVE = ['five', '5', '5', '#000']; // nobody installed it: src/story/inbox.js
 
 function start(w) {
   const root = el('div', document.body); root.id = 'phone'; root.hidden = true;
@@ -37,7 +41,7 @@ function start(w) {
   const DRAW = {
     home() {
       const g = el('div', screen, undefined, 'apps');
-      for (const [id, name, icon, color] of APPS) { const b = btn(g, undefined, () => show(id)); const i = el('i', b, icon); i.style.background = color; el('span', b, name); if (id === 'hakiha' && C.state.unread) el('em', b, String(C.state.unread)); }
+      for (const [id, name, icon, color] of story.state.app ? [...APPS, FIVE] : APPS) { const b = btn(g, undefined, () => show(id)); const i = el('i', b, icon); i.style.background = color; el('span', b, name); const n = id === 'hakiha' ? C.state.unread + inbox.unread : id === 'five' ? inbox.unread5 : 0; if (n) el('em', b, String(n)); if (id === 'five') { b.className = 'five'; if (story.state.load != null) { b.classList.add('loading'); i.style.setProperty('--p', story.state.load + '%'); b.lastChild.textContent = `Installing ${story.state.load}%`; } } }
       const c = C.current(); if (c) card('At work', `${C.jobName(c.job.id)}${c.of ? ` · ${c.done}/${c.of}` : ''}`);
     },
     shughl() {
@@ -66,9 +70,13 @@ function start(w) {
       card('Abu Samer', 'The bus is on time today. Frame this post.');
     },
     hakiha() {
-      C.state.unread = 0; C.save(); badge();
-      if (!C.state.chat.length) card('Um Khaled', 'Ya habibi, find a job. Open Shughl.');
+      C.state.unread = 0; C.save(); inbox.read('hakiha'); badge(); const from = inbox.list('hakiha'); for (const m of from) letter(m);
+      if (!C.state.chat.length && !from.length) card('Um Khaled', 'Ya habibi, find a job. Open Shughl.');
       for (const m of C.state.chat) card(m.who, m.text);
+    },
+    five() {
+      inbox.read('five'); screen.classList.add('five'); const l = inbox.list('five');
+      for (const m of l) letter(m); if (!l.length) el('p', screen, '...'); btn(screen, 'Delete this app', (e) => { e.target.textContent = 'No.'; }, 'opt');
     },
     masari() {
       card('Balance', `${wallet.jd} JD`);
@@ -78,7 +86,9 @@ function start(w) {
       for (const [n] of C.state.log) el('p', screen, `${n > 0 ? '+' : ''}${n} JD`, n > 0 ? 'good' : 'bad');
     },
   };
-  function show(id) { app = id; screen.textContent = ''; bar.textContent = APPS.find((a) => a[0] === id)?.[1] ?? new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); DRAW[id]?.(); screen.scrollTop = 0; }
+  // a message of the story, with its Start button
+  const letter = (m) => { const d = card(m.who, ''); d.lastChild.remove(); if (m.done) d.classList.add('past'); el('p', d, m.ar).lang = 'ar'; el('p', d, m.text); if (m.done) el('small', d, 'Done ✓'); else btn(d, m.who === '5' ? 'Accept' : "I'm coming", () => { ui.close(); inbox.start(m.id); }, 'opt go'); };
+  function show(id) { app = id; screen.textContent = ''; screen.classList.remove('five'); bar.textContent = [...APPS, FIVE].find((a) => a[0] === id)?.[1] ?? new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); DRAW[id]?.(); screen.scrollTop = 0; }
   // the picture: drawn and copied in one go, then made small so it can be kept
   function take() {
     if (!shot) return; shot = false; w.paint(performance.now() / 1000);
@@ -87,8 +97,8 @@ function start(w) {
     const likes = 1 + Math.floor(Math.random() * (5 + followers() / 2));
     C.state.photos.unshift({ src: c.toDataURL('image/jpeg', 0.6), likes }); C.state.photos.length = Math.min(C.state.photos.length, 6); C.state.followers += Math.ceil(likes / 6); C.save(); show('lamma');
   }
-  const badge = () => { open.dataset.n = C.state.unread || ''; };
-  C.onChange(badge); badge();
+  const badge = () => { open.dataset.n = C.state.unread + inbox.unread + inbox.unread5 || ''; };
+  C.onChange(badge); badge(); inbox.on(() => { badge(); if (ui.isOpen && app === 'home') show('home'); }); w.phone = ui;
   let last = wallet.jd; wallet.on((jd) => { const d = Math.round((jd - last) * 100) / 100; last = jd; if (d) { C.state.log.unshift([d]); C.state.log.length = Math.min(C.state.log.length, 12); C.save(); } });
   addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;

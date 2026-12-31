@@ -7,7 +7,7 @@ import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Rooms, into, out, floorAt, roomKey, CEIL } from '../city/rooms.js';
 import { lights, lit, LAMPS } from './kit.js';
-import { buildShop } from './build.js';
+import { buildShop, squeezeTo } from './build.js';
 import { meal } from './meals.js';
 import { bones, sit, reach, hipOf, dir } from './body.js';
 import menus from '../../content/menus.json';
@@ -58,7 +58,7 @@ export function makeShops(w, { quest = () => false } = {}) {
   const opened = city.mats.wall.userData.U.opened.value, mark = () => { opened.fill(-1); [...live.values()].slice(0, opened.length).forEach((s, i) => (opened[i] = roomKey(s.r))); }; // the flat shop on the wall folds away, see src/city/facade.js
   function open(r) {
     const U = lights(), t0 = performance.now(), hand = !!info[r.id], s = { r, U, people: [], menu: menus[r.kind] ?? menus[r.id], info: hand ? info[r.id] : sellerOf(r), queue: null, job: null, b: {} };
-    floorAt(geo, r); s.gen = buildShop(r, U, stone, s.menu?.items ?? [], low, s.b); s.gen.next();
+    floorAt(geo, r); s.b.squeeze = squeezeTo(r, geo.buildingsAt(r.x - Math.sin(r.yaw) * 1.5, r.z - Math.cos(r.yaw) * 1.5).find((h) => h.id === r.b)?.p); s.gen = buildShop(r, U, stone, s.menu?.items ?? [], low, s.b); s.gen.next();
     s.g = new T.Group(); s.g.position.set(r.x, r.floor, r.z); s.g.rotation.y = r.yaw; s.front = s.b.front; s.inside = new T.Group(); s.inside.visible = false; s.mats = s.b.mats;
     s.dark = new T.Mesh(new T.PlaneGeometry(r.w - 0.3, 3.2), new T.MeshBasicMaterial({ color: '#2b2017' })); s.dark.position.set(0, 1.6, -0.34); s.g.add(s.front, s.inside, s.dark);
     s.g.updateMatrixWorld(true); U.rm.value.copy(s.g.matrixWorld).invert(); U.rb.value.set(r.w / 2 + 0.05, r.d + 0.2, CEIL + 0.4);

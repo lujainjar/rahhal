@@ -147,7 +147,7 @@ ${BOUNCE}`);
   *steps(g) {
     const parts = this.parts; this.parts = {};
     for (const k in parts) {
-      const ge = mergeGeometries(parts[k]); for (const p of parts[k]) p.dispose();
+      const ge = mergeGeometries(parts[k]); for (const p of parts[k]) p.dispose(); this.squeeze?.(ge.attributes.position);
       const m = new T.Mesh(ge, (this.mats[k] ??= this.material(k))); m.name = k; const thin = /gla(ss)$|case|glow/.test(k); m.castShadow = !thin; m.receiveShadow = !thin; if (thin && k !== 'glow' && k !== 'glowprint') m.renderOrder = 3; g.add(m); yield;
     }
   }

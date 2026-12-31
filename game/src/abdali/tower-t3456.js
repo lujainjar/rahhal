@@ -1,4 +1,4 @@
-// Four towers of Abdali: T3 (pale stone, steps up like a screw), T4 (deep blue glass on a wide low block), T5 (glass with small light and dark pieces), T6 (white upright strips).
+// Four towers of Abdali: T3 (pale stone, steps up like a screw), T4 (deep blue glass on a wide low block), T5 (a long low house of four floors), T6 (glass with small light and dark pieces like pixels, open frame on top, low wing).
 // All four share one picture and one material, `t3wall`. How sure we are of each side: notes/parts/t3456.md
 import * as T from 'three';
 import { canvas, night } from './make.js';
@@ -9,7 +9,7 @@ const FAR = { rect: '#36567c', block: '#34587c', pix: '#60757b', dark: '#3d525a'
 const luck = (seed) => { let s = (Math.abs(seed) % 2147483646) + 1; return () => (s = (s * 16807) % 2147483647) / 2147483647; }; // its own luck, never rnd() of make.js
 
 /* ---------- the picture: 64 cells wide, 8 floors high. Each part is [first cell, how many] ---------- */
-const PART = { rect: [0, 10], block: [10, 8], pix: [18, 10], dark: [28, 8], strip: [36, 8], face: [44, 10], pane: [54, 4], slat: [58, 4] };
+const PART = { rect: [0, 10], block: [10, 8], pix: [18, 10], dark: [28, 8], face: [44, 10], pane: [54, 4], slat: [58, 4] };
 const LINE = '#c6c6bd';
 function paint(g, W) {
   const r = luck(3456), C = 32, F = 128, z = W / 2048, R = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); }, pick = (a) => a[Math.floor(r() * a.length)]; g.scale(z, z);
@@ -24,7 +24,6 @@ function paint(g, W) {
     for (let i = 0; i < 8; i++) { const X = (PART.block[0] + i) * C; glass(BLUE, X, y, C, F); R('rgba(150,170,190,.35)', X, y, 1, F); R('rgba(150,165,180,.6)', X, y + F - 2, C, 2); R('rgba(12,28,56,.35)', X, y + F * 0.72, C, F * 0.28 - 2); }
     for (let q = 0; q < 4; q++) for (let i = 0; i < 10; ) { const n = Math.min(10 - i, 1 + Math.floor(r() * 3)), X = (PART.pix[0] + i) * C, Y = y + q * 32, v = r(); glass(SEA, X, Y, n * C, 32); if (v < 0.2) R(pick(['#cdcfc9', '#b9bdb7', '#dcddd7']), X, Y + 6, n * C, 18); else if (v < 0.36) R(pick(['#7fa0a6', '#6a8c94']), X, Y + 4, n * C, 24); R('rgba(120,130,130,.5)', X, Y, n * C, 2); R('rgba(20,28,32,.5)', X, Y, 2, 32); i += n; }
     for (let i = 0; i < 8; i++) { const X = (PART.dark[0] + i) * C; glass(SEA, X, y, C, F); R('rgba(20,30,34,.6)', X, y, 2, F); R('#59686b', X, y + F - 6, C, 6); }
-    { const X = PART.strip[0] * C; R('#e2e1dc', X, y, 4 * C, F); for (const i of [0, 1, 2]) glass(INK, X + 12 + i * 35, y + 18, 34, 84); R('#d9d8d2', X + 12, y + 80, 104, 5); R('rgba(60,60,60,.4)', X + 12, y + 18, 104, 6); for (let i = 0; i < 4; i++) glass(INK, X + (4 + i) * C, y, C, F); R('rgba(15,20,26,.4)', X + 4 * C, y, 12, F); R('#4b5559', X + 4 * C, y + F - 6, 4 * C, 6); }
     { const X = PART.face[0] * C; R('#c7bca8', X, y, 10 * C, F); R('#33373a', X + 62, y, 5, F); for (const i of [3, 4, 5]) { glass(INK, X + i * C + 4, y + 26, 24, 78); R('rgba(20,20,20,.45)', X + i * C + 4, y + 26, 24, 12); } for (let i = 6; i < 10; i++) glass(INK, X + i * C, y + 22, C, 82); R('rgba(20,20,20,.4)', X + 6 * C, y + 22, 4 * C, 8); }
     for (let i = 0; i < 4; i++) { const X = (PART.pane[0] + i) * C; glass(INK, X, y, C, F); const v = r(); if (v < 0.3) R('rgba(205,198,184,.75)', X, y, C, F * (0.2 + r() * 0.4)); else if (v < 0.45) { R('rgba(200,190,172,.6)', X, y, 9, F); R('rgba(200,190,172,.6)', X + 23, y, 9, F); } R('rgba(16,20,24,.5)', X, y, C, 9); R('#262a2d', X, y, 2, F); R('#262a2d', X + C - 2, y, 2, F); R('#262a2d', X, y + F - 5, C, 5); }
     for (let q = 0; q < 8; q++) { R('#c4c5c0', PART.slat[0] * C, y + q * 16, 4 * C, 10); R('#56595a', PART.slat[0] * C, y + q * 16 + 10, 4 * C, 6); }
@@ -175,67 +174,56 @@ function buildT4({ k, level, low, ground }) {
 }
 const ledge4 = (k, P) => round(P, (a, b) => ledge(k, 'tmetal', a, b, TOP4 - 0.1, 0.45, 0.25, GREY)); // the rail for the window cleaners
 
-/* ---------- T5: slim tower with small light and dark pieces, open frame on top, long low base. Where the tower stands on the outline is our guess ---------- */
+/* ---------- a low house of four floors: stone with wide windows. T5 is only this, T6 has its tower on it ---------- */
+const LOW = 15, LOWROOF = '#8f8b83'; // greyer than the high roofs: seen from close above, the sun makes it bright
+function lowHouse({ k, level, ground }, P, doorSide, r) {
+  const near = level === 'near'; let skip;
+  if (level === 'far') { round(P, (a, b) => k.wall('tplain', a, b, -6, LOW, '#9c9a94')); lid(k, 'tplain', P, LOW, LOWROOF); return; }
+  round(P, (a, b, L, i) => {
+    const A = along(a, b), door = i === doorSide; if (!near) { pic(k, a, b, 0, LOW, 'dark', { w: 12, seed: 61 + i, fh: 3.75 }); k.wall('tplain', a, b, -6, 0.8, STONE); for (let f = 1; f <= 4; f++) k.wall('tplain', A(0, -0.06), A(L, -0.06), f * 3.75 - 0.75, f * 3.75 + (f < 4 ? 0.45 : 0.9), STONE); return; }
+    const g = Math.max(...[0, 0.25, 0.5, 0.75, 1].map((f) => ground(...A(f * L)))), n = L < 3 ? 0 : Math.max(1, Math.round(L / 6.2)), q = L / n, cols = []; for (let j = 0; j < n; j++) { const rows = [1, 2, 3].map((f) => [f * 3.75 + 0.75, f * 3.75 + 3.05]).filter((y) => y[0] > g + 0.9), u0 = j * q + 0.6, u1 = (j + 1) * q - 0.6; if (door && j === n >> 1) { const y = porchLevel(ground, A, u0 - 0.4, u1 + 0.4), t = Math.max(y + 3.4, 3.7); skip = [i, u0, u1]; cols.push({ u0, u1, rows: [[y, t, 'door', 2.6], ...rows.filter((q) => q[0] > t + 0.5)], d: 0.4, n: 3 }); continue; } if (g + 0.9 < 2) rows.unshift([g + 0.9, 3.1]); cols.push({ u0, u1, rows, d: 0.4, n: 3 }); }
+    cells(k, a, b, -6, LOW + 0.9, 'tstone', STONE, cols, r);
+  });
+  lid(k, 'tplain', P, LOW, LOWROOF); if (!near) return;
+  foot(k, P, ground, 0.12, skip); const I = inset(P, 0.3); round(I, (a, b) => k.wall('tstone', b, a, LOW, LOW + 0.9, STONE)); round(P, (a, b, L, i) => { const j = (i + 1) % P.length; k.quad('tstone', [b[0], LOW + 0.9, b[1]], [a[0], LOW + 0.9, a[1]], [I[i][0], LOW + 0.9, I[i][1]], [I[j][0], LOW + 0.9, I[j][1]], STONE, null, [0, 1, 0]); });
+}
+const machine = (k, [x, z], y, w, d, yaw, h = 2) => { k.box('tplain', w, h, d, x, y, z, GREY, yaw); k.box('tdark', w * 0.8, 0.2, d * 0.75, x, y + h, z, '#4d5355', yaw); };
+
+/* ---------- T5: only the low house. No tower stands here ---------- */
 const O5 = [[-1915.1, -1394.3], [-1916.3, -1378.9], [-1919.4, -1365.1], [-1928.5, -1366.5], [-1941.3, -1370.6], [-2011.7, -1400.9], [-2002.2, -1426.5]];
-const T5 = (() => { const e1 = [0.9292, 0.3695], e2 = [-0.3695, 0.9292], c = [-1950, -1391], F = frame([c[0] - e1[0] * 16 - e2[0] * 12.5, c[1] - e1[1] * 16 - e2[1] * 12.5], e1, e2); return { F, tower: F.rect(0, 32, 0, 25), base: inset(O5, 0.25) }; })();
-const LOW5 = 15, GLASS5 = 72;
-function buildT5({ k, level, low, ground }) {
-  const near = level === 'near', { tower, base, F } = T5, r = luck(501), fh = 3.6;
-  const mid5 = tower.map((a, i) => { const b = tower[(i + 1) % 4], n = [b[1] - a[1], a[0] - b[0]]; return n[0] > 0 && len(a, b) < 28; }); // the short side to the east: plain dark glass with a light strip in its middle
-  if (level === 'far') { round(tower, (a, b, L, i) => k.wall('tplain', a, b, 10, GLASS5 + 3, mid5[i] ? FAR.dark : FAR.pix)); lid(k, 'tplain', tower, GLASS5 + 3, ROOF); round(tower, (a, b, L) => { const A = along(a, b); k.wall('tplain', a, b, 79, 80, STEEL); k.wall('tplain', b, a, 79, 80, STEEL); for (const u of [0, L / 2, L - 1]) { k.wall('tplain', A(u), A(u + 1), 75, 79, STEEL); k.wall('tplain', A(u + 1), A(u), 75, 79, STEEL); } }); round(base, (a, b) => { k.wall('tplain', a, b, -6, LOW5, '#9c9a94'); }); lid(k, 'tplain', base, LOW5, ROOF); return; }
-  round(tower, (a, b, L, i) => {
-    const A = along(a, b), n = Math.max(1, Math.round(L / 11.5)), c = L / n / 10; if (mid5[i]) { pic(k, a, b, 12, GLASS5, 'dark', { w: 12, seed: 51 + i, fh }); const s = near ? 'tmetal' : 'tplain'; pic(k, A(L * 0.42, -0.25), A(L * 0.58, -0.25), 16, 62, 'pix', { w: 8, seed: 57, fh: fh * 1.4 }); for (const u of [0.42, 0.58]) fin(k, s, a, b, L * u, 0.3, 16, 62, 0.4, GREY); }
-    else { pic(k, a, b, 12, GLASS5, 'pix', { w: L / n, seed: 51 + i, fh }); if (near) for (let y = 0; y < 60 * (low ? 0.5 : 1); y++) for (let j = 0; j < n * 10; j++) if (r() < (low ? 0.05 : 0.085)) { const w = c * (1 + Math.floor(r() * 2)), u = Math.min(L - w, j * c), h = GLASS5 - 0.9 - y * 0.9; if (h < 16) continue; k.wall('tplain', A(u + 0.05, -0.16), A(u + w - 0.05, -0.16), h, h + 0.5, r() < 0.7 ? '#d8dad5' : '#a9b3b2'); flat(k, 'tplain', a, b, h, -0.16, 0, u + 0.05, u + w - 0.05, false, '#8f9896'); flat(k, 'tplain', a, b, h + 0.5, -0.16, 0, u + 0.05, u + w - 0.05, true, '#d8dad5'); } }
-    if (near && !low) for (let f = 1; f < 16; f++) ledge(k, 'tmetal', a, b, 14.4 + f * fh, 0.07, 0.07, '#6e7b7e');
-    // the open frame: posts, beams, a few pieces left in it
-    const m = near ? 'tmetal' : 'tplain', P = near ? Math.round(L / 3.2) : 4, B = (u, y, w, h, col) => { const p = A(u, 0.15); k.box(m, w, h, 0.28, p[0], y, p[1], col, A.yaw); }; for (let j = 0; j < P; j++) B((j * L) / P, GLASS5, near ? 0.26 : 0.5, 8, STEEL); for (const y of near ? [74, 76, 78] : [76]) B(L / 2, y, L, near ? 0.16 : 0.4, STEEL); B(L / 2, 79.5, L + 0.3, 0.5, STEEL);
-    const q = L / (near ? Math.round(L / 3.2) : 4); for (let j = 0; j < Math.round(L / q); j++) for (const y of [72, 74, 76, 78]) if (r() < (y < 75 ? 0.5 : 0.22)) { const col = r() < 0.5 ? '#c9ccc7' : '#7d8e92'; k.wall('tplain', A(j * q, 0.1), A((j + 1) * q, 0.1), y + 0.2, y + 1.6, col); k.wall('tplain', A((j + 1) * q, 0.12), A(j * q, 0.12), y + 0.2, y + 1.6, col); }
-    fin(k, m, a, b, 0.15, 0.3, 12, 80, 0.18, '#cfd3d2');
-  });
-  lid(k, 'tplain', tower, GLASS5, ROOF); const c = F.P(16, 12.5), yaw = Math.atan2(-0.3695, 0.9292); k.box('tplain', 12, 4.2, 8, c[0], GLASS5, c[1], GREY, yaw); lamp(k, ...[c[0], GLASS5 + 4.2, c[1]], near); if (near) for (const g of [-9, 9]) { const p = F.P(16 + g, 12.5); k.box('tplain', 3.4, 1.8, 5, p[0], GLASS5, p[1], '#d6d8d4', yaw); k.box('tdark', 2.6, 0.2, 4, p[0], GLASS5 + 1.8, p[1], '#4d5355', yaw); }
-  // the base: stone with wide windows, four floors
-  let skip; round(base, (a, b, L, i) => {
-    const A = along(a, b), door = i === 6; if (!near) { pic(k, a, b, 0, LOW5, 'dark', { w: 12, seed: 61 + i, fh: 3.75 }); k.wall('tplain', a, b, -6, 0.8, STONE); for (let f = 1; f <= 4; f++) k.wall('tplain', A(0, -0.06), A(L, -0.06), f * 3.75 - 0.75, f * 3.75 + (f < 4 ? 0.45 : 0.9), STONE); return; }
-    const g = Math.max(...[0, 0.25, 0.5, 0.75, 1].map((f) => ground(...A(f * L)))), n = Math.max(1, Math.round(L / 6.2)), q = L / n, cols = []; for (let j = 0; j < n; j++) { const rows = [1, 2, 3].map((f) => [f * 3.75 + 0.75, f * 3.75 + 3.05]).filter((y) => y[0] > g + 0.9), u0 = j * q + 0.6, u1 = (j + 1) * q - 0.6; if (door && j === n >> 1) { const y = porchLevel(ground, A, u0 - 0.4, u1 + 0.4), t = Math.max(y + 3.4, 3.7); skip = [i, u0, u1]; cols.push({ u0, u1, rows: [[y, t, 'door', 2.6], ...rows.filter((q) => q[0] > t + 0.5)], d: 0.4, n: 3 }); continue; } if (g + 0.9 < 2) rows.unshift([g + 0.9, 3.1]); cols.push({ u0, u1, rows, d: 0.4, n: 3 }); }
-    cells(k, a, b, -6, LOW5 + 0.9, 'tstone', STONE, cols, r);
-  });
-  lid(k, 'tplain', base, LOW5, ROOF); if (near) { foot(k, base, ground, 0.12, skip); const I = inset(base, 0.3); round(I, (a, b) => k.wall('tstone', b, a, LOW5, LOW5 + 0.9, STONE)); round(base, (a, b, L, i) => { const j = (i + 1) % base.length; k.quad('tstone', [b[0], LOW5 + 0.9, b[1]], [a[0], LOW5 + 0.9, a[1]], [I[i][0], LOW5 + 0.9, I[i][1]], [I[j][0], LOW5 + 0.9, I[j][1]], STONE, null, [0, 1, 0]); }); for (const [x, z] of [[-1985, -1406], [-1975, -1402], [-1926, -1382]]) { k.box('tplain', 6, 2, 3.4, x, LOW5, z, GREY, yaw); k.box('tdark', 5, 0.2, 2.6, x, LOW5 + 2, z, '#4d5355', yaw); } }
+const T5 = { base: inset(O5, 0.25), F: frame([-1950, -1391], [0.9292, 0.3695], [-0.3695, 0.9292]) }; // F: metres along and across the house, from the middle of its roof
+function buildT5(o) {
+  const { k, level, low } = o, { base, F } = T5, yaw = Math.atan2(-0.3695, 0.9292); lowHouse(o, base, 6, luck(501)); if (level !== 'near') return;
+  const s = F.P(-6, -5); k.box('tstone', 7, 3, 4.6, s[0], LOW, s[1], STONE, yaw); k.box('tplain', 7.5, 0.22, 5.1, s[0], LOW + 3, s[1], GREY, yaw); const d = F.P(-6, -2.66); k.box('tdark', 1.1, 2.1, 0.1, d[0], LOW, d[1], DARK, yaw); // the stair house
+  for (const [u, v] of [[-38, 2], [-28, 1], [24, 0]]) machine(k, F.P(u, v), LOW, 6, 3.4, yaw); for (const u of [4, 8, 12]) machine(k, F.P(u, -7), LOW, 2.2, 2.2, yaw, 1.3);
+  for (let j = 0; j < 3; j++) for (let i = 0; i < (low ? 1 : 5); i++) { const w = low ? 21 : 4, u = -8 + i * 4.25, v = 4 + j * 3.4, q = (a, b, y) => { const p = F.P(a, b); return [p[0], LOW + y, p[1]]; }, B = [q(u, v, 1.1), q(u, v + 1.8, 0.35), q(u + w, v + 1.8, 0.35), q(u + w, v, 1.1)]; k.quad('tdark', ...B, '#1f2d42'); k.quad('tmetal', ...[...B].reverse(), GREY); } // solar panels, they look south
 }
 
-/* ---------- T6: white upright strips with windows, dark glass set back between them ---------- */
+/* ---------- T6: slim tower with small light and dark pieces, open frame on top, on a long low house. 70 m to the top of the frame, as in the map. Place and size: notes/parts/t3456.md ---------- */
 const O6 = [[-1850.0, -1334.8], [-1854.2, -1346.4], [-1843.8, -1359.4], [-1841.9, -1358.4], [-1841.2, -1359.9], [-1822.6, -1349.9], [-1822.6, -1344.8], [-1778.0, -1324.1], [-1793.3, -1309.9]];
-const T6 = { Q: inset(O6, 0.25), h: 84, roof: 80.5 }; // 24 floors of 3.35 m and a crown. The map says 70 m: change h, the rest follows
-function buildT6({ k, level, low, ground }) {
-  const near = level === 'near', { Q, h, roof } = T6, r = luck(601), fh = roof / 24, white = 'tplain', y0 = fh * 2; let skip;
-  round(Q, (a, b, L, e) => {
-    const A = along(a, b), n = L < 9 ? 0 : Math.max(1, Math.round((L - 4.4) / 7.8)), d = 3.3, w = (L - n * d) / (n + 1), door = e === 6;
-    if (L < 9) { k.wall(white, a, b, -6, h - 0.6, WHITE); return; }
-    for (let i = 0; i <= n; i++) {
-      const u = i * (w + d), v = u + w, p = A(u), q = A(v);
-      if (level === 'far') { k.wall('tplain', p, q, -6, h, '#a9acac'); if (i < n) k.wall('tplain', q, A(v + d), -6, roof, FAR.pane); continue; }
-      const base = y0, back = near ? 1.1 : 0; if (!near) { piece(k, p, q, base, roof, 'strip', { f0: 0, f1: 0.5, base, fh, K: i + e * 7, shift: (i * 3) % 8 }); k.wall('tplain', p, q, -6, base, WHITE2); if (i < n) { piece(k, q, A(v + d), base, roof, 'strip', { f0: 0.5, f1: 1, base, fh, K: i + e * 7, shift: (i * 5) % 8 }); k.wall('tplain', q, A(v + d), -6, base, WHITE2); } }
-      else {
-        const rows = Array.from({ length: 22 }, (_, f) => [base + f * fh + 0.5, base + f * fh + fh - 0.35]); cells(k, p, q, base, roof, white, WHITE, [{ u0: 0.35, u1: w - 0.35, rows, d: 0.55, n: 3 }], r, WHITE2);
-        if (!low) for (const [y] of rows) { const B = along(p, q); k.wall('tmetal', B(0.35, 0.15), B(w - 0.35, 0.15), y + 0.8, y + 0.9, '#8a9296'); }
-        if (i < n) { const s = A(v, back), t = A(v + d, back); pic(k, s, t, base, roof, 'dark', { w: d, f1: 0.375, seed: 71 + e * 9 + i, fh, col: '#dfe3ea', base }); k.wall(white, q, s, base, roof, WHITE2); k.wall(white, t, A(v + d), base, roof, WHITE2); flat(k, white, a, b, base, 0, back, v, v + d, true, WHITE2); if (!low) for (let f = 1; f < 22; f += 1) { const y = base + f * fh; k.wall('tmetal', A(v, back - 0.08), A(v + d, back - 0.08), y - 0.12, y + 0.12, '#5b666a'); } }
-      }
-      // the crown: each strip ends in an open white frame
-      const m = 0.45, B = (x, y, W, H) => { const o = A(x, 0.25); k.box(white, W, H, 0.5, o[0], y, o[1], WHITE, A.yaw); }; B(u + m / 2, roof, m, h - roof); B(v - m / 2, roof, m, h - roof); B((u + v) / 2, h - 0.5, w - m, 0.5); if (near && w > 4) B((u + v) / 2, roof, 0.3, h - roof - 0.5);
-    }
-    if (level === 'mid') k.wall('tplain', A(0.5, -0.06), A(L - 0.5, -0.06), 1.4, 5.4, '#6d7478');
-    if (!near) return;
-    // two floors of stone at the foot
-    const g = Math.max(...[0, 0.25, 0.5, 0.75, 1].map((f) => ground(...A(f * L)))), m = Math.max(2, Math.round(L / 5.4)), c = L / m, cols = []; for (let j = 0; j < m; j++) { const u0 = j * c + 0.5, u1 = (j + 1) * c - 0.5; if (door && j === m >> 1) { const y = porchLevel(ground, A, u0, u1); skip = [e, u0, u1]; cols.push({ u0, u1, rows: [[y, Math.max(y + 3.5, 4.4)]], d: 2.4, kind: 'door' }); } else if (g + 1 < 3.6) cols.push({ u0, u1, rows: [[g + 1, 5.4]], d: 0.4, n: 3 }); }
-    cells(k, a, b, -6, y0, 'tstone', STONE, cols, r); ledge(k, 'tstone', a, b, y0 - 0.4, 0.4, 0.15, WHITE2);
+const T6 = (() => { const e1 = [0.9074, 0.4202], e2 = [-0.4202, 0.9074], F = frame(O6[0], e1, e2), s0 = -2.2, s1 = 18.5, t0 = -24.3, t1 = -0.9; return { F, e1, tower: F.rect(s0, s1, t0, t1), c: F.P((s0 + s1) / 2, (t0 + t1) / 2), base: inset(O6, 0.25), h: 70, glass: 62 }; })(); // the thick west end of the outline is the tower
+function buildT6(o) {
+  const { k, level, low } = o, near = level === 'near', { tower, base, F, h: H, glass: G, c } = T6, r = luck(501), fh = 3.6, from = LOW - 3;
+  lowHouse(o, base, 6, luck(601));
+  const east = tower.map((a, i) => { const b = tower[(i + 1) % 4], n = [b[1] - a[1], a[0] - b[0]]; return n[0] > Math.abs(n[1]); }); // the east side: plain dark glass with a light strip in its middle, pixels only in the upper corners
+  if (level === 'far') { round(tower, (a, b, L, i) => k.wall('tplain', a, b, 10, G + 3, east[i] ? FAR.dark : FAR.pix)); lid(k, 'tplain', tower, G + 3, ROOF); round(tower, (a, b, L) => { const A = along(a, b); k.wall('tplain', a, b, H - 1, H, STEEL); k.wall('tplain', b, a, H - 1, H, STEEL); for (const u of [0, L / 2, L - 1]) { k.wall('tplain', A(u), A(u + 1), G + 3, H - 1, STEEL); k.wall('tplain', A(u + 1), A(u), G + 3, H - 1, STEEL); } }); return; }
+  round(tower, (a, b, L, i) => {
+    const A = along(a, b), n = Math.max(1, Math.round(L / 11.5)), c = L / n / 10, m = near ? 'tmetal' : 'tplain';
+    if (east[i]) { const y = G - 14.4; pic(k, a, b, from, y, 'dark', { w: 12, seed: 51 + i, fh }); pic(k, A(L * 0.28), A(L * 0.72), y, G, 'dark', { w: 12, seed: 55, fh }); pic(k, a, A(L * 0.28), y, G, 'pix', { w: 7, seed: 58, fh }); pic(k, A(L * 0.72), b, y, G, 'pix', { w: 7, seed: 59, fh }); pic(k, A(L * 0.42, -0.25), A(L * 0.58, -0.25), LOW + 1, G - 6, 'pix', { w: 8, seed: 57, fh: fh * 1.4 }); for (const u of [0.42, 0.58]) fin(k, m, a, b, L * u, 0.3, LOW + 1, G - 6, 0.4, GREY); }
+    else { pic(k, a, b, from, G, 'pix', { w: L / n, seed: 51 + i, fh }); if (near) for (let y = 0; y < 60 * (low ? 0.5 : 1); y++) for (let j = 0; j < n * 10; j++) if (r() < (low ? 0.05 : 0.085)) { const w = c * (1 + Math.floor(r() * 2)), u = Math.min(L - w, j * c), h = G - 0.9 - y * 0.9; if (h < LOW + 1) continue; k.wall('tplain', A(u + 0.05, -0.16), A(u + w - 0.05, -0.16), h, h + 0.5, r() < 0.7 ? '#d8dad5' : '#a9b3b2'); flat(k, 'tplain', a, b, h, -0.16, 0, u + 0.05, u + w - 0.05, false, '#8f9896'); flat(k, 'tplain', a, b, h + 0.5, -0.16, 0, u + 0.05, u + w - 0.05, true, '#d8dad5'); } }
+    if (near && !low) for (let y = LOW + 3; y < G - 1; y += fh) ledge(k, 'tmetal', a, b, y, 0.07, 0.07, '#6e7b7e');
+    // the open frame: posts, beams, a few pieces left in it
+    const P = near ? Math.round(L / 3.2) : 4, B = (u, y, w, h, col) => { const p = A(u, 0.15); k.box(m, w, h, 0.28, p[0], y, p[1], col, A.yaw); }; for (let j = 0; j < P; j++) B((j * L) / P, G, near ? 0.26 : 0.5, H - G, STEEL); for (const y of near ? [2, 4, 6] : [4]) B(L / 2, G + y, L, near ? 0.16 : 0.4, STEEL); B(L / 2, H - 0.5, L + 0.3, 0.5, STEEL);
+    const q = L / P; for (let j = 0; j < P; j++) for (const y of [0, 2, 4, 6]) if (r() < (y < 3 ? 0.5 : 0.22)) { const col = r() < 0.5 ? '#c9ccc7' : '#7d8e92'; k.wall('tplain', A(j * q, 0.1), A((j + 1) * q, 0.1), G + y + 0.2, G + y + 1.6, col); k.wall('tplain', A((j + 1) * q, 0.12), A(j * q, 0.12), G + y + 0.2, G + y + 1.6, col); }
+    fin(k, m, a, b, 0.15, 0.3, from, H, 0.18, '#cfd3d2');
   });
-  lid(k, 'tplain', Q, roof, ROOF); if (level === 'far') return;
-  if (near) { foot(k, Q, ground, 0.12, skip); round(inset(Q, 0.5), (a, b) => k.wall('tplain', b, a, roof, roof + 0.9, WHITE2)); round(Q, (a, b) => k.wall('tplain', a, b, roof, roof + 0.9, WHITE)); }
-  const yaw = Math.atan2(-0.42, 0.907); k.box('tplain', 11, 3.4, 7, -1815, roof, -1333.5, WHITE, yaw); lamp(k, -1815, h, -1333.5, near); if (near) for (const [x, z] of [[-1836, -1344], [-1829, -1341], [-1800, -1325]]) { k.box('tplain', 4.4, 1.9, 3, x, roof, z, GREY, yaw); k.box('tdark', 3.4, 0.2, 2.2, x, roof + 1.9, z, '#4d5355', yaw); }
+  const yaw = Math.atan2(-0.4202, 0.9074); lid(k, 'tplain', tower, G, ROOF); k.box('tplain', 8, 4.2, 9, c[0], G, c[1], GREY, yaw); lamp(k, c[0], G + 4.2, c[1], near); if (!near) return;
+  for (const t of [-20.5, -4.5]) machine(k, F.P(8, t), G, 6, 3.4, yaw, 1.8); for (const u of [27, 38, 56]) machine(k, F.P(u, -10), LOW, 6, 3.4, yaw);
 }
 
 export const TOWERS_T3456 = [
   { id: '-1677337985', name: 'T3', h: 125, outline: O3, tops: [{ p: T3.cell(1, 1).flat(), top: 125 }, ...[0, 1, 2].map((j) => ({ p: T3.cell(2, j).flat(), top: 119 })), { p: T3.cell(0, 0).flat(), top: 110 }, { p: T3.cell(1, 0).flat(), top: 110 }, { p: T3.cell(0, 2).flat(), top: 97.5 }, { p: T3.cell(0, 1).flat(), top: 97.5 }, { p: O3.flat(), top: 68 }], materials, build: buildT3 },
   { id: '-1742848661', name: 'T4', h: 125, outline: O4, tops: [{ p: T4.screen.flat(), top: 125 }, { p: T4.shoulder.flat(), top: 118 }, { p: T4.tower.flat(), top: TOP4 }, { p: O4.flat(), top: LOW4 }], materials, build: buildT4 },
-  { id: '-1617289028', name: 'T5', h: 80, outline: O5, tops: [{ p: T5.tower.flat(), top: 80 }, { p: O5.flat(), top: LOW5 }], materials, build: buildT5 },
-  { id: '-1541844380', name: 'T6', h: T6.h, outline: O6, tops: [{ p: O6.flat(), top: T6.roof + 0.5 }], materials, build: buildT6 },
+  { id: '-1617289028', name: 'T5', h: LOW, outline: O5, tops: [{ p: O5.flat(), top: LOW }], materials, build: buildT5 },
+  { id: '-1541844380', name: 'T6', h: T6.h, outline: O6, tops: [{ p: T6.tower.flat(), top: T6.h }, { p: O6.flat(), top: LOW }], materials, build: buildT6 },
 ];

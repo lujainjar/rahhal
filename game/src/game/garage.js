@@ -23,7 +23,7 @@ const native = () => !!w.drive.buy;
 function make(c) { const at = { x: c.x, z: c.z, yaw: c.yaw, color: c.color, plate: c.plate }, o = native() ? w.drive.buy(c.k, at) : w.drive.spawn(c.k, at); o.own = o.keep = true; o.free = false; if (Number.isFinite(c.fuel)) o.fuel = c.fuel; live.set(c.id, o); return o; }
 const drop = (id) => { const o = live.get(id); live.delete(id); if (o && w.drive.car !== o) w.drive.remove(o); };
 export const garage = {
-  get cars() { return cars; }, save,
+  get cars() { return cars; }, save, kerb,
   add(k, color, [x, z], more = {}) { const at = kerb(x, z); if (!at) return false; const c = { id: Date.now().toString(36) + cars.length, k, color, hurt: 0, plate: Math.floor(Math.random() * 240), ...more, ...at }; cars.push(c); make(c); save(); return c; },
   bring(id, [x, z]) { const c = cars.find((c) => c.id === id), at = kerb(x, z); if (!c || !at || live.get(id) === w.drive.car && w.drive.car) return false; drop(id); Object.assign(c, at, { hurt: 0 }); make(c); save(); return true; },
   remove(id) { if (live.get(id) && live.get(id) === w.drive.car) return false; drop(id); hud.blip('car-' + id, null); cars = cars.filter((c) => c.id !== id); save(); return true; },

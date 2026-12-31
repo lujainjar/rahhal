@@ -26,7 +26,7 @@ async function start(w) {
   const chair = (p, x, z, yaw, h) => { const b = bones(p.root); [p.x, p.z] = room.out(x, z); p.yaw = p.want = room.room.yaw + yaw; p.held = p.seated = true; p.y = room.floor + h + 0.1 - (b ? hipOf(b, p.root) : 0.93); if (b) p.after = () => sit(b, p.root, p.yaw, { feet: 0.15 }); };
   async function fill() {
     calling = true; await geo.need(pos.x - 60, pos.z - 60, pos.x + 60, pos.z + 60);
-    const add = async (k, m, x, z, yaw) => { const [a, b] = room.out(x, z), p = await people.add(m, a, b, room.room.yaw + yaw, { title: NAMES[m], cast: true }); dress(p); cast[k] = p; return p; };
+    const add = async (k, m, x, z, yaw) => { const [a, b] = room.out(x, z), p = await people.add(m, a, b, room.room.yaw + yaw, { title: NAMES[m], cast: true }); dress(p); if (w.gang.alone) p.hide = true; cast[k] = p; return p; };
     chair(await add('boss', 'abu-sakhra', -0.55, -5.27, 0), -0.55, -5.27, 0, 0.45); await add('doctor', 'doctor', 1.3, -4.7, -1.5); await add('nos', 'nos-dinar', -2.2, -4.7, 1.2); calling = false;
   }
   const empty = () => { for (const k in cast) { cast[k].remove(); delete cast[k]; } };
@@ -110,8 +110,9 @@ async function start(w) {
       if (d < 100 && !cast.boss && !calling) fill().catch((e) => { calling = false; console.warn(e); }); if (d > 190 && cast.nos) empty();
       if (cast.nos) cast.nos.hide = people.list.some((p) => p !== cast.nos && p.model === 'nos-dinar') || kit.now?.m.id === 'last' && kit.now.from < 2 || (!save.done.envelope && kit.now?.m.id !== 'envelope');
       if (cast.doctor) { const q = people.list.some((p) => p !== cast.doctor && p.model === 'doctor'); cast.doctor.hide = q; }
+      if (w.gang.alone) for (const k in cast) cast[k].hide = true; else if (cast.boss) cast.boss.hide = false;
       for (const k of ['doctor', 'nos']) if (cast[k]) { cast[k].rest = 'idle'; if (d < 9 && cast[k].base === 'idle') cast[k].look(pos.x, pos.z); }
-      const near = cast.boss && !kit.now && !desk.who && w.rooms.at(pos.x, pos.z) === 'hideout' && kit.far([cast.boss.x, cast.boss.z]) < 3 && !w.hold && !document.body.classList.contains('talking');
+      const near = cast.boss && !w.gang.alone && !kit.now && !desk.who && w.rooms.at(pos.x, pos.z) === 'hideout' && kit.far([cast.boss.x, cast.boss.z]) < 3 && !w.hold && !document.body.classList.contains('talking');
       hud.action('boss', near ? { label: 'Talk to Abu Sakhra', key: 'KeyE', press: () => (save.done.envelope ? chat() : begin(JOBS[0])) } : null);
     }
   });

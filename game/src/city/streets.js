@@ -62,7 +62,7 @@ export function streetSurface({ geo, X, Z, S, areas, road, pave, land, ledge }) 
     }
     return [neg, pos];
   }
-  const lift = (v) => (KERB - 0.02) * Math.max(0, Math.min(1, 1 - v.cars * 2)) * Math.max(0, Math.min(1, (v.d - v.p) / 0.8)); // land beside a pavement is level with it
+  const lift = (v) => (KERB - 0.02 * (1 - Math.max(0, Math.min(1, v.yard * 2, 1 - v.park * 2)))) * Math.max(0, Math.min(1, 1 - v.cars * 2)) * Math.max(0, Math.min(1, (v.d - v.p) / 0.8)); // land beside a pavement is level with it
   const putRoad = (v) => { road.a.position.v.push(v.x - X, v.y, v.z - Z); road.a.r.v.push(v.d, v.cob, 0, 0); return road.n++; };
   // baked light: how much sky a point on the ground sees. Close to walls it is less. Worked out once, kept with the point
   const seen = new Map(), sky = (v) => { let a = seen.get(v); if (a === undefined) seen.set(v, (a = 1 - 0.5 * (1 - geo.wallDist(v.x, v.z, 5) / 5) ** 1.6)); return a; };
@@ -148,10 +148,11 @@ export function streetSurface({ geo, X, Z, S, areas, road, pave, land, ledge }) 
     for (const [half, f] of [[0, 'e0'], [1, 'e1']]) {
       const part = split(rest, 'm', [])[half].map((v) => ({ ...v, d: Math.max(0, v[f]), p: -1 }));
       if (part.length < 3) continue;
-      fan(pave, part, (v) => putPave(v, v.y + KERB, 0), 1);
+      const top = (v) => v.y + KERB * Math.min(1, Math.max(0, v.g) / 0.45); // the end of an island runs down to the street, no sharp raised point
+      fan(pave, part, (v) => putPave(v, top(v), 0), 1);
       for (let i = 0; i < part.length; i++) {
         const a = part[i], b = part[(i + 1) % part.length];
-        if ([f, 'g'].some((k) => Math.abs(a[k]) < 1e-6 && Math.abs(b[k]) < 1e-6)) face(a, b, a.y + KERB, b.y + KERB, 1, KERB + 0.02);
+        if ([f, 'g'].some((k) => Math.abs(a[k]) < 1e-6 && Math.abs(b[k]) < 1e-6)) face(a, b, top(a), top(b), 1, KERB + 0.02);
       }
     }
     return true;
@@ -171,7 +172,7 @@ export function streetSurface({ geo, X, Z, S, areas, road, pave, land, ledge }) 
     else if (e1.length === 2 && e1[0][0].p < 0.05 && e1[1][0].p < 0.05) face(e1[0][0], e1[1][0], e1[0][0].y + KERB, e1[1][0].y + KERB, 1, KERB + 0.02);
     if (e2.length === 2) face(e2[0][0], e2[1][0], e2[0][0].y + KERB, e2[1][0].y + KERB, 2, KERB + 0.05);
   }
-  const M = N / B, fine = new Uint8Array(M * M);
+  const BUMP = 0.2, more = []; const M = N / B, fine = new Uint8Array(M * M);
   for (let j = 0; j < M; j++)
     for (let i = 0; i < M; i++) {
       const x = X + (i + 0.5) * B * G, z = Z + (j + 0.5) * B * G;
@@ -179,6 +180,12 @@ export function streetSurface({ geo, X, Z, S, areas, road, pave, land, ledge }) 
       for (const q of geo.roadsAt(x, z)) if (q.r.drive) { if (!q.r.bridge) m = Math.min(m, q.e - q.r.pave); if (q.r.up && Math.abs(geo.level(q) - geo.hill(q.x, q.z)) > 0.7) m = Math.min(m, q.e - 8); }
       fine[j * M + i] = m < B * G * 0.71 + 2 || siteAt(x, z, 12) || areas.some((p) => CLASS[p.c] !== 'wild' && x > p.x0 - 7 && x < p.x1 + 7 && z > p.z0 - 7 && z < p.z1 + 7 && Math.abs(geo.edge(p.p, x, z)) < 4) ? 1 : 0;
     }
+  // open land is drawn with one point every 8 m. Where the ground is not even there, it gets the small squares too: else cars, bushes and people float over it or sink in
+  for (let j = 0; j < M; j++) for (let i = 0; i < M; i++) if (!fine[j * M + i]) {
+    const H = (a, b) => geo.ground(X + (i + a) * B * G, Z + (j + b) * B * G), a = H(0, 0), b = H(1, 0), c = H(0, 1), d = H(1, 1), m = H(0.5, 0.5);
+    if ([[(a + b) / 2, 0.5, 0], [(c + d) / 2, 0.5, 1], [(a + c) / 2, 0, 0.5], [(b + d) / 2, 1, 0.5], [(a + m) / 2, 0.25, 0.25], [(b + m) / 2, 0.75, 0.25], [(c + m) / 2, 0.25, 0.75], [(d + m) / 2, 0.75, 0.75]].some(([y, u, v]) => Math.abs(H(u, v) - y) > BUMP)) more.push(j * M + i);
+  }
+  for (const k of more) fine[k] = 1;
   const isFine = (i, j) => i < 0 || j < 0 || i >= M || j >= M || fine[j * M + i];
   for (let j = 0; j < M; j++)
     for (let i = 0; i < M; i++) {
