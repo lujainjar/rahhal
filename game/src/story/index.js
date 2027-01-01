@@ -1,5 +1,5 @@
-// Chapters 1 and 2 of the story: the airport with two questions, and then a film that plays by itself: Abu Laith's taxi, downtown, the bus and the missed stop, the fast bus. Then src/opening goes on.
-//   The script of the film is RIDE, DOWN, BUS and FAST below; the talks of content/talks.json that are not in it (30 of them) are recorded too and free for later rides with him.
+// Chapters 1 and 2 of the story: the airport with two questions, and then a film in which you choose some of your answers: Abu Laith's taxi, downtown, the bus. Then src/opening goes on.
+//   The script of the film is RIDE, DOWN and BUS below; the talks of content/talks.json that are not in it (30 of them) are recorded too and free for later rides with him.
 //   makeStory(w).begin() plays it; src/opening starts it for a new player. What the player answers is kept: story.state.said, and .from, .why, .married for the later chapters
 // Words: content/talks.json, played by src/story/talks.js. The later chapters come by phone: src/story/inbox.js.
 import * as T from 'three';
@@ -9,7 +9,7 @@ import { sit } from '../drive/hero.js';
 import { makeAirport, X, ZR } from './airport.js';
 import { story, step } from './state.js';
 import { safe, soon } from '../game/safe.js';
-import { converse, forget, tell } from './talks.js';
+import { converse, choose, forget, tell } from './talks.js';
 import { makeSmoke } from './smoke.js';
 import { makeClips } from './clips.js';
 import { gesture, speaking } from './mouth.js';
@@ -24,16 +24,18 @@ import { makeFilm } from './film.js';
 
 const $ = (i) => document.getElementById(i), touch = matchMedia('(pointer:coarse)').matches, V = new T.Vector3(), L = new T.Vector3();
 // what is said and what you see. A name with # is a scene of Amman (clips.js), the others are cameras of film.js, bus-camera.js or `street` below
+// A name alone ('ride-grandpa') with pick: the player chooses what to answer, then the two lines for that answer follow
+const TAKE = { 'ride-grandpa': ['meclose', [[0, 'himshoulder'], [0.55, 'himclose']]], 'ride-hills': ['meshoulder', [[0, 'himwindow'], [0.5, 'himclose']]], 'ride-married': ['meclose', [[0, 'himclose'], [0.6, 'both']]], 'fast-lunch': ['me', [[0, 'him'], [0.6, 'two']]] };
 const RIDE = [
-  ['ride-grandpa', [[0, 'drone'], [0.3, 'himclose'], [0.66, 'both']]], ['ride-grandpa:b', [[0, 'meclose']]], ['ride-grandpa:b>', [[0, 'himshoulder'], [0.55, 'himclose']]],
-  ['ride-hills', [[0, 'mewindow'], [0.2, 'far'], [0.42, '#hills'], [0.83, 'himclose']]], ['ride-hills:b', [[0, 'meshoulder']]], ['ride-hills:b>', [[0, '#stairs'], [0.82, 'himclose']]],
+  ['ride-grandpa', [[0, 'drone'], [0.3, 'himclose'], [0.66, 'both']], 'pick'],
+  ['ride-hills', [[0, 'mewindow'], [0.2, 'far'], [0.42, '#hills'], [0.83, 'himclose']], 'pick'],
   ['ride-roman', [[0, 'himwindow'], [0.17, '#citadel'], [0.52, '#theatre'], [0.87, 'himclose']]],
-  ['jo-capital', [[0, '#downtown'], [0.4, 'both'], [0.6, '#abdali']]], ['jo-capital:a', [[0, 'meclose']]], ['jo-capital:a>', [[0, 'himshoulder'], [0.42, 'himclose']]],
+  ['jo-capital', [[0, '#downtown'], [0.4, 'both'], [0.6, '#abdali']]],
+  ['ride-married', [[0, 'himshoulder'], [0.5, 'himclose']], 'pick'],
 ];
 const DOWN = [['down-smoke', [[0, 'taxi'], [0.55, 'him']]], ['down-smoke:b', [[0, 'me']]], ['down-bus', [[0, 'him'], [0.5, 'two']]], ['down-bus:a', [[0, 'me']]], ['down-bus:a>', [[0, 'him'], [0.4, 'bus']]]];
-const BUS = [['bus-old', [[0, 'chase'], [0.3, 'him'], [0.7, 'window']]], ['bus-old:a', [[0, 'me']]], ['bus-old:a>', [[0, 'him'], [0.55, 'two']]], ['bus-missed', [[0, 'side']]], ['bus-missed:a', [[0, 'me']]], ['bus-missed:a>', [[0, 'him'], [0.6, 'chase']]]];
-const STOP = [['jo-brt', [[0, 'bus'], [0.68, 'him']]], ['jo-brt:a', [[0, 'me']]]];
-const FAST = [['jo-brt:a>', [[0, 'front'], [0.5, 'him']]], ['fast-lunch', [[0, 'two'], [0.35, 'him'], [0.75, 'window']]], ['fast-lunch:b', [[0, 'me']]], ['fast-lunch:b>', [[0, 'him'], [0.6, 'two']]], ['fast-here', [[0, 'front'], [0.45, 'side']]], ['fast-here:a', [[0, 'me']]], ['fast-here:a>', [[0, 'him']]]];
+// one bus, straight home: he tells you about Um Khaled and the key
+const BUS = [['bus-old', [[0, 'chase'], [0.3, 'him'], [0.7, 'window']]], ['fast-lunch', [[0, 'two'], [0.35, 'him'], [0.75, 'window']], 'pick'], ['fast-here', [[0, 'front'], [0.45, 'side']]], ['fast-here:a', [[0, 'me']]], ['fast-here:a>', [[0, 'him']]]];
 export const FROM = ['Dubai', 'America', 'Germany'];
 
 export function makeStory(w, { after, list }) {
@@ -49,17 +51,20 @@ export function makeStory(w, { after, list }) {
 
   async function run(k) {
     // which part: from the address (tests), or where the page closed last time. Cut off there twice: the next part, so that nobody is stuck
-    let leg = new URLSearchParams(location.search).get('arrival') || (story.state.arrived ? '' : story.state.leg); if (safe.killed || safe.go) { const order = ['', 'taxi', 'bus', 'fast']; if (safe.next('ride ' + leg) > 2) leg = order[order.indexOf(leg) + 1] ?? 'end'; } if (leg === 'end') return;
+    let leg = new URLSearchParams(location.search).get('arrival') || (story.state.arrived ? '' : story.state.leg); if (safe.killed || safe.go) { const order = ['', 'taxi', 'bus']; if (safe.next('ride ' + leg) > 2) leg = order[order.indexOf(leg) + 1] ?? 'end'; } if (leg === 'end') return; if (leg === 'fast') leg = 'bus'; /* saved before the fast bus was taken out */
     const { until, goal, wait } = k; let skip = false;
     // a film: nothing to press but a small Skip in the corner. Keys do nothing, so nobody flies away or leaves the bus
     let clips = null, button = null; const swallow = (e) => { if (e.key === 'Escape' || e.ctrlKey || e.metaKey || (/^(Digit|Numpad)[1-3]$|Enter$/.test(e.code) && document.querySelector('#say li button'))) return; e.stopImmediatePropagation(); if (e.type === 'keydown' && e.code === 'KeyK' && button) skip = true; else if (/Arrow|Space/.test(e.code)) e.preventDefault(); };
     const cinema = (on) => { document.body.classList.toggle('film', on); for (const n of ['keydown', 'keyup']) (on ? addEventListener : removeEventListener)(n, swallow, true); if (on) for (const n in w.key) w.key[n] = 0; w.lock = on ? () => true : null; };
     const offer = (on) => { skip = false; button?.remove(); button = null; if (!on) return; button = document.createElement('button'); button.id = 'filmSkip'; button.textContent = 'Skip'; button.onclick = () => (skip = true); document.body.append(button); };
     k.own(() => { w.city.ahead(); pose = lens = null; w.calm = false; w.hold = null; w.fly(false); offer(false); cinema(false); clips?.free(); clips = null; light(); air?.free(); air = null; });
+    // plays a script and stops for the answers you choose yourself
+    const scenes = async (list_, o) => { let part = []; const play = async () => { const l = part; part = []; if (l.length && !o.stop()) await tell(k, abu, l, o); };
+      for (const [id, shots, pick] of list_) { part.push([id, shots]); if (!pick) continue; await play(); if (o.stop()) return; const [mine, his] = TAKE[id]; o.cue(mine); const n = await choose(k, abu, id, o); if (o.stop()) return; part.push([`${id}:${'abc'[n]}`, [[0, mine]]], [`${id}:${'abc'[n]}>`, his]); } await play(); };
     const B = w.buses; w.calm = true; w.intro = 0; document.body.classList.remove('intro'); w.zoomTo(3.6);
 
     /* ---------- 1. the airport ---------- */
-    const quick = leg === 'bus' || leg === 'fast', stop = (id) => B.stops[id], s1 = stop(411), s2 = stop(46), first_ = leg === 'fast' ? s2 : s1; step({ leg });
+    const quick = leg === 'bus', stop = (id) => B.stops[id], s1 = stop(411), first_ = s1; step({ leg });
     words(quick ? 'Downtown Amman' : leg ? 'The road to Amman' : 'Amman airport. You have not been here since you were a child.');
     if (w.flying) w.setFly(false); if (k.inCar()) await w.drive.leave(); w.setTime('day');
     if (quick) await w.go(first_.x, first_.z); else { air ??= makeAirport(w); air.outside(); await w.go(...air.at(...START), 0); w.look(0, 0.06, 3.6); } await until(() => w.drive);
@@ -116,7 +121,7 @@ export function makeStory(w, { after, list }) {
     const roll = k.rule((dt) => { if (w.drive.hero.car !== taxi) w.drive.hero.show(taxi); v += (25 - v) * Math.min(1, dt * 0.7); air?.step(dt, v); taxi.spin += (v * dt) / 0.32; bob += dt; taxi.dive = 0.006 * Math.sin(bob * 7) ; taxi.lean = 0.006 * Math.sin(bob * 3.1); taxi.steer = 0.03 * Math.sin(bob * 0.9); for (const c of mates) { const there = c.lane < 0; c.z += (there ? v + c.speed : v - c.speed) * dt; c.spin += dt * 80; if (there ? c.z > ZR + 120 : c.z < ZR - 900) c.z += there ? -1150 : 1010; c.x = X + (there ? -LANES[c.lane + 3] : LANES[c.lane]); c.y = air.Y; c.vx = c.vz = 0; } film.step(dt, v); return null; });
     goal(''); await wait(0.8); film.show('drone'); light(); offer(true); clips ??= makeClips(w);
     const cue = (n) => { if (n[0] === '#') { if (!clips.show(n.slice(1))) { clips.hide(); film.show('far'); } } else { clips.hide(); film.show(n); film.talks(n); } }, begun = k.t; k.until(() => { air && (air.near = Math.min(1, (k.t - begun) / 75)); return w.film !== film; }).catch(() => {});
-    if (!skip) await wait(1.2); await tell(k, abu, RIDE, { cue, stop: () => skip }); clips.hide();
+    if (!skip) await wait(1.2); await scenes(RIDE, { cue, stop: () => skip }); clips.hide();
     smoke = makeSmoke(w, taxi); fume = k.rule((dt) => { smoke.step(dt, blown); return null; }); k.own(() => smoke.free());
     if (!skip) { film.show('nose'); const e = k.t + 2.8; await until(() => skip || k.t > e); } offer(false); w.film = null;
     leave = async () => { roll(); pose = null; abu.after = null; w.fly(false); film.free(); w.hold = null; for (const c of mates) w.drive.remove(c); await soon(w.drive.hero.show(null), 5); };
@@ -124,10 +129,10 @@ export function makeStory(w, { after, list }) {
 
     /* ---------- 3. downtown: the taxi "rests" ---------- */
     // everything of the airport and the road is given back here, before the city needs the memory
-    words(leg === 'fast' ? 'The fast bus' : 'Downtown Amman'); await wait(quick ? 0.2 : 1); await leave(); w.setTime('day'); plane(); folk.stop(); bag.free(); const here = leg === 'fast' ? s2 : s1; if (leg !== 'fast') { step({ leg: 'bus' }); }
+    words('Downtown Amman'); await wait(quick ? 0.2 : 1); await leave(); w.setTime('day'); plane(); folk.stop(); bag.free(); const here = s1; step({ leg: 'bus' });
     await soon(k.load(here.x, here.z, 200), 15);
     const inside = busCamera(w), stopAt = {}; let bus = null;
-    if (leg === 'fast') { w.drive.remove(taxi); abu.root.rotation.set(0, 0, 0); goal(''); } else {
+    {
     const park = k.lot(s1.x - Math.sin(s1.t) * 20, s1.z - Math.cos(s1.t) * 20); Object.assign(taxi, { x: park.x, z: park.z, yaw: park.yaw, y: w.geo.foot(park.x, park.z), spin: 0, dive: 0, lean: 0, steer: 0, sleep: 0, slope: undefined });
     for (const c of B.near) { c.s = Math.max(0, c.s - 600); c.fresh = 1; c.hold = 0; c.next = c.w.stops.findIndex((q) => q[0] > c.s + 0.5); } const spot = k.free(...k.pave(s1.x - Math.sin(s1.t) * 9, s1.z - Math.cos(s1.t) * 9)); await w.go(...spot, Math.atan2(park.x - spot[0], park.z - spot[1])); abu.held = abu.seated = false; [abu.x, abu.z] = k.free(spot[0] + 1.6, spot[1] + 1); abu.root.rotation.set(0, 0, 0); abu.y = w.geo.foot(abu.x, abu.z);
     air?.free(); air = null;
@@ -139,7 +144,7 @@ export function makeStory(w, { after, list }) {
     const street = (n) => {
       if (n === 'taxi') { const s = Math.sin(taxi.yaw), c = Math.cos(taxi.yaw), [x, z] = from_(taxi.x, taxi.z, [[1, 5.6], [-1, 5.6], [1, -5.6], [-1, -5.6]].map(([a, d]) => [taxi.x + s * d + c * 2.7 * a, taxi.z + c * d - s * 2.7 * a])); shoot({ x, z, y: y_(x, z) + 1.0, to: [taxi.x, taxi.y + 0.95, taxi.z], f: 42, push: 0.12 }); }
       // from the pavement or the platform a few metres on, looking back along the street: over the door side of the bus, or beside it on the street
-      else if (n === 'bus') { const [X, Z] = stopAt.p, s = Math.sin(stopAt.yaw), c = Math.cos(stopAt.yaw), [x, z] = from_(X - s * 14, Z - c * 14, (stopAt.no === '99' ? [[17, 1.3], [17, 0]] : [[15, -2.7], [15, -3.4], [16, 2.4], [19, 3]]).map(([d, o]) => [X + s * d + c * o, Z + c * d - s * o])); shoot({ x, z, y: Math.max(y_(x, z), y_(X, Z)) + 1.5, car: bus, f: 40, push: 0.1 }); }
+      else if (n === 'bus') { const [X, Z] = stopAt.p, s = Math.sin(stopAt.yaw), c = Math.cos(stopAt.yaw), [x, z] = from_(X - s * 14, Z - c * 14, [[15, -2.7], [15, -3.4], [16, 2.4], [19, 3]].map(([d, o]) => [X + s * d + c * o, Z + c * d - s * o])); shoot({ x, z, y: Math.max(y_(x, z), y_(X, Z)) + 1.5, car: bus, f: 40, push: 0.1 }); }
       else people(n);
     };
     // a bus of line `no` comes to stop i: it starts back metres before it
@@ -153,20 +158,14 @@ export function makeStory(w, { after, list }) {
     // in the film a bus drives on: other stops, red lights and the cars in front do not hold it up
     k.rule(() => { const c = bus; if (!c) return null; c.jam = Math.max(c.jam ?? 0, 10); if (B.riding === c) { c.next = -1; c.hold = 0; c.door = 0; c.pull = undefined; if (c.v < 5) c.v = Math.min(5, c.v + 0.1); } return null; });
     const get = (c) => { uncut(); B.board(c); c.hold = 0; c.v = Math.max(c.v, 5); };
-    const line = (n) => { if (n === 'bus' && !stopAt.called) { stopAt.called = 1; bus = call(stopAt.no, stopAt.i, stopAt.back); w.step(0); } if (B.riding) inside.show(n); else street(n); }, scene = (list_) => tell(k, abu, list_, { cue: line, stop: () => skip });
+    const line = (n) => { if (n === 'bus' && !stopAt.called) { stopAt.called = 1; bus = call(stopAt.no, stopAt.i, stopAt.back); w.step(0); } if (B.riding) inside.show(n); else street(n); }, scene = (list_) => scenes(list_, { cue: line, stop: () => skip });
     const wait_ = async (c, s) => { const e = k.t + s; await until(() => skip || k.t > e || (c.hold > 0 && c.door > 0.6)); };
 
-    if (leg !== 'fast') {
-      w.place(w.pos.x, w.pos.z, Math.atan2(abu.x - w.pos.x, abu.z - w.pos.z)); Object.assign(stopAt, { q: s1, no: '36', i: 411, back: 34, called: 0 }); offer(true); street('taxi'); await wait(0.15); light(); k.load(s2.x, s2.z, 200).catch(() => {}); w.city.ahead(s2.x, s2.z); await scene(DOWN);
-      /* ---------- 4. the city bus, and the stop you miss ---------- */
-      if (!skip) await wait_(bus, 1.6); offer(true); bus ??= call('36', 411, 0); bus.s = Math.max(bus.s, bus.w.stops.find((q) => q[1] === 411)[0] + 2); get(bus); inside.show('chase'); await scene(BUS);
+    {
+      w.place(w.pos.x, w.pos.z, Math.atan2(abu.x - w.pos.x, abu.z - w.pos.z)); Object.assign(stopAt, { q: s1, no: '36', i: 411, back: 34, called: 0 }); offer(true); street('taxi'); await wait(0.15); light(); await scene(DOWN);
+      /* ---------- 4. the city bus, and home ---------- */
+      if (!skip) await wait_(bus, 1.6); offer(true); bus ??= call('36', 411, 0); bus.s = Math.max(bus.s, bus.w.stops.find((q) => q[1] === 411)[0] + 2); get(bus); inside.show('chase'); await scene(BUS); offer(false); fume(); smoke.free(); clips.free(); clips = null;
     }
-    /* ---------- 5. the fast bus, back ---------- */
-    offer(false); words('Off at the next stop, and back'); await wait(0.5); uncut(); inside.end(); if (B.riding) B.leave(); bus = null; abu.held = abu.seated = false;
-    step({ leg: 'fast' }); await soon(k.load(s2.x, s2.z, 200), 15); await w.go(s2.x, s2.z, s2.t); { const [x, z] = [w.pos.x - Math.sin(s2.t) * 1.2, w.pos.z - Math.cos(s2.t) * 1.2]; abu.x = x; abu.z = z; abu.y = w.geo.foot(x, z, w.pos.y); abu.root.rotation.set(0, 0, 0); }
-    await arrive(k, clips, s2.x, s2.z, ['citadel', 'abdali', 'hills', 'theatre'], wait, until); clips.free(); clips = null;
-    w.place(w.pos.x, w.pos.z, Math.atan2(abu.x - w.pos.x, abu.z - w.pos.z)); Object.assign(stopAt, { q: s2, no: '99', i: 46, back: 38, called: 0 }); offer(true); fume(); smoke.free(); line('bus'); await wait(0.15); light(); await scene(STOP);
-    if (!skip) await wait_(bus, 1.2); offer(true); get(bus); await scene(FAST); offer(false);
     words('214 steps later. Rainbow Street.'); await wait(0.6); uncut(); inside.end(); if (B.riding) B.leave(); await wait(1.6);
   }
 

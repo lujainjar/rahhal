@@ -87,6 +87,7 @@ export const voice = {
       await p.done;
     }
   },
+  length(who, en) { return list.then(() => (ready() ? Promise.all((spoken.get(`${who}|${en}`) ?? []).map(clip)) : [])).then((l) => l.reduce((s, b) => s + (b?.duration ?? 0), 0)).catch(() => 0); }, // seconds of a mission line, 0: nothing recorded
   load(l, who) { list.then(() => ready() && clip({ ...l, who })).catch(() => {}); }, // so that it starts at once later
   line(l, who) {
     voice.stop(); const mine = turn; let p = null, over = false;

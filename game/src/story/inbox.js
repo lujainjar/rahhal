@@ -33,6 +33,9 @@ const free = () => !desk.who && !w.mission && !w.gang.kit.now && !w.ride && !w.b
 
 export const inbox = {
   on(f) { calls.push(f); }, get unread() { return S.unread ?? 0; }, get unread5() { return S.unread5 ?? 0; },
+  // the first message after lunch: who wrote it, or null. show(): it arrives now and the phone opens at it
+  get next() { const b = BEATS[S.inbox.length]; return b && b.kind === 'local' && S.lunch && BEATS.slice(0, S.inbox.length).every((q) => q.extra || done(q)) ? b.who.replace(/ \(.*/, '') : null; },
+  show() { const b = BEATS[S.inbox.length]; if (!b) return; S.inbox.push(b.id); S.unread = (S.unread ?? 0) + 1; story.save(); tell(); hud.goal('Rainbow Street', 'You have a message. Look at your phone'); w.phone?.open('hakiha'); },
   read(app) { if (app === 'five') S.unread5 = 0; else S.unread = 0; story.save(); tell(); },
   list(app) { return S.inbox.map((id) => by.get(id)).filter((b) => b && b.kind !== 'app' && (b.kind === 'local') === (app !== 'five')).map((b) => ({ id: b.id, who: b.who ?? '5', ar: b.ar, text: b.text(), done: done(b), extra: b.extra })).reverse(); },
   start(id) {

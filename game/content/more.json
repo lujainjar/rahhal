@@ -2113,5 +2113,43 @@
     }
    }
   ]
+ },
+ "open-key": {
+  "picks": [
+   {
+    "say": {
+     "id": "t-key-a",
+     "who": "player",
+     "ar": "يعني بتعطيني إياه؟",
+     "en": "So you'll give it to me?",
+     "new": true
+    },
+    "back": {
+     "id": "t-key-a-re",
+     "who": "um-khaled",
+     "ar": "مفتاح من أول زيارة؟ كول عندي كمان مرة، وبعدين بنحكي.",
+     "arF": "مفتاح من أول زيارة؟ كلي عندي كمان مرة، وبعدين بنحكي.",
+     "en": "A key on the first visit? Eat here one more time, and then we talk.",
+     "new": true
+    }
+   },
+   {
+    "say": {
+     "id": "t-key-b",
+     "who": "player",
+     "ar": "خلصت صحني!",
+     "arF": "خلصت صحني!",
+     "en": "I finished my plate!",
+     "new": true
+    },
+    "back": {
+     "id": "t-key-b-re",
+     "who": "um-khaled",
+     "ar": "صحن واحد؟ أبو سليم كان ياكل تلاتة.",
+     "en": "One plate? Abu Saleem used to eat three.",
+     "new": true
+    }
+   }
+  ]
  }
 }

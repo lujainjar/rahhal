@@ -8,6 +8,7 @@ import { voice } from '../game/voice.js';
 import { NAMES } from '../missions/kit.js';
 import { speak, seconds } from './mouth.js';
 import { story } from './state.js';
+import { roomLook } from '../missions/look.js';
 
 const woman = () => hero.id === 'woman', ar = (l) => (woman() && l.arF) || l.ar, en = (l) => (woman() && l.enF) || l.en;
 export const knows = (cond) => Object.entries(cond).every(([t, list]) => list.includes(story.state.said[t]));
@@ -43,8 +44,15 @@ export async function converse(k, him, id, { shot = facing(k.w, him), stop = nul
   async function ask(picks) { let pick = null; shot('him', him); hud.say({ name, ar: last && ar(last), text: last && en(last), answers: picks.map((p, i) => [{ en: en(p.say), ar: ar(p.say) }, () => (pick = i)]) }); await k.until(() => { face(); return pick !== null || stop?.(); }); return pick; }
 }
 // standing: over your shoulder at whoever speaks, and from the other side when you speak yourself
-export const facing = (w) => (who, him) => { if (w.ride || w.hold) return; const f = Math.atan2(him.x - w.pos.x, him.z - w.pos.z); w.place(w.pos.x, w.pos.z, f); if (who === 'me') w.look(f + Math.PI - 0.55, 0.05, 2.1); else w.look(f + (w.rooms?.at(w.pos.x, w.pos.z) ? 0.5 : 0.62), 0.1, 2.7); };
+export const facing = (w) => (who, him) => { if (w.ride || w.hold) return; const f = Math.atan2(him.x - w.pos.x, him.z - w.pos.z); w.place(w.pos.x, w.pos.z, f); if (who === 'me') w.look(f + Math.PI - 0.55, 0.05, 2.1); else roomLook(w, f, w.rooms?.at(w.pos.x, w.pos.z) ? 0.5 : 0.62, 2.7); };
 export { seconds };
+
+// In the middle of a scene: he has just said the first line of talk `id`, and you choose the answer. Gives back 0, 1, 2. Nobody answers for a while: the first one
+export async function choose(k, him, id, { stop = () => false, secs = 14 } = {}) {
+  const T = TALKS[id], l = T.vars?.find((v) => knows(v.if)) ?? T.he, P = pieces(ar(l), Math.max(1, Math.round(ar(l).length / 62))), Q = pieces(en(l), Math.max(1, Math.round(en(l).length / 62))), t = k.t; let pick = null;
+  hud.say({ name: him.title || NAMES[him.model], ar: P.at(-1), text: Q.at(-1), answers: T.picks.map((p, i) => [{ en: en(p.say), ar: ar(p.say) }, () => (pick = i)]) });
+  try { await k.until(() => pick !== null || stop() || k.t - t > secs); } finally { if (k.on) hud.quiet(); } return pick ?? 0;
+}
 
 // A scene that plays by itself: nothing to press. script: [[line, shots], ...]
 //   line: 'ride-hills' what he says first in that talk, 'ride-hills:b' the player's second answer there, 'ride-hills:b>' what he says to it

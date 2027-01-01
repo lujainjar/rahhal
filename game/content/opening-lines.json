@@ -354,5 +354,16 @@
   "ar": "ورجّعلي العلبة. ومش فاضية!",
   "arF": "ورجّعيلي العلبة. ومش فاضية!",
   "checked": false
+ },
+ {
+  "id": "open-key",
+  "who": "um-khaled",
+  "use": [
+   "mission"
+  ],
+  "en": "And don't think I forgot. The key of Abu Saleem's house is with me.",
+  "ar": "ولا تفكّر إني نسيت. مفتاح بيت أبو سليم معي.",
+  "arF": "ولا تفكّري إني نسيت. مفتاح بيت أبو سليم معي.",
+  "checked": false
  }
 ]

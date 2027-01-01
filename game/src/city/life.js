@@ -201,7 +201,7 @@ export function makeLife({ scene, city, low, loadModel }) {
     const mk = (g, n) => { const m = new T.InstancedMesh(g, K[k].parts[0][1], n); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.count = 0; m.setColorAt(0, new T.Color(1, 1, 1)); scene.add(m); return m; };
     shape[k] = [shadowShape(mk(K[k].parts[0][0], NEAR), K[k].lod[0]), mk(K[k].lod[0], room)];
   }
-  const drivable = (r, d = 1) => !!SPEED[r.c] && !r.walk && r.w >= 4.5 && !(r.one && d < 0) && !(r.w < 7.6 && !r.one && cars.some((c) => c.r === r && c.d !== d));
+  const drivable = (r, d = 1) => !!SPEED[r.c] && !r.walk && !r.works /* dug up: src/opening/drive.js */ && r.w >= 4.5 && !(r.one && d < 0) && !(r.w < 7.6 && !r.one && cars.some((c) => c.r === r && c.d !== d));
   const lane = (c) => (c.r.one ? c.r.w * (c.r.w > 6.5 ? c.pick : 0) : c.r.w < 7.6 ? (c.r.w > 5.9 ? -0.62 * c.d : 0) : c.r.w > 9.4 ? c.r.w / 4 : Math.max(1, c.r.w / 2 - 3.05));
   const BASE = 2.7;
   const colour = (c) => { c.color = colourOf(c.k, Math.random() * 1e3); c.plate = newPlate(); };

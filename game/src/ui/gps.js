@@ -5,7 +5,7 @@ import { makeMinimap } from './minimap.js';
 const el = (t, p, c, s) => { const e = document.createElement(t); if (c) e.className = c; if (s) { e.textContent = s; e.dir = 'auto'; } p.append(e); return e; };
 const ARROW = { on: 'M12 21V5M5 11l7-7 7 7', left: 'M18 21v-7a4 4 0 0 0-4-4H5M10 4L4 10l6 6', right: 'M6 21v-7a4 4 0 0 1 4-4h9M14 4l6 6-6 6', back: 'M7 21V9a5 5 0 0 1 10 0v7M12 12l5 5 5-5', end: 'M12 21s7-6.500 7-12a7 7 0 0 0-14 0c0 5.500 7 12 7 12zM12 11.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z' };
 const SAY = { left: 'Turn left', right: 'Turn right', back: 'Turn round', on: 'Straight on', end: 'You are nearly there' };
-export const metres = (d) => (d < 1000 ? `${Math.max(10, Math.round(d / 10) * 10)} m` : `${(d / 1000).toFixed(1)} km`);
+export const metres = (d) => (d < 30 ? `${Math.max(1, Math.round(d))} m` : d < 1000 ? `${Math.round(d / 10) * 10} m` : `${(d / 1000).toFixed(1)} km`);
 
 // the turns of a way: [{ i: row, kind }]. A bend of the street itself is no turn: another street has to meet it there
 export function turns(way, step, geo, foot) {
