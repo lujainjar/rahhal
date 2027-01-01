@@ -1,0 +1,952 @@
+[
+ {
+  "id": "so-ticket-hi",
+  "who": "so-ticket",
+  "use": [
+   "day"
+  ],
+  "ar": "أهلين. لوين إن شاء الله؟",
+  "en": "Welcome. Where to, God willing?",
+  "checked": false
+ },
+ {
+  "id": "so-ticket-pay",
+  "who": "so-ticket",
+  "use": [
+   "day"
+  ],
+  "ar": "تفضلوا. الباص واقف على شمالي، ولما تطلعوا بنمشي.",
+  "en": "Here you are. The bus is beside me, and we leave when you get on.",
+  "checked": false
+ },
+ {
+  "id": "so-ticket-has",
+  "who": "so-ticket",
+  "use": [
+   "day"
+  ],
+  "ar": "معكم تذكرة. الباص هيّو، اطلعوا وبنمشي.",
+  "en": "You have a ticket. There is the bus, get on and we go.",
+  "checked": false
+ },
+ {
+  "id": "so-ticket-petra-hi",
+  "who": "so-ticket-petra",
+  "use": [
+   "day"
+  ],
+  "ar": "نوّرتوا بترا. راجعين على عمّان؟",
+  "en": "You lit up Petra. Going back to Amman?",
+  "checked": false
+ },
+ {
+  "id": "so-ticket-petra-pay",
+  "who": "so-ticket-petra",
+  "use": [
+   "day"
+  ],
+  "ar": "تفضلوا التذكرة. والشباك اليمين أحلى، اسألوني أنا.",
+  "en": "Here is the ticket. The window on the right is nicer, ask me.",
+  "checked": false
+ },
+ {
+  "id": "so-ticket-petra-has",
+  "who": "so-ticket-petra",
+  "use": [
+   "day"
+  ],
+  "ar": "التذكرة معكم، والباص بستنّى. ما ناقص غيركم.",
+  "en": "You have the ticket and the bus is waiting. Only you are missing.",
+  "checked": false
+ },
+ {
+  "id": "so-ticket-rum-hi",
+  "who": "so-ticket-rum",
+  "use": [
+   "day"
+  ],
+  "ar": "يا هلا. بدكم ترجعوا عالزحمة؟",
+  "en": "Hello. You want to go back to the traffic?",
+  "checked": false
+ },
+ {
+  "id": "so-ticket-rum-pay",
+  "who": "so-ticket-rum",
+  "use": [
+   "day"
+  ],
+  "ar": "تفضلوا. انفضوا الرمل قبل ما تطلعوا، السواق بزعل.",
+  "en": "Here you are. Shake off the sand before you get on, the driver gets upset.",
+  "checked": false
+ },
+ {
+  "id": "so-ticket-rum-has",
+  "who": "so-ticket-rum",
+  "use": [
+   "day"
+  ],
+  "ar": "التذكرة بجيبتكم والباص قدامكم. توكلوا على الله.",
+  "en": "The ticket is in your pocket and the bus is in front of you. Go with God.",
+  "checked": false
+ },
+ {
+  "id": "so-odeh-hi",
+  "who": "so-odeh",
+  "use": [
+   "day"
+  ],
+  "ar": "يا هلا ومرحبا. أنا عودة، دليل. هالسيق بعرفه حجر حجر.",
+  "en": "Hello and welcome. I am Odeh, a guide. I know this Siq stone by stone.",
+  "checked": false
+ },
+ {
+  "id": "so-odeh-again",
+  "who": "so-odeh",
+  "use": [
+   "day"
+  ],
+  "ar": "رجعتوا؟ السيق ما بشبع منه حدا.",
+  "en": "You are back? Nobody gets enough of the Siq.",
+  "checked": false
+ },
+ {
+  "id": "so-odeh-way",
+  "who": "so-odeh",
+  "use": [
+   "day"
+  ],
+  "ar": "امشوا على مهلكم، ساعة ولا ساعتين. ولما يضيق الطريق كثير، حضّروا قلوبكم.",
+  "en": "Walk slowly, one hour or two. And when the way gets very narrow, get your hearts ready.",
+  "checked": false
+ },
+ {
+  "id": "so-odeh-night",
+  "who": "so-odeh",
+  "use": [
+   "day"
+  ],
+  "ar": "بالليل بنضوّي شمع من هون لحد الخزنة. لا كهربا ولا صوت. بس شمع وخطوات.",
+  "en": "At night we light candles from here to the Treasury. No electric light, no noise. Only candles and footsteps.",
+  "checked": false
+ },
+ {
+  "id": "so-odeh-bye",
+  "who": "so-odeh",
+  "use": [
+   "day"
+  ],
+  "ar": "الله معكم. ولا تكتبوا على الصخر، الصخر ما بنسى.",
+  "en": "God be with you. And do not write on the rock, the rock does not forget.",
+  "checked": false
+ },
+ {
+  "id": "so-sanad-hi",
+  "who": "so-sanad",
+  "use": [
+   "day"
+  ],
+  "ar": "أهلا يا حبايبي. تعالوا شوفوا، الشوفة ببلاش.",
+  "en": "Welcome, my dears. Come and look, looking is free.",
+  "checked": false
+ },
+ {
+  "id": "so-sanad-again",
+  "who": "so-sanad",
+  "use": [
+   "day"
+  ],
+  "ar": "رجعتوا لأم سند! كنت عارفة.",
+  "en": "You came back to Um Sanad! I knew it.",
+  "checked": false
+ },
+ {
+  "id": "so-sanad-sand",
+  "who": "so-sanad",
+  "use": [
+   "day"
+  ],
+  "ar": "الرمل هاد لون ربنا، ما فيه صبغة. بعبّيه حبة حبة، وإذا عطست بعيد من الأول.",
+  "en": "This sand has God's own colours, no dye. I fill it grain by grain, and if I sneeze I start again.",
+  "checked": false
+ },
+ {
+  "id": "so-sanad-less",
+  "who": "so-sanad",
+  "use": [
+   "day"
+  ],
+  "ar": "غالي؟ طيب، عشان عيونكم، بنزّل شوي. بس لا تحكوا لحدا.",
+  "en": "Too much? Fine, for your eyes I go down a little. But do not tell anybody.",
+  "checked": false
+ },
+ {
+  "id": "so-sanad-sold",
+  "who": "so-sanad",
+  "use": [
+   "day"
+  ],
+  "ar": "الله يهنّيكم فيها. لُفّوها منيح، والذكرى ما بتنكسر.",
+  "en": "May it make you happy. Wrap it well. The memory does not break.",
+  "checked": false
+ },
+ {
+  "id": "so-sanad-no",
+  "who": "so-sanad",
+  "use": [
+   "day"
+  ],
+  "ar": "ولا يهمكم. الطريق طويل وأنا هون.",
+  "en": "Never mind. The way is long and I am here.",
+  "checked": false
+ },
+ {
+  "id": "so-sultan-hi",
+  "who": "so-sultan",
+  "use": [
+   "day"
+  ],
+  "ar": "هلا. وقفوا هون، أول نظرة ما بتتعاد. هاي الخزنة.",
+  "en": "Hello. Stand here, the first look does not come twice. This is the Treasury.",
+  "checked": false
+ },
+ {
+  "id": "so-sultan-again",
+  "who": "so-sultan",
+  "use": [
+   "day"
+  ],
+  "ar": "شفتوا؟ كل مرة بتطلع أكبر.",
+  "en": "You see? Every time it looks bigger.",
+  "checked": false
+ },
+ {
+  "id": "so-sultan-urn",
+  "who": "so-sultan",
+  "use": [
+   "day"
+  ],
+  "ar": "شايفين الجرة فوق؟ كانوا يطخّوا عليها، يفكّروا فيها ذهب. طلعت حجر.",
+  "en": "You see the urn up there? People used to shoot at it, they thought there was gold in it. It was stone.",
+  "checked": false
+ },
+ {
+  "id": "so-sultan-photo",
+  "who": "so-sultan",
+  "use": [
+   "day"
+  ],
+  "ar": "كل الناس بتتصور هون. بس اتطلعوا بعيونكم شوي، التلفون بستنّى.",
+  "en": "Everybody takes a picture here. But look with your own eyes a little, the phone can wait.",
+  "checked": false
+ },
+ {
+  "id": "so-nayef-hi",
+  "who": "so-nayef",
+  "use": [
+   "day"
+  ],
+  "ar": "حيّاكم الله. الشاي عالنار من الصبح، والمرمية من الجبل.",
+  "en": "Welcome. The tea has been on the fire since morning, and the sage is from the mountain.",
+  "checked": false
+ },
+ {
+  "id": "so-nayef-again",
+  "who": "so-nayef",
+  "use": [
+   "day"
+  ],
+  "ar": "أهلا باللي رجع! كاسة ثانية؟",
+  "en": "Welcome back! A second glass?",
+  "checked": false
+ },
+ {
+  "id": "so-nayef-tea",
+  "who": "so-nayef",
+  "use": [
+   "day"
+  ],
+  "ar": "تفضلوا. الكاسة الأولى للعطش، والثانية للسوالف.",
+  "en": "Here you are. The first glass is for the thirst, the second is for the stories.",
+  "checked": false
+ },
+ {
+  "id": "so-nayef-no",
+  "who": "so-nayef",
+  "use": [
+   "day"
+  ],
+  "ar": "عراحتكم. الشاي ما بهرب.",
+  "en": "As you like. The tea does not run away.",
+  "checked": false
+ },
+ {
+  "id": "so-hala-hi",
+  "who": "so-hala",
+  "use": [
+   "day"
+  ],
+  "ar": "مرحبا! أنا هالة، بدرس آثار. ممنوع تلمسوا، مسموح تسألوا.",
+  "en": "Hi! I am Hala, I study archaeology. Do not touch, but do ask.",
+  "checked": false
+ },
+ {
+  "id": "so-hala-again",
+  "who": "so-hala",
+  "use": [
+   "day"
+  ],
+  "ar": "عندي كمان معلومات، وعندي وقت.",
+  "en": "I have more facts, and I have time.",
+  "checked": false
+ },
+ {
+  "id": "so-hala-all",
+  "who": "so-hala",
+  "use": [
+   "day"
+  ],
+  "ar": "هاي أربع قبور جنب بعض: الجرة، والحرير، والكورنثي، والقصر. أكبرهم القصر، عرضه تسعة وأربعين متر.",
+  "en": "These are four tombs in a row: the Urn, the Silk, the Corinthian and the Palace. The Palace is the biggest, 49 metres wide.",
+  "checked": false
+ },
+ {
+  "id": "so-hala-silk",
+  "who": "so-hala",
+  "use": [
+   "day"
+  ],
+  "ar": "شوفوا ألوان قبر الحرير. ولا فنان رسمها. المي والحديد والوقت.",
+  "en": "Look at the colours of the Silk Tomb. No artist painted them. Water, iron and time.",
+  "checked": false
+ },
+ {
+  "id": "so-khalaf-hi",
+  "who": "so-khalaf",
+  "use": [
+   "day"
+  ],
+  "ar": "يا مية أهلا! أنا خلف. الأكل جاهز، والظل أحسن شي عنا.",
+  "en": "A hundred welcomes! I am Khalaf. The food is ready, and the shade is the best thing we have.",
+  "checked": false
+ },
+ {
+  "id": "so-khalaf-again",
+  "who": "so-khalaf",
+  "use": [
+   "day"
+  ],
+  "ar": "الجوع برجّع الناس. أهلين!",
+  "en": "Hunger brings people back. Welcome!",
+  "checked": false
+ },
+ {
+  "id": "so-khalaf-food",
+  "who": "so-khalaf",
+  "use": [
+   "day"
+  ],
+  "ar": "منسف صغير على قدكم. والخبز من عند أمي، فديروا بالكم شو بتحكوا.",
+  "en": "A small mansaf, just your size. And the bread is from my mother, so be careful what you say.",
+  "checked": false
+ },
+ {
+  "id": "so-khalaf-ate",
+  "who": "so-khalaf",
+  "use": [
+   "day"
+  ],
+  "ar": "صحة وعافية! هسا بتقدروا تطلعوا عالدير.",
+  "en": "Good health! Now you can climb to the Monastery.",
+  "checked": false
+ },
+ {
+  "id": "so-khalaf-climb",
+  "who": "so-khalaf",
+  "use": [
+   "day"
+  ],
+  "ar": "طريق الدير من هون، ورا قصر البنت. فوق تمنمية درجة. المي معكم، والشمس عليكم.",
+  "en": "The way to the Monastery starts here, behind Qasr al-Bint. More than eight hundred steps. Take water, the sun comes for free.",
+  "checked": false
+ },
+ {
+  "id": "so-thamer-hi",
+  "who": "so-thamer",
+  "use": [
+   "day"
+  ],
+  "ar": "وصلتوا! اقعدوا وخذوا نَفَس. الدير مش رايح لمكان.",
+  "en": "You made it! Sit down and breathe. The Monastery is not going anywhere.",
+  "checked": false
+ },
+ {
+  "id": "so-thamer-again",
+  "who": "so-thamer",
+  "use": [
+   "day"
+  ],
+  "ar": "مرتين بيوم؟ ركبكم من حديد.",
+  "en": "Twice in one day? Your knees are made of iron.",
+  "checked": false
+ },
+ {
+  "id": "so-thamer-tea",
+  "who": "so-thamer",
+  "use": [
+   "day"
+  ],
+  "ar": "شاي على الحطب. فوق هون طعمه غير، اسألوا ركبكم.",
+  "en": "Tea on a wood fire. Up here it tastes different, ask your knees.",
+  "checked": false
+ },
+ {
+  "id": "so-thamer-view",
+  "who": "so-thamer",
+  "use": [
+   "day"
+  ],
+  "ar": "امشوا شوي لقدام، بتشوفوا وادي عربة. والله لو إنه السما صافية بتشوفوا لآخر الدنيا.",
+  "en": "Walk a little further and you see Wadi Araba. When the sky is clear you see to the end of the world.",
+  "checked": false
+ },
+ {
+  "id": "so-zayed-hi",
+  "who": "so-zayed",
+  "use": [
+   "day"
+  ],
+  "ar": "هلا والله! أنا زايد، وهذا الجيب. هو أكبر مني، بس بسمع الكلام.",
+  "en": "Hello! I am Zayed and this is the jeep. It is older than me, but it does what I say.",
+  "checked": false
+ },
+ {
+  "id": "so-zayed-again",
+  "who": "so-zayed",
+  "use": [
+   "day"
+  ],
+  "ar": "عالجيب؟ الرمل بستنّى.",
+  "en": "Into the jeep? The sand is waiting.",
+  "checked": false
+ },
+ {
+  "id": "so-zayed-where",
+  "who": "so-zayed",
+  "use": [
+   "day"
+  ],
+  "ar": "لوين؟ الخزعلي، الجسور، المخيم؟ كله طريقي.",
+  "en": "Where to? Khazali, the arches, the camp? It is all my way.",
+  "checked": false
+ },
+ {
+  "id": "so-zayed-go",
+  "who": "so-zayed",
+  "use": [
+   "day"
+  ],
+  "ar": "يلا، اركبوا. والشماغ على وجوهكم، الغبار ما بستأذن.",
+  "en": "Come on, get in. And pull the shemagh over your face, the dust does not ask.",
+  "checked": false
+ },
+ {
+  "id": "so-zayed-own",
+  "who": "so-zayed",
+  "use": [
+   "day"
+  ],
+  "ar": "بدكم تسوقوا لحالكم؟ الجيب الثاني إلكم. لا توقفوا بالرمل الناعم.",
+  "en": "You want to drive yourselves? The other jeep is yours. Do not stop in the soft sand.",
+  "checked": false
+ },
+ {
+  "id": "so-awwad-hi",
+  "who": "so-awwad",
+  "use": [
+   "day"
+  ],
+  "ar": "حيّا الله الضيف. الضيف ما ينسأل عن اسمه قبل ثلاث أيام. تفضلوا على القهوة.",
+  "en": "God greet the guest. Nobody asks a guest for his name before three days. Come, have coffee.",
+  "checked": false
+ },
+ {
+  "id": "so-awwad-again",
+  "who": "so-awwad",
+  "use": [
+   "day"
+  ],
+  "ar": "البيت بيتكم. القهوة على النار.",
+  "en": "The house is yours. The coffee is on the fire.",
+  "checked": false
+ },
+ {
+  "id": "so-awwad-cup1",
+  "who": "so-awwad",
+  "use": [
+   "day"
+  ],
+  "ar": "هذا فنجان الضيف. باليمين، الله يحييكم.",
+  "en": "This is the cup of the guest. With the right hand, God keep you.",
+  "checked": false
+ },
+ {
+  "id": "so-awwad-cup2",
+  "who": "so-awwad",
+  "use": [
+   "day"
+  ],
+  "ar": "وهذا فنجان الكيف. على مهلكم.",
+  "en": "And this is the cup of pleasure. Take your time.",
+  "checked": false
+ },
+ {
+  "id": "so-awwad-cup3",
+  "who": "so-awwad",
+  "use": [
+   "day"
+  ],
+  "ar": "والثالث فنجان السيف. من شربه صار منا، نحميه ويحمينا. إذا اكتفيتوا، هزّوا الفنجان.",
+  "en": "And the third is the cup of the sword. Who drinks it is one of us: we protect him and he protects us. When you have enough, shake the cup.",
+  "checked": false
+ },
+ {
+  "id": "so-awwad-tent",
+  "who": "so-awwad",
+  "use": [
+   "day"
+  ],
+  "ar": "هالبيت من شعر الماعز، أهلنا غزلوه بإيديهم. بالصيف بتهوّى، وبالشتا ما بتدخله المطر.",
+  "en": "This tent is goat hair, our people spun it by hand. In summer the air goes through, in winter the rain stays out.",
+  "checked": false
+ },
+ {
+  "id": "so-hamad-hi",
+  "who": "so-hamad",
+  "use": [
+   "day"
+  ],
+  "ar": "قرّبوا، قرّبوا. اللحم تحت الرمل من ثلاث ساعات. هذا الزرب.",
+  "en": "Come closer. The meat has been under the sand for three hours. This is zarb.",
+  "checked": false
+ },
+ {
+  "id": "so-hamad-again",
+  "who": "so-hamad",
+  "use": [
+   "day"
+  ],
+  "ar": "الريحة جابتكم، صح؟",
+  "en": "The smell brought you, right?",
+  "checked": false
+ },
+ {
+  "id": "so-hamad-how",
+  "who": "so-hamad",
+  "use": [
+   "day"
+  ],
+  "ar": "حفرة، وجمر، ولحم وخضرة، وفوقهم الرمل. ولا شوّاية بالدنيا بتعملها.",
+  "en": "A hole, hot coals, meat and vegetables, and the sand on top. No grill in the world can do it.",
+  "checked": false
+ },
+ {
+  "id": "so-hamad-eat",
+  "who": "so-hamad",
+  "use": [
+   "day"
+  ],
+  "ar": "بسم الله. كلوا بإيديكم، الشوكة بتخرّب الطعم.",
+  "en": "In the name of God. Eat with your hands, a fork spoils the taste.",
+  "checked": false
+ },
+ {
+  "id": "so-lamees-hi",
+  "who": "so-lamees",
+  "use": [
+   "day"
+  ],
+  "ar": "أهلا وسهلا! أنا لميس. القبب جاهزة، والنجوم علينا.",
+  "en": "Welcome! I am Lamees. The domes are ready, and the stars are on us.",
+  "checked": false
+ },
+ {
+  "id": "so-lamees-again",
+  "who": "so-lamees",
+  "use": [
+   "day"
+  ],
+  "ar": "نوّرتوا. الليلة السما صافية.",
+  "en": "Welcome back. The sky is clear tonight.",
+  "checked": false
+ },
+ {
+  "id": "so-lamees-stars",
+  "who": "so-lamees",
+  "use": [
+   "day"
+  ],
+  "ar": "اطفوا التلفون، واتطلعوا فوق خمس دقايق. أول دقيقة بتعدّوا، وبعدها بتسكتوا.",
+  "en": "Turn off the phone and look up for five minutes. In the first minute you count, after that you are quiet.",
+  "checked": false
+ },
+ {
+  "id": "so-lamees-sleep",
+  "who": "so-lamees",
+  "use": [
+   "day"
+  ],
+  "ar": "ناموا منيح. الشمس هون بتصحّي الواحد بأدب.",
+  "en": "Sleep well. The sun wakes you up politely here.",
+  "checked": false
+ },
+ {
+  "id": "so-ayed-hi",
+  "who": "so-ayed",
+  "use": [
+   "day"
+  ],
+  "ar": "هلا بالغاليين. كله شغل إيدينا، أنا وبناتي.",
+  "en": "Hello, dear ones. It is all made by our hands, mine and my daughters'.",
+  "checked": false
+ },
+ {
+  "id": "so-ayed-again",
+  "who": "so-ayed",
+  "use": [
+   "day"
+  ],
+  "ar": "هلا باللي يعرف الزين!",
+  "en": "Hello to those who know what is good!",
+  "checked": false
+ },
+ {
+  "id": "so-ayed-sadu",
+  "who": "so-ayed",
+  "use": [
+   "day"
+  ],
+  "ar": "هذا السدو. كل خط إله معنى، وكل بيت إله خطه. وهذا خطي أنا.",
+  "en": "This is sadu weaving. Every line has a meaning and every house has its own. This one is mine.",
+  "checked": false
+ },
+ {
+  "id": "so-ayed-less",
+  "who": "so-ayed",
+  "use": [
+   "day"
+  ],
+  "ar": "طيب، عشانكم ضيوف. بس هذا آخر كلام.",
+  "en": "Fine, because you are guests. But that is my last word.",
+  "checked": false
+ },
+ {
+  "id": "so-ayed-sold",
+  "who": "so-ayed",
+  "use": [
+   "day"
+  ],
+  "ar": "مبروك عليكم. كل ما شفتوها، افتكروا الرمل.",
+  "en": "Congratulations. Whenever you see it, think of the sand.",
+  "checked": false
+ },
+ {
+  "id": "so-ayed-no",
+  "who": "so-ayed",
+  "use": [
+   "day"
+  ],
+  "ar": "الله يسعدكم. الباب مفتوح، ما في باب أصلا.",
+  "en": "God make you happy. The door is open. There is no door anyway.",
+  "checked": false
+ },
+ {
+  "id": "so-rashid-hi",
+  "who": "so-rashid",
+  "use": [
+   "day"
+  ],
+  "ar": "السلام عليكم. أنا راشد. وطّوا صوتكم جوا، الوادي بسمع.",
+  "en": "Peace be upon you. I am Rashid. Keep your voices low inside, the canyon listens.",
+  "checked": false
+ },
+ {
+  "id": "so-rashid-again",
+  "who": "so-rashid",
+  "use": [
+   "day"
+  ],
+  "ar": "نسيتوا رسمة؟ في ناس بترجع عشر مرات.",
+  "en": "Did you miss a drawing? Some people come back ten times.",
+  "checked": false
+ },
+ {
+  "id": "so-rashid-draw",
+  "who": "so-rashid",
+  "use": [
+   "day"
+  ],
+  "ar": "شوفوا الجِمال، والصيادين، والأقدام. مكتوبة من قبل أجدادنا بكثير.",
+  "en": "Look at the camels, the hunters and the feet. They were made long before our grandfathers.",
+  "checked": false
+ },
+ {
+  "id": "so-mutlaq-hi",
+  "who": "so-mutlaq",
+  "use": [
+   "day"
+  ],
+  "ar": "هلا. اسمي مطلق. الغنم سبقتني على المي، مثل كل يوم.",
+  "en": "Hello. My name is Mutlaq. The goats got to the water before me, like every day.",
+  "checked": false
+ },
+ {
+  "id": "so-mutlaq-again",
+  "who": "so-mutlaq",
+  "use": [
+   "day"
+  ],
+  "ar": "العين بعدها مكانها، وأنا كمان.",
+  "en": "The spring is still in its place, and so am I.",
+  "checked": false
+ },
+ {
+  "id": "so-mutlaq-camel",
+  "who": "so-mutlaq",
+  "use": [
+   "day"
+  ],
+  "ar": "الجمل يصبر على العطش أسبوعين. أنا ما أصبر على الشاي ساعتين.",
+  "en": "A camel can wait two weeks for water. I cannot wait two hours for tea.",
+  "checked": false
+ },
+ {
+  "id": "so-emma-hi",
+  "who": "so-emma",
+  "use": [
+   "day"
+  ],
+  "ar": "Oh, hello! We have been walking since seven. My feet hate me and I do not care.",
+  "en": "Oh, hello! We have been walking since seven. My feet hate me and I do not care.",
+  "checked": false
+ },
+ {
+  "id": "so-emma-two",
+  "who": "so-emma",
+  "use": [
+   "day"
+  ],
+  "ar": "The tea man would not let me pay. Is that normal here? I nearly cried.",
+  "en": "The tea man would not let me pay. Is that normal here? I nearly cried.",
+  "checked": false
+ },
+ {
+  "id": "so-marco-hi",
+  "who": "so-marco",
+  "use": [
+   "day"
+  ],
+  "ar": "Hey! They said eight hundred steps. I counted. I lost count at the second goat.",
+  "en": "Hey! They said eight hundred steps. I counted. I lost count at the second goat.",
+  "checked": false
+ },
+ {
+  "id": "so-marco-two",
+  "who": "so-marco",
+  "use": [
+   "day"
+  ],
+  "ar": "Look at that view. At home I pay for a window to see a car park.",
+  "en": "Look at that view. At home I pay for a window to see a car park.",
+  "checked": false
+ },
+ {
+  "id": "so-jack-hi",
+  "who": "so-jack",
+  "use": [
+   "day"
+  ],
+  "ar": "You going up the arch? It is easier than it looks. That is what I said before I got scared.",
+  "en": "You going up the arch? It is easier than it looks. That is what I said before I got scared.",
+  "checked": false
+ },
+ {
+  "id": "so-jack-two",
+  "who": "so-jack",
+  "use": [
+   "day"
+  ],
+  "ar": "Last night I saw more stars than in my whole life. Nobody in the camp said a word.",
+  "en": "Last night I saw more stars than in my whole life. Nobody in the camp said a word.",
+  "checked": false
+ },
+ {
+  "id": "so-fact-siq",
+  "who": "so-odeh",
+  "use": [
+   "day"
+  ],
+  "ar": "ما حدا حفر هالطريق. الجبل انشق لحاله، والناس بس رتّبته. اطّلعوا لفوق: هاي كل السما اللي إلكم لحد الآخر.",
+  "en": "No hand cut this way. The mountain split by itself, and people only tidied it up. Look up: that is all the sky you get until the end.",
+  "checked": false
+ },
+ {
+  "id": "so-fact-water",
+  "who": "so-odeh",
+  "use": [
+   "day"
+  ],
+  "ar": "الكل بصوّر الخزنة. بس الشطارة بهالقناة الصغيرة بالحيط. بلا مي، ما في بترا.",
+  "en": "Everybody takes pictures of the Treasury. But the clever part is this little channel in the wall. No water, no Petra.",
+  "checked": false
+ },
+ {
+  "id": "so-fact-treasury",
+  "who": "so-sultan",
+  "use": [
+   "day"
+  ],
+  "ar": "عمرها ما كان فيها خزنة. هاد قبر، والأغلب لملك. بالألفين وأربعة وعشرين لقوا تحتها طنعش واحد مدفونين، ولليوم ما حدا بيعرف مين هم.",
+  "en": "There was never any treasure in there. It is a tomb, most likely for a king. In 2024 they found twelve people buried under it, and until today nobody knows who they are.",
+  "checked": false
+ },
+ {
+  "id": "so-fact-facades",
+  "who": "so-nayef",
+  "use": [
+   "day"
+  ],
+  "ar": "بحكوا بترا مدينة أموات. مش صحيح. كتير من هالغرف فيها مقاعد عالحيطان. كانوا يقعدوا ياكلوا مع بعض.",
+  "en": "People say Petra is a city of the dead. Not true. Many of these rooms have benches along the walls. Families sat there and ate together.",
+  "checked": false
+ },
+ {
+  "id": "so-fact-theatre",
+  "who": "so-nayef",
+  "use": [
+   "day"
+  ],
+  "ar": "تمن آلاف وخمسمية واحد كانوا يقعدوا هون. احكوا إشي من النص، وصاحبكم بسمعكم من آخر صف. يلا، جرّبوا.",
+  "en": "Eight and a half thousand people sat here. Say something from the middle, and your friend hears you from the last row. Go on, try.",
+  "checked": false
+ },
+ {
+  "id": "so-fact-urn",
+  "who": "so-hala",
+  "use": [
+   "day"
+  ],
+  "ar": "كان قبر، وصار كنيسة، وهلأ للحمام. وكلهم حكوا: ما أحلى السقف. شوفوا ألوان الصخر.",
+  "en": "First a tomb, then a church, and now pigeons. Every one of them said: what a beautiful ceiling. Look at the colours of the rock.",
+  "checked": false
+ },
+ {
+  "id": "so-fact-street",
+  "who": "so-khalaf",
+  "use": [
+   "day"
+  ],
+  "ar": "هون كان السوق. بخور من الجزيرة، وحرير من الصين، وبهارات من الهند. كله كان يمر من هون، وكله كان يدفع.",
+  "en": "This was the market. Incense from Arabia, silk from China, spices from India. All of it came past here, and all of it paid.",
+  "checked": false
+ },
+ {
+  "id": "so-fact-qasr",
+  "who": "so-khalaf",
+  "use": [
+   "day"
+  ],
+  "ar": "اسمه قصر البنت. بس لا هو قصر، ولا كان في بنت. هاد معبد.",
+  "en": "The name means the castle of the girl. But it is no castle, and there was no girl. It was a temple.",
+  "checked": false
+ },
+ {
+  "id": "so-fact-monastery",
+  "who": "so-thamer",
+  "use": [
+   "day"
+  ],
+  "ar": "طلعتوا فوق تمنمية درجة، فبحكيلكم الصحيح: عمره ما كان دير. اقعدوا. المنظر حقيقي، والشاي كمان.",
+  "en": "You climbed more than eight hundred steps, so I will tell you the truth: it was never a monastery. Sit down. The view is real, and so is the tea.",
+  "checked": false
+ },
+ {
+  "id": "so-fact-end",
+  "who": "so-thamer",
+  "use": [
+   "day"
+  ],
+  "ar": "بحكوا واحد سويسري اكتشف بترا. اكتشفها؟ ما هو أهل البلد دلّوه عالطريق!",
+  "en": "They say a man from Switzerland discovered Petra. Discovered it? People from here showed him the way!",
+  "checked": false
+ },
+ {
+  "id": "so-fact-rum",
+  "who": "so-zayed",
+  "use": [
+   "day"
+  ],
+  "ar": "في ناس بسمّوه وادي القمر. أنا ما رحت عالقمر. بس الناس هون من طنعش ألف سنة، يعني القعدة بتسوى.",
+  "en": "Some call it the Valley of the Moon. I have not been to the moon. But twelve thousand years of people stayed here, so the water and the company must be good.",
+  "checked": false
+ },
+ {
+  "id": "so-fact-khazali",
+  "who": "so-rashid",
+  "use": [
+   "day"
+  ],
+  "ar": "لا تلفون ولا ورق. كان بدّه يحكي: أنا كنت هون، فكتبها عالجبل. اتفرّجوا بعيونكم، مش بإيديكم.",
+  "en": "No phone, no paper. He wanted to say \"I was here\", so he wrote it on the mountain. Look with your eyes, not with your hands.",
+  "checked": false
+ },
+ {
+  "id": "so-fact-pillars",
+  "who": "so-zayed",
+  "use": [
+   "day"
+  ],
+  "ar": "سبع أعمدة؟ عدّوهم. أغلب الناس بتوقف عند الخمسة. الكبار بسمّوه المزمار.",
+  "en": "Seven pillars? Count them. Most people stop at five. The old people call it Al-Mazmar.",
+  "checked": false
+ },
+ {
+  "id": "so-fact-spring",
+  "who": "so-mutlaq",
+  "use": [
+   "day"
+  ],
+  "ar": "سمّوها على اسم لورنس لأنه تغسّل فيها مرة. غنمنا بتشرب منها كل يوم، وما حدا سمّاها على اسمها.",
+  "en": "They named it after Lawrence because he washed here once. Our goats drink here every day, and nobody named it after them.",
+  "checked": false
+ },
+ {
+  "id": "so-fact-stone",
+  "who": "so-rashid",
+  "use": [
+   "day"
+  ],
+  "ar": "اللون الأحمر هاد حديد. الجبل عم بصدّي، زي سيارتي. بس الجبل بحلى.",
+  "en": "The red is iron. The mountain is rusting, like my car. But the mountain gets more beautiful.",
+  "checked": false
+ },
+ {
+  "id": "so-fact-bedu",
+  "who": "so-awwad",
+  "use": [
+   "day"
+  ],
+  "ar": "جدّي كان يقرا الرمل زي ما إنتو بتقروا تلفوناتكم. مين مرق، وإيمتى، والجمل تعبان ولا لأ.",
+  "en": "My grandfather read the sand like you read your phone. Who passed, when, and whether the camel was tired.",
+  "checked": false
+ },
+ {
+  "id": "so-fact-films",
+  "who": "so-lamees",
+  "use": [
+   "day"
+  ],
+  "ar": "بيجوا يصوّروا المريخ هون. حكيتلهم: المريخ ما فيه شاي. ضلّوا شهر.",
+  "en": "They come here to film Mars. I told them: Mars has no tea. They stayed a month.",
+  "checked": false
+ }
+]

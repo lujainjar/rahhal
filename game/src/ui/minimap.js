@@ -80,7 +80,8 @@ export function makeMinimap(canvas, geo) {
       g.save(); g.translate(h, h); g.rotate(turn); g.scale(k, k);
       const may = { n: many }, q = range * 1.02; // at most one new square per draw, so walking never stutters
       const near = []; for (let i = Math.floor((me.x - q) / S); i <= Math.floor((me.x + q) / S); i++) for (let j = Math.floor((me.z - q) / S); j <= Math.floor((me.z + q) / S); j++) near.push([Math.hypot((i + 0.5) * S - me.x, (j + 0.5) * S - me.z), i, j]);
-      for (const [, i, j] of near.sort((a, b) => a[0] - b[0])) { const t = getTile(lv, i, j, may); if (t) g.drawImage(t, i * S - me.x, j * S - me.z, S + 0.6 / k, S + 0.6 / k); }
+      if (geo.lines) { g.lineJoin = g.lineCap = 'round'; for (const [c, o] of [[CSS.edge, 3], [CSS.road, 0]]) for (const l of geo.lines) { let on = false; g.beginPath(); for (const [x, z] of l.pts) { const u = x - me.x, v = z - me.z, seen = Math.abs(u) < q * 1.6 && Math.abs(v) < q * 1.6; if (seen) on ? g.lineTo(u, v) : g.moveTo(u, v); on = seen; } g.strokeStyle = c; g.lineWidth = Math.max(l.wide, 2.5 / k) + o / k; g.stroke(); } } // outside the city: paths and tracks
+      else for (const [, i, j] of near.sort((a, b) => a[0] - b[0])) { const t = getTile(lv, i, j, may); if (t) g.drawImage(t, i * S - me.x, j * S - me.z, S + 0.6 / k, S + 0.6 / k); }
       if (route) { // the way, yellow with a dark edge
         g.beginPath(); const skip = Math.max(1, Math.floor(range / 220)); for (let i = route.from; i < route.pts.length; i += skip) g.lineTo(route.pts[i][0] - me.x, route.pts[i][1] - me.z); const e = route.pts.at(-1); g.lineTo(e[0] - me.x, e[1] - me.z);
         g.lineJoin = g.lineCap = 'round'; g.strokeStyle = '#0c0f11'; g.lineWidth = (square ? 9 : 7.5) / k; g.stroke(); g.strokeStyle = '#ffc91f'; g.lineWidth = (square ? 5.5 : 4.5) / k; g.stroke();

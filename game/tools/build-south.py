@@ -5,7 +5,7 @@
 import sys, os, json, gzip, numpy as np, tifffile
 from PIL import Image
 from scipy.ndimage import map_coordinates, gaussian_filter as G, maximum_filter, minimum_filter, zoom, gaussian_filter1d
-D = sys.argv[1] if len(sys.argv) > 1 else '/tmp/so'
+D = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] != 'petra' else '/tmp/so'
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, '../public/south'); os.makedirs(OUT, exist_ok=True)
 MAP = json.load(open(os.path.join(HERE, 'south-map.json')))
 KZ = 110860.
@@ -69,6 +69,13 @@ def write(name, L, more):
     json.dump(dict(x0=round(L['x0'], 2), z0=round(L['z0'], 2), step=L['step'], nx=h.shape[1], nz=h.shape[0], base=base, px=L['nx'], pz=L['nz'], **more), open(f'{OUT}/{name}.json', 'w'), separators=(',', ':'))
     print(name, h.shape, base, h.max(), {f: os.path.getsize(f'{OUT}/{f}') // 1024 for f in os.listdir(OUT) if f.startswith(name)})
 
+# the way up to the Monastery: no map data at hand, so it is the easiest way through the real heights. It follows Wadi ed-Deir, as the real steps do
+def climb(L, a, b, hard=.28, every=2):
+    from skimage.graph import route_through_array
+    h = G(L['h'], .8); gz, gx = np.gradient(h, 10.); cost = 1 + (np.hypot(gx, gz) / hard) ** 2.2; ij = lambda p: (round((p[1] - L['z0']) / 10), round((p[0] - L['x0']) / 10))
+    P = np.array([[L['x0'] + j * 10, L['z0'] + i * 10] for i, j in route_through_array(cost, ij(a), ij(b), fully_connected=True, geometric=True)[0]], float)
+    P = np.c_[gaussian_filter1d(P[:, 0], 1.3, mode='nearest'), gaussian_filter1d(P[:, 1], 1.3, mode='nearest')][::every]; return [[round(float(x), 1), round(float(z), 1)] for x, z in P]
+
 def points(name, L): return {k: [round((a - L['O'][0]) * L['KX'], 1), round((L['O'][1] - b) * KZ, 1)] for k, (a, b) in MAP[name]['points'].items()}
 
 def petra():
@@ -84,7 +91,16 @@ def petra():
     L['h'] = L['h'] + w * np.maximum(0, G(maximum_filter(L['h'], 11), 1.5) - L['h'])
     low = minimum_filter(L['h'], 7); print('floor', np.round(at(low, line)[::40]), 'top', np.round(at(maximum_filter(L['h'], 13), line)[::40]), 'length', d[-1])
     paths = {k: [[round(a, 1), round(b, 1)] for a, b in xz(np.array(v))] for k, v in MAP['petra']['paths'].items()}
+    paths['climb'] = climb(L, (-1101, -880), (-1997, -1758))
     write('petra', L, dict(points=points('petra', L), paths=paths, siq=[[round(a, 2), round(b, 2)] for a, b in line]))
 
+# where the jeeps drive: the flattest way between the places
+def write_rum(L):
+    way = lambda *p: [q for a, b in zip(p, p[1:]) for q in climb(L, a, b, .1, 4)]
+    T = dict(south=way((0, 300), (150, 1500), (300, 4300), (150, 5905)), spring=way((110, 1300), (-1028, 1684)), dune=way((150, 1500), (2000, 1330)), little=way((300, 4800), (1980, 5980)), fruth=way((1980, 5980), (2560, 11650)), burdah=way((2560, 11650), (6480, 11290)), north=way((0, 220), (1150, -7050)))
+    write('rum', L, dict(points=points('rum', L), tracks=T, climb=climb(L, (6500, 11300), (7080, 12010))))
+
 if __name__ == '__main__':
-    petra(); L = land('rum'); write('rum', L, dict(points=points('rum', L)))
+    petra()
+    if 'petra' in sys.argv: sys.exit()
+    L = land('rum'); write_rum(L)

@@ -26,7 +26,7 @@ export function unpack(buf, D) {
 }
 
 export class Land {
-  constructor(name, D, H) { this.name = name; this.D = D; this.H = H; this.at = PLACES[name]; this.gx = this.gz = 0; this.flat = []; }
+  constructor(name, D, H) { this.name = name; this.D = D; this.H = H; this.at = PLACES[name]; this.gx = this.gz = 0; this.flat = []; this.cuts = []; this.trails = []; this.bowls = []; this.bins = new Map(); }
   inside(x, z, m = 0) { const { x0, z0, step, nx, nz } = this.D; return x > x0 + m && z > z0 + m && x < x0 + (nx - 1) * step - m && z < z0 + (nz - 1) * step - m; }
   // the measured height, rounded. gx, gz: how steep it is there
   bare(x, z) {
@@ -52,8 +52,29 @@ export class Land {
       }
     }
     const g = (1 - r) * quiet; if (g > 0.01) h += g * (rum ? noise(x / 47, z / 38) * 0.75 + (fine < 7 ? noise(x / 13, z / 9) * 0.16 : 0) : noise(x / 30, z / 30) * 0.4 + (fine < 5 ? noise(x / 7, z / 7) * 0.13 : 0));
+    return this.works(x, z, h, fine);
+  }
+  // what people did to the ground: paths, cliffs cut flat for a front, and the bowl of the theatre
+  works(x, z, h, fine) {
+    const t = this.trailAt(x, z); if (t) h += (t.y - h) * t.k;
+    for (const c of this.cuts) { const u = x - c.x, v = z - c.z; if (u * u + v * v > c.far) continue; const a = Math.abs(u * c.nz - v * c.nx), b = u * c.nx + v * c.nz; if (a > c.half + c.side || b > c.apron + 16 || b < -c.deep) continue;
+      if (b > -c.back - fine) { const k = (1 - smooth(c.half, c.half + c.side, a)) * (1 - smooth(c.apron, c.apron + 16, b)); const y = c.y - Math.max(0, b - (c.level ?? 12)) * (c.fall ?? 0); h += (y - h) * (t && b > 3 ? k * (1 - t.k) : k); }
+      else { const k = (1 - smooth(c.half + 3, c.half + c.side, a)) * (1 - smooth(c.deep * 0.5, c.deep, -b)); const up = smooth(0, 15, -c.back - b); h = Math.max(h, h + (c.y + (c.high + 3 - b * 0.3) * up - h) * k); } }
+    for (const c of this.bowls) { const u = x - c.x, v = z - c.z, r = Math.hypot(u, v); if (r > c.r1 + 40) continue; const b = u * c.nx + v * c.nz, a = Math.abs(u * c.nz - v * c.nx); if (b < 2) { if (r < c.r1 + 2.5 + fine) h = c.y - 0.7 * smooth(c.r0 - 1.2, c.r0 + 0.6, r) + Math.max(0, r - c.r0 - 1) * c.rise; else h = Math.max(h, h + (c.y + (c.r1 - c.r0) * c.rise + 13 + (r - c.r1) * 0.3 - h) * smooth(c.r1 + 1, c.r1 + 8, r) * smooth(0, -14, b) * (1 - smooth(c.r1 + 12, c.r1 + 40, r))); } else if (b < 34) h += (c.y - h) * (1 - smooth(30, 46, a)) * (1 - smooth(16, 34, b)); }
     return h;
   }
+  // a path: points [x, z], flat across, not steeper than `steep`. wide: half the width
+  trail(name, P, { wide = 2, soft = 4, steep = 0.5, ends = [] } = {}) {
+    let L = [P[0]]; for (let i = 1; i < P.length; i++) { const [a, b] = P[i - 1], [c, d] = P[i], n = Math.max(1, Math.round(Math.hypot(c - a, d - b) / 2)); for (let k = 1; k <= n; k++) L.push([a + ((c - a) * k) / n, b + ((d - b) * k) / n]); }
+    for (let q = 0; q < 6; q++) L = L.map((p, i) => (i && i < L.length - 1 ? [(L[i - 1][0] + 2 * p[0] + L[i + 1][0]) / 4, (L[i - 1][1] + 2 * p[1] + L[i + 1][1]) / 4] : p));
+    let Y = L.map(([x, z]) => this.bare(x, z)); if (ends[0] !== undefined) Y[0] = ends[0]; if (ends[1] !== undefined) Y[Y.length - 1] = ends[1];
+    for (let q = 0; q < 30; q++) Y = Y.map((y, i) => (i && i < Y.length - 1 ? (Y[i - 1] + 2 * y + Y[i + 1]) / 4 : y)); const d = (i) => Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1]) * steep;
+    for (let q = 0; q < 3; q++) { for (let i = 1; i < Y.length; i++) Y[i] = clamp(Y[i], Y[i - 1] - d(i), Y[i - 1] + d(i)); if (ends[1] !== undefined) Y[Y.length - 1] = ends[1]; for (let i = Y.length - 2; i >= 0; i--) Y[i] = clamp(Y[i], Y[i + 1] - d(i + 1), Y[i + 1] + d(i + 1)); if (ends[0] !== undefined) Y[0] = ends[0]; }
+    const t = { name, P: L.map(([x, z], i) => [x, z, Y[i]]), wide, soft }; this.trails.push(t); t.P.forEach((p) => { const r = Math.ceil((wide + soft) / 16), i = Math.floor(p[0] / 16), j = Math.floor(p[1] / 16); for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) { const k = (i + a) * 8192 + j + b; if (!this.bins.has(k)) this.bins.set(k, new Set()); this.bins.get(k).add([p, t]); } }); return t;
+  }
+  trailAt(x, z) { const l = this.bins.get(Math.floor(x / 16) * 8192 + Math.floor(z / 16)); if (!l) return null; let m = 1e9, o = null, w = 0, y = 0; for (const [p, t] of l) { const d = Math.hypot(p[0] - x, p[1] - z); if (d < m) { m = d; o = t; } if (d < 7) { const q = 1 / (0.3 + d * d); w += q; y += q * p[2]; } } if (!o || m > o.wide + o.soft) return null; return { y: w ? y / w : 0, k: w ? 1 - smooth(o.wide, o.wide + o.soft, m) : 0, t: o, d: m }; }
+  // a front cut into a cliff: its place, the way it looks, half the width and the height. apron: level ground before it
+  cut(c) { const o = { side: 26, deep: 60, apron: 16, back: 3.6, ...c }; o.far = (o.half + o.side + Math.max(o.deep, o.apron + 16)) ** 2; this.cuts.push(o); return o; }
   // exactly what is drawn under your feet: the same small triangles as the picture
   foot(x, z) {
     const q = this.cell ?? 1.5, i = Math.floor(x / q), j = Math.floor(z / q), u = x / q - i, v = z / q - j, a = this.node(i, j), b = this.node(i + 1, j), c = this.node(i, j + 1), d = this.node(i + 1, j + 1);

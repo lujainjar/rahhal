@@ -12,12 +12,13 @@
   },
   "told": {
    "en": "No hand cut this way. The mountain split by itself, and people only tidied it up. Look up: that is all the sky you get until the end.",
-   "ar": "ما حدا حفر هالطريق. الجبل انشق لحاله، والناس بس رتّبته. اطلع لفوق: هاي كل السما اللي إلك لحد الآخر."
+   "ar": "ما حدا حفر هالطريق. الجبل انشق لحاله، والناس بس رتّبته. اطّلعوا لفوق: هاي كل السما اللي إلكم لحد الآخر."
   },
   "sources": [
    "https://en.wikipedia.org/wiki/Petra",
    "https://whc.unesco.org/en/list/326"
-  ]
+  ],
+  "by": "so-odeh"
  },
  {
   "id": "water",
@@ -36,7 +37,8 @@
   },
   "sources": [
    "https://whc.unesco.org/en/list/326"
-  ]
+  ],
+  "by": "so-odeh"
  },
  {
   "id": "treasury",
@@ -57,7 +59,8 @@
    "https://archnet.org/sites/10364",
    "https://smarthistory.org/petra-rock-cut-facades"
   ],
-  "open": "Its date is not sure: 1st century BC to 2nd century AD in different sources."
+  "open": "Its date is not sure: 1st century BC to 2nd century AD in different sources.",
+  "by": "so-sultan"
  },
  {
   "id": "facades",
@@ -76,7 +79,8 @@
   },
   "sources": [
    "https://smarthistory.org/petra-rock-cut-facades"
-  ]
+  ],
+  "by": "so-nayef"
  },
  {
   "id": "theatre",
@@ -91,12 +95,13 @@
   },
   "told": {
    "en": "Eight and a half thousand people sat here. Say something from the middle, and your friend hears you from the last row. Go on, try.",
-   "ar": "تمن آلاف وخمسمية واحد كانوا يقعدوا هون. احكي إشي من النص، وصاحبك بسمعك من آخر صف. يلا، جرّب."
+   "ar": "تمن آلاف وخمسمية واحد كانوا يقعدوا هون. احكوا إشي من النص، وصاحبكم بسمعكم من آخر صف. يلا، جرّبوا."
   },
   "sources": [
    "https://smarthistory.org/petra-rock-cut-facades",
    "https://en.wikipedia.org/wiki/Petra"
-  ]
+  ],
+  "by": "so-nayef"
  },
  {
   "id": "urn",
@@ -111,12 +116,13 @@
   },
   "told": {
    "en": "First a tomb, then a church, and now pigeons. Every one of them said: what a beautiful ceiling. Look at the colours of the rock.",
-   "ar": "كان قبر، وصار كنيسة، وهلأ للحمام. وكلهم حكوا: ما أحلى السقف. شوف ألوان الصخر."
+   "ar": "كان قبر، وصار كنيسة، وهلأ للحمام. وكلهم حكوا: ما أحلى السقف. شوفوا ألوان الصخر."
   },
   "sources": [
    "https://en.wikipedia.org/wiki/Petra",
    "https://whc.unesco.org/en/list/326"
-  ]
+  ],
+  "by": "so-hala"
  },
  {
   "id": "street",
@@ -136,7 +142,8 @@
   "sources": [
    "https://en.wikipedia.org/wiki/Petra",
    "https://whc.unesco.org/en/list/326"
-  ]
+  ],
+  "by": "so-khalaf"
  },
  {
   "id": "qasr",
@@ -156,7 +163,8 @@
   "sources": [
    "https://whc.unesco.org/en/list/326",
    "https://en.wikipedia.org/wiki/Petra"
-  ]
+  ],
+  "by": "so-khalaf"
  },
  {
   "id": "monastery",
@@ -171,13 +179,14 @@
   },
   "told": {
    "en": "You climbed more than eight hundred steps, so I will tell you the truth: it was never a monastery. Sit down. The view is real, and so is the tea.",
-   "ar": "طلعت فوق تمنمية درجة، فبحكيلك الصحيح: عمره ما كان دير. اقعد. المنظر حقيقي، والشاي كمان."
+   "ar": "طلعتوا فوق تمنمية درجة، فبحكيلكم الصحيح: عمره ما كان دير. اقعدوا. المنظر حقيقي، والشاي كمان."
   },
   "sources": [
    "https://smarthistory.org/petra-rock-cut-facades",
    "https://www.roughguides.com/jordan/petra/monastery-route"
   ],
-  "open": "Its size differs between sources."
+  "open": "Its size differs between sources.",
+  "by": "so-thamer"
  },
  {
   "id": "end",
@@ -196,7 +205,8 @@
   },
   "sources": [
    "https://en.wikipedia.org/wiki/Petra"
-  ]
+  ],
+  "by": "so-thamer"
  },
  {
   "id": "rum",
@@ -216,7 +226,8 @@
   "sources": [
    "https://whc.unesco.org/en/list/1377",
    "https://en.wikipedia.org/wiki/Wadi_Rum"
-  ]
+  ],
+  "by": "so-zayed"
  },
  {
   "id": "khazali",
@@ -231,12 +242,13 @@
   },
   "told": {
    "en": "No phone, no paper. He wanted to say \"I was here\", so he wrote it on the mountain. Look with your eyes, not with your hands.",
-   "ar": "لا تلفون ولا ورق. كان بدّه يحكي \"أنا كنت هون\"، فكتبها عالجبل. اتفرّج بعيونك، مش بإيديك."
+   "ar": "لا تلفون ولا ورق. كان بدّه يحكي: أنا كنت هون، فكتبها عالجبل. اتفرّجوا بعيونكم، مش بإيديكم."
   },
   "sources": [
    "https://whc.unesco.org/en/list/1377",
    "https://en.wikipedia.org/wiki/Wadi_Rum"
-  ]
+  ],
+  "by": "so-rashid"
  },
  {
   "id": "pillars",
@@ -251,11 +263,12 @@
   },
   "told": {
    "en": "Seven pillars? Count them. Most people stop at five. The old people call it Al-Mazmar.",
-   "ar": "سبع أعمدة؟ عدّهم. أغلب الناس بتوقف عند الخمسة. الكبار بسمّوه المزمار."
+   "ar": "سبع أعمدة؟ عدّوهم. أغلب الناس بتوقف عند الخمسة. الكبار بسمّوه المزمار."
   },
   "sources": [
    "https://en.wikipedia.org/wiki/Wadi_Rum"
-  ]
+  ],
+  "by": "so-zayed"
  },
  {
   "id": "spring",
@@ -275,7 +288,8 @@
   "sources": [
    "https://en.wikipedia.org/wiki/Wadi_Rum"
   ],
-  "open": "Another spring, Ain Abu Aineh, is often shown under the same name."
+  "open": "Another spring, Ain Abu Aineh, is often shown under the same name.",
+  "by": "so-mutlaq"
  },
  {
   "id": "stone",
@@ -290,12 +304,13 @@
   },
   "told": {
    "en": "The red is iron. The mountain is rusting, like my car. But the mountain gets more beautiful.",
-   "ar": "الحمار هاد حديد. الجبل عم بصدّي، زي سيارتي. بس الجبل بحلى."
+   "ar": "اللون الأحمر هاد حديد. الجبل عم بصدّي، زي سيارتي. بس الجبل بحلى."
   },
   "sources": [
    "https://whc.unesco.org/en/list/1377",
    "https://en.wikipedia.org/wiki/Wadi_Rum"
-  ]
+  ],
+  "by": "so-rashid"
  },
  {
   "id": "bedu",
@@ -310,11 +325,12 @@
   },
   "told": {
    "en": "My grandfather read the sand like you read your phone. Who passed, when, and whether the camel was tired.",
-   "ar": "جدّي كان يقرا الرمل زي ما إنت بتقرا تلفونك. مين مرق، وإيمتى، والجمل تعبان ولا لأ."
+   "ar": "جدّي كان يقرا الرمل زي ما إنتو بتقروا تلفوناتكم. مين مرق، وإيمتى، والجمل تعبان ولا لأ."
   },
   "sources": [
    "https://ich.unesco.org/ar/RL/-00122"
-  ]
+  ],
+  "by": "so-awwad"
  },
  {
   "id": "films",
@@ -333,6 +349,7 @@
   },
   "sources": [
    "https://en.wikipedia.org/wiki/Wadi_Rum"
-  ]
+  ],
+  "by": "so-lamees"
  }
 ]

@@ -735,6 +735,206 @@
    "pitch": 1,
    "speed": 1,
    "stability": 0.45
+  },
+  "so-ticket": {
+   "voiceId": "1aK0EJ6pJ8Hdt7X3YPey",
+   "sex": "male",
+   "age": "middle_aged",
+   "sound": "Petra and Wadi Rum",
+   "find": [],
+   "pitch": 1,
+   "speed": 1.0,
+   "stability": 0.5
+  },
+  "so-ticket-petra": {
+   "voiceId": "pnJvYcvEsbW4fHpTq62L",
+   "sex": "male",
+   "age": "middle_aged",
+   "sound": "Petra and Wadi Rum",
+   "find": [],
+   "pitch": 1,
+   "speed": 1.0,
+   "stability": 0.5
+  },
+  "so-ticket-rum": {
+   "voiceId": "zmswyGw5Rf9gPo4VJjfA",
+   "sex": "male",
+   "age": "middle_aged",
+   "sound": "Petra and Wadi Rum",
+   "find": [],
+   "pitch": 1,
+   "speed": 1.0,
+   "stability": 0.5
+  },
+  "so-odeh": {
+   "voiceId": "uO7sOyy0Omg6YV6Jfwcd",
+   "sex": "male",
+   "age": "middle_aged",
+   "sound": "Petra and Wadi Rum",
+   "find": [],
+   "pitch": 1,
+   "speed": 1.0,
+   "stability": 0.5
+  },
+  "so-sanad": {
+   "voiceId": "ckaeRWMtCV0u0pUT3wX1",
+   "sex": "female",
+   "age": "old",
+   "sound": "Petra and Wadi Rum",
+   "find": [],
+   "pitch": 1,
+   "speed": 0.95,
+   "stability": 0.5
+  },
+  "so-sultan": {
+   "voiceId": "TEHL555vDxKJtOLHqlwk",
+   "sex": "male",
+   "age": "middle_aged",
+   "sound": "Petra and Wadi Rum",
+   "find": [],
+   "pitch": 1,
+   "speed": 1.0,
+   "stability": 0.5
+  },
+  "so-nayef": {
+   "voiceId": "0PoIgBRx1eKwLl12q7XZ",
+   "sex": "male",
+   "age": "middle_aged",
+   "sound": "Petra and Wadi Rum",
+   "find": [],
+   "pitch": 1,
+   "speed": 1.0,
+   "stability": 0.5
+  },
+  "so-hala": {
+   "voiceId": "iIIMrkfGuAyFOZsShpgf",
+   "sex": "female",
+   "age": "middle_aged",
+   "sound": "Petra and Wadi Rum",
+   "find": [],
+   "pitch": 1,
+   "speed": 1.0,
+   "stability": 0.5
+  },
+  "so-khalaf": {
+   "voiceId": "ipJvsIVqDne9YXl6Gmvm",
+   "sex": "male",
+   "age": "middle_aged",
+   "sound": "Petra and Wadi Rum",
+   "find": [],
+   "pitch": 1,
+   "speed": 1.0,
+   "stability": 0.5
+  },
+  "so-thamer": {
+   "voiceId": "uBcxFSB39tJCuUrz0uiF",
+   "sex": "male",
+   "age": "old",
+   "sound": "Petra and Wadi Rum",
+   "find": [],
+   "pitch": 1,
+   "speed": 0.95,
+   "stability": 0.5
+  },
+  "so-zayed": {
+   "voiceId": "9hyuOyqhWzqw6x9yjVEc",
+   "sex": "male",
+   "age": "middle_aged",
+   "sound": "Petra and Wadi Rum",
+   "find": [],
+   "pitch": 1,
+   "speed": 1.0,
+   "stability": 0.5
+  },
+  "so-awwad": {
+   "voiceId": "gVuTJKaZArNbrgGfcWvg",
+   "sex": "male",
+   "age": "middle_aged",
+   "sound": "Petra and Wadi Rum",
+   "find": [],
+   "pitch": 1,
+   "speed": 0.95,
+   "stability": 0.5
+  },
+  "so-hamad": {
+   "voiceId": "n4Wrd4DRqduiOixKpGHt",
+   "sex": "male",
+   "age": "middle_aged",
+   "sound": "Petra and Wadi Rum",
+   "find": [],
+   "pitch": 1,
+   "speed": 1.0,
+   "stability": 0.5
+  },
+  "so-lamees": {
+   "voiceId": "vWus43P8xcw7Anf7Y4Hk",
+   "sex": "female",
+   "age": "middle_aged",
+   "sound": "Petra and Wadi Rum",
+   "find": [],
+   "pitch": 1,
+   "speed": 1.0,
+   "stability": 0.5
+  },
+  "so-ayed": {
+   "voiceId": "j2SmAsUegz7ncz4AXe6D",
+   "sex": "female",
+   "age": "middle_aged",
+   "sound": "Petra and Wadi Rum",
+   "find": [],
+   "pitch": 1,
+   "speed": 1.0,
+   "stability": 0.5
+  },
+  "so-rashid": {
+   "voiceId": "QwGrlAV1j4sW7N8Qpjzc",
+   "sex": "male",
+   "age": "middle_aged",
+   "sound": "Petra and Wadi Rum",
+   "find": [],
+   "pitch": 1,
+   "speed": 1.0,
+   "stability": 0.5
+  },
+  "so-mutlaq": {
+   "voiceId": "XxjTUkyRExytxt2O0zur",
+   "sex": "male",
+   "age": "middle_aged",
+   "sound": "Petra and Wadi Rum",
+   "find": [],
+   "pitch": 1,
+   "speed": 1.0,
+   "stability": 0.5
+  },
+  "so-emma": {
+   "voiceId": "GG5irvlPHX1wHJzYUMBK",
+   "sex": "female",
+   "age": "middle_aged",
+   "sound": "Petra and Wadi Rum",
+   "find": [],
+   "pitch": 1,
+   "speed": 1.0,
+   "stability": 0.5
+  },
+  "so-marco": {
+   "voiceId": "bIHbv24MWmeRgasZH58o",
+   "sex": "male",
+   "age": "middle_aged",
+   "sound": "Petra and Wadi Rum",
+   "find": [],
+   "pitch": 1,
+   "speed": 1.0,
+   "stability": 0.5
+  },
+  "so-jack": {
+   "voiceId": "IKne3meq5aSn9XLyUdCD",
+   "sex": "male",
+   "age": "middle_aged",
+   "sound": "Petra and Wadi Rum",
+   "find": [],
+   "pitch": 1,
+   "speed": 1.0,
+   "stability": 0.5
   }
  }
 }

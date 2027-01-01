@@ -20,7 +20,7 @@ export function makeGround({ land, gorge, mat, low }) {
     const I = r.m.geometry.index, A = I.array, { step } = r, x0 = r.cx - H2 * step, z0 = r.cz - H2 * step, s = rings[k - 1], hx0 = s ? s.cx - H2 * s.step : 0, hx1 = s ? s.cx + H2 * s.step : 0, hz0 = s ? s.cz - H2 * s.step : 0, hz1 = s ? s.cz + H2 * s.step : 0; let c = 0;
     const B = gorge?.box, cuts = B && step < 7 && x0 < B[2] && x0 + N * step > B[0] && z0 < B[3] && z0 + N * step > B[1];
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-      const x = x0 + (i + 0.5) * step, z = z0 + (j + 0.5) * step; if (s && x > hx0 && x < hx1 && z > hz0 && z < hz1) continue; if (cuts) { const o = gorge.near(x, z); if (o && o.d > 1.5 - BACK + step * 0.5) continue; }
+      const x = x0 + (i + 0.5) * step, z = z0 + (j + 0.5) * step; if (s && x > hx0 && x < hx1 && z > hz0 && z < hz1) continue; if (cuts) { const o = gorge.near(x, z); if (o && o.d > 1.5 - BACK + step * 0.5 && !(gorge.own && o.p.s < 7)) continue; }
       const a = j * n + i; A[c++] = a; A[c++] = a + n; A[c++] = a + 1; A[c++] = a + 1; A[c++] = a + n; A[c++] = a + n + 1;
     }
     I.needsUpdate = true; r.m.geometry.setDrawRange(0, c);

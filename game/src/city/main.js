@@ -301,7 +301,8 @@ function step(dt) {
   }
   alt = world_.far ? cam.position.y - world_.far.hill(cam.position.x, cam.position.z) : cam.position.y - geo.hill(clamp(cam.position.x, -14e3, 12e3), clamp(cam.position.z, -12e3, 12e3));
   rise();
-  if (alt < 9000 || intro) {
+  if (world_.far) life.update(dt, { x: at_.x, y: at_.y, z: at_.z, speed, car: !!ride }, cam); // outside the map: no streets, no houses
+  else if (alt < 9000 || intro) {
     geo.need(at_.x - 320, at_.z - 320, at_.x + 320, at_.z + 320);
     city.update(at_.x, at_.z, cam, alt > 900 || Math.hypot(fv.x, fv.z) > 150, SR * 1.6);
     if (alt < 350) life.update(dt, { x: at_.x, y: at_.y, z: at_.z, speed, car: !!ride }, cam);
