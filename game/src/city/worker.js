@@ -14,7 +14,9 @@ import { makeWalls } from './walls.js';
 import { planGround } from './planned.js';
 import { byWay, onWay } from './storyway.js';
 import { CUT, STRIP, onStreet, WEST, EAST } from '../abdali/plan.js';
-import { CUTS, APRONS, clearOf } from '../taj/plan.js';
+import { CUTS as TAJ_CUTS, APRONS as TAJ_APRONS, clearOf } from '../taj/plan.js';
+import * as Civil from '../civil/plan.js';
+const CUTS = [...TAJ_CUTS, ...Civil.CUTS], APRONS = [...TAJ_APRONS, Civil.APRON];
 let geo, ready, busStops = [];
 const FH = 3.4; // floor height
 // solid parts of house fronts, see kit.js: x, y, z, turn, half width, half height, two numbers for the colour
@@ -1013,7 +1015,7 @@ function settle(inst, bufs, skip) {
 }
 // nothing by chance on the Boulevard (its trees, lamps and seats are in src/abdali/street.js), nor in the yard and doors of Taj Mall
 function tidy(inst, wire, X, Z, S, detail) {
-  const taj = X < -3630 && X + S > -3820 && Z < 1075 && Z + S > 870; if (!taj && (X > EAST + 20 || X + S < WEST - 20 || Z > -1560 || Z + S < -1690)) return; const no = (x, z) => (taj ? clearOf(x, z) : onStreet(x, z, 0.4));
+  const taj = X < -3630 && X + S > -3820 && Z < 1075 && Z + S > 870, civil = Civil.nearBox(X, Z, S); if (!taj && !civil && (X > EAST + 20 || X + S < WEST - 20 || Z > -1560 || Z + S < -1690)) return; const no = (x, z) => (civil ? Civil.clearOf(x, z) : taj ? clearOf(x, z) : onStreet(x, z, 0.4));
   const N = { tree: detail ? 6 : 5, cypress: detail ? 6 : 5, palm: detail ? 6 : 5, tank: 6, car: 6, lotcar: 6, ...Object.fromEntries(KIT.map((k) => [k, 8])) }, keep = (l, n, far) => { const o = []; for (let i = 0; i < l.length; i += n) if (!no(l[i] + X, l[i + 2] + Z) && !(far && no(l[i + 3] + X, l[i + 5] + Z))) for (let j = 0; j < n; j++) o.push(l[i + j]); return o; };
   for (const k in inst) if (inst[k].length) inst[k] = keep(inst[k], N[k] ?? 5);
   const o = keep(wire, 6, true); wire.length = 0; for (const v of o) wire.push(v);

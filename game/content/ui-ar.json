@@ -1409,5 +1409,19 @@
  "Abu Laith pulled the handbrake! Children!": "أبو ليث شد الهاندبريك! أولاد!",
  "You let her pay. The whole street will know": "هي اللي دفعت. كل الشارع رح يعرف",
  "She did. You did not even try": "هي. وإنت ما حاولت{|ي}",
- "Read Yazan's message": "{اقرا|اقري} رسالة يزن"
+ "Read Yazan's message": "{اقرا|اقري} رسالة يزن",
+ "Talk at window {}": "شباك {}",
+ "Take a number": "اسحب دور",
+ "Your number: {}": "دورك: {}",
+ "Your number is {}. Sit down, they will call you": "دورك {}. {اقعد|اقعدي}، رح ينادوا عليك",
+ "Your number! Go to window {}": "إجا دورك! {روح|روحي} على شباك {}",
+ "Go to window {}": "{روح|روحي} على شباك {}",
+ "{} before you": "قبلك {}",
+ "Ask at the information desk": "{اسأل|اسألي} الاستعلامات",
+ "Ask for a copy": "{اطلب|اطلبي} تصوير",
+ "The machine": "الماكينة",
+ "The clerk": "الموظف",
+ "Information": "الاستعلامات",
+ "The copy man": "تبع التصوير",
+ "Nobody is here. His tea is still warm": "ما في حدا هون. شايه لسّا سخن"
 }

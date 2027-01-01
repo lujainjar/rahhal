@@ -5,6 +5,7 @@ import * as T from 'three';
 import { route, street } from './police.js';
 import { hud } from '../ui/hud.js';
 import { out } from '../city/rooms.js';
+import { DOOR as CIVIL_DOOR, aisle } from '../civil/plan.js';
 
 // step: metres from one row of the path to the next. wide: half its width. arrow: metres from one arrow to the next. near: no path when the place is so close. off: so far from it, it looks for a new way
 const CAR = { step: 2, wide: 1.05, arrow: 3.2, near: 14, off: 18, far: 1e9 }, FOOT = { step: 1, wide: 0.42, arrow: 1.5, near: 5, off: 11, far: 3000, foot: true }; // far: nobody walks 3 km
@@ -66,8 +67,8 @@ export function makePath(w) {
     const me = ++asking, R = geo.meta.region, d = Math.hypot(to[0] - o.x, to[1] - o.z), n = Math.ceil(d / (R / 2)) || 1, all = []; goal = [to[0], to[1]]; rest = 1e9; wrong = 0; // rest: seconds before it may look again
     if (o.z < 12500) for (let i = 0; i <= n; i++) { const a = o.x + ((to[0] - o.x) * i) / n, b = o.z + ((to[1] - o.z) * i) / n; all.push(geo.need(a - 450, b - 450, a + 450, b + 450)); }
     try { await Promise.all(all); } catch { rest = 10; return; } if (me !== asking) return;
-    const r = mine.foot ? w.rooms?.in(o.x, o.z) : null, door = r && [-1.1, 1.15].map((b) => out(r, r.door, b)), l = r ? await onFoot({ x: door[1][0], y: geo.foot(...door[1]), z: door[1][1] }, to).then((q) => q && [[o.x, o.z], ...door, ...q.slice(1)]) : mine.foot ? await onFoot(o, to) : route(geo, life, o.x, o.z, to[0], to[1], { full: true, yaw: o.yaw, wrong: 14 }); if (me !== asking) return;
-    rest = l ? 3 : 10; way = l && rows(l, mine.step); if (way && mine.foot) for (const p of way) if (!p[2] && geo.inside(p[0], p[1]) && !(r && w.rooms.at(p[0], p[1]))) { const q = geo.push(p[0], p[1], 0.5); if (q) { p[0] = q[0]; p[1] = q[1]; } } // round the corners of houses
+    const r = mine.foot ? w.rooms?.in(o.x, o.z) : null, door = r && [-1.1, 1.15].map((b) => out(r, r.door, b)), hall = mine.foot && geo.civil, here = hall?.hall(o.x, o.z), there = hall?.hall(...to), l = here && there ? [[o.x, o.z], ...aisle([o.x, o.z], to), to] : here || there ? await onFoot(here ? { x: CIVIL_DOOR[1][0], y: geo.foot(...CIVIL_DOOR[1]), z: CIVIL_DOOR[1][1] } : o, there ? CIVIL_DOOR[1] : to).then((q) => q && [...(here ? [[o.x, o.z], ...aisle([o.x, o.z], CIVIL_DOOR[0]), CIVIL_DOOR[0]] : []), ...q, ...(there ? [CIVIL_DOOR[0], ...aisle(CIVIL_DOOR[0], to), to] : [])]) : r ? await onFoot({ x: door[1][0], y: geo.foot(...door[1]), z: door[1][1] }, to).then((q) => q && [[o.x, o.z], ...door, ...q.slice(1)]) : mine.foot ? await onFoot(o, to) : route(geo, life, o.x, o.z, to[0], to[1], { full: true, yaw: o.yaw, wrong: 14 }); if (me !== asking) return;
+    rest = l ? 3 : 10; way = l && rows(l, mine.step); if (way && mine.foot) for (const p of way) if (!p[2] && geo.inside(p[0], p[1]) && !(r && w.rooms.at(p[0], p[1])) && !geo.civil?.in(p[0], p[1], 0.3)) { const q = geo.push(p[0], p[1], 0.5); if (q) { p[0] = q[0]; p[1] = q[1]; } } // round the corners of houses
     if (way && way.length < 3) way = null; at = 0; drawn = -1; lead = way ? Math.hypot(way[0][0] - o.x, way[0][1] - o.z) : 0; if (!way) { mesh.visible = false; return; }
     way[0][3] = mine.foot ? geo.foot(way[0][0], way[0][1], o.y) : geo.ride(way[0][0], way[0][1], way[1][0] - way[0][0], way[1][1] - way[0][1], o.y);
   }

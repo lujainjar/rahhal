@@ -14,6 +14,7 @@ import { makeCity } from './city.js';
 import { makeLandmarks } from './landmarks.js';
 import { makeAbdali } from '../abdali/index.js';
 import { makeTaj } from '../taj/index.js';
+import { makeCivil } from '../civil/index.js';
 import { makeLife } from './life.js';
 import { makeEarth } from './earth.js';
 import { makeBuses } from './buses.js';
@@ -95,6 +96,7 @@ await city.geo.need(-1500, -1350, -1250, -1100).then(() => city.geo.need(560, -7
 makeLandmarks({ scene, geo: city.geo, tex, extra: city.mats.extra, base, low });
 const abdali = makeAbdali({ scene, city, tex, low, renderer });
 const taj = makeTaj({ scene, city, tex, low, abdali }); // Taj Mall
+const civil = makeCivil({ scene, city, low }); // the Civil Status office in Tabarbour
 const life = makeLife({ scene, city, low, loadModel: (w) => begun.then(() => new GLTFLoader().loadAsync(`${base}people/${w}.glb`)) });
 
 const lights = makeLightPosts({ scene, geo: city.geo, low });
@@ -234,12 +236,13 @@ function step(dt) {
     pos.set(o.x, o.y, o.z); face = o.face; speed = air = 0; jump = false; seen = touch.size ? 0 : seen + dt;
     if (o.look !== undefined && seen > 0.7) yaw += ((((o.look - yaw + Math.PI) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) - Math.PI) * Math.min(1, dt * Math.min(4.5, 0.6 + o.v * 0.3));
   } else {
-  geo.mall?.step(pos.x, pos.y, pos.z); geo.taj?.step(pos.x, pos.y, pos.z);
+  geo.mall?.step(pos.x, pos.y, pos.z); geo.taj?.step(pos.x, pos.y, pos.z); geo.civil?.step(pos.x, pos.y, pos.z);
   let x = pos.x + Math.sin(face) * speed * dt, z = pos.z + Math.cos(face) * speed * dt;
   [x, z] = life.push(x, z, 0.3, pos.y);
   [x, z] = buses.push(x, z, 0.32);
   [x, z] = abdali.push(x, z, 0.32);
   [x, z] = taj.push(x, z, 0.32);
+  [x, z] = civil.push(x, z, 0.32);
   [x, z] = city.push(x, z, 0.36);
   if (!air && geo.rail(pos.x, pos.z, pos.y, x, z)) { if (!geo.rail(pos.x, pos.z, pos.y, x, pos.z)) z = pos.z; else if (!geo.rail(pos.x, pos.z, pos.y, pos.x, z)) x = pos.x; else { x = pos.x; z = pos.z; } } // the rail of a bridge
   let g = geo.foot(x, z, pos.y);
@@ -285,7 +288,7 @@ function step(dt) {
       tx = at_.x - Math.cos(y2) * side, ty = at_.y + (air2 ? 0 : ride ? 1.35 : 1.55), tz = at_.z + Math.sin(y2) * side, dy = Math.sin(p), dx = -Math.sin(y2) * Math.cos(p), dz = -Math.cos(y2) * Math.cos(p);
     let d = 0.5, m = Math.min(dist, 16);
     const walk = !air2 && !ride, room = walk && geo.rooms?.by(pos.x, pos.z);
-    const hit = (d) => { const x = tx + dx * d, z = tz + dz * d, y = ty + dy * d; if (room) { const c = geo.rooms.clear(room, x, y, z); if (c !== undefined) return !c; } if (geo.mall?.me && !air2 && !ride) return !geo.mall.clear(x, y, z); if (geo.taj?.me && !air2 && !ride) return !geo.taj.clear(x, y, z); if (walk && buses.lanes.blocks(pos, x, y, z)) return true; const b = geo.inside(x, z); if (b) return y < topOf(b, x, z) + 0.4; if (y < geo.floor(x, z) + 0.2) return true; for (const q of geo.roadsAt(x, z)) if (q.r.bridge && q.e < 0.2) { const k = geo.level(q); if (y < k + 0.3 && y > k - 1.2) return true; } return false; }
+    const hit = (d) => { const x = tx + dx * d, z = tz + dz * d, y = ty + dy * d; if (room) { const c = geo.rooms.clear(room, x, y, z); if (c !== undefined) return !c; } if (geo.mall?.me && !air2 && !ride) return !geo.mall.clear(x, y, z); if (geo.taj?.me && !air2 && !ride) return !geo.taj.clear(x, y, z); if (geo.civil?.me && !air2 && !ride) return !geo.civil.clear(x, y, z); if (walk && buses.lanes.blocks(pos, x, y, z)) return true; const b = geo.inside(x, z); if (b) return y < topOf(b, x, z) + 0.4; if (y < geo.floor(x, z) + 0.2) return true; for (const q of geo.roadsAt(x, z)) if (q.r.bridge && q.e < 0.2) { const k = geo.level(q); if (y < k + 0.3 && y > k - 1.2) return true; } return false; }
     if (dist < 16) { while (d < m && !hit(d + 0.3)) d += 0.2; d = Math.min(d, dist); if (walk && near > 0) d = near + (d - near) * (1 - Math.exp(-dt * (d < near ? (room ? 11 : 30) : 5))); near = walk ? d : 0; } else { d = dist; near = 0; } // no sudden jumps of the camera
     cam.position.set(tx + dx * d, ty + dy * d, tz + dz * d);
     if (dist >= 14 && dist < 400) { // over the roofs, never through a house
@@ -304,6 +307,7 @@ function step(dt) {
   }
   abdali.update(dt, at_, cam, time, alt);
   taj.update(dt, at_, cam, alt);
+  civil.update(dt, at_, alt);
   lights.update(dt, at_, alt < 350);
   buses.update(dt, at_, cam, alt < 350 || !!buses.riding);
   if (alt >= 350 && !buses.riding) buses.hide();
@@ -455,5 +459,5 @@ document.body.classList.add('ready');
 if (!low) setTimeout(() => earth.load(), lands ? 60000 : 6000); // on a phone they come when you fly or zoom out
 setTimeout(() => document.body.classList.add('quiet'), 25000);
 if (low) world_.tick.push(makeSweeper(scene)); // phones: what is no longer in the game leaves the graphics memory
-window.world = { mirror, abdali, taj, designHero, get hold() { return world_.hold; }, set hold(v) { world_.hold = v; }, pose: world_.pose, tick: world_.tick, get lock() { return world_.lock; }, set lock(v) { world_.lock = v; if (v) distT = Math.min(distT, 3.6); }, get slow() { return world_.slow; }, set slow(v) { world_.slow = v; }, speedOf: () => speed, get move() { return move; }, get pace() { return world_.pace; }, set pace(v) { world_.pace = v; }, shift(dx, dz, f) { if (dx || dz) { const [x, z] = city.push(pos.x + dx, pos.z + dz, 0.36), g = geo.foot(x, z, pos.y); if (Math.abs(g - pos.y) < 0.55) { pos.x = x; pos.z = z; } } if (f !== undefined) face = f; }, lights, buses, busUI, each, get me() { return me; }, get act() { return act; }, base, low, setRide(v, d) { ride = v; seen = 9; if (d) distT = d; if (v) pitch = 0.16; }, get ride() { return ride; }, place(x, z, f) { pos.set(x, geo.foot(x, z), z); face = f; speed = 0; }, get dist() { return distT; }, get yaw() { return yaw; }, get face() { return face; }, get flying() { return air2; }, sound, hear, setTime, time, T, life, scene, cam, renderer, comp, sunRays, city, geo, pos, step, go, label, key, sun, fps: () => quality.fps, quality, look(y, p, d) { yaw = y; pitch = p; dist = distT = d ?? dist; }, earth, tags, paint, setFly, fp, get intro() { return intro; }, set intro(v) { intro = v; }, zoomTo(d) { dist = distT = d; }, get alt() { return alt; }, fly(v) { flying = v; me.visible = !v; } };
+window.world = { mirror, abdali, taj, civil, designHero, get hold() { return world_.hold; }, set hold(v) { world_.hold = v; }, pose: world_.pose, tick: world_.tick, get lock() { return world_.lock; }, set lock(v) { world_.lock = v; if (v) distT = Math.min(distT, 3.6); }, get slow() { return world_.slow; }, set slow(v) { world_.slow = v; }, speedOf: () => speed, get move() { return move; }, get pace() { return world_.pace; }, set pace(v) { world_.pace = v; }, shift(dx, dz, f) { if (dx || dz) { const [x, z] = city.push(pos.x + dx, pos.z + dz, 0.36), g = geo.foot(x, z, pos.y); if (Math.abs(g - pos.y) < 0.55) { pos.x = x; pos.z = z; } } if (f !== undefined) face = f; }, lights, buses, busUI, each, get me() { return me; }, get act() { return act; }, base, low, setRide(v, d) { ride = v; seen = 9; if (d) distT = d; if (v) pitch = 0.16; }, get ride() { return ride; }, place(x, z, f) { pos.set(x, geo.foot(x, z), z); face = f; speed = 0; }, get dist() { return distT; }, get yaw() { return yaw; }, get face() { return face; }, get flying() { return air2; }, sound, hear, setTime, time, T, life, scene, cam, renderer, comp, sunRays, city, geo, pos, step, go, label, key, sun, fps: () => quality.fps, quality, look(y, p, d) { yaw = y; pitch = p; dist = distT = d ?? dist; }, earth, tags, paint, setFly, fp, get intro() { return intro; }, set intro(v) { intro = v; }, zoomTo(d) { dist = distT = d; }, get alt() { return alt; }, fly(v) { flying = v; me.visible = !v; } };
 if (!window.stopLoop) requestAnimationFrame(frame);
