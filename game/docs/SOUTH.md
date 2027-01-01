@@ -47,6 +47,15 @@ His other photos show Amman, Jerash, the Dead Sea, a canyon with water, a castle
 - New facts only with a source in the file.
 - `told` is not yet read by somebody from the south.
 
+- Every fact is always shown in Arabic and in English, in both languages of the game (Mohammad's wish).
+
+## How it is made (`src/south`)
+- `world.south.travel.go('petra' | 'rum' | 'amman', start)` goes there with the loading screen; `world.south.to()` does the same without it. `starts.js`: what the menu offers.
+- `plan.js`: the ground, metre for metre, with no pictures in it. `gorge.js`: the Siq. `look.js`: the rock and sand of each place. `ground.js`: rings of points round the player. `siq.js`, `treasury.js`, `stop.js`: what stands there.
+- Both places are real size and stand outside the map of Amman: `world.far` says so to the camera, the haze and the yellow path.
+- Petra by Night: `candles.js`. From dusk to dawn, every night.
+- Nothing is loaded before somebody goes there, and only one place is in memory.
+
 ## Order
 1. The land of both places, and the way there and back (RAH-169, 170)
 2. The Siq and the Treasury (RAH-171), then the rest of Petra (RAH-172, 173)

@@ -1,5 +1,6 @@
 // The menu (Esc). The city stands still while it is open, but is still drawn, so a new time of day shows at once.
 import { heroCards } from './hero.js';
+import { STARTS } from '../south/starts.js';
 import places from '../../content/places.json';
 
 const $ = (i) => document.getElementById(i);
@@ -32,7 +33,8 @@ export function makeMenu({ world }) {
     },
     start() {
       heroCards($('heroList')); $('designBtn').onclick = () => { api.close(); world().designHero(); };
-      const sel = $('places'); places.forEach((p, i) => item($('placeList'), p.en, p.ar, '', () => { sel.value = i; sel.onchange(); }));
+      const sel = $('places'); places.forEach((p, i) => item($('placeList'), p.en, p.ar, '', () => { if (world().south?.name) { world().south.travel.go('amman', [p.x, p.z, p.yaw ?? 0]); return; } sel.value = i; sel.onchange(); }));
+      const h = document.createElement('h4'); h.textContent = 'Outside Amman'; $('placeList').prepend(h); for (const [en, ar, to, start] of [...STARTS].reverse()) { const e = document.createDocumentFragment(); item(e, en, ar, '', () => world().south.travel.go(to, start)); h.after(e); } const k = document.createElement('h4'); k.textContent = 'Amman'; h.parentElement.children[STARTS.length].after(k);
     },
   };
   for (const b of tabs) b.onclick = () => show(b.dataset.tab);

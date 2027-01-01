@@ -89,5 +89,12 @@
   "x": -6000,
   "z": -800,
   "yaw": 0
+ },
+ {
+  "en": "South Bus Station: buses to Petra and Wadi Rum",
+  "ar": "مجمع الجنوب: باصات البتراء ووادي رم",
+  "x": 240.5,
+  "z": 3620,
+  "yaw": 1.9
  }
 ]

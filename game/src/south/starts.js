@@ -1,0 +1,2 @@
+// where you can start from the menu: [name, arabic, place, start]
+export const STARTS = [['Petra: the way in through the Siq', 'البتراء: مدخل السيق', 'petra', 'gate'], ['Petra: the Treasury', 'البتراء: الخزنة', 'petra', 'mouth'], ['Petra: the visitor centre', 'البتراء: مركز الزوار', 'petra', 'stop'], ['Wadi Rum: the village', 'وادي رم: القرية', 'rum', 'stop'], ['Wadi Rum: under Jabal Khazali', 'وادي رم: تحت جبل الخزعلي', 'rum', 'khazali']];

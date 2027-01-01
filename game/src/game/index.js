@@ -15,6 +15,7 @@ import { startTaj } from '../taj/play.js';
 import { startCivil } from '../civil/play.js';
 import { makePapers, PAPERS } from '../civil/mission.js';
 import { startAlive } from '../alive/index.js';
+import { makeSouth } from '../south/index.js';
 import { makeOpening } from '../opening/index.js';
 import { startInbox } from '../story/inbox.js';
 import { story } from '../story/state.js';
@@ -59,6 +60,7 @@ async function start(w) {
   startAbdali(w);
   startTaj(w);
   startCivil(w);
+  w.south = makeSouth(w);
   startJobs(w, walkIn);
   startPhoneContacts(walkIn, shops);
 

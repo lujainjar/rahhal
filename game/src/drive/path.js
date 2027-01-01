@@ -53,6 +53,7 @@ export function makePath(w) {
   }
   // the whole way of a walker: from your feet to a street or path, along those, and on to the door
   async function onFoot(o, to) {
+    if (w.far) return w.far.inside(...to) ? w.far.route([o.x, o.z], to) : null; // Petra and Wadi Rum: src/south
     if (o.z > 12500) return [[o.x, o.z], to]; // the airport stands alone, without streets: straight on
     const mine = asking, a = [o.x, o.z], y = o.y, go = (a, b, onA, onB) => route(geo, life, a[0], a[1], b[0], b[1], { full: true, foot: true, onA, onB }); if (line(a, y, to) && Math.hypot(to[0] - a[0], to[1] - a[1]) < 60) return [a, line(a, y, to)];
     let l = go(a, to), pre = l && line(a, y, l[0]) ? [a] : null, post = null; const ends = (l) => { const e = l.at(-1), q = line(e, geo.foot(e[0], e[1]), to); return q && [q]; };
@@ -65,7 +66,7 @@ export function makePath(w) {
   async function find(o, to) {
     const mine = M;
     const me = ++asking, R = geo.meta.region, d = Math.hypot(to[0] - o.x, to[1] - o.z), n = Math.ceil(d / (R / 2)) || 1, all = []; goal = [to[0], to[1]]; rest = 1e9; wrong = 0; // rest: seconds before it may look again
-    if (o.z < 12500) for (let i = 0; i <= n; i++) { const a = o.x + ((to[0] - o.x) * i) / n, b = o.z + ((to[1] - o.z) * i) / n; all.push(geo.need(a - 450, b - 450, a + 450, b + 450)); }
+    if (o.z < 12500 && !w.far) for (let i = 0; i <= n; i++) { const a = o.x + ((to[0] - o.x) * i) / n, b = o.z + ((to[1] - o.z) * i) / n; all.push(geo.need(a - 450, b - 450, a + 450, b + 450)); }
     try { await Promise.all(all); } catch { rest = 10; return; } if (me !== asking) return;
     const r = mine.foot ? w.rooms?.in(o.x, o.z) : null, door = r && [-1.1, 1.15].map((b) => out(r, r.door, b)), hall = mine.foot && geo.civil, here = hall?.hall(o.x, o.z), there = hall?.hall(...to), l = here && there ? [[o.x, o.z], ...aisle([o.x, o.z], to), to] : here || there ? await onFoot(here ? { x: CIVIL_DOOR[1][0], y: geo.foot(...CIVIL_DOOR[1]), z: CIVIL_DOOR[1][1] } : o, there ? CIVIL_DOOR[1] : to).then((q) => q && [...(here ? [[o.x, o.z], ...aisle([o.x, o.z], CIVIL_DOOR[0]), CIVIL_DOOR[0]] : []), ...q, ...(there ? [CIVIL_DOOR[0], ...aisle(CIVIL_DOOR[0], to), to] : [])]) : r ? await onFoot({ x: door[1][0], y: geo.foot(...door[1]), z: door[1][1] }, to).then((q) => q && [[o.x, o.z], ...door, ...q.slice(1)]) : mine.foot ? await onFoot(o, to) : route(geo, life, o.x, o.z, to[0], to[1], { full: true, yaw: o.yaw, wrong: 14 }); if (me !== asking) return;
     rest = l ? 3 : 10; way = l && rows(l, mine.step); if (way && mine.foot) for (const p of way) if (!p[2] && geo.inside(p[0], p[1]) && !(r && w.rooms.at(p[0], p[1])) && !geo.civil?.in(p[0], p[1], 0.3)) { const q = geo.push(p[0], p[1], 0.5); if (q) { p[0] = q[0]; p[1] = q[1]; } } // round the corners of houses
