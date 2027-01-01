@@ -1,0 +1,339 @@
+[
+ {
+  "id": "pap-call",
+  "who": "um-khaled",
+  "use": [
+   "mission"
+  ],
+  "en": "Listen to me. The key alone is not enough. The house is in your grandfather's name. You need the papers.",
+  "ar": "اسمع مني. المفتاح لحاله ما بكفّي. البيت باسم جدّك، وبدك الأوراق.",
+  "arF": "اسمعي مني. المفتاح لحاله ما بكفّي. البيت باسم جدّك، وبدك الأوراق.",
+  "checked": false
+ },
+ {
+  "id": "pap-what",
+  "who": "um-khaled",
+  "use": [
+   "mission"
+  ],
+  "en": "Abu Saleem's death certificate, and the family record. From the Civil Status office in Tabarbour. They close at half past three!",
+  "ar": "شهادة وفاة أبو سليم، وقيد عائلي. من الأحوال المدنية، طبربور. بسكّروا الساعة تلاتة ونص!",
+  "checked": false
+ },
+ {
+  "id": "pap-tip",
+  "who": "um-khaled",
+  "use": [
+   "mission"
+  ],
+  "en": "Take copies. And copies of the copies. And did you eat breakfast?",
+  "ar": "خد معك صور. وصور عن الصور. وفطرت؟",
+  "arF": "خدي معك صور. وصور عن الصور. وفطرتِ؟",
+  "checked": false
+ },
+ {
+  "id": "pap-laith",
+  "who": "abu-laith",
+  "use": [
+   "mission"
+  ],
+  "en": "Tabarbour? The Civil Status office? Did you bring a book? Bring a book.",
+  "ar": "طبربور؟ الأحوال المدنية؟ جبت معك كتاب؟ جيب كتاب.",
+  "arF": "طبربور؟ الأحوال المدنية؟ جبتِ معك كتاب؟ جيبي كتاب.",
+  "checked": false
+ },
+ {
+  "id": "pap-guard",
+  "who": "guard",
+  "use": [
+   "mission"
+  ],
+  "en": "Hello. Where to?",
+  "ar": "أهلين. لوين؟",
+  "checked": false
+ },
+ {
+  "id": "pap-guard2",
+  "who": "guard",
+  "use": [
+   "mission"
+  ],
+  "en": "God rest him. Take a number. And do not push: everybody is in a hurry, and nobody is going anywhere.",
+  "ar": "الله يرحمه. اسحب دور. ولا تدفش، الكل مستعجل وما حدا رايح على محل.",
+  "arF": "الله يرحمه. اسحبي دور. ولا تدفشي، الكل مستعجل وما حدا رايح على محل.",
+  "checked": false
+ },
+ {
+  "id": "pap-cut",
+  "who": "crowd",
+  "use": [
+   "mission"
+  ],
+  "en": "The line! There is a line! What are we, chairs?",
+  "ar": "الدور! الدور يا ناس! شو، إحنا كراسي؟",
+  "checked": false
+ },
+ {
+  "id": "pap-cut2",
+  "who": "clerk",
+  "use": [
+   "mission"
+  ],
+  "en": "One question. Everybody has one question. Well, what do you need?",
+  "ar": "سؤال واحد. الكل عنده سؤال واحد. يلا، شو بدك؟",
+  "checked": false
+ },
+ {
+  "id": "pap-wasta",
+  "who": "manager",
+  "use": [
+   "mission"
+  ],
+  "en": "Who sent you?",
+  "ar": "مين باعتك؟",
+  "checked": false
+ },
+ {
+  "id": "pap-wasta-yes",
+  "who": "manager",
+  "use": [
+   "mission"
+  ],
+  "en": "Um Khaled?! Why did you not say so! Hello, window 3! Take this one now!",
+  "ar": "أم خالد؟! يا زلمة ليش ما حكيت! يا أستاذة، شوفيلنا إياه على تلاتة!",
+  "arF": "أم خالد؟! يا بنتي ليش ما حكيتِ! يا أستاذة، شوفيلنا إياها على تلاتة!",
+  "checked": false
+ },
+ {
+  "id": "pap-wasta-no",
+  "who": "manager",
+  "use": [
+   "mission"
+  ],
+  "en": "Everybody knows an Um Khaled. Wait like the others.",
+  "ar": "كل واحد بعرف أم خالد. استنّى زي الناس.",
+  "arF": "كل واحد بعرف أم خالد. استنّي زي الناس.",
+  "checked": false
+ },
+ {
+  "id": "pap-w1",
+  "who": "clerk",
+  "use": [
+   "mission"
+  ],
+  "en": "A death certificate and a family record for Abu Saleem? Of course. Do you have the original and a copy?",
+  "ar": "شهادة وفاة وقيد عائلي لأبو سليم؟ حاضر. معك الأصل وصورة عنه؟",
+  "checked": false
+ },
+ {
+  "id": "pap-w2",
+  "who": "clerk",
+  "use": [
+   "mission"
+  ],
+  "en": "I need a copy of the passport, a stamp, a photo, and the form filled in. Then come straight back to me, no number.",
+  "ar": "بدي صورة عن الجواز، وطابع، وصورة شخصية، والطلب معبّى. ارجع لعندي دغري، بلا دور.",
+  "arF": "بدي صورة عن الجواز، وطابع، وصورة شخصية، والطلب معبّى. ارجعي لعندي دغري، بلا دور.",
+  "checked": false
+ },
+ {
+  "id": "pap-copy",
+  "who": "copier",
+  "use": [
+   "mission"
+  ],
+  "en": "One side or two?",
+  "ar": "وجه واحد ولا وجهين؟",
+  "checked": false
+ },
+ {
+  "id": "pap-copy-one",
+  "who": "copier",
+  "use": [
+   "mission"
+  ],
+  "en": "One side? They will send you back. Everybody comes back. Let us make it two.",
+  "ar": "وجه واحد؟ رح يرجّعوك. كلهم بيرجعوا. خليها وجهين.",
+  "arF": "وجه واحد؟ رح يرجّعوكِ. كلهم بيرجعوا. خليها وجهين.",
+  "checked": false
+ },
+ {
+  "id": "pap-stamp",
+  "who": "cashier",
+  "use": [
+   "mission"
+  ],
+  "en": "A stamp is one dinar. Do you have change? Of course you do not.",
+  "ar": "طابع بدينار. معك فراطة؟ طبعاً ما معك.",
+  "checked": false
+ },
+ {
+  "id": "pap-form",
+  "who": "formman",
+  "use": [
+   "mission"
+  ],
+  "en": "Your mother's name? Your grandmother's? And who is angry with you? Never mind. Today everybody is.",
+  "ar": "اسم الأم؟ اسم الجدة؟ ومين زعلان منك؟ خلص، بعرف. اليوم الكل زعلان.",
+  "checked": false
+ },
+ {
+  "id": "pap-self",
+  "who": "desk",
+  "use": [
+   "mission"
+  ],
+  "en": "You will fill it in yourself? Brave. In blue, not in black.",
+  "ar": "بتعبّيه لحالك؟ شجاع. بالأزرق، مش بالأسود.",
+  "arF": "بتعبّيه لحالك؟ شجاعة. بالأزرق، مش بالأسود.",
+  "checked": false
+ },
+ {
+  "id": "pap-sign",
+  "who": "clerk",
+  "use": [
+   "mission"
+  ],
+  "en": "Excellent. Everything is here. And where is the manager's signature?",
+  "ar": "ممتاز. كله موجود. وين توقيع المدير؟",
+  "checked": false
+ },
+ {
+  "id": "pap-tea",
+  "who": "manager",
+  "use": [
+   "mission"
+  ],
+  "en": "I am drinking my tea.",
+  "ar": "أنا بشرب شاي.",
+  "checked": false
+ },
+ {
+  "id": "pap-tea-yes",
+  "who": "manager",
+  "use": [
+   "mission"
+  ],
+  "en": "Finally, somebody with manners! Give me that paper.",
+  "ar": "أخيراً، حدا بفهم بالأصول! هات هالورقة.",
+  "arF": "أخيراً، حدا بفهم بالأصول! هاتي هالورقة.",
+  "checked": false
+ },
+ {
+  "id": "pap-tea-no",
+  "who": "manager",
+  "use": [
+   "mission"
+  ],
+  "en": "They are closing? So am I. When I finish this glass.",
+  "ar": "بسكّروا؟ وأنا كمان بسكّر. لما أخلّص الكاسة.",
+  "checked": false
+ },
+ {
+  "id": "pap-book1",
+  "who": "clerk",
+  "use": [
+   "mission"
+  ],
+  "en": "Wait. Abu Saleem? Abu Saleem from Rainbow Street?",
+  "ar": "لحظة. أبو سليم؟ أبو سليم تبع شارع الرينبو؟",
+  "checked": false
+ },
+ {
+  "id": "pap-book2",
+  "who": "clerk",
+  "use": [
+   "mission"
+  ],
+  "en": "We all knew him. He used to sit right there, in the first row. Every Sunday.",
+  "ar": "كلنا كنا نعرفه. كان يقعد هناك، أول صف. كل يوم أحد.",
+  "checked": false
+ },
+ {
+  "id": "pap-book3",
+  "who": "clerk",
+  "use": [
+   "mission"
+  ],
+  "en": "He had no papers to do. He filled in the forms for people who cannot write. He never took a piaster.",
+  "ar": "ما كان إله معاملة. كان يعبّي الطلبات للي ما بيعرفوا يكتبوا. وما ياخد ولا قرش.",
+  "checked": false
+ },
+ {
+  "id": "pap-book4",
+  "who": "clerk",
+  "use": [
+   "mission"
+  ],
+  "en": "Here it is. The old record. His name, your father's name... and here, in pencil: your name.",
+  "ar": "هاي هي. القيد القديم. اسمه، اسم أبوك... وهون، بقلم رصاص: اسمك إنت.",
+  "arF": "هاي هي. القيد القديم. اسمه، اسم أبوكِ... وهون، بقلم رصاص: اسمك إنتِ.",
+  "checked": false
+ },
+ {
+  "id": "pap-book5",
+  "who": "clerk",
+  "use": [
+   "mission"
+  ],
+  "en": "He came the week you were born. He said: it is very far away, but write it down. One day somebody will come and ask.",
+  "ar": "إجا الأسبوع اللي انولدت فيه. حكى: بعيد كتير، بس اكتبوه. يوم من الأيام رح ييجي يسأل.",
+  "arF": "إجا الأسبوع اللي انولدتِ فيه. حكى: بعيدة كتير، بس اكتبوها. يوم من الأيام رح تيجي تسأل.",
+  "checked": false
+ },
+ {
+  "id": "pap-book6",
+  "who": "clerk",
+  "use": [
+   "mission"
+  ],
+  "en": "So you are not a visitor. Go to window 4. You need an ID.",
+  "ar": "يعني إنت مش ضيف. روح على شباك أربعة. بدك هوية.",
+  "arF": "يعني إنتِ مش ضيفة. روحي على شباك أربعة. بدك هوية.",
+  "checked": false
+ },
+ {
+  "id": "pap-id-blink",
+  "who": "idclerk",
+  "use": [
+   "mission"
+  ],
+  "en": "Is this your photo? Were you asleep? Well, it stays like this. Ten years.",
+  "ar": "هاي صورتك؟ نايم؟ خلص، هيك بتضل. عشر سنين.",
+  "arF": "هاي صورتك؟ نايمة؟ خلص، هيك بتضل. عشر سنين.",
+  "checked": false
+ },
+ {
+  "id": "pap-id-open",
+  "who": "idclerk",
+  "use": [
+   "mission"
+  ],
+  "en": "Your eyes are open! The first one this month.",
+  "ar": "عيونك مفتوحة! أول واحد هالشهر.",
+  "arF": "عيونك مفتوحة! أول وحدة هالشهر.",
+  "checked": false
+ },
+ {
+  "id": "pap-id",
+  "who": "idclerk",
+  "use": [
+   "mission"
+  ],
+  "en": "Here you are. Welcome to your own country.",
+  "ar": "تفضل. أهلا وسهلا في بلدك.",
+  "arF": "تفضلي. أهلا وسهلا في بلدك.",
+  "checked": false
+ },
+ {
+  "id": "pap-end",
+  "who": "um-khaled",
+  "use": [
+   "mission"
+  ],
+  "en": "You have the papers? Oh, my dear Abu Saleem. Come home. No, not your house yet. Mine. There is food.",
+  "ar": "معك الأوراق؟ يا حبيبي يا أبو سليم. ارجع على البيت. لا، مش بيتك لسّا. بيتي. في أكل.",
+  "arF": "معك الأوراق؟ يا حبيبي يا أبو سليم. ارجعي على البيت. لا، مش بيتك لسّا. بيتي. في أكل.",
+  "checked": false
+ }
+]

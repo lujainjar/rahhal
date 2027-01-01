@@ -9,6 +9,7 @@ import { ending } from './ending.js';
 const S = story.state, city = () => S.from ?? 'abroad';
 // kind: local = a mission of content/side.json (by title), gang = a job of src/missions/jobs.js. extra: it can wait, the story goes on without it
 const BEATS = [
+  { id: 'papers', kind: 'local', to: "Abu Saleem's papers", who: 'Um Khaled', ar: 'المفتاح لحاله ما بكفّي.', text: () => 'The key is one thing. The house is another thing. You need your grandfather\'s papers. Before half past three. I am calling you now.' },
   { id: 'sugar', kind: 'local', to: 'Medium sugar', who: 'Yazan', ar: 'أهلين! أنا يزن من القهوة. أم خالد حكت عنك لكل الشارع.', text: () => `I'm Yazan, from the coffee shop. Um Khaled told the whole street about you. Come and drink something. I want to see how they order coffee in ${city()}.` },
   { id: 'tomato', kind: 'local', to: 'Tomato diplomacy', who: 'Um Khaled', ar: 'بدي بندورة. مش أي بندورة.', text: () => 'I need tomatoes. Not any tomatoes. Taste before you buy. The key? What key? First the tomatoes.' },
   { id: 'ball', kind: 'local', to: "The kids' football", who: "Kareem (his mum's phone)", ar: 'عمو طابتنا وقعت!!', text: () => 'ammo our ball fell down again!! we need one more player. zaid says people from ' + city() + ' cannot play' },
@@ -45,7 +46,7 @@ export const inbox = {
 };
 
 export function startInbox(world) {
-  w = world; S.inbox ??= []; if (w.gang.save.ending !== undefined && !S.inbox.length && Object.keys(w.gang.save.done).length) S.app = 1; // they knew the gang before the story came
+  w = world; S.inbox ??= []; if (S.inbox.length && !S.inbox.includes('papers')) by.get('papers').extra = true; // who was further in the story already can do it any time if (w.gang.save.ending !== undefined && !S.inbox.length && Object.keys(w.gang.save.done).length) S.app = 1; // they knew the gang before the story came
   done = (b) => (b.kind === 'local' ? b.to in w.local.done : b.kind === 'gang' ? b.to in w.gang.save.done : b.kind === 'app' ? !!S.app : !!S.end);
   const box = document.createElement('button'); box.id = 'ping'; box.type = 'button'; box.hidden = true; document.body.append(box); let hide = 0;
   const ping = (b) => {

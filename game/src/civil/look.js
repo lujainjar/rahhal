@@ -1,7 +1,7 @@
 // How the Civil Status office looks: pale stone outside, a big hall with a long counter inside. Everything is made here, no model files and no pictures.
 import * as T from 'three';
 import { canvas, lampy } from '../abdali/make.js';
-import { HALF, DEEP, HALL, GATE, COUNTER, WINDOWS, MACHINE, DESK, GUARD, COPY, PHOTO, POLE, COLUMNS, ROWS, SEAT, POTS, toWorld } from './plan.js';
+import { CART, TABLE, HALF, DEEP, HALL, GATE, COUNTER, WINDOWS, MACHINE, DESK, GUARD, COPY, PHOTO, POLE, COLUMNS, ROWS, SEAT, POTS, toWorld } from './plan.js';
 
 const STONE = '#e9dcc3', PALE = '#f4ead6', DARK = '#b9a888', STEEL = '#59636a', GREEN = '#1f6b4f', GLASS = '#8fb0b8';
 let sd = 41; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
@@ -52,10 +52,18 @@ export function outside(k, civil) {
   // the roof, with tanks and machines
   k.quad('stone', [-HALF, top - 0.5, 0], [HALF, top - 0.5, 0], [HALF, top - 0.5, -DEEP], [-HALF, top - 0.5, -DEEP], '#cfc6b4', null, [0, 1, 0]); k.box('stone', 7, 3, 6, -6, top - 0.5, -30, STONE); for (let i = 0; i < 9; i++) { const a = -14 + (i % 5) * 6.5, b = i < 5 ? -42 : -18; if (i % 2) k.box('metal', 2.2, 1.3, 1.5, a, top - 0.5, b, '#c5cacb'); else k.geo('white', new T.CylinderGeometry(0.75, 0.75, 1.6, 14), '#eef0ee', a, top + 0.5, b); }
   for (const [a, b] of POTS) { const y = gy(a, b); k.box('stone', 1.9, 0.75, 0.8, a, y - 0.15, b, DARK); for (let j = -2; j < 3; j++) k.geo('leaf', new T.IcosahedronGeometry(0.34, 1), j % 2 ? '#4f7a3a' : '#5f8a44', a + j * 0.38, y + 0.78 + (j % 2) * 0.05, b); }
+  { // the tea and kaak cart, and the table of the man who fills in forms
+    const { a, b } = CART, y = gy(a, b); k.box('wood', 1.9, 0.75, 0.66, a, y + 0.28, b, '#8a3b22'); k.box('metal', 2, 0.05, 0.76, a, y + 1.03, b, '#c9ced0'); for (const e of [-0.7, 0.7]) k.geo('dark', new T.CylinderGeometry(0.28, 0.28, 0.07, 16).rotateX(Math.PI / 2), '#26282a', a + e, y + 0.28, b + 0.36); for (const e of [-0.92, 0.92]) k.box('metal', 0.04, 1.25, 0.04, a + e, y + 1.05, b - 0.28, STEEL); k.box('white', 2.2, 0.05, 1.15, a, y + 2.3, b, '#f2e6c8', 0, 0.12); for (let i = 0; i < 5; i++) k.box('white', 0.22, 0.045, 1.16, a - 0.88 + i * 0.44, y + 2.315, b, '#b8332a', 0, 0.12);
+    k.geo('metal', new T.CylinderGeometry(0.13, 0.17, 0.42, 14), '#c9a24a', a - 0.6, y + 1.28, b); k.geo('metal', new T.ConeGeometry(0.13, 0.14, 14), '#c9a24a', a - 0.6, y + 1.56, b); for (let i = 0; i < 4; i++) k.geo('glow', new T.CylinderGeometry(0.03, 0.026, 0.08, 10), '#8a3d16', a - 0.25 + i * 0.09, y + 1.1, b + 0.2); for (let i = 0; i < 9; i++) k.geo('wood', new T.TorusGeometry(0.085, 0.03, 8, 16).rotateX(Math.PI / 2 - 0.3), i % 2 ? '#c98a3c' : '#b87a30', a + 0.25 + (i % 3) * 0.2, y + 1.1 + Math.floor(i / 3) * 0.05, b - 0.12 + Math.floor(i / 3) * 0.1);
+    list.push({ a, y: y + 1.9, b: b + 0.34, yaw: 0, w: 1.7, h: 0.36, ar: 'شاي وكعك', en: 'Tea and kaak', back: '#8a3b22', ink: '#fff3d6' });
+    const t = TABLE, z = gy(t.a, t.b); k.box('wood', 1.3, 0.05, 0.6, t.a, z + 0.72, t.b, '#9c7a50'); for (const [e, f] of [[-0.58, -0.24], [0.58, -0.24], [-0.58, 0.24], [0.58, 0.24]]) k.box('metal', 0.04, 0.72, 0.04, t.a + e, z, t.b + f, STEEL); for (let i = 0; i < 4; i++) k.box('white', 0.22, 0.02 + i * 0.02, 0.3, t.a - 0.45 + i * 0.28, z + 0.77, t.b, '#fbfaf5', i * 0.2 - 0.3); k.box('dark', 0.02, 0.02, 0.16, t.a + 0.5, z + 0.78, t.b + 0.15, '#1f3a8a', 0.5);
+    list.push({ a: t.a, y: z + 0.3, b: t.b + 0.31, yaw: 0, w: 1.25, h: 0.36, ar: 'تعبئة طلبات · دينار', en: 'Forms filled in, 1 JD', back: '#1f4f7a' });
+  }
   const y0 = gy(POLE.a, POLE.b); k.box('stone', 2.2, 0.5, 2.2, POLE.a, y0 - 0.1, POLE.b, PALE); k.geo('metal', new T.CylinderGeometry(0.07, 0.12, 13, 12), '#d5d9da', POLE.a, y0 + 6.8, POLE.b); k.geo('metal', new T.SphereGeometry(0.14, 12, 8), '#d8b04a', POLE.a, y0 + 13.35, POLE.b);
   const F = new T.PlaneGeometry(4.4, 2.2, 18, 1), at0 = F.attributes.position.array.slice(), cloth = new T.Mesh(F, new T.MeshStandardMaterial({ map: flag(), side: T.DoubleSide, roughness: 0.9 })); cloth.position.set(POLE.a + 2.28, y0 + 12, POLE.b); cloth.castShadow = true;
   const wave = (t) => { const p = F.attributes.position; for (let i = 0; i < p.count; i++) { const u = (at0[i * 3] + 2.2) / 4.4; p.setZ(i, Math.sin(u * 7 - t * 4.2) * 0.26 * u); p.setY(i, at0[i * 3 + 1] - u * u * 0.22); } p.needsUpdate = true; };
   list.push({ a: 0, y: top + 0.05, b: 0.1, yaw: 0, w: 13.2, h: 2.3, ar: 'دائرة الأحوال المدنية والجوازات', en: 'Civil Status and Passports Department', back: '#f4ead6', ink: '#1f4a3a' }, { a: 0, y: Y + 4.52, b: 5.96, yaw: 0, w: 6, h: 0.42, ar: 'أحوال طبربور', back: '#efeae0', ink: '#1f4a3a' });
+  list.push({ a: 4.3, y: Y + 1.5, b: 0.27, yaw: 0, w: 1.7, h: 0.5, ar: 'الدوام ٨:٣٠ - ٣:٣٠', en: 'Open 8:30 to 3:30', back: '#f4ead6', ink: '#1f4a3a' });
   return { list, cloth, wave };
 }
 
@@ -96,6 +104,6 @@ export function inside(k, civil) {
 }
 // the screen over the counter that calls the numbers
 export function caller(civil) {
-  const c = document.createElement('canvas'); c.width = 1024; c.height = 256; const g = c.getContext('2d'), t = new T.CanvasTexture(c), m = new T.Mesh(new T.PlaneGeometry(5.2, 1.3), new T.MeshBasicMaterial({ map: t })); t.colorSpace = T.SRGBColorSpace; m.position.set(0, civil.Y + 3.34, COUNTER + 0.3);
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 256; const g = c.getContext('2d'), t = new T.CanvasTexture(c), m = new T.Mesh(new T.PlaneGeometry(4.2, 1.05), new T.MeshBasicMaterial({ map: t })); t.colorSpace = T.SRGBColorSpace; m.position.set(0, civil.Y + 3.94, COUNTER + 0.45);
   return { mesh: m, show(num, win, hot) { g.fillStyle = hot ? '#3a0d0d' : '#0b120e'; g.fillRect(0, 0, 1024, 256); g.textAlign = 'center'; g.textBaseline = 'middle'; for (const [x, a, b, v] of [[740, 'الدور', 'NUMBER', num], [250, 'شباك', 'WINDOW', win]]) { g.fillStyle = '#8fb8a4'; g.font = '700 46px Tajawal, sans-serif'; g.fillText(`${a}   ${b}`, x, 46); g.fillStyle = hot ? '#ffd34d' : '#ff5a3c'; g.font = '800 168px Tajawal, sans-serif'; g.fillText(String(v), x, 166); } t.needsUpdate = true; } };
 }

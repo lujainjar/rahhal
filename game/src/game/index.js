@@ -13,6 +13,7 @@ import { makeShops } from '../shops/index.js';
 import { startAbdali } from '../abdali/play.js';
 import { startTaj } from '../taj/play.js';
 import { startCivil } from '../civil/play.js';
+import { makePapers, PAPERS } from '../civil/mission.js';
 import { makeOpening } from '../opening/index.js';
 import { startInbox } from '../story/inbox.js';
 import { story } from '../story/state.js';
@@ -51,7 +52,7 @@ async function start(w) {
   };
   const atOffset = (at, side, offset) => { const a = path[Math.min(path.length - 1, Math.round(at / 5))]; return city.push(a.x + a.dz * offset * side, a.z - a.dx * offset * side, 0.4); };
   // the shops are real rooms in the street: you walk in through the door
-  let opening = null;
+  let opening = null, papers = null;
   const walkIn = makeShops(w, { quest: (id) => (talking && mission?.steps[i]?.shop === id) || opening?.at === id });
   for (const [id, s] of Object.entries(shops)) [s.x, s.z] = walkIn.get(id).door;
   startAbdali(w);
@@ -85,16 +86,16 @@ async function start(w) {
     person('zaid-kid', scene, kidSpots[2][0], geo.foot(...kidSpots[2]), kidSpots[2][1], mixers)
   ]).catch(console.warn);
   const button = (parent, text, f) => (el('button', parent, text).onclick = f);
-  const wasta = () => Object.values(save.done).reduce((a, b) => a + b, 0) + (w.respect ?? 0), all = [main, ...side];
+  const wasta = () => Object.values(save.done).reduce((a, b) => a + b, 0) + (w.respect ?? 0), all = [main, { title: PAPERS, steps: [{ goal: 'Your grandfather, seven papers, and a clerk. Before they close' }] }, ...side];
   // the shops, as pins on the round map
   const PIN = { bakery: 'bread', coffee: 'cup', veg: 'leaf', market: 'cart', jackets: 'hanger', falafel: 'bread', home: 'star' };
   for (const [id, s] of Object.entries(shops)) hud.blip(`shop-${id}`, { x: s.x, z: s.z, color: '#7fe0cf', icon: PIN[id] ?? 'star' });
 
   function list() {
     hud.wasta(wasta());
-    hud.missions([...(mission || opening?.on ? [{ title: 'Stop this mission', note: mission?.title ?? (opening.arrival.on ? opening.arrival.title : main.title), start: () => (opening?.on ? opening.stop() : board()) }] : []),
+    hud.missions([...(papers?.on ? [{ title: 'Stop this mission', note: PAPERS, start: () => papers.stop() }] : []), ...(mission || opening?.on ? [{ title: 'Stop this mission', note: mission?.title ?? (opening.arrival.on ? opening.arrival.title : main.title), start: () => (opening?.on ? opening.stop() : board()) }] : []),
       ...(opening ? [{ title: opening.arrival.title, note: 'The start of the story: airport, taxi, buses', result: story.state.arrived ? 'Done' : '', start: () => opening.arrival.begin() }] : []),
-      ...all.map((m) => ({ title: m.title, note: m === main ? 'The first mission. About five minutes' : m.steps[0].goal, result: m.title in save.done ? `Passed, +${save.done[m.title]}` : '', start: () => (m === main ? opening.begin() : begin(m)) }))]);
+      ...all.map((m) => ({ title: m.title, note: m === main ? 'The first mission. About five minutes' : m.steps[0].goal, result: m.title in save.done ? `Passed, +${save.done[m.title]}` : '', start: () => (m === main ? opening.begin() : m.title === PAPERS ? papers.begin() : begin(m)) }))]);
   }
   // no jumping to another place: you walk there, the map and the yellow light show the way
   function begin(m) {
@@ -152,7 +153,8 @@ async function start(w) {
   // the first mission is a story of its own: src/opening
   opening = makeOpening(w, walkIn, { list, idle: () => { list(); if (!desk?.who) hud.goal('Rainbow Street', 'Pick a mission'); }, ranks: main.ranks, title: main.title,
     done(points) { save.done[main.title] = Math.max(points, save.done[main.title] ?? 0); store.set(save); }, get seen() { return main.title in save.done || !!save.skipped; }, skipped() { save.skipped = 1; store.set(save); } });
-  w.local = { begin: (title) => { const m = side.find((q) => q.title === title); if (m) begin(m); }, get done() { return save.done; }, get seen() { return main.title in save.done || !!save.skipped; } };
+  papers = makePapers(w, { list, idle: () => { list(); if (!desk?.who) hud.goal('Rainbow Street', 'Pick a mission'); }, ranks: main.ranks, wasta, done(points) { save.done[PAPERS] = Math.max(points, save.done[PAPERS] ?? 0); store.set(save); } }); w.papers = papers;
+  w.local = { begin: (title) => { if (title === PAPERS) return papers.begin(); const m = side.find((q) => q.title === title); if (m) begin(m); }, get done() { return save.done; }, get seen() { return main.title in save.done || !!save.skipped; } };
   { const t = setInterval(() => { if (w.gang && w.phone) { clearInterval(t); startInbox(w); } }, 300); } // the story goes on by phone
   board(); opening.first();
   setInterval(() => {

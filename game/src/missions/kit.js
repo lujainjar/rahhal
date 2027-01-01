@@ -11,9 +11,10 @@ import { MORE, choices, answer, readTime, timer } from '../story/more.js';
 import { roomLook } from './look.js';
 import opening from '../../content/opening-lines.json';
 import arrival from '../../content/story-lines.json';
+import papers from '../../content/papers-lines.json';
 
 export const NAMES = { 'abu-sakhra': 'Abu Sakhra', 'nos-dinar': 'Half Dinar', doctor: 'The Doctor', kilo: 'Kilo', 'thug-a': "Kilo's man", 'thug-b': "Kilo's man", raneem: 'Raneem', 'abu-laith': 'Abu Laith', 'rima-baker': 'Rima', 'um-khaled': 'Um Khaled' };
-const LINE = Object.fromEntries([...local, ...opening, ...arrival, ...words].map((l) => [l.id.replace(/^gang-/, ''), l]));
+const LINE = Object.fromEntries([...local, ...opening, ...arrival, ...papers, ...words].map((l) => [l.id.replace(/^gang-/, ''), l]));
 class Stop extends Error {} class Fail extends Error {}
 
 export function makeKit(w, people, fight, more) {
