@@ -341,23 +341,27 @@ const FRAG = /* glsl */ `
 const world = `varying vec3 vWP;`;
 // how strong the street lamps are (0 by day)
 export const lampLight = { value: 0 };
+// rain on the ground: wet 0 to 1, rain 0 to 1 (rings in the puddles), set by src/alive/weather.js
+export const wetness = { wet: { value: 0 }, rain: { value: 0 }, t: { value: 0 } };
 const AMT = { cityroad: 1.05, citypaint: 0.9, citypave: 1, cityground: 0.22 };
 // no paving stone much paler or darker than the rest
 const CALM = oldLook ? 'vec3 calm(vec3 c){return c*vec3(1.12,1.08,1.);}float kerb(float s,float px){return 1.;}' : 'vec3 calm(vec3 c){float l=dot(c,vec3(.33));c*=1.+.32*smoothstep(.14,.05,l);c*=mix(1.,.19/max(l,.19),.9);return mix(vec3(dot(c,vec3(.33))),c,.8)*vec3(1.5,1.42,1.28);}float kerb(float s,float px){float j=min(fract(s),1.-fract(s));return (1.-.5*smoothstep(.012+px,.006,j)*(1.-smoothstep(.1,.4,px)))*mix(.86+.24*fract(sin(floor(s)*12.98)*4375.5),.98,smoothstep(.1,.4,px));}'; // kerb: one cut stone after another, 1 m long
 function planar(m, uniforms, varys, vert, frag, key) {
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, uniforms, { lampN: lampLight });
+    Object.assign(s.uniforms, uniforms, { lampN: lampLight, wetK: wetness.wet, rainK: wetness.rain, rainT: wetness.t });
     s.vertexShader = s.vertexShader
       .replace('#include <common>', `#include <common>\n${world}${varys.replace(/varying/g, 'varying')}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\nvWP=(modelMatrix*vec4(position,1.)).xyz;${vert}`);
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>\n${world}${varys.replace(/attribute[^;]*;/g, '')}
-vec3 fN;float fRough;uniform float lampN;
+vec3 fN;float fRough;uniform float lampN,wetK,rainK,rainT;
 float h1(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
 ${CALM}
 float no(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(vec3(i,1.)),h1(vec3(i+vec2(1,0),1.)),f.x),mix(h1(vec3(i+vec2(0,1),1.)),h1(vec3(i+1.,1.)),f.x),f.y);}
 ${Object.keys(uniforms).map((k) => `uniform sampler2D ${k};`).join('')}`)
-      .replace('#include <map_fragment>', frag)
+      .replace('#include <map_fragment>', `${frag}
+if(wetK>0.){ float flat_=smoothstep(.9,.985,fN.y), pud=smoothstep(.56,.70,no(vWP.xz*.27+4.)*.72+no(vWP.xz*1.1)*.28+wetK*.06)*smoothstep(.3,.9,wetK)*${key === 'cityroof' ? '0.' : key === 'cityground' ? '.35' : '1.'}; diffuseColor.rgb*=1.-wetK*(${key === 'citypaint' ? '.1' : '.38'}+.14*pud); fRough=mix(fRough,mix(.46,.07,pud),wetK);
+  vec3 up=vec3(0.,1.,0.); if(pud>0.&&rainK>0.){ vec2 q=vWP.xz*3.5, c=floor(q), f=fract(q)-.5; float s=h1(vec3(c,3.)), a=fract(rainT*1.6+s*7.), d=length(f); up.xz+=f/max(d,.02)*sin((d-a*.5)*38.)*smoothstep(.12,.0,abs(d-a*.5))*(1.-a)*.35*rainK*smoothstep(26.,8.,distance(cameraPosition,vWP)); } fN=normalize(mix(fN,up,pud*wetK*.92)); }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=fRough;')
       // pools of warm lamp light along the streets
       .replace('#include <emissivemap_fragment>', AMT[key] ? `if(lampN>0.){float lp=no(vWP.xz*.075+3.);totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.6,.29)*lampN*${AMT[key].toFixed(2)}*(.16+1.5*lp*lp)*(1.+${key === 'cityground' ? '-.7' : '2.6'}*smoothstep(250.,2200.,distance(cameraPosition,vWP)));}` : '')

@@ -40,6 +40,7 @@ export function makeLife({ scene, city, low, loadModel }) {
   use(city); // the real surface under every shoe
   const { geo, K } = city, people = [], cars = [], others = [], // others: big things on the road that are not ours (buses)
     kinds = {}, a = {}, b = {};
+  const mood = { people: 1, cars: 1, hurry: 1, who: null }; // how busy the city is now, set by src/alive
   const MAXP = low ? 20 : 64, MAXC = low ? 9 : 26, RP = low ? 55 : 95, RC = low ? 130 : 240;
 
   /* ---------- choosing the way ---------- */
@@ -51,7 +52,7 @@ export function makeLife({ scene, city, low, loadModel }) {
       const passed = m.d > 0 ? S[i] > before && S[i] <= m.s : S[i] < before && S[i] >= m.s;
       if (!passed) continue;
       const end = m.d > 0 ? i === S.length - 1 : i === 0;
-      if (!end && Math.random() > stray) continue;
+      if (!end && !m.to && Math.random() > stray) continue;
       const list = [];
       for (const [r, j] of geo.nodes.get(nodeKey(m.r.p[i * 2], m.r.p[i * 2 + 1])) ?? []) {
         if (r === m.r) continue;
@@ -60,6 +61,9 @@ export function makeLife({ scene, city, low, loadModel }) {
         if (j > 0 && ok(r, -1)) list.push([r, j, -1]);
       }
       if (list.length) {
+        if (m.to) { // on the way to a place: the street that leads nearer
+          const far = (r, j, d) => { const n = Math.max(0, Math.min(r.p.length / 2 - 1, j + d * 2)); return Math.hypot(r.p[n * 2] - m.to.x, r.p[n * 2 + 1] - m.to.z); }; list.sort((p, q) => far(...p) - far(...q)); if (!end && far(...list[0]) > far(m.r, i, m.d)) continue; list.length = 1;
+        }
         const [r, j, d] = list[Math.floor(Math.random() * list.length)];
         m.r = r; m.d = d; m.s = along(r)[j] + d * 0.01;
         return true;
@@ -97,7 +101,7 @@ export function makeLife({ scene, city, low, loadModel }) {
     api.ready = true;
   })();
   function person(x, z, not) {
-    const free = who.filter((w) => w !== not && kinds[w].used < kinds[w].max && !people.some((o) => o.w === w && Math.hypot(o.x - x, o.z - z) < 28)); // no twins next to each other
+    const free = who.filter((w) => w !== not && (!mood.who || mood.who(w)) && kinds[w].used < kinds[w].max - 1 /* one is kept for src/alive */ && !people.some((o) => o.w === w && Math.hypot(o.x - x, o.z - z) < 28)); // no twins next to each other
     if (!free.length) return false;
     const q = place(x, z, walkable);
     if (!q) return false;
@@ -161,6 +165,8 @@ export function makeLife({ scene, city, low, loadModel }) {
   function walk(p, dt, P) {
     if (p.down) { lie(p, dt); return; }
     if (p.flee) { run(p, dt); return; }
+    if (p.own) { p.own(p, dt); return; } // somebody with a plan of their own: src/alive
+    if (p.to) { const o = p.to, l = Math.hypot(o.x - p.x, o.z - p.z); o.t += dt; if (l < o.r) { p.goto = [o.x, o.z, -1e9]; p.late = -9; p.to = null; } else if (o.t > 2 && !o.look) { o.look = 1; const s = spot(p.r, clamp(p.s + p.d * 6, 0, along(p.r).at(-1)), p.d, 0, b); if (Math.hypot(s.x - o.x, s.z - o.z) > l + 2) { p.d *= -1; p.side *= -1; } } if (o.t > 90) p.to = null; }
     const dx = P.x - p.x, dz = P.z - p.z, d = Math.hypot(dx, dz);
     p.met -= dt;
     if (p.goto) { // into the bus
@@ -183,7 +189,7 @@ export function makeLife({ scene, city, low, loadModel }) {
     let gx = alongIt.x - p.x + alongIt.tx * 0.9, gz = alongIt.z - p.z + alongIt.tz * 0.9;
     if (d < 1.6) { gx -= dx * 1.4; gz -= dz * 1.4; }
     p.yaw += turn(p.yaw, Math.atan2(gx, gz)) * Math.min(1, dt * 5);
-    p.speed += (p.want * (p.climb ?? 1) - p.speed) * Math.min(1, dt * 4); const y0 = p.y;
+    p.speed += (p.want * mood.hurry * (p.rush ?? 1) * (p.climb ?? 1) - p.speed) * Math.min(1, dt * 4); const y0 = p.y;
     const x = p.x + Math.sin(p.yaw) * p.speed * dt, z = p.z + Math.cos(p.yaw) * p.speed * dt;
     [p.x, p.z] = city.push(x, z, 0.28);
     for (const o of people) if (o !== p && o.speed < p.speed + 0.01 && Math.abs(o.x - p.x) < 0.6 && Math.abs(o.z - p.z) < 0.6) { const ex = p.x - o.x, ez = p.z - o.z, l = Math.hypot(ex, ez) || 0.01; if (l < 0.6) { p.x += ((ex / l) * 0.8 - (ez / l) * 0.6) * (0.6 - l) * 0.5; p.z += ((ez / l) * 0.8 + (ex / l) * 0.6) * (0.6 - l) * 0.5; } }
@@ -269,7 +275,7 @@ export function makeLife({ scene, city, low, loadModel }) {
 
   let tick = 0, last = null;
   const api = {
-    people, cars, others, extra: [], kinds, place, spot, drivable, ready: false,
+    people, cars, others, mood, extra: [], kinds, place, spot, drivable, ready: false,
     // someone who stands and waits here, for example for a bus. Later, p.goto = [x, z] sends them there and they are gone
     wait(x, z, yaw, secs) {
       const p = person(x, z);
@@ -285,8 +291,12 @@ export function makeLife({ scene, city, low, loadModel }) {
     step_out(x, z) {
       const free = who.filter((w) => !KID.test(w) && kinds[w].used < kinds[w].max), w = free[Math.floor(Math.random() * free.length)]; if (!w) return null;
       const k = kinds[w], scale = k.info.scale ?? 1, p = { r: null, s: 0, w, k, scale, d: 1, side: 1, want: 1.3, pace: (k.info.pace ?? 1.2) * scale, clip: 'idle', prev: 'idle', t: 0, pt: 0, mix: 0, speed: 0, met: 60, wait: 0, yaw: 0, stand: 0 };
-      [p.x, p.z] = city.push(x, z, 0.3); p.y = geo.foot(p.x, p.z); k.used++; people.push(p); return p;
+      [p.x, p.z] = city.push(x, z, 0.3); p.y = geo.foot(p.x, p.z); p.play = (c) => play(p, c); k.used++; people.push(p); return p;
     },
+    // somebody of this model (or the first free one of a list) at x, z
+    add(w, x, z) { w = [w].flat().find((q) => kinds[q] && kinds[q].used < kinds[q].max); if (!w) return null; const k = kinds[w], scale = k.info.scale ?? 1, p = { r: null, s: 0, w, k, scale, d: 1, side: 1, want: 1.25, pace: (k.info.pace ?? 1.2) * scale, clip: 'idle', prev: 'idle', t: 0, pt: 0, mix: 0, speed: 0, met: 60, wait: 0, yaw: 0, stand: 0, x, z, y: geo.foot(x, z) }; p.play = (c) => play(p, c); k.used++; people.push(p); return p; },
+    // one more car at a place of a street, with others of the same party: they take the same turns and stop together
+    join({ r, s, d, k }, party, color) { k = K[k] && shape[k] ? k : movingKind(Math.random()); const c = { r, s, d, pick: 0, v: 3, hold: 0, k, calm: 0.62, party }; colour(c); if (color) c.color = new T.Color(...color).getStyle(); c.hw = K[k].dim.wide; c.hl = K[k].dim.long; spot(r, s, d, lane(c), a); c.fx = a.x; c.fz = a.z; c.bx = a.x - a.tx * BASE; c.bz = a.z - a.tz * BASE; c.tx = a.tx; c.tz = a.tz; pose(c); if (api.solid.hit(c, 0.1)) return null; cars.push(c); return c; },
     update(dt, P, cam) {
       const jumped = !last || Math.hypot(P.x - last.x, P.z - last.z) > 60;
       last = { x: P.x, z: P.z };
@@ -296,11 +306,12 @@ export function makeLife({ scene, city, low, loadModel }) {
         cam.getWorldDirection(F);
         // new ones appear far away or behind the camera, never in front of your eyes
         const hidden = (x, z, far) => { const ax = x - cam.position.x, az = z - cam.position.z, d = Math.hypot(ax, az); return api.fresh > 0 || d > far || (d > 12 && ax * F.x + az * F.z < -4); };
+        { let n = people.length - Math.round(MAXP * mood.people) - 2; for (const p of people) if (n > 0 && !p.own && !p.waits && !p.goto && hidden(p.x, p.z, RP * 0.55)) { p.gone = true; n--; } n = cars.length - Math.round(MAXC * mood.cars) - 1; for (const c of cars) if (n > 0 && !c.party && hidden(c.x, c.z, RC * 0.45)) { c.gone = true; n--; } }
         for (const [l, R] of [[people, RP + 15], [cars, RC + 30]]) for (let i = l.length; i--; ) if (l[i].gone || (l[i].jam > 9 && hidden(l[i].x, l[i].z, 30)) || Math.hypot(l[i].x - P.x, l[i].z - P.z) > R) { if (l[i].k.used) l[i].k.used--; l.splice(i, 1); }
         for (let n = api.fresh > 0 ? 12 : 6; n--; ) {
           const f = Math.random() * 6.28, r = Math.sqrt(Math.random()), x = P.x + Math.sin(f) * r * RP, z = P.z + Math.cos(f) * r * RP, X = P.x + Math.sin(f) * r * RC, Z = P.z + Math.cos(f) * r * RC;
-          if (r * RP > 3 && people.length < MAXP - 1 && who.length && hidden(x, z, RP * 0.7)) Math.random() < 0.16 ? pair(x, z) : person(x, z);
-          if (r * RC > 14 && cars.length < MAXC && hidden(X, Z, RC * 0.6)) car(X, Z);
+          if (r * RP > 3 && people.length < Math.round(MAXP * mood.people) - 1 && who.length && hidden(x, z, RP * 0.7)) Math.random() < 0.16 ? pair(x, z) : person(x, z);
+          if (r * RC > 14 && cars.length < Math.round(MAXC * mood.cars) && hidden(X, Z, RC * 0.6)) car(X, Z);
         }
         if (api.fresh > 0 && (api.ready || !who.length)) api.fresh--;
       }

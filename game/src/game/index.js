@@ -14,6 +14,7 @@ import { startAbdali } from '../abdali/play.js';
 import { startTaj } from '../taj/play.js';
 import { startCivil } from '../civil/play.js';
 import { makePapers, PAPERS } from '../civil/mission.js';
+import { startAlive } from '../alive/index.js';
 import { makeOpening } from '../opening/index.js';
 import { startInbox } from '../story/inbox.js';
 import { story } from '../story/state.js';
@@ -154,6 +155,7 @@ async function start(w) {
   opening = makeOpening(w, walkIn, { list, idle: () => { list(); if (!desk?.who) hud.goal('Rainbow Street', 'Pick a mission'); }, ranks: main.ranks, title: main.title,
     done(points) { save.done[main.title] = Math.max(points, save.done[main.title] ?? 0); store.set(save); }, get seen() { return main.title in save.done || !!save.skipped; }, skipped() { save.skipped = 1; store.set(save); } });
   papers = makePapers(w, { list, idle: () => { list(); if (!desk?.who) hud.goal('Rainbow Street', 'Pick a mission'); }, ranks: main.ranks, wasta, done(points) { save.done[PAPERS] = Math.max(points, save.done[PAPERS] ?? 0); store.set(save); } }); w.papers = papers;
+  startAlive(w, { path, spot, shops: walkIn, respect(n) { w.respect = (w.respect ?? 0) + n; hud.toast(`+${n} respect`, 'good'); hud.wasta(wasta()); } });
   w.local = { begin: (title) => { if (title === PAPERS) return papers.begin(); const m = side.find((q) => q.title === title); if (m) begin(m); }, get done() { return save.done; }, get seen() { return main.title in save.done || !!save.skipped; } };
   { const t = setInterval(() => { if (w.gang && w.phone) { clearInterval(t); startInbox(w); } }, 300); } // the story goes on by phone
   board(); opening.first();

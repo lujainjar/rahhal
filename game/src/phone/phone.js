@@ -11,7 +11,7 @@ import { idCard } from '../civil/photo.js';
 
 const el = (tag, parent, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; e.dir = 'auto'; parent.append(e); return e; };
 const btn = (parent, text, f, cls) => { const b = el('button', parent, text, cls); b.type = 'button'; b.onclick = f; return b; };
-const APPS = [['shughl', 'Shughl', '💼', '#2563a8'], ['lamma', 'Lamma', '📷', '#b0466f'], ['zaqzaq', 'Zaqzaq', '🐦', '#2a8c7a'], ['hakiha', 'Hakiha', '💬', '#4a8f3c'], ['masari', 'Masari', '💰', '#a9791c']];
+const APPS = [['shughl', 'Shughl', '💼', '#2563a8'], ['lamma', 'Lamma', '📷', '#b0466f'], ['zaqzaq', 'Zaqzaq', '🐦', '#2a8c7a'], ['hakiha', 'Hakiha', '💬', '#4a8f3c'], ['masari', 'Masari', '💰', '#a9791c'], ['amman', 'Amman today', '🌆', '#7a4a8c']];
 
 const ID = ['id', 'My ID', '🪪', '#1f6b4f'], FIVE = ['five', '5', '5', '#000']; // nobody installed it: src/story/inbox.js
 
@@ -79,6 +79,14 @@ function start(w) {
     five() {
       inbox.read('five'); screen.classList.add('five'); const l = inbox.list('five');
       for (const m of l) letter(m); if (!l.length) el('p', screen, '...'); btn(screen, 'Delete this app', (e) => { e.target.textContent = 'No.'; }, 'opt');
+    },
+    // the day, the weather and what is on: src/alive
+    amman() {
+      const a = w.alive; if (!a) return; const c = a.clock; card(`${c.name()} · ${c.text()}`, a.weather.on ? 'Rain' : c.ramadan ? 'Ramadan nights' : 'Dry'); if (a.held()) return el('p', screen, 'Finish the mission first');
+      const row = (head, l) => { el('h3', screen, head); const r = el('div', screen, undefined, 'pair'); for (const [t, k] of l) btn(r, t, () => { ui.close(); a.show[k](); }, 'opt'); };
+      row('Time of day', [['Morning', 'morning'], ['Noon', 'noon'], ['Sunset', 'evening'], ['Night', 'night']]);
+      row('What is on', [[a.weather.on ? 'Stop the rain' : 'Let it rain', 'rain'], ['Friday prayer', 'friday'], ['A wedding in the street', 'wedding']]);
+      row('Ramadan', [[c.ramadan ? 'End Ramadan' : 'Start Ramadan', 'ramadan'], ['The cannon at sunset', 'iftar'], ['The musaharati', 'suhoor']]);
     },
     masari() {
       card('Balance', `${wallet.jd} JD`);

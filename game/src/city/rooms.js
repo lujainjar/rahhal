@@ -91,6 +91,7 @@ export class Rooms {
       const q = Math.min(r, 0.28); // a little slimmer in the door
       if (b > -WALL - q) {
         const e = a - o.door, side = Math.sign(e) || 1, off = Math.abs(e);
+        if (o.locked && b > -0.3) return out(o, a, Math.max(b, r + 0.06)); // closed: the shutter is down
         if (off < DOOR) { // in the door: the two corners are round, so you slide past them
           const t = b > 0 ? b : b < -WALL ? -WALL - b : 0, dx = DOOR - off, l = Math.hypot(dx, t);
           if (l < q) { if (t && l > 1e-3) { const m = q / l; a = o.door + side * (DOOR - dx * m); b = b > 0 ? t * m : -WALL - t * m; } else a = o.door + side * (DOOR - q); }

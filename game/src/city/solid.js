@@ -130,8 +130,9 @@ export function makeDriver({ geo, city, life, solid, low, SPEED, along, spot, dr
     let from = c.seen ?? c.s;
     for (let i = c.d > 0 ? 0 : S.length - 1; i >= 0 && i < S.length; i += c.d) {
       const m = (S[i] - c.s) * c.d; if (m <= 0 || (S[i] - from) * c.d <= 0) continue; if (m > far) break; c.seen = S[i];
-      const end = c.d > 0 ? i === S.length - 1 : i === 0; if (!end && Math.random() > 0.3) continue;
-      const to = exits(c, i, end); if (to || end) return (c.plan = { from: c.r, d: c.d, at: S[i], i, to, end });
+      const end = c.d > 0 ? i === S.length - 1 : i === 0, key = c.party && nodeKey(c.r.p[i * 2], c.r.p[i * 2 + 1]), same = key ? c.party.turns.get(key) : undefined; // a convoy: all take the same way
+      if (same && same[0] !== c.r) return (c.plan = { from: c.r, d: c.d, at: S[i], i, to: same, end }); if (!end && (same === null || Math.random() > 0.3)) { if (key) c.party.turns.set(key, null); continue; }
+      const to = exits(c, i, end); if (key && to) c.party.turns.set(key, to); if (to || end) return (c.plan = { from: c.r, d: c.d, at: S[i], i, to, end });
     }
     return null;
   }
@@ -233,10 +234,11 @@ export function makeDriver({ geo, city, life, solid, low, SPEED, along, spot, dr
       if (l && (geo.lights.stop(l.a, m, c.v, 3.5, 8) || (c.v < 1.5 && geo.lights.stop(l.a, l.m, 0, 1, 1)))) { want = Math.min(want, m < 0.25 ? 0 : Math.sqrt(5 * m)); c.red = m < 12; }
       if (!c.red && c.v < 3 && c.by?.red && c.gap < 8) c.red = true;
     }
+    if (c.party?.stop) { want = 0; c.still = 0; }
     c.brake = want < c.v - 0.35 || c.v < 0.2;
     c.v += clamp(want - c.v, -9 * dt, 2.6 * dt);
     c.still = c.v < 0.3 && !c.red ? (c.still ?? 0) + dt : 0; if (who && c.still) c.still = Math.min(c.still, 1);
-    c.jam = 0;
+    c.jam = 0; if (c.party) c.still = 0;
     if (!advance(c, c.v * dt, S)) c.gone = true;
     spot(c.r, c.s, c.d, lane(c) + dodge(c, dt), a);
     if (c.tight && c.v < 0.5 && Math.hypot(P.x - c.x, P.z - c.z) > 60) c.gone = true; // no way through between the parked cars

@@ -392,7 +392,7 @@ const gradeP = new ShaderPass({
 });
 if (lite) lite.use(swap, gradeP); else comp.addPass(gradeP);
 const time = makeTime({ renderer, scene, earthScene: earth.scene, hdr, rot: skyRot, sun, hemi, sunDir, mats: city.mats, city, low, grade: gradeP.uniforms.tint });
-const NEXT = { gold: 'night', night: 'day', day: 'gold', drive: 'day' }, NAME = { gold: 'Sunset', night: 'Night', day: 'Day' }, setTime = (n) => { if (n === 'night' && !swap.uniforms.lights.value) (swap.uniforms.lights.value = tex('../earth/lights')).wrapS = swap.uniforms.lights.value.wrapT = T.ClampToEdgeWrapping; time.set(n); $('time').textContent = NAME[NEXT[n]]; buses.night = n === 'night' ? 1 : 0; };
+const NEXT = { gold: 'night', night: 'day', day: 'gold', drive: 'day' }, NAME = { gold: 'Sunset', night: 'Night', day: 'Day' }, setTime = (n) => { if (n === 'night' && !swap.uniforms.lights.value) (swap.uniforms.lights.value = tex('../earth/lights')).wrapS = swap.uniforms.lights.value.wrapT = T.ClampToEdgeWrapping; time.set(n); $('time').textContent = NAME[NEXT[n]]; buses.night = n === 'night' ? 1 : 0; time.told?.(n); };
 $('time').onclick = () => { setTime(NEXT[time.name]); $('time').blur(); };
 addEventListener('keydown', (e) => { if (e.code === 'KeyT' && !e.repeat && !e.ctrlKey && !e.metaKey) setTime(NEXT[time.name]); });
 setTime(NAME[q.get('time')] ? q.get('time') : 'gold');

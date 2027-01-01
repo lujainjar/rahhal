@@ -33,3 +33,5 @@
 #ping.five{background:#000;border:1px solid #fff6;border-radius:3px}#ping.five b{font-weight:300;font-size:24px}#ping.five small{color:#fff}
 @keyframes drop{from{transform:translate(-50%,-120%)}}
 [dir=rtl] #phone :is(.card,.job){direction:rtl;text-align:right}[dir=rtl] #phone :is(.card,.job,.opt:not(.go)) :is(b,span,p,small),[dir=rtl] #phone .opt:not(.go){text-align:right}
+
+#phone .pair{display:grid;grid-template-columns:1fr 1fr;gap:6px}#phone .pair .opt{margin:0}
