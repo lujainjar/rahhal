@@ -11,7 +11,7 @@ import { recordings, moreRecordings } from '../src/story/flat.js'; // the talks 
 
 const at = (p) => fileURLToPath(new URL('../' + p, import.meta.url)), json = (p) => JSON.parse(fs.readFileSync(at(p), 'utf8'));
 // a line with arF is recorded twice: for a man and for a woman player
-const lines = [...json('content/voice-lines.json'), ...json('content/gang-lines.json'), ...json('content/opening-lines.json'), ...json('content/story-lines.json'), ...json('content/papers-lines.json'), ...json('content/alive-lines.json')].flatMap((l) => (l.arF ? [l, { ...l, id: `${l.id}-f`, ar: l.arF }] : [l])).concat(recordings(json('content/talks.json')), moreRecordings(json('content/more.json'))), cast = json('content/voice-cast.json'), out = at('public/voice/'), API = process.env.VOICE_API ?? 'https://api.elevenlabs.io';
+const lines = [...json('content/voice-lines.json'), ...json('content/gang-lines.json'), ...json('content/opening-lines.json'), ...json('content/story-lines.json'), ...json('content/papers-lines.json'), ...json('content/alive-lines.json'), ...json('content/civil-lines.json')].flatMap((l) => (l.arF ? [l, { ...l, id: `${l.id}-f`, ar: l.arF }] : [l])).concat(recordings(json('content/talks.json')), moreRecordings(json('content/more.json'))), cast = json('content/voice-cast.json'), out = at('public/voice/'), API = process.env.VOICE_API ?? 'https://api.elevenlabs.io';
 const [cmd = 'check', ...only] = process.argv.slice(2), key = process.env.ELEVENLABS_API_KEY;
 const made = fs.existsSync(out + 'list.json') ? JSON.parse(fs.readFileSync(out + 'list.json', 'utf8')) : {};
 // content/say.json (made by tools/harakat.mjs) holds each line with full harakat; used only while the line's words are unchanged
@@ -66,7 +66,7 @@ if (cmd === 'check') {
   const queue = [...todo], failed = [];
   await Promise.all([1, 2, 3].map(async () => { for (let l; (l = queue.shift()); ) try {
     const p = cast.people[speaker(l)];
-    const r = await call(`/v1/text-to-speech/${p.voiceId}?output_format=mp3_44100_64`, { text: words(l), model_id: cast.model, language_code: 'ar', voice_settings: { stability: p.stability, similarity_boost: 0.8, speed: p.speed } });
+    const r = await call(`/v1/text-to-speech/${p.voiceId}?output_format=mp3_44100_64`, { text: words(l), model_id: cast.model, language_code: l.lang ?? 'ar', voice_settings: { stability: p.stability, similarity_boost: 0.8, speed: p.speed } });
     fs.writeFileSync(`${out}${l.id}.mp3`, Buffer.from(await r.arrayBuffer()));
     made[l.id] = mark(l); fs.writeFileSync(out + 'list.json', JSON.stringify(made, null, 1)); // saved after each one, so a stop costs nothing twice
     console.log('ok', l.id);

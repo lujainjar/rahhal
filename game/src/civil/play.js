@@ -4,6 +4,8 @@
 //   .hook.set('copy', { label, press })   what this place does during the mission ('window6', 'machine', 'guard', 'manager', 'photo', 'form' ...)
 //   .on((what, data) => ...)          'in', 'out', 'ticket', 'called', 'window', 'tourist' (right or wrong), 'neighbour'
 import { hud } from '../ui/hud.js';
+import { voice } from '../game/voice.js';
+import words from '../../content/civil-lines.json';
 import { wallet } from '../game/wallet.js';
 import { inside as lamp } from '../abdali/make.js';
 import { bones, sit, hipOf } from '../shops/body.js';
@@ -19,6 +21,7 @@ const OPEN = [2, 3, 4, 6, 8], open = (what) => WINDOWS.find((q) => q.what === wh
 const clerk = (n) => [WINDOWS[n - 1].clerk[0] - 0.42, WINDOWS[n - 1].clerk[1]];
 const STAFF = [['leen-student', ...clerk(3), '#35524a', '#23262a', 'clerk3'], ['dana', DESK.a - 0.4, DESK.b - 0.95, '#1f4f7a', '#23262a', 'desk'], ['omar-student', ...clerk(4), '#dfe4e8', '#2a2d31', 'clerk4'], ['doctor', ...clerk(8), '#e9e2cf', '#33363b', 'clerk8'], ['hamzeh', GUARD.a, GUARD.b, '#16233a', '#10161f', 'guard'], ['abu-samer-bus-driver', COPY.a + 1.1, COPY.b, '#54616b', '#2a2d31', 'copy'], ['dana', ...clerk(2), '#6a3f52', '#1b1b1e', 'clerk2'], ['faris-cashier', ...clerk(6), '#40566b', '#2a2d31', 'clerk6']];
 const AUNTIE = SEATS[25], SINCE = SEATS[38]; export const HIS = SEATS[73]; // his: the seat in the first row that stays empty
+const spoken = new Map(words.map((l) => [l.ar, l])); // the same text in content/civil-lines.json has the voice
 const GRUMBLE = [['A man', 'رحت على شباك تلاتة، قالي شباك سبعة. رحت على سبعة، قالي تلاتة.', 'I went to window 3, he said 7. I went to 7, he said 3.'], ['A woman', 'معي ست صور. وبدهم سبعة!', 'I have six photos. They want seven!'], ['A man', 'ابن خالتي خلّصها بيوم. بس كان يوم بكرا.', 'My cousin finished it in one day. It was always tomorrow.'], ['A woman', 'يا عمي الماكينة طلّعتلي نفس الرقم تبع مبارح.', 'The machine gave me the same number as yesterday.'], ['A man', 'السيستم واقف؟ ولا الموظف واقف؟', 'Is the system standing still, or the clerk?'], ['A woman', 'حدا معه قلم أزرق؟ أزرق مش أسود!', 'Who has a blue pen? Blue, not black!']];
 
 export function startCivil(w) {
@@ -26,9 +29,9 @@ export function startCivil(w) {
   let folk = null, asked = false, ready = false, seat = null, body = null, of = null, hip = 0.93, was = false, next = 3, ticket = null, baby = 18, grumble = 12, told = false, paper = { copy: 0 }, here = null, busy = false, cabs = false, visit = {};
   const cast = {}, line = { n: 38 + Math.floor(Math.random() * 40), win: 6, letter: 'ج' }, say = (...a) => { for (const f of [...heard]) f(...a); }, at = (o) => toWorld(o.a, o.b);
   const who = () => { if (w.me !== of) { of = w.me; body = bones(of); if (body) hip = Math.max(0.5, Math.min(1.2, hipOf(body, of))); } return body; };
-  const talk = (name, ar, text, list, him = null) => { const done = (f) => () => { hud.quiet(); f?.(); }; if (him) him.says = 4; if (him && !seat) { const f = Math.atan2(him.x - pos.x, him.z - pos.z); w.place(pos.x, pos.z, f); w.look(f + (him.seat ? 0.95 : w.cam.aspect < 1 ? 0.42 : 0.55), him.seat ? 0.34 : 0.08, 2.5); } else if (him && seat) { const f = Math.atan2(him.x - pos.x, him.z - pos.z); w.look(YAW + Math.PI + (Math.sin(f - YAW - Math.PI) > 0 ? 1 : -1) * 2.5, 0.12, 2.1); } hud.say({ name, ar, text, answers: list.map(([en, l, f]) => [{ en, ar: l }, done(f)]) }); };
+  const talk = (name, ar, text, list, him = null) => { const line_ = spoken.get(ar || text); if (line_) voice.line(line_, line_.who); const done = (f) => () => { voice.stop(); hud.quiet(); f?.(); }; if (him) him.says = 4; if (him && !seat) { const f = Math.atan2(him.x - pos.x, him.z - pos.z); w.place(pos.x, pos.z, f); w.look(f + (him.seat ? 0.95 : w.cam.aspect < 1 ? 0.42 : 0.55), him.seat ? 0.34 : 0.08, 2.5); } else if (him && seat) { const f = Math.atan2(him.x - pos.x, him.z - pos.z); w.look(YAW + Math.PI + (Math.sin(f - YAW - Math.PI) > 0 ? 1 : -1) * 2.5, 0.12, 2.1); } hud.say({ name, ar, text, answers: list.map(([en, l, f]) => [{ en, ar: l }, done(f)]) }); };
   // somebody you only hear
-  const mutter = ([n, ar, en]) => hud.toast(`${n}: \u2068${ar}\u2069 \u2066${en}\u2069`);
+  const mutter = ([n, ar, en]) => { const l = spoken.get(ar); if (l) voice.react(l.who, l.id, null); hud.toast(`${n}: \u2068${ar}\u2069 \u2066${en}\u2069`); };
   const walk = (dt) => { fx.near = (p) => { const [a, b] = toLocal(pos.x, pos.z); return geo.civil.me ? Math.max(0.12, 1 - Math.hypot(p.a - a, p.b - b) / 26) : 0; }; };
 
   /* ---------- the lamps of the hall on the player too, or you are a shadow at night ---------- */

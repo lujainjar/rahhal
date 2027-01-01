@@ -1,0 +1,332 @@
+[
+ {
+  "id": "civ-guard-1",
+  "who": "guard",
+  "use": [
+   "day"
+  ],
+  "ar": "موبايل، مفاتيح، حزام. والابتسامة خلّيها.",
+  "checked": false
+ },
+ {
+  "id": "civ-guard-2",
+  "who": "guard",
+  "use": [
+   "day"
+  ],
+  "ar": "قعدت مرة. سنة ألفين وتسعة.",
+  "checked": false
+ },
+ {
+  "id": "civ-desk-3",
+  "who": "desk",
+  "use": [
+   "day"
+  ],
+  "ar": "أهلا وسهلا. اسحب دور من الماكينة واستنّى.",
+  "checked": false
+ },
+ {
+  "id": "civ-desk-4",
+  "who": "desk",
+  "use": [
+   "day"
+  ],
+  "ar": "خمس دقايق.",
+  "checked": false
+ },
+ {
+  "id": "civ-copier-5",
+  "who": "copier",
+  "use": [
+   "day"
+  ],
+  "ar": "وجه واحد ولا وجهين؟",
+  "checked": false
+ },
+ {
+  "id": "civ-teaman-6",
+  "who": "teaman",
+  "use": [
+   "day"
+  ],
+  "ar": "شاي بنعنع؟ الدور جوّا طويل.",
+  "checked": false
+ },
+ {
+  "id": "civ-formman-7",
+  "who": "formman",
+  "use": [
+   "day"
+  ],
+  "ar": "بعبّيلك الطلب بدينار. خطّي أحلى من خط الوزير.",
+  "checked": false
+ },
+ {
+  "id": "civ-formman-8",
+  "who": "formman",
+  "use": [
+   "day"
+  ],
+  "ar": "من قبل الكمبيوتر. ورح أضل بعده.",
+  "checked": false
+ },
+ {
+  "id": "civ-office-auntie-9",
+  "who": "office-auntie",
+  "use": [
+   "day"
+  ],
+  "ar": "لا، أنا مش أم خالد. بنت خالتها. إنتِ متزوجة؟",
+  "checked": false
+ },
+ {
+  "id": "civ-office-auntie-10",
+  "who": "office-auntie",
+  "use": [
+   "day"
+  ],
+  "ar": "لا، أنا مش أم خالد. بنت خالتها. إنت متزوج؟",
+  "checked": false
+ },
+ {
+  "id": "civ-office-auntie-11",
+  "who": "office-auntie",
+  "use": [
+   "day"
+  ],
+  "ar": "لسّا؟! عندي ابن أختي. مهندس. ومعه صوره السبعة.",
+  "checked": false
+ },
+ {
+  "id": "civ-office-auntie-12",
+  "who": "office-auntie",
+  "use": [
+   "day"
+  ],
+  "ar": "لسّا؟! عندي بنت أختي. مهندسة. ومعها صورها السبعة.",
+  "checked": false
+ },
+ {
+  "id": "civ-office-auntie-13",
+  "who": "office-auntie",
+  "use": [
+   "day"
+  ],
+  "ar": "ما شاء الله. وعندك ولاد؟ ولا بدي أدعي؟",
+  "checked": false
+ },
+ {
+  "id": "civ-office-auntie-14",
+  "who": "office-auntie",
+  "use": [
+   "day"
+  ],
+  "ar": "كلنا جينا على ورقة يا خالتي. وشوف وين صرنا.",
+  "checked": false
+ },
+ {
+  "id": "civ-thermos-man-15",
+  "who": "thermos-man",
+  "use": [
+   "day"
+  ],
+  "ar": "أنا هون من الصبح. مش صبح اليوم.",
+  "checked": false
+ },
+ {
+  "id": "civ-thermos-man-16",
+  "who": "thermos-man",
+  "use": [
+   "day"
+  ],
+  "ar": "نسيت. بس الكرسي مريح، والصحبة حلوة.",
+  "checked": false
+ },
+ {
+  "id": "civ-clerk-17",
+  "who": "clerk",
+  "use": [
+   "day"
+  ],
+  "ar": "هون بس الدفع. معك معاملة؟",
+  "checked": false
+ },
+ {
+  "id": "civ-clerk-18",
+  "who": "clerk",
+  "use": [
+   "day"
+  ],
+  "ar": "الدور لو سمحت. الماكينة عند الباب.",
+  "checked": false
+ },
+ {
+  "id": "civ-clerk-19",
+  "who": "clerk",
+  "use": [
+   "day"
+  ],
+  "ar": "لسّا ما إجا دورك. تفضل ارتاح.",
+  "checked": false
+ },
+ {
+  "id": "civ-clerk-20",
+  "who": "clerk",
+  "use": [
+   "day"
+  ],
+  "ar": "أهلاً. معك الأصل وصورة عنه؟",
+  "checked": false
+ },
+ {
+  "id": "civ-clerk-21",
+  "who": "clerk",
+  "use": [
+   "day"
+  ],
+  "ar": "ممتاز! بس السيستم واقف. ارجع بكرا.",
+  "checked": false
+ },
+ {
+  "id": "civ-clerk-22",
+  "who": "clerk",
+  "use": [
+   "day"
+  ],
+  "ar": "التصوير عاليمين. بستنّاك، ما بدك دور جديد.",
+  "checked": false
+ },
+ {
+  "id": "civ-clerk-23",
+  "who": "clerk",
+  "use": [
+   "day"
+  ],
+  "ar": "مش هون. شباك 2.",
+  "checked": false
+ },
+ {
+  "id": "civ-clerk-24",
+  "who": "clerk",
+  "use": [
+   "day"
+  ],
+  "ar": "مش هون. شباك 3.",
+  "checked": false
+ },
+ {
+  "id": "civ-clerk-25",
+  "who": "clerk",
+  "use": [
+   "day"
+  ],
+  "ar": "مش هون. شباك 4.",
+  "checked": false
+ },
+ {
+  "id": "civ-clerk-26",
+  "who": "clerk",
+  "use": [
+   "day"
+  ],
+  "ar": "مش هون. شباك 6.",
+  "checked": false
+ },
+ {
+  "id": "civ-clerk-27",
+  "who": "clerk",
+  "use": [
+   "day"
+  ],
+  "ar": "مش هون. شباك 8.",
+  "checked": false
+ },
+ {
+  "id": "civ-crowd-28",
+  "who": "crowd",
+  "use": [
+   "day"
+  ],
+  "ar": "رحت على شباك تلاتة، قالي شباك سبعة. رحت على سبعة، قالي تلاتة.",
+  "checked": false
+ },
+ {
+  "id": "civ-crowd-woman-29",
+  "who": "crowd-woman",
+  "use": [
+   "day"
+  ],
+  "ar": "معي ست صور. وبدهم سبعة!",
+  "checked": false
+ },
+ {
+  "id": "civ-crowd-30",
+  "who": "crowd",
+  "use": [
+   "day"
+  ],
+  "ar": "ابن خالتي خلّصها بيوم. بس كان يوم بكرا.",
+  "checked": false
+ },
+ {
+  "id": "civ-crowd-woman-31",
+  "who": "crowd-woman",
+  "use": [
+   "day"
+  ],
+  "ar": "يا عمي الماكينة طلّعتلي نفس الرقم تبع مبارح.",
+  "checked": false
+ },
+ {
+  "id": "civ-crowd-32",
+  "who": "crowd",
+  "use": [
+   "day"
+  ],
+  "ar": "السيستم واقف؟ ولا الموظف واقف؟",
+  "checked": false
+ },
+ {
+  "id": "civ-crowd-woman-33",
+  "who": "crowd-woman",
+  "use": [
+   "day"
+  ],
+  "ar": "حدا معه قلم أزرق؟ أزرق مش أسود!",
+  "checked": false
+ },
+ {
+  "id": "civ-tourist-1",
+  "who": "lost-tourist",
+  "use": [
+   "day"
+  ],
+  "en": "Excuse me! Is this where I extend my visa? I am at number 412.",
+  "ar": "Excuse me! Is this where I extend my visa? I am at number 412.",
+  "checked": false,
+  "lang": "en"
+ },
+ {
+  "id": "civ-tourist-2",
+  "who": "lost-tourist",
+  "use": [
+   "day"
+  ],
+  "en": "The police?! Oh... thank you! Everybody else said window 7.",
+  "ar": "The police?! Oh... thank you! Everybody else said window 7.",
+  "checked": false,
+  "lang": "en"
+ },
+ {
+  "id": "civ-tourist-3",
+  "who": "lost-tourist",
+  "use": [
+   "day"
+  ],
+  "en": "Window 7 again? You are all so helpful!",
+  "ar": "Window 7 again? You are all so helpful!",
+  "checked": false,
+  "lang": "en"
+ }
+]

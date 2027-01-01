@@ -555,6 +555,81 @@
    "pitch": 1,
    "speed": 1.05,
    "stability": 0.35
+  },
+  "teaman": {
+   "voiceId": "72PPWWS4B2mRGt6BeI4T",
+   "sex": "male",
+   "age": "middle_aged",
+   "sound": "The tea man: cheerful, sells to everybody",
+   "find": [
+    "jordanian",
+    "palestinian",
+    "levantine",
+    "syrian"
+   ],
+   "pitch": 1,
+   "speed": 1,
+   "stability": 0.45
+  },
+  "office-auntie": {
+   "voiceId": "ZNWTizjpq2mvJDByKqIR",
+   "sex": "female",
+   "age": "middle_aged",
+   "sound": "An auntie on the bench: curious, soft, wants to marry you off",
+   "find": [
+    "jordanian",
+    "palestinian",
+    "levantine",
+    "syrian"
+   ],
+   "pitch": 1,
+   "speed": 0.97,
+   "stability": 0.4
+  },
+  "thermos-man": {
+   "voiceId": "uSI0CC9d3MghPxdctx1c",
+   "sex": "male",
+   "age": "middle_aged",
+   "sound": "Has waited for years and is at peace with it",
+   "find": [
+    "jordanian",
+    "palestinian",
+    "levantine",
+    "syrian"
+   ],
+   "pitch": 1,
+   "speed": 0.9,
+   "stability": 0.55
+  },
+  "crowd-woman": {
+   "voiceId": "rFDdsCQRZCUL8cPOWtnP",
+   "sex": "female",
+   "age": "young",
+   "sound": "A woman in the line who has had enough",
+   "find": [
+    "jordanian",
+    "palestinian",
+    "levantine",
+    "syrian"
+   ],
+   "pitch": 1,
+   "speed": 1.05,
+   "stability": 0.35
+  },
+  "lost-tourist": {
+   "voiceId": "W75yYXvDAVxC3nznzfx1",
+   "sex": "male",
+   "age": "young",
+   "sound": "A polite, lost foreigner. Speaks English",
+   "find": [
+    "jordanian",
+    "palestinian",
+    "levantine",
+    "syrian"
+   ],
+   "pitch": 1,
+   "speed": 1.02,
+   "stability": 0.45
   }
  }
 }

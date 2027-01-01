@@ -12,16 +12,17 @@ import opening from '../../content/opening-lines.json';
 import arrival from '../../content/story-lines.json';
 import papers from '../../content/papers-lines.json';
 import alive from '../../content/alive-lines.json';
+import office from '../../content/civil-lines.json';
 import cast from '../../content/voice-cast.json';
 import { hero } from '../ui/hero.js';
 
-const lines = [...local, ...gang, ...opening, ...arrival, ...papers, ...alive];
+const lines = [...local, ...gang, ...opening, ...arrival, ...papers, ...alive, ...office];
 const base = `${import.meta.env.VITE_DATA ?? import.meta.env.BASE_URL}voice/`;
 const spoken = new Map(), street = {}, clips = new Map();
 for (const l of lines) {
   for (const use of l.use) {
     if (use === 'mission' || use === 'tip') { const k = `${l.who}|${l.en}`; spoken.set(k, [...(spoken.get(k) ?? []), l]); }
-    else (street[l.who] ??= {})[use] = l;
+    else ((street[l.who] ??= {})[use] = l), (street[l.who][l.id] = l);
   }
 }
 let made = null, turn = 0, playing = [], quietUntil = 0;
