@@ -58,9 +58,22 @@ export function makeSound({ on = true } = {}) {
     for (let i = 0, n = 4 + Math.floor(rnd(0, 6)); i < n; i++) { const d = rnd(0.09, 0.2); o.frequency.setTargetAtTime(f0 * rnd(0.88, 1.18), t, 0.04); a.frequency.setTargetAtTime(rnd(350, 800), t, 0.03); b.frequency.setTargetAtTime(rnd(1000, 2100), t, 0.03); g.gain.setTargetAtTime(0.13, t, 0.02); g.gain.setTargetAtTime(0.005, t + d * 0.7, 0.03); t += d; }
     end(o, p, t + 0.25);
   }
+  // outside the city: a bird that whistles from the rocks, a goat, a camel. echo: how much the walls answer
+  function wild(kind, x, y, z, echo = 0) {
+    const p = at(x, y, z, kind === 'bird' ? 12 : 5), g = node('Gain', { gain: 0 }, p); let t = C.currentTime + 0.03, long = 0.5;
+    if (echo > 0.05) for (const [d, v] of [[0.19, 0.4], [0.43, 0.24], [0.8, 0.12]]) { const e = node('Delay', { delayTime: d }), h = node('Gain', { gain: v * echo }, p); g.connect(e); e.connect(h); }
+    if (kind === 'bird') { const o = node('Oscillator', { type: 'sine' }, g), f = rnd(1500, 2100), n = Math.random() < 0.5 ? 2 : 3; o.start(t); for (let i = 0; i < n; i++) { const d = rnd(0.16, 0.3); o.frequency.setValueAtTime(f * rnd(0.9, 1), t); o.frequency.exponentialRampToValueAtTime(f * rnd(1.35, 1.6), t + d * 0.55); o.frequency.exponentialRampToValueAtTime(f * rnd(0.8, 1.05), t + d); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.07, t + d * 0.25); g.gain.linearRampToValueAtTime(0.0001, t + d); t += d + rnd(0.05, 0.16); } end(o, p, t + 1); return; }
+    const goat = kind === 'goat', f = goat ? rnd(330, 460) : rnd(78, 100), o = node('Oscillator', { type: 'sawtooth', frequency: f }); long = goat ? rnd(0.45, 0.8) : rnd(0.9, 1.7);
+    for (const [q, w_, v] of goat ? [[800, 4, 1], [1700, 5, 0.7], [2900, 6, 0.3]] : [[300, 3, 1.4], [760, 4, 0.6]]) { const b = node('BiquadFilter', { type: 'bandpass', frequency: q, Q: w_ }), a = node('Gain', { gain: v }, g); o.connect(b); b.connect(a); }
+    const l = node('Oscillator', { type: goat ? 'sine' : 'triangle', frequency: goat ? rnd(8, 11) : rnd(19, 25) }), lg = node('Gain', { gain: goat ? 0.05 : 0.07 }, g.gain), lf = node('Gain', { gain: goat ? f * 0.05 : 9 }, o.frequency); l.connect(lg); l.connect(lf);
+    o.frequency.setValueAtTime(f * 0.92, t); o.frequency.linearRampToValueAtTime(f * 1.06, t + long * 0.3); o.frequency.linearRampToValueAtTime(f * 0.84, t + long); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(goat ? 0.13 : 0.2, t + 0.07); g.gain.setValueAtTime(goat ? 0.12 : 0.18, t + long * 0.7); g.gain.linearRampToValueAtTime(0, t + long); lg.gain.setValueAtTime(goat ? 0.05 : 0.07, t + long * 0.7); lg.gain.linearRampToValueAtTime(0, t + long);
+    o.start(t); l.start(t); l.stop(t + long + 0.05); end(o, p, t + long + 0.9);
+  }
+  let tWild = 3, tBeast = 5;
   const api = {
     get on() { return want; }, get context() { return C; }, get out() { return out; },
     // another part of the game can name the place the player is in, such as sound.place = 'mall'
+    wild: null, // Petra and Wadi Rum: { deep: between walls 0..1, sand: 0..1, beasts: [[kind, x, y, z]] }. No city to hear then
     place: null, hush: false, // hush: the call to prayer is heard, no horns and no chatter
     start, set(v) { want = v; if (v) start(); if (C) out.gain.setTargetAtTime(v ? 0.85 : 0, C.currentTime, 0.12); },
     // called for every picture. s: { cam, right, alt, speed, air, hard, ground, room, night, cars, people, trees }
@@ -73,10 +86,13 @@ export function makeSound({ on = true } = {}) {
       const bed = (k, v) => beds[k].g.gain.setTargetAtTime(v * quiet, t, 0.5);
       bed('hum', (0.1 + 0.05 * low) * space * (s.night ? 0.6 : 1) * (s.alt > 3000 ? 0.4 : 1)); bed('far', 0.018 * low * (s.night ? 0.4 : 1)); bed('wind', (0.02 + 0.16 * high + Math.min(0.12, s.fly / 900)) * space * (0.8 + 0.2 * Math.sin(t * 0.7) * Math.sin(t * 0.23))); bed('night', s.night ? 0.006 * low : 0);
       beds.wind.b.frequency.setTargetAtTime(380 + 160 * Math.sin(t * 0.31) + s.fly * 1.5, t, 0.6);
+      const W = api.wild;
+      if (W) { const gust = 0.5 + 0.5 * Math.sin(t * 0.19 + 1.3 * Math.sin(t * 0.071)) * Math.sin(t * 0.43); bed('hum', 0); bed('far', 0.01 * gust * W.sand * low); bed('night', s.night ? 0.004 * low * (1 - 0.6 * W.sand) : 0); bed('wind', 0.025 + (0.03 + 0.05 * W.sand) * gust * (1 - 0.55 * W.deep) + 0.12 * high); beds.wind.b.frequency.setTargetAtTime((W.deep > 0.5 ? 230 : 330) + 190 * gust + s.fly * 1.5, t, 0.8); beds.wind.b.Q.setTargetAtTime(W.deep > 0.5 ? 3.2 : 1, t, 0.8);
+        if (low > 0.2 && !api.hush) { if ((tWild -= dt) < 0) { tWild = rnd(6, 20) * (1 + W.sand) * (s.night ? 6 : 1); wild('bird', P.x + rnd(-45, 45), P.y + rnd(10, 30), P.z + rnd(-45, 45), W.deep); } if ((tBeast -= dt) < 0) { tBeast = rnd(5, 14); const l = W.beasts.filter((q) => Math.hypot(q[1] - P.x, q[3] - P.z) < 38); if (l.length) { const q = l[Math.floor(Math.random() * l.length)]; wild(/goat/.test(q[0]) ? 'goat' : 'camel', q[1], q[2], q[3], W.deep * 0.6); } } } } else beds.wind.b.Q.setTargetAtTime(1.1, t, 0.8);
       const near = low > 0 ? s.cars.map((c) => [Math.hypot(c.x - P.x, c.z - P.z), c]).filter((q) => q[0] < 90).sort((a, b) => a[0] - b[0]) : [];
       cars.forEach((v, i) => { const q = near[i]?.[1], sp = q ? Math.abs(q.v) : 0; v.g.gain.setTargetAtTime(q ? (0.13 + sp * 0.01) * quiet : 0, t, 0.15); v.tg.gain.setTargetAtTime(q ? Math.min(0.16, sp * 0.013) * quiet : 0, t, 0.15); if (q) { const h = 34 + ((sp * 7) % 42) + sp * 1.5; v.a.frequency.setTargetAtTime(h, t, 0.12); v.b.frequency.setTargetAtTime(h * 0.503, t, 0.12); v.lp.frequency.setTargetAtTime(190 + sp * 38, t, 0.2); place(v.p, q.x, q.y + 0.5, q.z); } });
       if (s.speed > 0.4 && !s.air && s.alt < 30) { tStep -= dt * (s.speed > 2.4 ? 2.75 : 1.15 + s.speed * 0.55); if (tStep < 0) { tStep = 1; const run = s.speed > 2.4; if (!samples.step(s.ground, run)) foot(s.hard, run); } } else tStep = 0.3;
-      if (low > 0.2 && !inside) {
+      if (low > 0.2 && !inside && !W) {
         if ((tBird -= dt) < 0) { tBird = s.night ? 1e3 : rnd(1.2, 6); if (!s.night) bird(P.x + rnd(-22, 22), P.y + rnd(3, 9), P.z + rnd(-22, 22)); }
         if (s.night) tBird = Math.min(tBird, 5);
         if (!api.hush && (tHorn -= dt) < 0) { tHorn = rnd(9, 30) * (s.night ? 2 : 1); const c = near.length ? near[Math.floor(Math.random() * near.length)][1] : { x: P.x + rnd(-90, 90), y: P.y, z: P.z + rnd(-90, 90) }; horn(c.x, c.y + 1, c.z); }

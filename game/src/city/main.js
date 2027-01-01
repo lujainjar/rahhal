@@ -383,7 +383,7 @@ mute(!q.has('mute'));
 function hear(dt) {
   cam.getWorldDirection(ear);
   const e = geo.street(pos.x, pos.z), room = geo.rooms?.at(pos.x, pos.z) ?? null;
-  sound.update(dt, Object.assign(heard, { cam, dir: ear, alt, speed: air2 ? 0 : speed, air, hard: e.d < 0 || e.p < 0, room, ground: groundAt(geo, pos.x, pos.z, e, sound.place ?? room), night: time.name === 'night', cars: buses.near.length ? [...life.cars, ...buses.near] : life.cars, people: life.people, fly: air2 ? fv.length() : 0 }));
+  sound.update(dt, Object.assign(heard, { cam, dir: ear, alt, speed: air2 ? 0 : speed, air, hard: e.d < 0 || e.p < 0, room, ground: world_.far?.ground?.(pos.x, pos.z) ?? groundAt(geo, pos.x, pos.z, e, sound.place ?? room), night: time.name === 'night', cars: buses.near.length ? [...life.cars, ...buses.near] : life.cars, people: life.people, fly: air2 ? fv.length() : 0 }));
 }
 const tags = makeTags($('tags'), { geo, places, high: $('high') });
 // the last colour step: deeper shade that leans cool, sunlit parts that lean warm

@@ -12,6 +12,7 @@ import { makeFolk } from './folk.js';
 import * as petra from './petra.js';
 import * as rum from './rum.js';
 import { hud } from '../ui/hud.js';
+import { makeAnimals, herd } from './animals.js';
 import { spotsOf } from './spots.js';
 import { makeTravel } from './travel.js';
 
@@ -58,8 +59,8 @@ export function makeSouth(w) {
       return [a + now.at.x, b + now.at.z];
     };
     P.undo = () => { if (ownHill) geo.hill = hill; else delete geo.hill; geo.raised = raised; if (own) geo.push = push; else delete geo.push; };
-    if (!w.southTest?.empty) { const folk = (P.folk = makeFolk(w, S, P, low)); P.parts.push(folk); P.solid.push(folk.solid); }
-    w.far = { near: P.at.fog[0] * (low ? 0.8 : 1), far: P.at.fog[1] * (low ? 0.8 : 1), hill: (x, z) => foot(x, z), inside: (x, z) => mine(x, z), leave, route: (a, b) => way(a, b) };
+    if (!w.southTest?.empty) { const folk = (P.folk = makeFolk(w, S, P, low)); P.parts.push(folk); P.solid.push(folk.solid); makeAnimals(herd(P), (x, z) => foot(x + P.at.x, z + P.at.z), low, file).then((a) => { P.animals = a; if (now !== P) return a.free(); P.group.add(a.group); P.solid.push(a.push); P.parts.push({ update: (x, z, dt = 0) => a.update(dt), free: a.free }); }).catch((e) => console.warn('animals', e)); }
+    w.far = { near: P.at.fog[0] * (low ? 0.8 : 1), far: P.at.fog[1] * (low ? 0.8 : 1), hill: (x, z) => foot(x, z), ground: (x, z) => (now?.decks?.some((f) => f(x - now.at.x, z - now.at.z) !== null) ? 'stone' : 'earth'), inside: (x, z) => mine(x, z), leave, route: (a, b) => way(a, b) };
     // the small map: the paths and the sights
     P.spots = spotsOf(P); const line = (L, wide) => ({ pts: L.map(([x, z]) => [x + P.at.x, z + P.at.z]), wide }); P.lines = [...(P.gorge ? [line(P.gorge.line, 5)] : []), ...P.land.trails.map((t) => line(t.P, t.wide * 2)), ...(P.sites?.tracks ?? []).map((t) => line(t.P, 6))]; if (P.name === 'rum') P.lines.push(line(P.sites.khazali.line, 3));
     geo.lines = P.lines; P.spots.forEach(([x, z, , , pin], i) => pin !== 0 && hud.blip(`south-${i}`, { x: x + P.at.x, z: z + P.at.z, color: '#ff9d5c', icon: 'star' }));
@@ -78,7 +79,7 @@ export function makeSouth(w) {
     while (heap.length) { const [d, k] = pop(); if (k === j) break; if (d > D[k]) continue; for (const [q, e] of N[k].to) if (d + e < D[q]) { D[q] = d + e; from[q] = k; heap.push([D[q], q]); up(heap.length - 1); } }
     if (D[j] > 1e11) return [a, b]; const l = [b]; for (let k = j; k >= 0; k = from[k]) l.push(S.world(N[k].x, N[k].z)); l.push(a); return l.reverse();
   }
-  function leave() { if (!now) return; geo.lines = null; now.spots.forEach((_, i) => hud.blip(`south-${i}`, null)); now.undo(); now.free(); now = null; w.far = null; document.body.classList.remove('south'); }
+  function leave() { if (!now) return; geo.lines = null; if (w.sound) w.sound.wild = null; now.spots.forEach((_, i) => hud.blip(`south-${i}`, null)); now.undo(); now.free(); now = null; w.far = null; document.body.classList.remove('south'); }
   S.to = async (name, start, tell = () => {}) => { // the journey itself, without the screen
     if (busy) return false; busy = true;
     try {
@@ -87,7 +88,7 @@ export function makeSouth(w) {
       const [a, b, f] = Array.isArray(start) ? start : S.start(start); now.ground.update(a, b, true); tell(0.96); await w.go(a + now.at.x, b + now.at.z, f); w.look(f, 0.08, 3.6); w.city.changed = true; tell(1); return true;
     } finally { busy = false; }
   };
-  w.tick.push((dt) => { if (!now) return; const dark = Math.min(1, Math.max(0, (2 - w.sun.intensity) / 1.1)), fire = now.candles?.update(w.pos.x - now.at.x, w.pos.z - now.at.z, dark, dt) ?? 0; now.mats.forEach((m, i) => { m.userData.U.moon.value = 1 + (i ? 0.5 : 1.9) * dark; m.userData.U.fire.value = fire; }); const o = w.flying ? w.fp : w.pos, a = o.x - now.at.x, b = o.z - now.at.z; now.ground.update(a, b); for (const p of now.parts) p.update?.(a, b, dt, dark); });
+  w.tick.push((dt) => { if (!now) return; const dark = Math.min(1, Math.max(0, (2 - w.sun.intensity) / 1.1)), fire = now.candles?.update(w.pos.x - now.at.x, w.pos.z - now.at.z, dark, dt) ?? 0; now.mats.forEach((m, i) => { m.userData.U.moon.value = 1 + (i ? 0.5 : 1.9) * dark; m.userData.U.fire.value = fire; }); const o = w.flying ? w.fp : w.pos, a = o.x - now.at.x, b = o.z - now.at.z; now.ground.update(a, b); if (w.sound) { const q = (w.sound.wild ??= { beasts: [] }), deep = now.gorge?.near(a, b) ? 1 : 0; q.deep = (q.deep ?? 0) + (deep - (q.deep ?? 0)) * Math.min(1, dt); q.sand = now.name === 'rum' ? 1 : 0; if (now.animals && q.of !== now.animals) { q.of = now.animals; q.beasts = now.animals.beasts.map(([k, x, h, z]) => [k, x + now.at.x, h, z + now.at.z]); } } for (const p of now.parts) p.update?.(a, b, dt, dark); });
   w.tick.push(() => { const c = now && w.ride ? w.drive?.car : null; if (!c) return; const a = c.x - now.at.x, b = c.z - now.at.z; let [x, z] = [a, b]; for (const f of now.solid ?? []) [x, z] = f(x, z, 1.1); const d = Math.hypot(x - a, z - b); if (d > 0.01) { c.x = x + now.at.x; c.z = z + now.at.z; const n = [(x - a) / d, (z - b) / d], v = c.vx * n[0] + c.vz * n[1]; if (v < 0) { c.vx -= v * n[0] * 1.2; c.vz -= v * n[1] * 1.2; } } });
   S.travel = makeTravel(w, S); return S;
 }
