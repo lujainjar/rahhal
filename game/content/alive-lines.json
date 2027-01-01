@@ -1,0 +1,332 @@
+[
+ {
+  "id": "day-salem-1",
+  "who": "salem",
+  "use": [
+   "day"
+  ],
+  "en": "Good morning. The coffee takes its time, and so does the morning.",
+  "ar": "صباح الخير. القهوة على مهلها، والصبح على مهله.",
+  "checked": false
+ },
+ {
+  "id": "day-salem-2",
+  "who": "salem",
+  "use": [
+   "day"
+  ],
+  "en": "I am waiting for the travel office to open. For an hour it has been \"five minutes\".",
+  "ar": "بستنّى مكتب السياحة يفتح. من ساعة وهم \"خمس دقايق\".",
+  "checked": false
+ },
+ {
+  "id": "day-salem-3",
+  "who": "salem",
+  "use": [
+   "day"
+  ],
+  "en": "Amman is nicer at night. But in Wadi Rum we have more stars.",
+  "ar": "بالليل عمّان أحلى. بس النجوم عنّا بوادي رم أكتر.",
+  "checked": false
+ },
+ {
+  "id": "day-salem-4",
+  "who": "salem",
+  "use": [
+   "day"
+  ],
+  "en": "I miss the desert. Here even the silence has a horn.",
+  "ar": "اشتقت للصحرا. هون حتى السكوت إله زامور.",
+  "checked": false
+ },
+ {
+  "id": "day-omar-student-1",
+  "who": "omar-student",
+  "use": [
+   "day"
+  ],
+  "en": "The bus comes in two minutes. Or in half an hour. God knows.",
+  "ar": "الباص بعد دقيقتين. أو بعد نص ساعة. الله أعلم.",
+  "checked": false
+ },
+ {
+  "id": "day-omar-student-2",
+  "who": "omar-student",
+  "use": [
+   "day"
+  ],
+  "en": "My class is at eight. The professor comes at half past.",
+  "ar": "محاضرتي الساعة تمانية. الدكتور بيجي تمانية ونص.",
+  "checked": false
+ },
+ {
+  "id": "day-omar-student-3",
+  "who": "omar-student",
+  "use": [
+   "day"
+  ],
+  "en": "I am fixing a screen. The price is a plate of maqlouba.",
+  "ar": "بصلّح شاشة. الأجرة صحن مقلوبة.",
+  "checked": false
+ },
+ {
+  "id": "day-omar-student-4",
+  "who": "omar-student",
+  "use": [
+   "day"
+  ],
+  "en": "I am saving for a car. So far I have the wheel.",
+  "ar": "بجمع حق سيارة. صار معي حق العجل.",
+  "checked": false
+ },
+ {
+  "id": "day-dana-1",
+  "who": "dana",
+  "use": [
+   "day"
+  ],
+  "en": "This jacket has a story. The story is ten dinars extra.",
+  "ar": "هالجاكيت إله قصة. والقصة بعشر دنانير زيادة.",
+  "checked": false
+ },
+ {
+  "id": "day-dana-2",
+  "who": "dana",
+  "use": [
+   "day"
+  ],
+  "en": "My mother calls it a hobby. The hobby paid the electricity bill.",
+  "ar": "إمي بتحكي إنها هواية. والهواية دفعت فاتورة الكهربا.",
+  "checked": false
+ },
+ {
+  "id": "day-dana-3",
+  "who": "dana",
+  "use": [
+   "day"
+  ],
+  "en": "I closed the stall. I sold three today, and twenty got photographed.",
+  "ar": "سكّرت البسطة. اليوم بعت تلاتة، واتصوّروا مع عشرين.",
+  "checked": false
+ },
+ {
+  "id": "day-dana-4",
+  "who": "dana",
+  "use": [
+   "day"
+  ],
+  "en": "Do you smell the kaak? That is Amman.",
+  "ar": "شمّيت ريحة الكعك؟ هاي هي عمّان.",
+  "checked": false
+ },
+ {
+  "id": "day-hamzeh-1",
+  "who": "hamzeh",
+  "use": [
+   "day"
+  ],
+  "en": "I am off to university. Teta gave me breakfast for five.",
+  "ar": "رايح على الجامعة. تيتا عطتني فطور لخمسة.",
+  "checked": false
+ },
+ {
+  "id": "day-hamzeh-2",
+  "who": "hamzeh",
+  "use": [
+   "day"
+  ],
+  "en": "Accounting exam today. Wish me luck.",
+  "ar": "امتحان محاسبة اليوم. ادعيلي.",
+  "checked": false
+ },
+ {
+  "id": "day-hamzeh-3",
+  "who": "hamzeh",
+  "use": [
+   "day"
+  ],
+  "en": "I work at the bakery until ten. Even in my dreams I smell of bread.",
+  "ar": "دوامي بالمخبز للعشرة. ريحتي خبز حتى بالأحلام.",
+  "checked": false
+ },
+ {
+  "id": "day-hamzeh-4",
+  "who": "hamzeh",
+  "use": [
+   "day"
+  ],
+  "en": "If you see Teta: I ate. I ate a lot.",
+  "ar": "إذا شفت تيتا، أنا أكلت. أكلت كتير.",
+  "checked": false
+ },
+ {
+  "id": "day-leen-student-1",
+  "who": "leen-student",
+  "use": [
+   "day"
+  ],
+  "en": "I finished my hospital shift. Did you drink water today?",
+  "ar": "خلّصت دوام المستشفى. شربت مي اليوم؟",
+  "checked": false
+ },
+ {
+  "id": "day-leen-student-2",
+  "who": "leen-student",
+  "use": [
+   "day"
+  ],
+  "en": "I slept on the bus and got off at the last stop. As usual.",
+  "ar": "نمت بالباص ونزلت آخر الخط. كالعادة.",
+  "checked": false
+ },
+ {
+  "id": "day-leen-student-3",
+  "who": "leen-student",
+  "use": [
+   "day"
+  ],
+  "en": "My mother sent food for the whole building. We are four.",
+  "ar": "إمي بعتت أكل للبيت كله. والبيت إحنا أربعة.",
+  "checked": false
+ },
+ {
+  "id": "day-leen-student-4",
+  "who": "leen-student",
+  "use": [
+   "day"
+  ],
+  "en": "I have a shift at six tomorrow. Why am I still out?",
+  "ar": "بكرا عندي دوام الساعة ستة. ليش أنا لسّا برّا؟",
+  "checked": false
+ },
+ {
+  "id": "day-salem-rain",
+  "who": "salem",
+  "use": [
+   "day"
+  ],
+  "en": "Rain is a blessing! But I left the washing on the roof.",
+  "ar": "شتا وخير! بس نسيت الغسيل على السطح.",
+  "checked": false
+ },
+ {
+  "id": "day-salem-fast",
+  "who": "salem",
+  "use": [
+   "day"
+  ],
+  "en": "Ramadan kareem. How long until sunset?",
+  "ar": "رمضان كريم. كم ضايل للمغرب؟",
+  "checked": false
+ },
+ {
+  "id": "day-omar-student-rain",
+  "who": "omar-student",
+  "use": [
+   "day"
+  ],
+  "en": "One drop of rain, and all of Amman forgets how to drive.",
+  "ar": "أول نقطة مطر، وكل عمّان بتنسى كيف تسوق.",
+  "checked": false
+ },
+ {
+  "id": "day-omar-student-fast",
+  "who": "omar-student",
+  "use": [
+   "day"
+  ],
+  "en": "Ramadan kareem. Everybody is invited to our place today.",
+  "ar": "رمضان كريم. الكل معزوم عنّا اليوم.",
+  "checked": false
+ },
+ {
+  "id": "day-dana-rain",
+  "who": "dana",
+  "use": [
+   "day"
+  ],
+  "en": "Rain is a blessing! But I left the washing on the roof.",
+  "ar": "شتا وخير! بس نسيت الغسيل على السطح.",
+  "checked": false
+ },
+ {
+  "id": "day-dana-fast",
+  "who": "dana",
+  "use": [
+   "day"
+  ],
+  "en": "Ramadan kareem. How long until sunset?",
+  "ar": "رمضان كريم. كم ضايل للمغرب؟",
+  "checked": false
+ },
+ {
+  "id": "day-hamzeh-rain",
+  "who": "hamzeh",
+  "use": [
+   "day"
+  ],
+  "en": "One drop of rain, and all of Amman forgets how to drive.",
+  "ar": "أول نقطة مطر، وكل عمّان بتنسى كيف تسوق.",
+  "checked": false
+ },
+ {
+  "id": "day-hamzeh-fast",
+  "who": "hamzeh",
+  "use": [
+   "day"
+  ],
+  "en": "Ramadan kareem. Everybody is invited to our place today.",
+  "ar": "رمضان كريم. الكل معزوم عنّا اليوم.",
+  "checked": false
+ },
+ {
+  "id": "day-leen-student-rain",
+  "who": "leen-student",
+  "use": [
+   "day"
+  ],
+  "en": "Rain is a blessing! But I left the washing on the roof.",
+  "ar": "شتا وخير! بس نسيت الغسيل على السطح.",
+  "checked": false
+ },
+ {
+  "id": "day-leen-student-fast",
+  "who": "leen-student",
+  "use": [
+   "day"
+  ],
+  "en": "Ramadan kareem. How long until sunset?",
+  "ar": "رمضان كريم. كم ضايل للمغرب؟",
+  "checked": false
+ },
+ {
+  "id": "day-musaharati",
+  "who": "musaharati",
+  "use": [
+   "call"
+  ],
+  "en": "Sleeper, wake up! It is time for suhoor.",
+  "ar": "يا نايم، وحّد الدايم!",
+  "checked": false
+ },
+ {
+  "id": "day-groom-mother",
+  "who": "groom-mother",
+  "use": [
+   "day"
+  ],
+  "en": "Welcome! Today you are all family of the groom!",
+  "ar": "تفضّلوا! اليوم كلكم أهل العريس!",
+  "checked": false
+ },
+ {
+  "id": "day-groom-uncle",
+  "who": "groom-uncle",
+  "use": [
+   "day"
+  ],
+  "en": "Just one minute! Joy cannot wait. The street can.",
+  "ar": "دقيقة بس! الفرحة ما بتستنّى، والشارع بستنّى.",
+  "checked": false
+ }
+]

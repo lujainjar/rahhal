@@ -11,10 +11,11 @@ import gang from '../../content/gang-lines.json';
 import opening from '../../content/opening-lines.json';
 import arrival from '../../content/story-lines.json';
 import papers from '../../content/papers-lines.json';
+import alive from '../../content/alive-lines.json';
 import cast from '../../content/voice-cast.json';
 import { hero } from '../ui/hero.js';
 
-const lines = [...local, ...gang, ...opening, ...arrival, ...papers];
+const lines = [...local, ...gang, ...opening, ...arrival, ...papers, ...alive];
 const base = `${import.meta.env.VITE_DATA ?? import.meta.env.BASE_URL}voice/`;
 const spoken = new Map(), street = {}, clips = new Map();
 for (const l of lines) {

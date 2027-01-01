@@ -375,6 +375,186 @@
    "pitch": 1,
    "speed": 1.03,
    "stability": 0.45
+  },
+  "clerk": {
+   "voiceId": "g3YpdjT1OTh9cunaumJs",
+   "sex": "female",
+   "age": "middle_aged",
+   "sound": "Window 3: dry, correct, and moved when she reads the old record",
+   "find": [
+    "jordanian",
+    "palestinian",
+    "levantine",
+    "syrian"
+   ],
+   "pitch": 1,
+   "speed": 1,
+   "stability": 0.55
+  },
+  "idclerk": {
+   "voiceId": "gwVRzcksicUe9ufoOP4i",
+   "sex": "male",
+   "age": "middle_aged",
+   "sound": "Window 4: bored, then friendly",
+   "find": [
+    "jordanian",
+    "palestinian",
+    "levantine",
+    "syrian"
+   ],
+   "pitch": 1,
+   "speed": 1,
+   "stability": 0.5
+  },
+  "manager": {
+   "voiceId": "uy0zyAjP5B3MD4nsjeuF",
+   "sex": "male",
+   "age": "middle_aged",
+   "sound": "The manager: deep, important, slow",
+   "find": [
+    "jordanian",
+    "palestinian",
+    "levantine",
+    "syrian"
+   ],
+   "pitch": 1,
+   "speed": 0.95,
+   "stability": 0.5
+  },
+  "guard": {
+   "voiceId": "G1S5GeMHqTltMO57mRYa",
+   "sex": "male",
+   "age": "middle_aged",
+   "sound": "The guard at the door: short and firm",
+   "find": [
+    "jordanian",
+    "palestinian",
+    "levantine",
+    "syrian"
+   ],
+   "pitch": 1,
+   "speed": 1,
+   "stability": 0.5
+  },
+  "copier": {
+   "voiceId": "ir4AMoF6bJOiiv5tgHOC",
+   "sex": "male",
+   "age": "middle_aged",
+   "sound": "The copy man: has seen everything",
+   "find": [
+    "jordanian",
+    "palestinian",
+    "levantine",
+    "syrian"
+   ],
+   "pitch": 1,
+   "speed": 1,
+   "stability": 0.45
+  },
+  "cashier": {
+   "voiceId": "RhkmjdYNclPeICB0YEQi",
+   "sex": "male",
+   "age": "middle_aged",
+   "sound": "Window 8: counts while he speaks",
+   "find": [
+    "jordanian",
+    "palestinian",
+    "levantine",
+    "syrian"
+   ],
+   "pitch": 1,
+   "speed": 1,
+   "stability": 0.55
+  },
+  "formman": {
+   "voiceId": "NeokBGcPJaElDOj380Qt",
+   "sex": "male",
+   "age": "middle_aged",
+   "sound": "Fills in forms for 1 JD: proud of his handwriting",
+   "find": [
+    "jordanian",
+    "palestinian",
+    "levantine",
+    "syrian"
+   ],
+   "pitch": 1,
+   "speed": 0.97,
+   "stability": 0.5
+  },
+  "desk": {
+   "voiceId": "FnSj9r603TYq832asRP0",
+   "sex": "female",
+   "age": "middle_aged",
+   "sound": "Information: polite for the hundredth time today",
+   "find": [
+    "jordanian",
+    "palestinian",
+    "levantine",
+    "syrian"
+   ],
+   "pitch": 1,
+   "speed": 1.03,
+   "stability": 0.5
+  },
+  "crowd": {
+   "voiceId": "pIPrJAPlpTZzoh1Pzjgr",
+   "sex": "male",
+   "age": "young",
+   "sound": "Somebody in the line, angry",
+   "find": [
+    "jordanian",
+    "palestinian",
+    "levantine",
+    "syrian"
+   ],
+   "pitch": 1,
+   "speed": 1.05,
+   "stability": 0.35
+  },
+  "musaharati": {
+   "voiceId": "8sSDN08XkFeN2zqNwCZk",
+   "sex": "male",
+   "age": "middle_aged",
+   "sound": "Calls slowly and far through the empty street",
+   "find": [
+    "jordanian",
+    "palestinian",
+    "levantine",
+    "syrian"
+   ],
+   "pitch": 1,
+   "speed": 0.88,
+   "stability": 0.4
+  },
+  "groom-mother": {
+   "voiceId": "9PfjTmxnWpKz0dwWbaa1",
+   "sex": "female",
+   "age": "middle_aged",
+   "sound": "Very happy, loud, welcomes everybody",
+   "find": [
+    "jordanian",
+    "palestinian",
+    "levantine",
+    "syrian"
+   ],
+   "pitch": 1,
+   "speed": 1.05,
+   "stability": 0.3
+  },
+  "groom-uncle": {
+   "voiceId": "bJ9NjytdzbUo4Vxy5pI5",
+   "sex": "male",
+   "age": "middle_aged",
+   "sound": "Laughing, out of breath from dancing",
+   "find": [
+    "jordanian",
+    "palestinian",
+    "levantine",
+    "syrian"
+   ],
+   "pitch": 1,
+   "speed": 1.05,
+   "stability": 0.35
   }
  }
 }

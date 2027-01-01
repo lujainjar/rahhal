@@ -225,7 +225,7 @@ export function makeDriver({ geo, city, life, solid, low, SPEED, along, spot, dr
     const you = P.car || Math.abs((P.y ?? c.y) - c.y) > 3 ? 0 : see(P.x, P.z, 11, 1.6);
     const long = (c.polite ?? 0) > 4; // waited long enough for somebody: people get out of the way, and it drives round you
     let who = 0; if (you) { const l = Math.abs((P.x - c.x) * uz - (P.z - c.z) * ux); if (!long || l < c.hw + 0.45) { want = Math.min(want, long && c.around ? (you - c.hl > 1.3 ? 1.2 : 0) : Math.max(0, you - 4.6) * 0.8); who = 1; } else want = Math.min(want, 1.6); }
-    for (const q of people) { const f = Math.abs(q.x - c.x) < 9 && Math.abs(q.y - c.y) < 3 && see(q.x, q.z, 8, 1.15); if (f) { want = Math.min(want, Math.max(0, f - 4.2)); who = 1; if (long && !q.flee && !q.down && !q.goto && f < 6) { q.stand = q.wait = 0; q.flee = { x: c.x, z: c.z, t: 1.6, v: 1.7 }; } } }
+    for (const q of people) { const f = Math.abs(q.x - c.x) < 9 && Math.abs(q.y - c.y) < 3 && see(q.x, q.z, 8, 1.15); if (f) { want = Math.min(want, Math.max(0, f - 4.2)); who = 1; if (long && !q.own && !q.flee && !q.down && !q.goto && f < 6) { q.stand = q.wait = 0; q.flee = { x: c.x, z: c.z, t: 1.6, v: 1.7 }; } } }
     c.polite = who && c.v < 1.3 ? (c.polite ?? 0) + dt : c.v > 2 ? 0 : c.polite;
     // traffic lights: stop at the line, and wait behind the others who wait
     c.red = false;

@@ -1,4 +1,6 @@
 // How many people and cars are out at this hour, who they are and where they go. And five neighbours of Rainbow Street with a day of their own.
+import words from '../../content/alive-lines.json';
+import { voice } from '../game/voice.js';
 import { hud } from '../ui/hud.js';
 import { FRIDAY, IFTAR, hours } from './hours.js';
 
@@ -9,27 +11,26 @@ const RAM = [[0, 1, 0.8], [2, 0.7, 0.5], [4.3, 0.3, 0.2], [6, 0.1, 0.15], [10, 0
 const at = (l, h) => { let i = 0; while (i < l.length - 2 && l[i + 1][0] <= h) i++; const k = Math.min(1, (h - l[i][0]) / (l[i + 1][0] - l[i][0])); return [1, 2].map((n) => l[i][n] + (l[i + 1][n] - l[i][n]) * k); };
 const KID = /-kid$/, WOMAN = /um-khaled|leen|dana|rima|layan|salma/;
 
-const L = (ar, en) => ({ ar, en });
+const L = (id) => words.find((l) => l.id === id); // content/alive-lines.json, recorded like all the others
 // [from, to, metres along Rainbow Street, side, what, what they say]
 const FIVE = [
   { who: 'salem', name: 'Salem', day: [
-    [7, 11, 38, 1, 'talk', [L('صباح الخير. القهوة على مهلها، والصبح على مهله.', 'Good morning. The coffee takes its time, and so does the morning.'), L('بستنّى مكتب السياحة يفتح. من ساعة وهم "خمس دقايق".', 'I am waiting for the travel office to open. For an hour it has been "five minutes".')]],
-    [18.5, 24, 64, -1, 'talk', [L('بالليل عمّان أحلى. بس النجوم عنّا بوادي رم أكتر.', 'Amman is nicer at night. But in Wadi Rum we have more stars.'), L('اشتقت للصحرا. هون حتى السكوت إله زامور.', 'I miss the desert. Here even the silence has a horn.')]]] },
+    [7, 11, 38, 1, 'talk', [L('day-salem-1'), L('day-salem-2')]],
+    [18.5, 24, 64, -1, 'talk', [L('day-salem-3'), L('day-salem-4')]]] },
   { who: 'omar-student', name: 'Omar', day: [
-    [5.8, 8, 20, -1, 'phone', [L('الباص بعد دقيقتين. أو بعد نص ساعة. الله أعلم.', 'The bus comes in two minutes. Or in half an hour. God knows.'), L('محاضرتي الساعة تمانية. الدكتور بيجي تمانية ونص.', 'My class is at eight. The professor comes at half past.')]],
-    [14, 18, 92, 1, 'phone', [L('بصلّح شاشة. الأجرة صحن مقلوبة.', 'I am fixing a screen. The price is a plate of maqlouba.'), L('بجمع حق سيارة. صار معي حق العجل.', 'I am saving for a car. So far I have the wheel.')]]] },
+    [5.8, 8, 20, -1, 'phone', [L('day-omar-student-1'), L('day-omar-student-2')]],
+    [14, 18, 92, 1, 'phone', [L('day-omar-student-3'), L('day-omar-student-4')]]] },
   { who: 'dana', name: 'Dana', day: [
-    [10, 15.5, 78, -1, 'work', [L('هالجاكيت إله قصة. والقصة بعشر دنانير زيادة.', 'This jacket has a story. The story is ten dinars extra.'), L('إمي بتحكي إنها هواية. والهواية دفعت فاتورة الكهربا.', 'My mother calls it a hobby. The hobby paid the electricity bill.')]],
-    [17, 21, 46, -1, 'talk', [L('سكّرت البسطة. اليوم بعت تلاتة، واتصوّروا مع عشرين.', 'I closed the stall. I sold three today, and twenty got photographed.'), L('شمّيت ريحة الكعك؟ هاي هي عمّان.', 'Do you smell the kaak? That is Amman.')]]] },
+    [10, 15.5, 78, -1, 'work', [L('day-dana-1'), L('day-dana-2')]],
+    [17, 21, 46, -1, 'talk', [L('day-dana-3'), L('day-dana-4')]]] },
   { who: 'hamzeh', name: 'Hamzeh', day: [
-    [7.5, 10, 56, 1, 'talk', [L('رايح على الجامعة. تيتا عطتني فطور لخمسة.', 'I am off to university. Teta gave me breakfast for five.'), L('امتحان محاسبة اليوم. ادعيلي.', 'Accounting exam today. Wish me luck.')]],
-    [16, 22, 110, -1, 'work', [L('دوامي بالمخبز للعشرة. ريحتي خبز حتى بالأحلام.', 'I work at the bakery until ten. Even in my dreams I smell of bread.'), L('إذا شفت تيتا، أنا أكلت. أكلت كتير.', 'If you see Teta: I ate. I ate a lot.')]]] },
+    [7.5, 10, 56, 1, 'talk', [L('day-hamzeh-1'), L('day-hamzeh-2')]],
+    [16, 22, 110, -1, 'work', [L('day-hamzeh-3'), L('day-hamzeh-4')]]] },
   { who: 'leen-student', name: 'Leen', day: [
-    [12.5, 16, 30, -1, 'phone', [L('خلّصت دوام المستشفى. شربت مي اليوم؟', 'I finished my hospital shift. Did you drink water today?'), L('نمت بالباص ونزلت آخر الخط. كالعادة.', 'I slept on the bus and got off at the last stop. As usual.')]],
-    [19, 22.5, 84, 1, 'talk', [L('إمي بعتت أكل للبيت كله. والبيت إحنا أربعة.', 'My mother sent food for the whole building. We are four.'), L('بكرا عندي دوام الساعة ستة. ليش أنا لسّا برّا؟', 'I have a shift at six tomorrow. Why am I still out?')]]] },
+    [12.5, 16, 30, -1, 'phone', [L('day-leen-student-1'), L('day-leen-student-2')]],
+    [19, 22.5, 84, 1, 'talk', [L('day-leen-student-3'), L('day-leen-student-4')]]] },
 ];
-const WET = [L('شتا وخير! بس نسيت الغسيل على السطح.', 'Rain is a blessing! But I left the washing on the roof.'), L('أول نقطة مطر، وكل عمّان بتنسى كيف تسوق.', 'One drop of rain, and all of Amman forgets how to drive.')];
-const FAST = [L('رمضان كريم. كم ضايل للمغرب؟', 'Ramadan kareem. How long until sunset?'), L('رمضان كريم. الكل معزوم عنّا اليوم.', 'Ramadan kareem. Everybody is invited to our place today.')];
+
 
 export function makePeople(w, { clock, weather, path, spot, busy, shops }) {
   const { life, geo, pos, low } = w, me = new Map(); let tick = 0, mosque = null, from = null, asked = 0;
@@ -70,7 +71,7 @@ export function makePeople(w, { clock, weather, path, spot, busy, shops }) {
   function talkTo() {
     if (busy() || w.ride || document.body.classList.contains('talking')) { hud.action('neighbour', null); return; }
     let b = null; for (const p of me.values()) { const d = Math.hypot(p.x - pos.x, p.z - pos.z); if (d < 2 && !p.leaving && !p.down && !p.flee && (!b || d < b[0])) b = [d, p]; }
-    hud.action('neighbour', b ? { label: `Talk to ${b[1].reg.name}`, press: () => { const p = b[1], s = slot(p.reg); if (!s) return; p.talks = 5; asked++; const l = weather.rain > 0.5 ? WET : clock.ramadan && clock.between(5, IFTAR) ? FAST : s[5], q = l[(p.said = (p.said ?? -1) + 1) % l.length]; hud.say({ name: p.reg.name, ar: q.ar, text: q.en, answers: [[{ en: 'See you', ar: 'يلّا، بنشوفك' }, hud.quiet]] }); } } : null);
+    hud.action('neighbour', b ? { label: `Talk to ${b[1].reg.name}`, press: () => { const p = b[1], s = slot(p.reg); if (!s) return; p.talks = 5; asked++; const l = weather.rain > 0.5 ? [L(`day-${p.w}-rain`)] : clock.ramadan && clock.between(5, IFTAR) ? [L(`day-${p.w}-fast`)] : s[5], q = l[(p.said = (p.said ?? -1) + 1) % l.length]; voice.line(q, p.w); hud.say({ name: p.reg.name, ar: q.ar, text: q.en, answers: [[{ en: 'See you', ar: 'يلّا، بنشوفك' }, () => { voice.stop(); hud.quiet(); }]] }); } } : null);
   }
   clock.on((what) => { if (what !== 'jump') return; for (const p of me.values()) p.gone = true; me.clear(); started = false; for (const p of life.people) p.to = null; life.fresh = 60; });
   return {

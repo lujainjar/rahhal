@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { shadowShape } from './lighter.js';
 import { bake, frame } from '../street/people.js';
+import { makeDabke } from '../moves/dabke.js';
 import { crowd, stride } from '../moves/feet.js';
 import { tick as readGround, top, use } from '../moves/ground.js';
 import { nodeKey } from './geo.js';
@@ -92,7 +93,7 @@ export function makeLife({ scene, city, low, loadModel }) {
     const names = low ? ['hamzeh', 'dana', 'omar-student', 'leen-student', 'salem', 'um-khaled'] : Object.keys(cast.models);
     for (const w of names) {
       try {
-        const k = bake(await loadModel(w), low ? 5 : 8, low ? 3 : 6);
+        const g = await loadModel(w); if (!KID.test(w)) makeDabke(g); const k = bake(g, low ? 5 : 8, low ? 3 : 6);
         k.max = low ? 5 : 8; k.info = cast.models[w]; k.used = 0;
         scene.add(...k.parts);
         kinds[w] = k; who.push(w);

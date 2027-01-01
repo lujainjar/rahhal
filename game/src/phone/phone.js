@@ -85,7 +85,7 @@ function start(w) {
       const a = w.alive; if (!a) return; const c = a.clock; card(`${c.name()} · ${c.text()}`, a.weather.on ? 'Rain' : c.ramadan ? 'Ramadan nights' : 'Dry'); if (a.held()) return el('p', screen, 'Finish the mission first');
       const row = (head, l) => { el('h3', screen, head); const r = el('div', screen, undefined, 'pair'); for (const [t, k] of l) btn(r, t, () => { ui.close(); a.show[k](); }, 'opt'); };
       row('Time of day', [['Morning', 'morning'], ['Noon', 'noon'], ['Sunset', 'evening'], ['Night', 'night']]);
-      row('What is on', [[a.weather.on ? 'Stop the rain' : 'Let it rain', 'rain'], ['Friday prayer', 'friday'], ['A wedding in the street', 'wedding']]);
+      row('What is on', [[a.weather.on ? 'Stop the rain' : 'Let it rain', 'rain'], ['The call to prayer', 'adhan'], ['Friday prayer', 'friday'], ['A wedding in the street', 'wedding']]);
       row('Ramadan', [[c.ramadan ? 'End Ramadan' : 'Start Ramadan', 'ramadan'], ['The cannon at sunset', 'iftar'], ['The musaharati', 'suhoor']]);
     },
     masari() {

@@ -1,6 +1,7 @@
 // Ramadan: lanterns and crescents over Rainbow Street, the cannon at sunset, a qatayef stand at night, and the musaharati who wakes the street before dawn.
 import * as T from 'three';
 import { hud } from '../ui/hud.js';
+import { voice } from '../game/voice.js';
 import { wallet } from '../game/wallet.js';
 import { IFTAR, SUHOOR } from './hours.js';
 
@@ -27,7 +28,7 @@ export function makeRamadan(w, { clock, path, spot, fx, busy, respect }) {
     if (!man) { if (!w.life.ready || Math.hypot(path[10].x - pos.x, path[10].z - pos.z) > 130) return; man = w.life.add(['abu-samer-bus-driver', 'salem', 'hamzeh'], path[2].x, path[2].z); if (!man) return; man.m = 10; man.dir = 1; man.beat = 0;
       man.own = (p, dt) => { p.m += p.dir * 1.05 * dt; if (p.m > 200) p.dir = -1; if (p.m < 8) p.dir = 1; const i = Math.min(path.length - 2, Math.floor(p.m / 5)), k = p.m / 5 - i, a = path[i], b = path[i + 1]; p.x = a.x + (b.x - a.x) * k + a.dz * 1.1; p.z = a.z + (b.z - a.z) * k - a.dx * 1.1; const y = Math.atan2(b.x - a.x, b.z - a.z) + (p.dir < 0 ? Math.PI : 0); p.yaw += ((((y - p.yaw + Math.PI) % 6.28319) + 6.28319) % 6.28319 - Math.PI) * Math.min(1, dt * 4); p.y = geo.foot(p.x, p.z); p.speed = 1.05; p.play('walk'); }; }
     drum.visible = true; drum.position.set(man.x + Math.sin(man.yaw) * 0.3, man.y + 1.02, man.z + Math.cos(man.yaw) * 0.3); drum.rotation.set(0.5, man.yaw, 0, 'YXZ');
-    if ((man.beat -= dt) < 0) { man.n = ((man.n ?? -1) + 1) % 8; man.beat = [0.32, 0.32, 0.5, 0.25, 0.25, 0.32, 0.32, 1.6][man.n]; fx.drum(man, man.n % 3 === 0 ? 1 : 0.55); } const d = Math.hypot(man.x - pos.x, man.z - pos.z); if (d < 28 && (man.call = (man.call ?? 0) - dt) < 0) { man.call = 17; hud.toast('The musaharati: \u2068يا نايم، وحّد الدايم!\u2069 \u2066Wake up, it is time for suhoor!\u2069'); }
+    if ((man.beat -= dt) < 0) { man.n = ((man.n ?? -1) + 1) % 8; man.beat = [0.32, 0.32, 0.5, 0.25, 0.25, 0.32, 0.32, 1.6][man.n]; fx.drum(man, man.n % 3 === 0 ? 1 : 0.55); } const d = Math.hypot(man.x - pos.x, man.z - pos.z); if (d < 28 && (man.call = (man.call ?? 0) - dt) < 0) { man.call = 17; voice.react('musaharati', 'call', man); hud.toast('The musaharati: \u2068يا نايم، وحّد الدايم!\u2069 \u2066Wake up, it is time for suhoor!\u2069'); }
   }
   const drum = new T.Group(); { const skin = new T.MeshStandardMaterial({ color: '#e9dcc0', roughness: 0.8 }), wood = new T.MeshStandardMaterial({ color: '#7a3b1e', roughness: 0.6 }); drum.add(new T.Mesh(new T.CylinderGeometry(0.17, 0.17, 0.2, 22), wood), new T.Mesh(new T.CylinderGeometry(0.172, 0.172, 0.012, 22), skin)); drum.children[1].position.y = 0.105; drum.visible = false; scene.add(drum); }
   let last = clock.hour;

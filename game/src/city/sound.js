@@ -61,7 +61,7 @@ export function makeSound({ on = true } = {}) {
   const api = {
     get on() { return want; }, get context() { return C; }, get out() { return out; },
     // another part of the game can name the place the player is in, such as sound.place = 'mall'
-    place: null,
+    place: null, hush: false, // hush: the call to prayer is heard, no horns and no chatter
     start, set(v) { want = v; if (v) start(); if (C) out.gain.setTargetAtTime(v ? 0.85 : 0, C.currentTime, 0.12); },
     // called for every picture. s: { cam, right, alt, speed, air, hard, ground, room, night, cars, people, trees }
     update(dt, s) {
@@ -79,8 +79,8 @@ export function makeSound({ on = true } = {}) {
       if (low > 0.2 && !inside) {
         if ((tBird -= dt) < 0) { tBird = s.night ? 1e3 : rnd(1.2, 6); if (!s.night) bird(P.x + rnd(-22, 22), P.y + rnd(3, 9), P.z + rnd(-22, 22)); }
         if (s.night) tBird = Math.min(tBird, 5);
-        if ((tHorn -= dt) < 0) { tHorn = rnd(9, 30) * (s.night ? 2 : 1); const c = near.length ? near[Math.floor(Math.random() * near.length)][1] : { x: P.x + rnd(-90, 90), y: P.y, z: P.z + rnd(-90, 90) }; horn(c.x, c.y + 1, c.z); }
-        if ((tCall -= dt) < 0) { tCall = rnd(1.2, 4); const q = s.people.filter((q) => Math.hypot(q.x - P.x, q.z - P.z) < 16); if (q.length > 1) { const c = q[Math.floor(Math.random() * q.length)]; talk(c.x, c.y + 1.5, c.z); } }
+        if (!api.hush && (tHorn -= dt) < 0) { tHorn = rnd(9, 30) * (s.night ? 2 : 1); const c = near.length ? near[Math.floor(Math.random() * near.length)][1] : { x: P.x + rnd(-90, 90), y: P.y, z: P.z + rnd(-90, 90) }; horn(c.x, c.y + 1, c.z); }
+        if (!api.hush && (tCall -= dt) < 0) { tCall = rnd(1.2, 4); const q = s.people.filter((q) => Math.hypot(q.x - P.x, q.z - P.z) < 16); if (q.length > 1) { const c = q[Math.floor(Math.random() * q.length)]; talk(c.x, c.y + 1.5, c.z); } }
       }
     },
   };
