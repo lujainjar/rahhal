@@ -2,6 +2,7 @@
 //   npm run voices             what is made, what is missing, how many characters it would use. Costs nothing.
 //   npm run voices find        finds matching voices for everyone, writes .cache/voices.html to listen to. Costs nothing.
 //   npm run voices make        records every line that is new or changed, for everyone who has a voiceId
+//   npm run voices put <folder>  takes in recordings made on the ElevenLabs site: one <id>.mp3 per line (44.1 kHz, 64 kbps)
 //   npm run voices make raneem abu-laith      only these people
 // The key: ELEVENLABS_API_KEY in game/.env or in Replit's Secrets. Never in a file that goes to GitHub (.env is ignored by git).
 import fs from 'node:fs';
@@ -32,7 +33,7 @@ async function call(path, body) {
 
 const strangers = lines.filter((l) => !cast.people[speaker(l)]);
 if (strangers.length) { console.error('Not in voice-cast.json:', strangers.map((l) => l.id).join(', ')); process.exit(1); }
-const unknown = only.filter((w) => !cast.people[w]);
+const unknown = cmd === 'put' ? [] : only.filter((w) => !cast.people[w]);
 if (unknown.length) { console.error('No such person:', unknown.join(', ')); process.exit(1); }
 const mine = lines.filter((l) => !only.length || only.includes(speaker(l)));
 const todo = mine.filter((l) => cast.people[speaker(l)].voiceId && !current(l));
@@ -72,4 +73,10 @@ if (cmd === 'check') {
     console.log('ok', l.id);
   } catch (e) { failed.push(l.id); console.error('failed', l.id, e.message); } }));
   if (failed.length) { console.log(`${failed.length} failed. Run make again: it only records what is missing.`); process.exitCode = 1; }
-} else { console.error('Use: check, find or make'); process.exit(1); }
+} else if (cmd === 'put') {
+  const from = only[0], ids = new Map(lines.map((l) => [l.id, l])), files = fs.readdirSync(from).filter((f) => f.endsWith('.mp3')), odd = files.filter((f) => !ids.has(f.slice(0, -4)));
+  if (odd.length) { console.error('No such line:', odd.join(', ')); process.exit(1); }
+  for (const f of files) { fs.copyFileSync(`${from}/${f}`, out + f); made[f.slice(0, -4)] = mark(ids.get(f.slice(0, -4))); }
+  fs.writeFileSync(out + 'list.json', JSON.stringify(made, null, 1));
+  console.log(`${files.length} recordings put in the game.`);
+} else { console.error('Use: check, find, make or put'); process.exit(1); }

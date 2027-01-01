@@ -24,6 +24,7 @@ Keep the credits line on the screen. These are the terms of what is inside:
 
 ## Sounds
 See game/public/sfx/CREDITS.md (Kenney, CC0; ElevenLabs sound effects).
+Character voices (`game/public/voice`): made with ElevenLabs on the team's paid plans. Um Khaled's is a voice designed for this game; the others were picked in ElevenLabs.  
 
 ## Recorded body movement
 - Punches, kicks, falls and getting up: CMU Graphics Lab Motion Capture Database. "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."
