@@ -39,6 +39,14 @@ His other photos show Amman, Jerash, the Dead Sea, a canyon with water, a castle
 - Food and customs: coffee, tea on a wood fire, zarb (meat and vegetables cooked under the sand), the rababah.
 - The dialect of Petra and that of Wadi Rum are not the same, and not that of Amman. Somebody from the south must read the lines before we call them right.
 
+## Facts and history (RAH-182)
+`content/south-facts.json`: 17 places. Each has `sign` (what you read on a board there), `told` (what somebody who stands there says) and `sources`. `open`: what historians do not agree on, or what is often mixed up.
+- Every famous place gets a low stone board with the sign, in the language of the game, big enough to read on a phone.
+- The same place has a person who tells `told`, in an own voice. They add a joke, never a made-up fact.
+- What you read or heard is kept on the phone. Read all in one place: respect.
+- New facts only with a source in the file.
+- `told` is not yet read by somebody from the south.
+
 ## Order
 1. The land of both places, and the way there and back (RAH-169, 170)
 2. The Siq and the Treasury (RAH-171), then the rest of Petra (RAH-172, 173)
