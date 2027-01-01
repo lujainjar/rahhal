@@ -1,4 +1,4 @@
-// Walks through the mall of Abdoun without a browser: in and out of every door, up and down every escalator, out of the lifts on every floor,
+// Walks through Taj Mall without a browser: in and out of every door, up and down every escalator, out of the lifts on every floor,
 // round every floor and into every shop, the cinema and the terrace.
 // node tools/check-taj.mjs   -> "stuck 0, jumps 0" is what you want
 import fs from 'node:fs'; import path from 'node:path'; import { pathToFileURL, fileURLToPath } from 'node:url';

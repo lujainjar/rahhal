@@ -1,4 +1,4 @@
-// The mall of Abdoun (Taj Mall on the map). plan.js: where everything is and how you walk. things.js: what stands on the floors.
+// Taj Mall in Abdoun. plan.js: where everything is and how you walk. things.js: what stands on the floors.
 // outside.js, inside.js: how it looks. play.js: what you can do. The materials, shop fronts and boards are those of src/abdali.
 import * as T from 'three';
 import { Make, Fronts, materials, night, clock, inside as lamp, boards, aside, canvas, lampy } from '../abdali/make.js';

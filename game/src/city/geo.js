@@ -167,7 +167,7 @@ export class Geo {
             l = this.bh.get(k);
           l ? l.push(o) : this.bh.set(k, [o]);
         }
-      if (o.id === TAJ) { o.own = true; o.h = 26; (this.mine ??= []).push(o); return; } // the mall of Abdoun is drawn by src/taj
+      if (o.id === TAJ) { o.own = true; o.h = 26; (this.mine ??= []).push(o); return; } // Taj Mall is drawn by src/taj
       if (own(o.id)) { // Abdali Mall and the Boulevard are drawn by src/abdali; here they are only outlines
         o.own = true; o.h = o.id === MALL ? 27 : 26; if (o.id !== MALL) for (const q of streetRooms(o)) { (o.rooms ??= []).push(q); this.found.push(q); this.doorAt(q); this.onRoom?.(q); }
         (this.mine ??= []).push(o); return;

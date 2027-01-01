@@ -1011,7 +1011,7 @@ function settle(inst, bufs, skip) {
   for (const k in gone) if (gone[k].size) inst[k] = inst[k].filter((_, i) => !gone[k].has(i - (i % 6)));
   for (const [a, q, o] of roots) if (o.h !== null && Math.abs(o.h - o.y) < 1.5) a[q + 1] = o.h - 0.07;
 }
-// nothing by chance on the Boulevard (its trees, lamps and seats are in src/abdali/street.js), nor in the yard and doors of the mall of Abdoun
+// nothing by chance on the Boulevard (its trees, lamps and seats are in src/abdali/street.js), nor in the yard and doors of Taj Mall
 function tidy(inst, wire, X, Z, S, detail) {
   const taj = X < -3630 && X + S > -3820 && Z < 1075 && Z + S > 870; if (!taj && (X > EAST + 20 || X + S < WEST - 20 || Z > -1560 || Z + S < -1690)) return; const no = (x, z) => (taj ? clearOf(x, z) : onStreet(x, z, 0.4));
   const N = { tree: detail ? 6 : 5, cypress: detail ? 6 : 5, palm: detail ? 6 : 5, tank: 6, car: 6, lotcar: 6, ...Object.fromEntries(KIT.map((k) => [k, 8])) }, keep = (l, n, far) => { const o = []; for (let i = 0; i < l.length; i += n) if (!no(l[i] + X, l[i + 2] + Z) && !(far && no(l[i + 3] + X, l[i + 5] + Z))) for (let j = 0; j < n; j++) o.push(l[i + j]); return o; };

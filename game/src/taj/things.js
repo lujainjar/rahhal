@@ -1,4 +1,4 @@
-// What stands on the floors of the mall of Abdoun: lifts, columns, the fountain, kiosks, tables, benches, the carousel. Only places, no drawing,
+// What stands on the floors of Taj Mall: lifts, columns, the fountain, kiosks, tables, benches, the carousel. Only places, no drawing,
 // so that the walking test (tools/check-taj.mjs) walks round the same things as the player.
 import { MID, EYE, LIFTS, FLOORS, TOP, OPEN, HOLES, GATES, plate, shops, cinema, ROW, inPoly, nearest } from './plan.js';
 

@@ -1,4 +1,4 @@
-// What you can do in the mall of Abdoun: ride the lifts and escalators, sit, order at the cafes, the food court and the terrace, buy at the kiosks,
+// What you can do in Taj Mall: ride the lifts and escalators, sit, order at the cafes, the food court and the terrace, buy at the kiosks,
 // see the film, ride the carousel. Shoppers walk round. Money is the wallet, food goes in the hand (src/shops).
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';

@@ -1,10 +1,10 @@
-// The mall of Abdoun from outside: white stone with long windows, sand-coloured stone and a square tower towards the valley, a steel canopy under a glass
+// Taj Mall from outside: white stone with long windows, sand-coloured stone and a square tower towards the valley, a steel canopy under a glass
 // bay at the upper door, the round glass roof, and the open terrace.
 import * as T from 'three';
 import { sheet } from '../abdali/front.js';
 import { YARD, WALLS, ROOF, OPEN, GATES, HOLES, MID, EYE, TOWER, TOP, FLOORS, inPoly, nearest, toWorld } from './plan.js';
 
-export const NAME = ['عبدون مول', 'ABDOUN MALL'];
+export const NAME = ['تاج مول', 'TAJ MALL'];
 const WHITE = '#f6f3ec', SAND = '#dcbc8c', STEEL = '#3d444a', PALE = '#c9cfd1';
 let sd = 77; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
 export function outside({ geo, mall, k, boards }) {

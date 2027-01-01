@@ -1,7 +1,7 @@
-// The mall of Abdoun (Taj Mall on the map): the plan. Where the floors, openings, escalators, doors and shops are, and how you walk there.
+// Taj Mall in Abdoun: the plan. Where the floors, openings, escalators, doors and shops are, and how you walk there.
 // Used by the page and by the worker, so no drawing here. How it looks: outside.js and inside.js. What you can do: play.js.
 // The outline comes from the open map. The round hall, the curved arms, the doors on four heights of the hill and the terrace follow photos
-// and what visitors wrote, drawn again by hand in simple shapes. It is not a copy of the real floor plan. Every name in it is invented.
+// and what visitors wrote, drawn again by hand in simple shapes. It is not a copy of the real floor plan. The shop names in it are invented.
 // Inside we measure from a corner north-west of it: a = metres to the east, b = metres to the south.
 import { inPoly, nearest } from '../abdali/plan.js';
 export { inPoly, nearest };

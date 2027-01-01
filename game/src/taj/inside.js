@@ -1,4 +1,4 @@
-// The mall of Abdoun inside: the round hall with its rings of glass rail, the arms with shops, escalators, lifts, the fountain, cafes, food court, cinema.
+// Taj Mall inside: the round hall with its rings of glass rail, the arms with shops, escalators, lifts, the fountain, cafes, food court, cinema.
 // Built a little in every picture once the player comes near (a generator).
 import * as T from 'three';
 import { sheet } from '../abdali/front.js';

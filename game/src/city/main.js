@@ -94,7 +94,7 @@ scene.add(sun, sun.target, hemi);
 await city.geo.need(-1500, -1350, -1250, -1100).then(() => city.geo.need(560, -720, 1200, 120));
 makeLandmarks({ scene, geo: city.geo, tex, extra: city.mats.extra, base, low });
 const abdali = makeAbdali({ scene, city, tex, low, renderer });
-const taj = makeTaj({ scene, city, tex, low, abdali }); // the mall of Abdoun
+const taj = makeTaj({ scene, city, tex, low, abdali }); // Taj Mall
 const life = makeLife({ scene, city, low, loadModel: (w) => begun.then(() => new GLTFLoader().loadAsync(`${base}people/${w}.glb`)) });
 
 const lights = makeLightPosts({ scene, geo: city.geo, low });
