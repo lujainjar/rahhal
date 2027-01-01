@@ -14,6 +14,8 @@ import { startEvent } from './events.js';
 import { inside as lamp, night, lampy } from './make.js';
 import { shiny } from './stone.js';
 import { startMarket } from './market-play.js';
+import { startParking } from './parking.js';
+import { startWaiters } from './waiters.js';
 
 const STANDS = [[['Popcorn', 'bowl', '#f0dca0', 1.5], ['Corn in a cup', 'bowl', '#e8b93a', 1.25]], [['Orange juice', 'glass', '#e8951c', 1.5], ['Lemon with mint', 'glass', '#b7c95a', 1.5]], [['A small gift: a key ring', null, '', 2]], [['A plain watch', null, '', 15]], [['Pistachio ice cream', 'mug', '#a9c47f', 1.75], ['Mango ice cream', 'mug', '#f0b03a', 1.75]]];
 const FLOOR = ['Ground floor: supermarket, water wall', 'First floor: Boulevard gates, open café', 'Second floor: fashion, books, laundry', 'Third floor: cinema, arcade, football, climbing, food'];
@@ -26,7 +28,7 @@ export function startAbdali(w) {
   const menu = (title, ar, text, list) => { const done = (f) => () => { hud.quiet(); f?.(); }; hud.say({ name: title, ar, text, answers: [...list.map(([l, f]) => [l, done(f)]), ['Nothing, thank you', done()]] }); };
   const food = (name, ar, text, list) => menu(name, ar, text, list.map(([en, kind, color, price]) => [`${en}, ${price.toFixed(2)} JD`, () => { if (!wallet.pay(price, en)) return; if (kind) { w.shops.carry(kind, color, { en, kind, color }); hud.toast(`Enjoy your ${en.toLowerCase()}. ⁨صحتين⁩`, 'good'); } else hud.toast(`${en}: yours.`, 'good'); }]));
 
-  const market = startMarket({ w, food });
+  const market = startMarket({ w, food }), parking = startParking(w), waiters = startWaiters(w);
   const arc = startArcade({ w, hud, wallet, menu, sound, hold, setNow: (v) => (now = v) }); // the arcade: arcade-play.js
   const laser = startLaser({ w, hud, wallet, sound, setNow: (v) => (now = v) }); // laser tag in basement one: laser-play.js
   /* ---------- sitting ---------- */
@@ -136,5 +138,5 @@ export function startAbdali(w) {
     const place = m.me ? 'mall' : null; if (w.sound && (w.sound.place === 'mall' || place)) w.sound.place = place;
     const n = near(a, b, f); act = n; hud.action('abdali', n ? { key: 'KeyE', ...n } : null); hud.action('abdaliUp', now && (w.hold?.off || now.kind === 'laser') && !document.body.classList.contains('talking') ? { label: now.kind === 'laser' ? 'Leave the round' : now.kind === 'seat' ? 'Get up' : now.kind === 'arcade' ? 'Exit' : 'Stop', key: 'KeyX', press: () => (now?.kind === 'arcade' ? arc.end(false) : now?.kind === 'laser' ? laser.end(false) : w.hold?.off?.()) } : null);
   });
-  w.abdaliPlay = { market, arcade: arc, get event() { return evt; }, laser, get now() { return now; }, get ball() { return ball; }, get tickets() { return tickets; }, set tickets(v) { tickets = v; }, sitOn, lift, seatNear, people: () => people };
+  w.abdaliPlay = { market, parking, waiters, arcade: arc, get event() { return evt; }, laser, get now() { return now; }, get ball() { return ball; }, get tickets() { return tickets; }, set tickets(v) { tickets = v; }, sitOn, lift, seatNear, people: () => people };
 }

@@ -81,7 +81,7 @@ export function makeKit(w, people, fight, more) {
         try { await until(() => pick !== null); await answer(key, pick, name, until); } finally { if (job === j) { voice.stop(); hud.quiet(); } } return pick;
       },
       // they shout it while the game goes on
-      shout(id, who = null) { const l = LINE[id], p = who ?? people.list.find((q) => q.model === l.who); voice.say(l.who, l.en); hud.toast(`${p?.title ?? NAMES[l.who]}: \u2068${voice.ar(l.who, l.en) ?? l.ar}\u2069 ${voice.en(l.who, l.en)}`); },
+      shout(id, who = null) { const l = LINE[id], p = who ?? people.list.find((q) => q.model === l.who); voice.say(l.who, l.en); hud.toast(`${p?.title ?? NAMES[l.who]}: \u2068${voice.ar(l.who, l.en) ?? l.ar}\u2069 \u2066${voice.en(l.who, l.en)}\u2069`); },
       async beat(list, text) { for (const p of list) { p.foe = true; p.prey = false; hud.blip(`foe${list.indexOf(p)}`, null); } goal(text); await until(() => { let n = 0; list.forEach((p, i) => { hud.blip(`foe${i}`, p.down ? null : { x: p.x, z: p.z, color: '#ff4b3e', size: 6 }); if (!p.down) n++; }); return !n; }); },
       // stay out of their sight long enough, or reach the hiding place: a friend's yard some streets away
       async lose(text = 'Lose the police') {

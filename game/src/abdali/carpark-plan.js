@@ -1,6 +1,6 @@
 // Basement two of the mall, the car park: where its walls, bays, columns, lobby and cars stand, and how you walk there. No drawing here. How it looks: carpark.js.
 // Metres of the mall: a along the north wall, b to the south. Heights are metres over the floor of this level.
-// You reach it only by the two lifts. No car drives in or out: the ramp is closed.
+// You reach it by the two lifts, or by car: parking.js puts your car in a free bay. The ramp down here stays closed.
 export const DROP = 9.4, HIGH = 3.3; // DROP: metres under the ground floor
 export const BOX = { a0: 22, b0: 82, a1: 92, b1: 132 }, LIFT2 = [{ a: 58.2, b: 104.5 }, { a: 58.6, b: 109.2 }], LIFT_R = 1.75; // the lifts must be the same as LIFTS in mall.js
 export const BAY = { w: 2.5, l: 5, a0: 27, n: 24 };

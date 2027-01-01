@@ -206,6 +206,13 @@ export class Mall {
   // may the camera be here?
   clear(x, y, z) {
     const [a, b] = toLocal(x, z), k = this.level(this.geo.py), g = this.gate(a, b, this.geo.py); if (g && g[1] < 1) return y > g[0].y + 0.2 && y < g[0].y + 4; if (BASE[k]) return BASE[k].clear(a, b, y - this.Y[k]);
+    { // on an escalator: the camera may be over the floor you leave or the one you come to, but not in a floor. Else it jumps to your neck at the top
+      const e = this.on(...toLocal(this.px, this.pz), this.geo.py); if (e && typeof e[2] === 'number' && Math.abs(e[0] - this.geo.py) < 0.6) {
+        if (!inPoly(WALLS, a, b) || nearest(WALLS, a, b)[0] < 0.4 || y < this.Y[0] + 0.2 || y > this.roof - 1) return false; for (const p of Object.values(BLOCKS)) if (inPoly(p, a, b) || nearest(p, a, b)[0] < 0.3) return false;
+        const u = onLane(e[1], e[2], a, b); if (Math.abs(u[1]) < e[1].w + 0.2 && u[0] > 0 && u[0] < e[1].len && y < this.Y[e[2]] + (this.Y[e[2] + 1] - this.Y[e[2]]) * (e[2] % 2 ? 1 - u[0] / e[1].len : u[0] / e[1].len) + 0.5) return false;
+        for (let f = 1; f < FLOORS; f++) if (y > this.Y[f] - 0.8 && y < this.Y[f] + 0.2 && plateHole(a, b, f)) return false; return true;
+      }
+    }
     if (k === 3) { const h = hallAt(...toLocal(this.px, this.pz), 3); if (h) { const [u, v] = inHall(h, a, b); return u > h.u0 + 0.2 && u < h.u1 - 0.2 && v > 0.5 && v < h.d - 0.2 && y > this.Y[3] + tier(h, u) + 0.2 && y < (h.top ? this.Y[3] + h.top - 0.2 : this.roof - 0.9); } }
     if (!inPoly(WALLS, a, b) || nearest(WALLS, a, b)[0] < 0.4 || y < this.Y[k] + 0.2) return false;
     for (const p of Object.values(BLOCKS)) if (inPoly(p, a, b) || nearest(p, a, b)[0] < 0.3) return false;
