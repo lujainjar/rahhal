@@ -95,9 +95,8 @@
   ],
   "en": "Between us? Five dinars. For you, only five.",
   "ar": "بيناتنا؟ خمس دنانير. إلك إنت، خمسة بس.",
-  "arF": "خمس دنانير. خمسة بس.",
-  "checked": false,
-  "enF": "Five dinars, miss. Only five."
+  "arF": "بيناتنا؟ خمس دنانير. إلِك إنتِ، خمسة بس.",
+  "checked": false
  },
  {
   "id": "open-you-drive",
@@ -108,8 +107,7 @@
   "en": "But you drive. I'm holding the coffee.",
   "ar": "بس إنت سوق. أنا ماسك القهوة.",
   "arF": "بس إنتِ سوقي. أنا ماسك القهوة.",
-  "checked": false,
-  "enF": "But you drive, miss. I'm holding the coffee."
+  "checked": false
  },
  {
   "id": "open-still-pay",

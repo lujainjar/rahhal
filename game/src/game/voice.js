@@ -2,7 +2,6 @@
 // A line with no recording yet is simply silent, and its Arabic text still shows.
 //   voice.say(who, english)      a mission line, as written in mission.json or side.json
 //   voice.ar(who, english)       its Arabic text, or undefined
-//   voice.en(who, english)       the English to show: some lines say something else to a woman (enF), like arF in Arabic
 //   voice.react(who, 'hit', at)  someone on the street shouts; also 'theft'. at = { x, y, z }
 // Arabic changes when you speak to a woman: arF is that version of a line, recorded as <id>-f.mp3. The player's choice decides.
 //   voice.line(l, who)           a line of content/talks.json; gives { level(), length }: how loud it is now (null: nothing recorded) and its seconds
@@ -72,7 +71,6 @@ const ready = () => sound()?.on && sound().context?.state === 'running';
 
 export const voice = {
   ar: (who, en) => spoken.get(`${who}|${en}`)?.map(words).join(' '),
-  en: (who, en) => (hero.id === 'woman' && spoken.get(`${who}|${en}`)?.map((l) => l.enF ?? l.en).join(' ')) || en,
   stop() { turn++; for (const p of playing) try { p.src.stop(); } catch {} playing = []; },
   async say(who, en) {
     voice.stop();

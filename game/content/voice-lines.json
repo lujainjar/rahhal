@@ -50,8 +50,7 @@
   "en": "Get in, don't you worry about the price.",
   "ar": "اطلع اطلع، ولا يهمّك من السعر!",
   "arF": "اطلعي اطلعي، ولا يهمِّك من السعر!",
-  "checked": false,
-  "enF": "Get in, get in, miss. Don't you worry about the price."
+  "checked": false
  },
  {
   "id": "abu-laith-the-meter-who-taught-you",
@@ -715,8 +714,7 @@
   "en": "Man, open your eyes!",
   "ar": "يا زلمة، فتّح عيونك!",
   "arF": "يا ستّي، فتّحي عيونِك!",
-  "checked": false,
-  "enF": "Miss, open your eyes!"
+  "checked": false
  },
  {
   "id": "abu-laith-my-car-stop-stop",
