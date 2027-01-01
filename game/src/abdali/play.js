@@ -16,8 +16,9 @@ import { shiny } from './stone.js';
 import { startMarket } from './market-play.js';
 import { startParking } from './parking.js';
 import { startWaiters } from './waiters.js';
+import { paintFilm } from './film.js';
+import { STANDS } from './stands.js';
 
-const STANDS = [[['Popcorn', 'bowl', '#f0dca0', 1.5], ['Corn in a cup', 'bowl', '#e8b93a', 1.25]], [['Orange juice', 'glass', '#e8951c', 1.5], ['Lemon with mint', 'glass', '#b7c95a', 1.5]], [['A small gift: a key ring', null, '', 2]], [['A plain watch', null, '', 15]], [['Pistachio ice cream', 'mug', '#a9c47f', 1.75], ['Mango ice cream', 'mug', '#f0b03a', 1.75]]];
 const FLOOR = ['Ground floor: supermarket, water wall', 'First floor: Boulevard gates, open café', 'Second floor: fashion, books, laundry', 'Third floor: cinema, arcade, football, climbing, food'];
 const LOWER = [['Basement one: laser tag, pharmacy, travel', 'B1'], ['Basement two: car park', 'B2']]; // the levels under the ground floor that the lifts go to
 export function startAbdali(w) {
@@ -42,17 +43,8 @@ export function startAbdali(w) {
   /* ---------- the film: drawn here, a small story without words ---------- */
   function startFilm() { film ??= ab.film; if (film) { film.on = true; film.t = 0; hud.toast('The lights go down. ⁨فيلم: آخر باص على جرش⁩', 'good'); } }
   function drawFilm(dt) {
-    const f = film ?? (film = ab.film); if (!f) return; f.t += dt; if ((f.wait = (f.wait ?? 0) - dt) > 0) return; f.wait = 1 / 12; const g = f.g, W = 768, H = 320, s = f.on ? f.t : -1, wave = (x, k, p, h) => { g.beginPath(); g.moveTo(0, H); for (let i = 0; i <= W; i += 16) g.lineTo(i, h + Math.sin((i + x) * k + p) * 18 + Math.sin((i + x) * k * 2.7) * 8); g.lineTo(W, H); g.fill(); };
-    const words = (a, b, c = '#f4e6c8') => { g.fillStyle = c; g.textAlign = 'center'; g.font = '800 54px Tajawal, sans-serif'; g.fillText(a, W / 2, H / 2 - 8); g.font = '700 28px Tajawal, sans-serif'; g.fillText(b, W / 2, H / 2 + 42); };
-    if (s < 0 || s > 64) { g.fillStyle = '#0b0b12'; g.fillRect(0, 0, W, H); words('سينما القمر', 'QAMAR CINEMA', '#c9a76a'); if (s > 64) { f.on = false; if (now?.s?.film) hud.toast('The End. That was the last bus to Jerash.', 'good'); } }
-    else if (s < 5) { g.fillStyle = '#000'; g.fillRect(0, 0, W, H); words('آخر باص على جرش', 'THE LAST BUS TO JERASH'); }
-    else if (s > 58) { g.fillStyle = '#000'; g.fillRect(0, 0, W, H); words('النهاية', 'THE END'); }
-    else { const k = (s - 5) / 53, day = Math.sin(Math.PI * Math.min(1, k * 1.25)), sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, `hsl(${230 - day * 20},55%,${8 + day * 40}%)`); sky.addColorStop(1, `hsl(${28 + day * 10},80%,${22 + day * 48}%)`); g.fillStyle = sky; g.fillRect(0, 0, W, H); const x = s * 70;
-      g.fillStyle = `hsl(42,90%,${60 + day * 25}%)`; g.beginPath(); g.arc(W * (0.1 + k * 0.85), 190 - day * 130, 26, 0, 7); g.fill(); if (day < 0.35) for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(255,255,240,${(0.35 - day) * 2})`; g.fillRect((i * 173) % W, (i * 67) % 150, 2, 2); }
-      g.fillStyle = `hsl(20,35%,${10 + day * 26}%)`; wave(x * 0.15, 0.007, 1, 180); g.fillStyle = `hsl(24,40%,${8 + day * 20}%)`; wave(x * 0.4, 0.011, 3, 215);
-      for (let i = 0; i < 9; i++) { const c = ((i * 260 - x * 0.7) % 2340 + 2340) % 2340 - 60; g.fillStyle = `hsl(35,30%,${14 + day * 30}%)`; if (k > 0.6) { g.fillRect(c, 130, 14, 110); g.fillRect(c - 5, 124, 24, 9); if (i % 2) g.fillRect(c, 122, 270, 8); } else { g.fillRect(c + 6, 170, 5, 60); for (let q = 0; q < 6; q++) { g.beginPath(); g.ellipse(c + 8 + Math.cos(q) * 18, 168 + Math.sin(q) * 7, 18, 4, q, 0, 7); g.fill(); } } }
-      g.fillStyle = '#1b1a1c'; g.fillRect(0, 250, W, 70); g.fillStyle = '#d8c890'; for (let i = 0; i < 9; i++) g.fillRect(((i * 110 - x * 2.4) % 990 + 990) % 990 - 90, 282, 54, 5); const bx = 250 + Math.sin(s * 0.5) * 60, by = 198 + Math.abs(Math.sin(s * 9)) * 2; g.fillStyle = '#c8402c'; g.fillRect(bx, by, 190, 58); g.fillStyle = '#f0e2c4'; g.fillRect(bx, by + 36, 190, 7); g.fillStyle = day < 0.4 ? '#ffe2a0' : '#26333a'; for (let i = 0; i < 6; i++) g.fillRect(bx + 10 + i * 30, by + 9, 22, 20); g.fillStyle = '#0c0c0e'; for (const o of [40, 150]) { g.beginPath(); g.arc(bx + o, by + 60, 14, 0, 7); g.fill(); } if (day < 0.4) { g.fillStyle = 'rgba(255,230,160,.25)'; g.beginPath(); g.moveTo(bx + 190, by + 40); g.lineTo(bx + 380, by + 20); g.lineTo(bx + 380, by + 85); g.fill(); }
-      const line = [[7, 'وين رايحين يا عم؟', 'Where to, uncle?'], [15, 'على جرش. آخر باص.', 'To Jerash. The last bus.'], [26, 'نسيت حقيبتي!', 'I forgot my suitcase!'], [36, 'كلنا نسينا شي بعمّان.', 'We all forgot something in Amman.'], [48, 'وصلنا مع الشمس.', 'We got here with the sun.']].filter((l) => s > l[0] && s < l[0] + 6)[0]; if (line) { g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = '700 24px Tajawal, sans-serif'; g.fillText(line[1], W / 2, 276); g.font = '500 19px Tajawal, sans-serif'; g.fillText(line[2], W / 2, 302); } }
+    const f = film ?? (film = ab.film); if (!f) return; f.t += dt; if ((f.wait = (f.wait ?? 0) - dt) > 0) return; f.wait = 1 / 12; const g = f.g, W = 768, H = 320, s = f.on ? f.t : -1;
+    if (s > 64) { f.on = false; if (now?.s?.film) hud.toast('The End. That was the last bus to Jerash.', 'good'); } paintFilm(g, W, H, s);
     f.map.needsUpdate = true;
   }
 

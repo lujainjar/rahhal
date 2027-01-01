@@ -9,6 +9,7 @@ import { roomOf, KINDS } from './rooms.js';
 import { Lights } from './lights.js';
 import { SIZES } from '../fuel/brands.js';
 import { own, streetRooms, MALL, onStreet } from '../abdali/plan.js';
+import { TAJ } from '../taj/plan.js';
 const HC = 32; // size of the squares used to find nearby things quickly
 const hk = (i, j) => (i + 4096) * 8192 + (j + 4096);
 export const smooth = (a, b, v) => {
@@ -166,6 +167,7 @@ export class Geo {
             l = this.bh.get(k);
           l ? l.push(o) : this.bh.set(k, [o]);
         }
+      if (o.id === TAJ) { o.own = true; o.h = 26; (this.mine ??= []).push(o); return; } // the mall of Abdoun is drawn by src/taj
       if (own(o.id)) { // Abdali Mall and the Boulevard are drawn by src/abdali; here they are only outlines
         o.own = true; o.h = o.id === MALL ? 27 : 26; if (o.id !== MALL) for (const q of streetRooms(o)) { (o.rooms ??= []).push(q); this.found.push(q); this.doorAt(q); this.onRoom?.(q); }
         (this.mine ??= []).push(o); return;
@@ -631,7 +633,7 @@ export class Geo {
   walkY(x, z) { const n = this.roadsAt(x, z), s = this.flight(x, z, n); if (s && s.e < 0.05) return s.y + (Math.floor(s.y / RISE) * RISE + RISE * 0.5 - s.y) * s.k; const q = this.street(x, z, n), d = q.d, p = q.p; return this.ground(x, z, n) + (d < 0 ? 0.02 : 0.15 * Math.max(0, Math.min(1, p < 0 ? 1 : (d - p) / 0.8))); }
   // Where feet and wheels stand. y: how high they are now, so that somebody on a bridge stays on it and somebody below stays below.
   foot(x, z, y, wheels) { // wheels: cars do not climb on bridges for walking
-    if (this.mall) { const r = this.rooms?.foot(x, z) ?? null, h = r ?? this.mall.foot(x, z, wheels ? y : undefined); if (h !== null) return h; } // Abdali Mall, all floors
+    if (this.mall || this.taj) { const f = wheels ? y : undefined, h = this.rooms?.foot(x, z) ?? this.mall?.foot(x, z, f) ?? this.taj?.foot(x, z, f) ?? null; if (h !== null) return h; } // the two malls, all floors
     let g = this.floor(x, z);
     if (y === undefined) return g;
     for (const q of this.roadsAt(x, z)) if (q.r.bridge && q.e < 0.1 && (q.r.drive || !wheels)) {
@@ -740,7 +742,7 @@ export class Geo {
   // keep a person (circle) out of the houses. solid: for cars, a shop you can walk into is a house like any other
   push(x, z, r, solid) {
     if (this.rooms && !solid) { const q = this.rooms.push(x, z, r); if (q) return q; } // rooms you can walk into
-    if (this.mall && !solid) { const q = this.mall.push(x, z, r); if (q) return q; }
+    if (!solid) { const q = this.mall?.push(x, z, r) ?? this.taj?.push(x, z, r); if (q) return q; }
     for (let k = 0; k < 3; k++)
       for (const b of this.buildingsAt(x, z)) {
         if (x < b.x0 - r || x > b.x1 + r || z < b.z0 - r || z > b.z1 + r) continue;

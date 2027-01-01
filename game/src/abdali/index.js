@@ -5,7 +5,7 @@ import { basement } from './basement.js';
 import { carpark } from './carpark.js';
 import { eventOn, buildEvent } from './events.js';
 import content from '../../content/abdali.json';
-import { Make, Fronts, materials, night, clock, inside as lamp } from './make.js';
+import { Make, Fronts, materials, night, clock, inside as lamp, boards } from './make.js';
 import { street } from './street.js';
 import { makeTowers } from './towers.js';
 import { houseMaterials } from './houses.js';
@@ -28,11 +28,7 @@ export function makeAbdali({ scene, city, tex, low, renderer }) {
   // a person walks round benches, trees and masts
   ab.push = (x, z, r) => { if (!ab.ready || geo.mall?.me) return [x, z]; const i = Math.floor(x / 8), j = Math.floor(z / 8); for (let a = i - 1; a <= i + 1; a++) for (let b = j - 1; b <= j + 1; b++) for (const s of cellsOf.get(a * 9999 + b) ?? []) { const d = Math.hypot(x - s.x, z - s.z), m = s.r + r - d; if (m > 0) { x += ((x - s.x) / (d || 1)) * m; z += ((z - s.z) / (d || 1)) * m; } } return [x, z]; };
   const palms = (l, parent) => { const parts = city.K.palm.parts, o = new T.Object3D(); for (const [g, m] of parts) { const q = new T.InstancedMesh(g, m, l.length); l.forEach(([x, y, z, r, s], i) => { o.position.set(x, y, z); o.rotation.set(0, r, 0); o.scale.setScalar(s); o.updateMatrix(); q.setMatrixAt(i, o.matrix); }); q.castShadow = true; q.receiveShadow = true; q.computeBoundingSphere(); parent.add(q); } };
-  const sheetOf = (l) => { // boards with writing: one picture for all of them
-    const c = document.createElement('canvas'), H = 96; c.width = 1024; c.height = H * Math.ceil(l.length / 2); const g = c.getContext('2d'), P = [], U = [], I = []; g.textBaseline = 'middle'; g.textAlign = 'center';
-    l.forEach((b, i) => { const x = (i % 2) * 512, y = Math.floor(i / 2) * H, [ar, en] = b.words ?? BIG[b.big]; g.fillStyle = b.back ?? '#0d0d10'; g.fillRect(x, y, 512, H); g.fillStyle = b.ink ?? '#fff'; g.font = '800 52px Tajawal, sans-serif'; g.fillText(ar, x + 372, y + 50, 250 * (b.fit ?? 1)); g.font = '700 36px Tajawal, sans-serif'; g.fillText(en, x + 130, y + 52, 240 * (b.fit ?? 1));
-      const s = Math.sin(b.yaw), k = Math.cos(b.yaw), n = P.length / 3; for (const [u, v] of [[-1, 0], [1, 0], [1, 1], [-1, 1]]) { P.push(b.a + (k * u * b.w) / 2, b.y + v * b.h, b.b - (s * u * b.w) / 2); U.push((x + (u + 1) * 256) / 1024, 1 - (y + (1 - v) * H) / c.height); } I.push(n, n + 1, n + 2, n, n + 2, n + 3); });
-    const t = new T.CanvasTexture(c), e = new T.BufferGeometry(); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; e.setAttribute('position', new T.Float32BufferAttribute(P, 3)); e.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); e.setIndex(I); return new T.Mesh(e, new T.MeshBasicMaterial({ map: t })); };
+  const sheetOf = (l) => boards(l, BIG);
   async function open() {
     busy = true; await geo.need(-2290, -1700, -1660, -1390); if (document.fonts?.load) await Promise.all(['700 30px Tajawal', '800 30px Tajawal'].map((f) => document.fonts.load(f, 'العبدلي').catch(() => 0)));
     mats = { ...materials(tex, low), ...houseMaterials(), ...marketMaterials(), ...passageMaterials() }; const mall = (geo.mall = ab.mall = new Mall(geo)); for (const r of mall.rooms) { geo.found.push(r); geo.onRoom?.(r); }

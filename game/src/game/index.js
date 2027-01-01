@@ -11,6 +11,7 @@ import { startPhoneContacts } from './phone.js';
 import { hud } from '../ui/hud.js';
 import { makeShops } from '../shops/index.js';
 import { startAbdali } from '../abdali/play.js';
+import { startTaj } from '../taj/play.js';
 import { makeOpening } from '../opening/index.js';
 import { startInbox } from '../story/inbox.js';
 import { story } from '../story/state.js';
@@ -53,6 +54,7 @@ async function start(w) {
   const walkIn = makeShops(w, { quest: (id) => (talking && mission?.steps[i]?.shop === id) || opening?.at === id });
   for (const [id, s] of Object.entries(shops)) [s.x, s.z] = walkIn.get(id).door;
   startAbdali(w);
+  startTaj(w);
   startJobs(w, walkIn);
   startPhoneContacts(walkIn, shops);
 

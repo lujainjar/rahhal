@@ -14,6 +14,7 @@ import { makeWalls } from './walls.js';
 import { planGround } from './planned.js';
 import { byWay, onWay } from './storyway.js';
 import { CUT, STRIP, onStreet, WEST, EAST } from '../abdali/plan.js';
+import { CUTS, APRONS, clearOf } from '../taj/plan.js';
 let geo, ready, busStops = [];
 const FH = 3.4; // floor height
 // solid parts of house fronts, see kit.js: x, y, z, turn, half width, half height, two numbers for the colour
@@ -127,7 +128,7 @@ function build(data) {
     const walls = makeWalls({ geo, X, Z, wall, extra });
     streetSurface({ geo, X, Z, S, areas, road, pave, land, ledge: walls.add, plan });
     walls.done();
-    for (const b of [wall, extra]) cutFloor(b, [...geo.roomsIn(X - 30, Z - 30, X + S + 30, Z + S + 30), ...STRIP.filter((s) => boxHit(s.poly.flat(), X, Z, S))], X, Z); // no terrace wall inside a walk-in shop (only terrace walls are in here so far)
+    for (const b of [wall, extra]) cutFloor(b, [...geo.roomsIn(X - 30, Z - 30, X + S + 30, Z + S + 30), ...[...STRIP, ...CUTS, ...APRONS].filter((s) => boxHit(s.poly.flat(), X, Z, S))], X, Z); // no terrace wall inside a walk-in shop (only terrace walls are in here so far)
     for (let p = Math.floor(X / 17) - 1; p <= Math.ceil((X + S) / 17); p++) for (let q = Math.floor(Z / 17) - 1; q <= Math.ceil((Z + S) / 17); q++) {
       const s = geo.stair(p, q);
       if (!s || !inCell(s.x, s.z)) continue;
@@ -975,7 +976,7 @@ function build(data) {
     for (let k = 1; k < 12; k++) { const t = k / 12, x = a[0] + (b[0] - a[0]) * t, z = a[2] + (b[2] - a[2]) * t; if (geo.wallDist(x, z, 1) < 0.8) return false; }
     return true;
   }
-  { const l = detail ? geo.roomsIn(X - 30, Z - 30, X + S + 30, Z + S + 30) : []; if (boxHit(CUT.poly.flat(), X, Z, S)) l.push(CUT); for (const s of STRIP) if (boxHit(s.poly.flat(), X, Z, S)) l.push(s); if (l.length) for (const b of [land, pave, road, paint]) cutFloor(b, l, X, Z); } // the mall has its own floors
+  { const l = detail ? geo.roomsIn(X - 30, Z - 30, X + S + 30, Z + S + 30) : []; if (boxHit(CUT.poly.flat(), X, Z, S)) l.push(CUT); for (const s of [...STRIP, ...CUTS]) if (boxHit(s.poly.flat(), X, Z, S)) l.push(s); if (l.length) for (const b of [land, pave, road, paint]) cutFloor(b, l, X, Z); } // the mall has its own floors
   if (detail) { const l = geo.roomsIn(X - 12, Z - 12, X + S + 12, Z + S + 12); if (l.length) cutFloor(roof, l, X, Z, (r) => floorAt(geo, r) + 3.12); } // the roof of a low house must not hang inside its shop
   if (detail) settle(inst, [land, pave, road], onBox);
   tidy(inst, wire, X, Z, S, detail);
@@ -1010,10 +1011,10 @@ function settle(inst, bufs, skip) {
   for (const k in gone) if (gone[k].size) inst[k] = inst[k].filter((_, i) => !gone[k].has(i - (i % 6)));
   for (const [a, q, o] of roots) if (o.h !== null && Math.abs(o.h - o.y) < 1.5) a[q + 1] = o.h - 0.07;
 }
-// nothing by chance on the Boulevard: its trees, lamps and seats are in src/abdali/street.js
+// nothing by chance on the Boulevard (its trees, lamps and seats are in src/abdali/street.js), nor in the yard and doors of the mall of Abdoun
 function tidy(inst, wire, X, Z, S, detail) {
-  if (X > EAST + 20 || X + S < WEST - 20 || Z > -1560 || Z + S < -1690) return;
-  const N = { tree: detail ? 6 : 5, cypress: detail ? 6 : 5, palm: detail ? 6 : 5, tank: 6, car: 6, lotcar: 6, ...Object.fromEntries(KIT.map((k) => [k, 8])) }, keep = (l, n, far) => { const o = []; for (let i = 0; i < l.length; i += n) if (!onStreet(l[i] + X, l[i + 2] + Z, 0.4) && !(far && onStreet(l[i + 3] + X, l[i + 5] + Z, 0.4))) for (let j = 0; j < n; j++) o.push(l[i + j]); return o; };
+  const taj = X < -3630 && X + S > -3820 && Z < 1075 && Z + S > 870; if (!taj && (X > EAST + 20 || X + S < WEST - 20 || Z > -1560 || Z + S < -1690)) return; const no = (x, z) => (taj ? clearOf(x, z) : onStreet(x, z, 0.4));
+  const N = { tree: detail ? 6 : 5, cypress: detail ? 6 : 5, palm: detail ? 6 : 5, tank: 6, car: 6, lotcar: 6, ...Object.fromEntries(KIT.map((k) => [k, 8])) }, keep = (l, n, far) => { const o = []; for (let i = 0; i < l.length; i += n) if (!no(l[i] + X, l[i + 2] + Z) && !(far && no(l[i + 3] + X, l[i + 5] + Z))) for (let j = 0; j < n; j++) o.push(l[i + j]); return o; };
   for (const k in inst) if (inst[k].length) inst[k] = keep(inst[k], N[k] ?? 5);
   const o = keep(wire, 6, true); wire.length = 0; for (const v of o) wire.push(v);
 }

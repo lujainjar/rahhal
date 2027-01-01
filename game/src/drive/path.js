@@ -88,7 +88,7 @@ export function makePath(w) {
     g.setDrawRange(0, (n - 1) * 6); for (const k of ['position', 'uv', 'color']) g.attributes[k].needsUpdate = true; mesh.visible = true; drawn = at;
   }
   // you, when you walk in the city: not in a bus or a chair, not in a shop, the mall, jail or at the Dead Sea
-  const me = { x: 0, y: 0, z: 0, yaw: 0, v: 0, hl: 0.9 }, walker = () => { const p = w.pos; if (w.ride || w.hold || (w.lock && p.z < 12500) || w.buses?.riding || document.body.classList.contains('away') || geo.mall?.me || w.rooms?.at(p.x, p.z)) return null; me.x = p.x; me.y = p.y; me.z = p.z; me.yaw = w.face; me.v = w.speedOf(); return me; };
+  const me = { x: 0, y: 0, z: 0, yaw: 0, v: 0, hl: 0.9 }, walker = () => { const p = w.pos; if (w.ride || w.hold || (w.lock && p.z < 12500) || w.buses?.riding || document.body.classList.contains('away') || geo.mall?.me || geo.taj?.me || w.rooms?.at(p.x, p.z)) return null; me.x = p.x; me.y = p.y; me.z = p.z; me.yaw = w.face; me.v = w.speedOf(); return me; };
   // every picture. car: the car you drive, or null
   function update(dt, car) {
     const o = car ?? walker(), m = car ? CAR : FOOT; if (m !== M) { if (goal) forget(); M = m; }

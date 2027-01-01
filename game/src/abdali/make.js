@@ -43,6 +43,7 @@ export class Make {
 const canvas = (w, h, f, o = {}) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; t.colorSpace = T.SRGBColorSpace; Object.assign(t, o); return t; };
 export { canvas };
 let sd = 11; export const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+export const aside = (f) => { const was = sd, o = f(); sd = was; return o; }; // takes its chance numbers without changing those that come after
 // light that is always there in a mall, on top of sun and sky
 export function lampy(m, k = 1, key = '') {
   const was = m.onBeforeCompile, old = m.customProgramCacheKey();
@@ -139,3 +140,9 @@ void main(){vec3 c;float W=Z.x,k=Z.z,s=Z.w,deep=0.;
   // the real shop stands there now, or no longer
   show(id, on) { const o = this.of.get(id); if (!o || o.on === on) return; o.on = on; this.m.setMatrixAt(o.i, on ? o.m : this.none); this.m.instanceMatrix.needsUpdate = true; }
 }
+// boards with writing: one picture for all of them. big: the words of a board that only has a name
+export const boards = (l, big = {}) => {
+  const c = document.createElement('canvas'), H = 96; c.width = 1024; c.height = H * Math.ceil(l.length / 2); const g = c.getContext('2d'), P = [], U = [], I = []; g.textBaseline = 'middle'; g.textAlign = 'center';
+  l.forEach((b, i) => { const x = (i % 2) * 512, y = Math.floor(i / 2) * H, [ar, en] = b.words ?? big[b.big]; g.fillStyle = b.back ?? '#0d0d10'; g.fillRect(x, y, 512, H); g.fillStyle = b.ink ?? '#fff'; g.font = '800 52px Tajawal, sans-serif'; g.fillText(ar, x + 372, y + 50, 250 * (b.fit ?? 1)); g.font = '700 36px Tajawal, sans-serif'; g.fillText(en, x + 130, y + 52, 240 * (b.fit ?? 1));
+    const s = Math.sin(b.yaw), k = Math.cos(b.yaw), n = P.length / 3; for (const [u, v] of [[-1, 0], [1, 0], [1, 1], [-1, 1]]) { P.push(b.a + (k * u * b.w) / 2, b.y + v * b.h, b.b - (s * u * b.w) / 2); U.push((x + (u + 1) * 256) / 1024, 1 - (y + (1 - v) * H) / c.height); } I.push(n, n + 1, n + 2, n, n + 2, n + 3); });
+  const t = new T.CanvasTexture(c), e = new T.BufferGeometry(); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; e.setAttribute('position', new T.Float32BufferAttribute(P, 3)); e.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); e.setIndex(I); return new T.Mesh(e, new T.MeshBasicMaterial({ map: t })); };

@@ -88,6 +88,7 @@ Run these in `game/`:
 - `node tools/check-airport.mjs`: walks through the airport. You want "stuck 0".
 - `node tools/check-lights.mjs`: the traffic lights. After moving streets, houses or bus stops run `node tools/lights.mjs` first.
 - `node tools/check-shops.mjs`: walks into shops of every kind, buys, sells, uses the barber and the laundry, and checks the money. It opens a hidden browser: how to start it is at the top of the file.
+- `node tools/check-taj.mjs`: walks through the mall of Abdoun (Taj Mall on the map): every door, escalator, lift, floor and shop, the cinema and the terrace. "stuck 0, jumps 0" is what you want.
 - `node tools/check-path.mjs`: plays into every mission and looks if the yellow path shows wherever a step has a place to go. Run it after adding a mission. It opens a hidden browser: how to start it is at the top of the file.
 - `node tools/check-ground.mjs src/city public 5`: do houses sink into the ground? There must be no line about a window in the ground or a street through a house.
 

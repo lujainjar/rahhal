@@ -22,7 +22,7 @@ export function use(c) {
 }
 // places with a floor of their own, drawn by others: the mall, shops, stations, famous places, petrol stations. There the function is exact
 function own(x, z, y) {
-  if (geo.mall) { const h = geo.rooms?.foot(x, z) ?? geo.mall.foot(x, z); if (h !== null && h !== undefined) return h; }
+  if (geo.mall || geo.taj) { const h = geo.rooms?.foot(x, z) ?? geo.mall?.foot(x, z) ?? geo.taj?.foot(x, z); if (h !== null && h !== undefined) return h; }
   if (geo.rooms) { const h = geo.rooms.foot(x, z); if (h !== null) return h; }
   if (geo.raised) { const h = geo.raised(x, z); if (h !== null) return h; }
   for (const s of SITES) if (s.foot && Math.abs(x - s.x) < 80 && Math.abs(z - s.z) < 80) { geo.hill(x, z); const h = s.foot(x, z, geo); if (h !== null) return h; }
