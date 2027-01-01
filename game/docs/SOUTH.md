@@ -1,0 +1,47 @@
+# Petra and Wadi Rum
+
+Two places of their own. Nothing generic is shared between them: each has its own ground, rock, plants, light, people, clothes, animals and sounds. Tickets: RAH-169 to RAH-181.
+
+**Rule:** the ground comes from real height data and real paths. Nothing famous is invented. If a fact is not known, write it here as open; do not guess.
+
+## Mohammad's photos: what the game must match
+His photos are not in this public repo. They show:
+| Photo | What must be the same |
+|---|---|
+| Treasury through the Siq, at night | The gap between two leaning walls, wider in the middle; smooth bulging rock in bands; small hollows in the left wall; the Treasury lit pink, off-centre, cut off by the right wall; paper bags with candles along both sides of a sandy floor |
+| Street of Facades | Two levels: smooth caves below with a rock pillar, square tomb fronts with small doors above; stepped rows over the doors; round weathered tops; pink sand; oleander with pink flowers; a white dog |
+| Wadi Rum mountains | Three dark red mountains, cut by upright cracks and thin level bands; a skirt of fallen sand and stone; flat orange-red sand with many crossing tyre tracks and footprints; small dry bushes; a pale moon in a clear evening sky |
+| Dome camp | Blue domes of triangles on round stone bases, a light door, railings; a raised wooden path with low warm lamps; red sand; dark flat mountains behind |
+
+His other photos show Amman, Jerash, the Dead Sea, a canyon with water, a castle and the green north. They are not for these two places.
+
+## Sizes
+| What | Size | Source |
+|---|---|---|
+| Treasury | 24.90 m wide, 4.70 m more in the cutting at the sides, 38.77 m high to the top of the urn | archnet.org/sites/10364 |
+| Treasury, top | six columns round the tholos, urn about 11 feet (3.4 m) | library.biblicalarchaeology.org |
+| Siq | about 1,200 m long, about 3 m at the narrowest | needs a better source |
+| Monastery | sources disagree: 43 x 30.5 m (archnet.org/sites/10365) or 47 m high and 48 m wide (Wikipedia). Open: check before building | |
+| Monastery trail | more than 800 steps, 220 m above Qasr al-Bint | Fodor's, Rough Guides |
+| Burdah bridge | sources disagree: about 80 m above the rock round it, or 35 m high. Open | Lonely Planet, Inspiring Vacations |
+| Khazali Canyon | about 100 m long | Inspiring Vacations |
+
+## Places (north, east)
+- Monastery 30.33778, 35.43111 (Wikipedia)
+- Wadi Rum visitor centre 29.63924, 35.43537 (a travel blog: check on the map)
+- The mountain of the Seven Pillars was called Jabal al-Mazmar before. It has nothing to do with the book of Lawrence. Many people can only count five pillars.
+- "Lawrence's Spring" is often mixed up: Ain Shalaaleh is the one he wrote about, Ain Abu Aineh is another. The guide in the game can tell this.
+
+## People
+- Petra: the Bdul, the Ammarin and the Sa'idiyyin still use caves and cisterns near Petra (UNESCO). The town beside it is Wadi Musa.
+- Wadi Rum: the Zalabieh of Rum village guide visitors; Zuwaydeh is a family name there too.
+- There are real quarrels between tribes about Petra. The game takes no side and gives no person a real tribe's or family's name without asking.
+- Food and customs: coffee, tea on a wood fire, zarb (meat and vegetables cooked under the sand), the rababah.
+- The dialect of Petra and that of Wadi Rum are not the same, and not that of Amman. Somebody from the south must read the lines before we call them right.
+
+## Order
+1. The land of both places, and the way there and back (RAH-169, 170)
+2. The Siq and the Treasury (RAH-171), then the rest of Petra (RAH-172, 173)
+3. The landmarks of Wadi Rum and the camps (RAH-176, 177)
+4. People, voices and missions (RAH-174, 175, 178, 179, 181), night, dust and stars (RAH-180)
+Each step is playable on a phone before the next one starts.
