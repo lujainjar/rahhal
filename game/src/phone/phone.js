@@ -7,13 +7,13 @@ import { garage } from '../game/garage.js';
 import * as C from '../jobs/career.js';
 import { inbox } from '../story/inbox.js';
 import { story } from '../story/state.js';
-import { idCard } from '../civil/photo.js';
+import { mine, picture, DOC } from '../civil/docs.js';
 
 const el = (tag, parent, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; e.dir = 'auto'; parent.append(e); return e; };
 const btn = (parent, text, f, cls) => { const b = el('button', parent, text, cls); b.type = 'button'; b.onclick = f; return b; };
 const APPS = [['shughl', 'Shughl', '💼', '#2563a8'], ['lamma', 'Lamma', '📷', '#b0466f'], ['zaqzaq', 'Zaqzaq', '🐦', '#2a8c7a'], ['hakiha', 'Hakiha', '💬', '#4a8f3c'], ['masari', 'Masari', '💰', '#a9791c'], ['amman', 'Amman today', '🌆', '#7a4a8c']];
 
-const ID = ['id', 'My ID', '🪪', '#1f6b4f'], FIVE = ['five', '5', '5', '#000']; // nobody installed it: src/story/inbox.js
+const ID = ['id', 'My papers', '🪪', '#1f6b4f'], FIVE = ['five', '5', '5', '#000']; // nobody installed it: src/story/inbox.js
 
 function start(w) {
   const root = el('div', document.body); root.id = 'phone'; root.hidden = true;
@@ -42,7 +42,7 @@ function start(w) {
   const DRAW = {
     home() {
       const g = el('div', screen, undefined, 'apps');
-      for (const [id, name, icon, color] of [...APPS, ...(story.state.id ? [ID] : []), ...(story.state.app ? [FIVE] : [])]) { const b = btn(g, undefined, () => show(id)); const i = el('i', b, icon); i.style.background = color; el('span', b, name); const n = id === 'hakiha' ? C.state.unread + inbox.unread : id === 'five' ? inbox.unread5 : 0; if (n) el('em', b, String(n)); if (id === 'five') { b.className = 'five'; if (story.state.load != null) { b.classList.add('loading'); i.style.setProperty('--p', story.state.load + '%'); b.lastChild.textContent = `Installing ${story.state.load}%`; } } }
+      for (const [id, name, icon, color] of [...APPS, ...(mine(story.state).length ? [ID] : []), ...(story.state.app ? [FIVE] : [])]) { const b = btn(g, undefined, () => show(id)); const i = el('i', b, icon); i.style.background = color; el('span', b, name); const n = id === 'hakiha' ? C.state.unread + inbox.unread : id === 'five' ? inbox.unread5 : 0; if (n) el('em', b, String(n)); if (id === 'five') { b.className = 'five'; if (story.state.load != null) { b.classList.add('loading'); i.style.setProperty('--p', story.state.load + '%'); b.lastChild.textContent = `Installing ${story.state.load}%`; } } }
       const c = C.current(); if (c) card('At work', `${C.jobName(c.job.id)}${c.of ? ` · ${c.done}/${c.of}` : ''}`);
     },
     shughl() {
@@ -75,7 +75,7 @@ function start(w) {
       if (!C.state.chat.length && !from.length) card('Um Khaled', 'Ya habibi, find a job. Open Shughl.');
       for (const m of C.state.chat) card(m.who, m.text);
     },
-    id() { const d = story.state.id; if (!d) return; const i = el('img', screen); i.alt = 'Your ID'; i.style.cssText = 'width:100%;border-radius:12px;display:block'; idCard(d).then((s) => (i.src = s)); el('p', screen, d.blink ? 'You blinked. It is valid forever.' : 'Your eyes are open. Show it to everybody.'); el('small', screen, 'A card of this game, not a real document'); },
+    id() { for (const [k, d] of mine(story.state)) { el('b', screen, DOC[k]).style.cssText = 'display:block;margin:12px 2px 6px'; const i = el('img', screen); i.alt = DOC[k]; i.style.cssText = 'width:100%;border-radius:12px;display:block'; picture(k, d).then((s) => (i.src = s)); if (k === 'id') el('p', screen, d.blink ? 'You blinked. It is valid forever.' : 'Your eyes are open. Show it to everybody.'); } el('small', screen, 'Papers of this game, not real documents'); },
     five() {
       inbox.read('five'); screen.classList.add('five'); const l = inbox.list('five');
       for (const m of l) letter(m); if (!l.length) el('p', screen, '...'); btn(screen, 'Delete this app', (e) => { e.target.textContent = 'No.'; }, 'opt');

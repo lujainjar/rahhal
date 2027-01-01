@@ -328,5 +328,897 @@
   "ar": "Window 7 again? You are all so helpful!",
   "checked": false,
   "lang": "en"
+ },
+ {
+  "id": "cv-birth-turn",
+  "who": "birthclerk",
+  "use": [
+   "day"
+  ],
+  "en": "Your number, please. The machine is by the door.",
+  "ar": "الدور لو سمحت. الماكينة عند الباب.",
+  "checked": false
+ },
+ {
+  "id": "cv-birth-wait",
+  "who": "birthclerk",
+  "use": [
+   "day"
+  ],
+  "en": "It is not your turn yet. Please sit down.",
+  "ar": "لسّا ما إجا دورك. تفضل ارتاح.",
+  "arF": "لسّا ما إجا دورك. تفضلي ارتاحي.",
+  "checked": false
+ },
+ {
+  "id": "cv-birth-wrong",
+  "who": "birthclerk",
+  "use": [
+   "day"
+  ],
+  "en": "Not here. Look at the window number on your paper.",
+  "ar": "مش هون. شوف رقم الشباك على ورقتك.",
+  "arF": "مش هون. شوفي رقم الشباك على ورقتك.",
+  "checked": false
+ },
+ {
+  "id": "cv-birth-miss",
+  "who": "birthclerk",
+  "use": [
+   "day"
+  ],
+  "en": "Something is still missing. Bring it and come back, I keep your number.",
+  "ar": "لسّا ناقص ورق. جيبه وارجع، دورك محفوظ.",
+  "arF": "لسّا ناقص ورق. جيبيه وارجعي، دورك محفوظ.",
+  "checked": false
+ },
+ {
+  "id": "cv-birth-ok",
+  "who": "birthclerk",
+  "use": [
+   "day"
+  ],
+  "en": "Everything is fine. One minute, I stamp it and we are done.",
+  "ar": "كله تمام. دقيقة، بختم وبخلص.",
+  "checked": false
+ },
+ {
+  "id": "cv-birth-twice",
+  "who": "birthclerk",
+  "use": [
+   "day"
+  ],
+  "en": "You have one, and it is valid. What do you need a second one for?",
+  "ar": "هاي عندك، وصالحة. شو بدك بالتانية؟",
+  "checked": false
+ },
+ {
+  "id": "cv-family-wrong",
+  "who": "clerk",
+  "use": [
+   "day"
+  ],
+  "en": "Not here. Look at the window number on your paper.",
+  "ar": "مش هون. شوف رقم الشباك على ورقتك.",
+  "arF": "مش هون. شوفي رقم الشباك على ورقتك.",
+  "checked": false
+ },
+ {
+  "id": "cv-family-miss",
+  "who": "clerk",
+  "use": [
+   "day"
+  ],
+  "en": "Something is still missing. Bring it and come back, I keep your number.",
+  "ar": "لسّا ناقص ورق. جيبه وارجع، دورك محفوظ.",
+  "arF": "لسّا ناقص ورق. جيبيه وارجعي، دورك محفوظ.",
+  "checked": false
+ },
+ {
+  "id": "cv-family-ok",
+  "who": "clerk",
+  "use": [
+   "day"
+  ],
+  "en": "Everything is fine. One minute, I stamp it and we are done.",
+  "ar": "كله تمام. دقيقة، بختم وبخلص.",
+  "checked": false
+ },
+ {
+  "id": "cv-family-noid",
+  "who": "clerk",
+  "use": [
+   "day"
+  ],
+  "en": "Your name is not in the system. First you need your grandfather's record.",
+  "ar": "اسمك مش بالسيستم. لازم قيد جدّك أول.",
+  "checked": false
+ },
+ {
+  "id": "cv-family-twice",
+  "who": "clerk",
+  "use": [
+   "day"
+  ],
+  "en": "You have one, and it is valid. What do you need a second one for?",
+  "ar": "هاي عندك، وصالحة. شو بدك بالتانية؟",
+  "checked": false
+ },
+ {
+  "id": "cv-id-turn",
+  "who": "idclerk",
+  "use": [
+   "day"
+  ],
+  "en": "Your number, please. The machine is by the door.",
+  "ar": "الدور لو سمحت. الماكينة عند الباب.",
+  "checked": false
+ },
+ {
+  "id": "cv-id-wait",
+  "who": "idclerk",
+  "use": [
+   "day"
+  ],
+  "en": "It is not your turn yet. Please sit down.",
+  "ar": "لسّا ما إجا دورك. تفضل ارتاح.",
+  "arF": "لسّا ما إجا دورك. تفضلي ارتاحي.",
+  "checked": false
+ },
+ {
+  "id": "cv-id-wrong",
+  "who": "idclerk",
+  "use": [
+   "day"
+  ],
+  "en": "Not here. Look at the window number on your paper.",
+  "ar": "مش هون. شوف رقم الشباك على ورقتك.",
+  "arF": "مش هون. شوفي رقم الشباك على ورقتك.",
+  "checked": false
+ },
+ {
+  "id": "cv-id-miss",
+  "who": "idclerk",
+  "use": [
+   "day"
+  ],
+  "en": "Something is still missing. Bring it and come back, I keep your number.",
+  "ar": "لسّا ناقص ورق. جيبه وارجع، دورك محفوظ.",
+  "arF": "لسّا ناقص ورق. جيبيه وارجعي، دورك محفوظ.",
+  "checked": false
+ },
+ {
+  "id": "cv-id-ok",
+  "who": "idclerk",
+  "use": [
+   "day"
+  ],
+  "en": "Everything is fine. One minute, I stamp it and we are done.",
+  "ar": "كله تمام. دقيقة، بختم وبخلص.",
+  "checked": false
+ },
+ {
+  "id": "cv-id-noid",
+  "who": "idclerk",
+  "use": [
+   "day"
+  ],
+  "en": "Your name is not in the system. First you need your grandfather's record.",
+  "ar": "اسمك مش بالسيستم. لازم قيد جدّك أول.",
+  "checked": false
+ },
+ {
+  "id": "cv-passport-turn",
+  "who": "passclerk",
+  "use": [
+   "day"
+  ],
+  "en": "Your number, please. The machine is by the door.",
+  "ar": "الدور لو سمحت. الماكينة عند الباب.",
+  "checked": false
+ },
+ {
+  "id": "cv-passport-wait",
+  "who": "passclerk",
+  "use": [
+   "day"
+  ],
+  "en": "It is not your turn yet. Please sit down.",
+  "ar": "لسّا ما إجا دورك. تفضل ارتاح.",
+  "arF": "لسّا ما إجا دورك. تفضلي ارتاحي.",
+  "checked": false
+ },
+ {
+  "id": "cv-passport-wrong",
+  "who": "passclerk",
+  "use": [
+   "day"
+  ],
+  "en": "Not here. Look at the window number on your paper.",
+  "ar": "مش هون. شوف رقم الشباك على ورقتك.",
+  "arF": "مش هون. شوفي رقم الشباك على ورقتك.",
+  "checked": false
+ },
+ {
+  "id": "cv-passport-miss",
+  "who": "passclerk",
+  "use": [
+   "day"
+  ],
+  "en": "Something is still missing. Bring it and come back, I keep your number.",
+  "ar": "لسّا ناقص ورق. جيبه وارجع، دورك محفوظ.",
+  "arF": "لسّا ناقص ورق. جيبيه وارجعي، دورك محفوظ.",
+  "checked": false
+ },
+ {
+  "id": "cv-passport-ok",
+  "who": "passclerk",
+  "use": [
+   "day"
+  ],
+  "en": "Everything is fine. One minute, I stamp it and we are done.",
+  "ar": "كله تمام. دقيقة، بختم وبخلص.",
+  "checked": false
+ },
+ {
+  "id": "cv-passport-noid",
+  "who": "passclerk",
+  "use": [
+   "day"
+  ],
+  "en": "Your name is not in the system. First you need your grandfather's record.",
+  "ar": "اسمك مش بالسيستم. لازم قيد جدّك أول.",
+  "checked": false
+ },
+ {
+  "id": "cv-passport-twice",
+  "who": "passclerk",
+  "use": [
+   "day"
+  ],
+  "en": "You have one, and it is valid. What do you need a second one for?",
+  "ar": "هاي عندك، وصالحة. شو بدك بالتانية؟",
+  "checked": false
+ },
+ {
+  "id": "cv-birth-ask",
+  "who": "birthclerk",
+  "use": [
+   "day"
+  ],
+  "en": "A birth paper? I need a copy of your passport and a filled-in form.",
+  "ar": "شهادة ميلاد؟ بدي صورة عن الجواز، وطلب معبّى.",
+  "checked": false
+ },
+ {
+  "id": "cv-birth-done",
+  "who": "birthclerk",
+  "use": [
+   "day"
+  ],
+  "en": "Here it is. Now you have a paper in Amman.",
+  "ar": "هاي هي. صار إلك ورقة بعمّان.",
+  "checked": false
+ },
+ {
+  "id": "cv-family-ask",
+  "who": "clerk",
+  "use": [
+   "day"
+  ],
+  "en": "A family book? I need a copy of your ID, and a stamp.",
+  "ar": "دفتر عائلة؟ بدي صورة عن الهوية، وطابع.",
+  "checked": false
+ },
+ {
+  "id": "cv-family-done",
+  "who": "clerk",
+  "use": [
+   "day"
+  ],
+  "en": "I wrote your name under your grandfather's. That is where it belongs.",
+  "ar": "كتبت اسمك تحت اسم جدّك. هاد مكانه الصح.",
+  "checked": false
+ },
+ {
+  "id": "cv-id-ask",
+  "who": "idclerk",
+  "use": [
+   "day"
+  ],
+  "en": "A new ID? A new photo, and a stamp. With open eyes this time.",
+  "ar": "تجديد هوية؟ صورة جديدة، وطابع. وهالمرة بعيون مفتوحة.",
+  "checked": false
+ },
+ {
+  "id": "cv-id-done",
+  "who": "idclerk",
+  "use": [
+   "day"
+  ],
+  "en": "A new ID. If you lose it, the line is long.",
+  "ar": "هوية جديدة. إذا ضاعت، الطابور طويل.",
+  "checked": false
+ },
+ {
+  "id": "cv-passport-ask",
+  "who": "passclerk",
+  "use": [
+   "day"
+  ],
+  "en": "A passport? A copy of your ID, a photo, a stamp, and the form.",
+  "ar": "جواز سفر؟ صورة عن الهوية، وصورة شخصية، وطابع، والطلب.",
+  "checked": false
+ },
+ {
+  "id": "cv-passport-done",
+  "who": "passclerk",
+  "use": [
+   "day"
+  ],
+  "en": "Congratulations on the passport. Travelling is nice. Coming back is nicer.",
+  "ar": "مبروك الجواز. السفر حلو، بس الرجعة أحلى.",
+  "checked": false
+ },
+ {
+  "id": "cv-stamp",
+  "who": "cashier",
+  "use": [
+   "day"
+  ],
+  "en": "A stamp? One dinar. This one even sticks.",
+  "ar": "طابع؟ بدينار. وهاد بلزق لحاله.",
+  "checked": false
+ },
+ {
+  "id": "cv-door-manager",
+  "who": "secretary",
+  "use": [
+   "day"
+  ],
+  "en": "The manager is in a meeting. With his tea.",
+  "ar": "المدير باجتماع. مع كاسة الشاي.",
+  "checked": false
+ },
+ {
+  "id": "cv-door-archive",
+  "who": "secretary",
+  "use": [
+   "day"
+  ],
+  "en": "The archive is closed. The manager has the key, and the tea has the manager.",
+  "ar": "الأرشيف مسكّر. المفتاح مع المدير، والمدير مع الشاي.",
+  "checked": false
+ },
+ {
+  "id": "cv-door-accounts",
+  "who": "accountant",
+  "use": [
+   "day"
+  ],
+  "en": "We are on a break! Since yesterday.",
+  "ar": "استراحة! من مبارح.",
+  "checked": false
+ },
+ {
+  "id": "cv-closed",
+  "who": "guard",
+  "use": [
+   "day"
+  ],
+  "en": "We are closed. Tomorrow, God willing.",
+  "ar": "سكّرنا. بكرا إن شاء الله.",
+  "checked": false
+ },
+ {
+  "id": "cv-soon",
+  "who": "guard",
+  "use": [
+   "day"
+  ],
+  "en": "Everybody, we close in a quarter of an hour!",
+  "ar": "يا جماعة، بعد ربع ساعة بنسكّر!",
+  "checked": false
+ },
+ {
+  "id": "cv-work",
+  "who": "desk",
+  "use": [
+   "day"
+  ],
+  "en": "Layla needs a break. Who will sit at window 3 for her?",
+  "ar": "ليلى بدها استراحة. مين يقعد مكانها على شباك تلاتة؟",
+  "checked": false
+ },
+ {
+  "id": "cv-mgr-hi",
+  "who": "manager",
+  "use": [
+   "day"
+  ],
+  "en": "Welcome! Sitting here is free. Everything else needs stamps.",
+  "ar": "أهلاً وسهلاً! القعدة هون ببلاش، والباقي عليه طوابع.",
+  "checked": false
+ },
+ {
+  "id": "cv-mgr-key",
+  "who": "manager",
+  "use": [
+   "day"
+  ],
+  "en": "The key to the archive? For a glass of tea from the man outside.",
+  "ar": "مفتاح الأرشيف؟ بكاسة شاي من عند الزلمة اللي برّا.",
+  "checked": false
+ },
+ {
+  "id": "cv-mgr-tea",
+  "who": "manager",
+  "use": [
+   "day"
+  ],
+  "en": "Now that is tea! Here is the key. I want it back.",
+  "ar": "هاي الكاسة الصح! هاد المفتاح، وبدي إياه يرجع.",
+  "checked": false
+ },
+ {
+  "id": "cv-mgr-yes",
+  "who": "manager",
+  "use": [
+   "day"
+  ],
+  "en": "Um Khaled? Not another word. The window is free, go.",
+  "ar": "أم خالد؟ ولا كلمة. الشباك فاضي، يلا.",
+  "checked": false
+ },
+ {
+  "id": "cv-mgr-no",
+  "who": "manager",
+  "use": [
+   "day"
+  ],
+  "en": "I do not know that name. A line is a line.",
+  "ar": "هالاسم مش معروف عندي. الدور دور.",
+  "checked": false
+ },
+ {
+  "id": "cv-mgr-bad",
+  "who": "manager",
+  "use": [
+   "day"
+  ],
+  "en": "Who stamped this paper? There is a mistake in it!",
+  "ar": "مين ختم هاي الورقة؟ فيها غلط!",
+  "checked": false
+ },
+ {
+  "id": "cv-mgr-good",
+  "who": "manager",
+  "use": [
+   "day"
+  ],
+  "en": "Clean work! Tomorrow too?",
+  "ar": "شغل نظيف! بكرا كمان؟",
+  "checked": false
+ },
+ {
+  "id": "cv-mgr-out",
+  "who": "manager",
+  "use": [
+   "day"
+  ],
+  "en": "Enough. Go and drink tea. This window is not for you.",
+  "ar": "خلص، روحوا اشربوا شاي. هالشباك مش إلكم.",
+  "checked": false
+ },
+ {
+  "id": "cv-abed-hi",
+  "who": "abu-abed",
+  "use": [
+   "day"
+  ],
+  "en": "Retired for ten years. But who else knows where the papers are?",
+  "ar": "متقاعد من عشر سنين. بس مين بيعرف وين الورق غيري؟",
+  "checked": false
+ },
+ {
+  "id": "cv-abed-1",
+  "who": "abu-abed",
+  "use": [
+   "day"
+  ],
+  "en": "That is his writing. He filled in this form for his neighbour. For the price he wrote: nothing.",
+  "ar": "هاد خطّه. عبّى الطلب لجارته، وكتب عند الأجرة: ولا إشي.",
+  "checked": false
+ },
+ {
+  "id": "cv-abed-2",
+  "who": "abu-abed",
+  "use": [
+   "day"
+  ],
+  "en": "The five of them, every day at five. Um Khaled is in the middle, pointing at the man with the camera.",
+  "ar": "الخمسة. كل يوم الساعة خمسة. وأم خالد بالنص، وإصبعها بوجه المصوّر.",
+  "checked": false
+ },
+ {
+  "id": "cv-abed-3",
+  "who": "abu-abed",
+  "use": [
+   "day"
+  ],
+  "en": "A complaint: somebody repairs the street lamps at night, without a permit. And the manager wrote under it: God give him strength.",
+  "ar": "شكوى: حدا بصلّح لمبات الشارع بالليل، بدون تصريح. والمدير كتب تحتها: الله يعطيه العافية.",
+  "checked": false
+ },
+ {
+  "id": "cv-abed-4",
+  "who": "abu-abed",
+  "use": [
+   "day"
+  ],
+  "en": "And this is the telegram from the day you were born. He read it for a week.",
+  "ar": "وهاي البرقية يوم انولدت. ضل يقرا فيها أسبوع.",
+  "checked": false
+ },
+ {
+  "id": "cv-abed-end",
+  "who": "abu-abed",
+  "use": [
+   "day"
+  ],
+  "en": "I kept this file for years. Now it is yours.",
+  "ar": "أنا حفظت الملف سنين. هلأ صار إلك.",
+  "checked": false
+ },
+ {
+  "id": "cv-wasta-1",
+  "who": "crowd",
+  "use": [
+   "day"
+  ],
+  "en": "What is this? Wasta?!",
+  "ar": "شو هاد؟ واسطة؟!",
+  "checked": false
+ },
+ {
+  "id": "cv-wasta-2",
+  "who": "crowd-woman",
+  "use": [
+   "day"
+  ],
+  "en": "We have been here since the morning!",
+  "ar": "إحنا من الصبح هون!",
+  "checked": false
+ },
+ {
+  "id": "cv-smoke",
+  "who": "crowd-man",
+  "use": [
+   "day"
+  ],
+  "en": "No smoking inside. But nobody said no shouting.",
+  "ar": "جوّا ممنوع التدخين. بس ما حدا منع العصبية.",
+  "checked": false
+ },
+ {
+  "id": "cv-cut-1",
+  "who": "crowd",
+  "use": [
+   "day"
+  ],
+  "en": "Oh no! The power is gone!",
+  "ar": "آخ! راحت الكهربا!",
+  "checked": false
+ },
+ {
+  "id": "cv-cut-2",
+  "who": "crowd-woman",
+  "use": [
+   "day"
+  ],
+  "en": "Thank God! It is back!",
+  "ar": "الحمد لله! رجعت!",
+  "checked": false
+ },
+ {
+  "id": "cv-row-1",
+  "who": "crowd",
+  "use": [
+   "day"
+  ],
+  "en": "My number is before yours!",
+  "ar": "رقمي قبل رقمك!",
+  "checked": false
+ },
+ {
+  "id": "cv-row-2",
+  "who": "crowd-man",
+  "use": [
+   "day"
+  ],
+  "en": "Your number is from yesterday, man!",
+  "ar": "رقمك تبع مبارح يا زلمة!",
+  "checked": false
+ },
+ {
+  "id": "cv-row-3",
+  "who": "crowd",
+  "use": [
+   "day"
+  ],
+  "en": "From yesterday? I have been here since yesterday!",
+  "ar": "مبارح؟ وأنا من مبارح هون!",
+  "checked": false
+ },
+ {
+  "id": "cv-row-4",
+  "who": "crowd-man",
+  "use": [
+   "day"
+  ],
+  "en": "Fine, you go first. By God, you first.",
+  "ar": "خلص، تفضل إنت أول. والله لتفضل.",
+  "checked": false
+ },
+ {
+  "id": "cv-row-5",
+  "who": "crowd",
+  "use": [
+   "day"
+  ],
+  "en": "No, by God! You first!",
+  "ar": "لا والله! إنت أول!",
+  "checked": false
+ },
+ {
+  "id": "cv-baby-1",
+  "who": "crowd-man",
+  "use": [
+   "day"
+  ],
+  "en": "The baby is here! But we have not agreed on the name. What do you say?",
+  "ar": "إجا الولد! بس لسّا ما اتفقنا على الاسم. شو بتقول؟",
+  "arF": "إجا الولد! بس لسّا ما اتفقنا على الاسم. شو بتقولي؟",
+  "checked": false
+ },
+ {
+  "id": "cv-baby-2",
+  "who": "crowd-woman",
+  "use": [
+   "day"
+  ],
+  "en": "What a beautiful name!",
+  "ar": "الله، ما أحلى هالاسم!",
+  "checked": false
+ },
+ {
+  "id": "cv-wed-1",
+  "who": "crowd-man",
+  "use": [
+   "day"
+  ],
+  "en": "We are married! Have some sweets, everybody!",
+  "ar": "كتبنا الكتاب! تفضلوا حلو!",
+  "checked": false
+ },
+ {
+  "id": "cv-wed-2",
+  "who": "crowd-woman",
+  "use": [
+   "day"
+  ],
+  "en": "May everybody in this line be next!",
+  "ar": "عقبال كل اللي بالطابور!",
+  "checked": false
+ },
+ {
+  "id": "cv-job-hi-crowd",
+  "who": "crowd",
+  "use": [
+   "day"
+  ],
+  "en": "Good morning. I have everything. I swear, everything.",
+  "ar": "صباح الخير. كله معي، والله العظيم كله.",
+  "checked": false
+ },
+ {
+  "id": "cv-job-ok-crowd",
+  "who": "crowd",
+  "use": [
+   "day"
+  ],
+  "en": "Done? The first time?!",
+  "ar": "خلصت؟ من أول مرة؟!",
+  "checked": false
+ },
+ {
+  "id": "cv-job-no-crowd",
+  "who": "crowd",
+  "use": [
+   "day"
+  ],
+  "en": "One more paper? Oh Lord!",
+  "ar": "كمان ورقة؟ يا ربّي!",
+  "checked": false
+ },
+ {
+  "id": "cv-job-bad-crowd",
+  "who": "crowd",
+  "use": [
+   "day"
+  ],
+  "en": "What is missing?! It is all in front of you!",
+  "ar": "شو ناقص؟! كله قدّامك!",
+  "checked": false
+ },
+ {
+  "id": "cv-job-slow-crowd",
+  "who": "crowd",
+  "use": [
+   "day"
+  ],
+  "en": "People, this line is asleep!",
+  "ar": "يا عالم، الدور نايم!",
+  "checked": false
+ },
+ {
+  "id": "cv-job-hi-crowd-man",
+  "who": "crowd-man",
+  "use": [
+   "day"
+  ],
+  "en": "Quickly, please. My car is parked wrong.",
+  "ar": "بسرعة بالله، السيارة واقفة غلط.",
+  "checked": false
+ },
+ {
+  "id": "cv-job-ok-crowd-man",
+  "who": "crowd-man",
+  "use": [
+   "day"
+  ],
+  "en": "God give you strength!",
+  "ar": "الله يعطيكم العافية!",
+  "checked": false
+ },
+ {
+  "id": "cv-job-no-crowd-man",
+  "who": "crowd-man",
+  "use": [
+   "day"
+  ],
+  "en": "Fine. You are right.",
+  "ar": "طيب. الحق معكم.",
+  "checked": false
+ },
+ {
+  "id": "cv-job-bad-crowd-man",
+  "who": "crowd-man",
+  "use": [
+   "day"
+  ],
+  "en": "Where is the manager? I want the manager!",
+  "ar": "وين المدير؟ بدي المدير!",
+  "checked": false
+ },
+ {
+  "id": "cv-job-slow-crowd-man",
+  "who": "crowd-man",
+  "use": [
+   "day"
+  ],
+  "en": "My car! They will tow my car!",
+  "ar": "السيارة! رح يسحبوا السيارة!",
+  "checked": false
+ },
+ {
+  "id": "cv-job-hi-crowd-woman",
+  "who": "crowd-woman",
+  "use": [
+   "day"
+  ],
+  "en": "This is the third time. The last, God willing.",
+  "ar": "هاي المرة التالتة. إن شاء الله الأخيرة.",
+  "checked": false
+ },
+ {
+  "id": "cv-job-ok-crowd-woman",
+  "who": "crowd-woman",
+  "use": [
+   "day"
+  ],
+  "en": "Finally! I could cry.",
+  "ar": "أخيراً! بدي أبكي.",
+  "checked": false
+ },
+ {
+  "id": "cv-job-no-crowd-woman",
+  "who": "crowd-woman",
+  "use": [
+   "day"
+  ],
+  "en": "Oh, you are right! I will come back tomorrow.",
+  "ar": "آخ، صح! برجع بكرا.",
+  "checked": false
+ },
+ {
+  "id": "cv-job-bad-crowd-woman",
+  "who": "crowd-woman",
+  "use": [
+   "day"
+  ],
+  "en": "Shame on you! All the papers are right!",
+  "ar": "حرام عليكم! كل الأوراق صح!",
+  "checked": false
+ },
+ {
+  "id": "cv-job-slow-crowd-woman",
+  "who": "crowd-woman",
+  "use": [
+   "day"
+  ],
+  "en": "Come on, window 3!",
+  "ar": "يلا يا شباك تلاتة!",
+  "checked": false
+ },
+ {
+  "id": "cv-job-hi-crowd-mother",
+  "who": "crowd-mother",
+  "use": [
+   "day"
+  ],
+  "en": "Here are the papers, dear. My glasses are at home.",
+  "ar": "يا خالتي هاي الأوراق، ونظّارتي بالبيت.",
+  "checked": false
+ },
+ {
+  "id": "cv-job-ok-crowd-mother",
+  "who": "crowd-mother",
+  "use": [
+   "day"
+  ],
+  "en": "God bless you, my dears.",
+  "ar": "الله يرضى عليكم يا حبايبي.",
+  "checked": false
+ },
+ {
+  "id": "cv-job-no-crowd-mother",
+  "who": "crowd-mother",
+  "use": [
+   "day"
+  ],
+  "en": "Oh dear! I brought my husband's papers!",
+  "ar": "يا ويلي! جبت أوراق جوزي!",
+  "checked": false
+ },
+ {
+  "id": "cv-job-bad-crowd-mother",
+  "who": "crowd-mother",
+  "use": [
+   "day"
+  ],
+  "en": "I will talk to Um Khaled. She will handle this.",
+  "ar": "أنا بحكي مع أم خالد، هي بتتصرف.",
+  "checked": false
+ },
+ {
+  "id": "cv-job-slow-crowd-mother",
+  "who": "crowd-mother",
+  "use": [
+   "day"
+  ],
+  "en": "I have grown old waiting.",
+  "ar": "كبرت وأنا بستنّى.",
+  "checked": false
+ },
+ {
+  "id": "cv-job-gift-crowd-mother",
+  "who": "crowd-mother",
+  "use": [
+   "day"
+  ],
+  "en": "Here is knafeh I made myself. And the missing paper? Forget it.",
+  "ar": "هاي كنافة من إيدي. والورقة الناقصة؟ انسوها.",
+  "checked": false
  }
 ]

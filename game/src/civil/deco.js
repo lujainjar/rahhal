@@ -1,0 +1,24 @@
+// What moves in the hall of the Civil Status office: fans, the clock with the time of the game, and a TV that nobody watches.
+import * as T from 'three';
+import { COUNTER } from './plan.js';
+
+export function deco(civil, hall, low) {
+  const Y = civil.Y, M = (c, o = {}) => new T.MeshStandardMaterial({ color: c, roughness: 0.6, emissive: c, emissiveIntensity: 0.25, ...o }), fans = [], steel = M('#8d979b'), blade = M('#b98f58');
+  for (const a of [-6, 6]) for (const b of low ? [-12.6] : [-10.3, -18.7]) { const g = new T.Group(); for (let i = 0; i < 4; i++) { const m = new T.Mesh(new T.BoxGeometry(1.05, 0.015, 0.17).translate(0.66, 0, 0), blade); m.rotation.y = (i * Math.PI) / 2; g.add(m); } g.add(new T.Mesh(new T.CylinderGeometry(0.13, 0.11, 0.13, 14), steel)); const rod = new T.Mesh(new T.CylinderGeometry(0.018, 0.018, 0.75, 6).translate(0, 0.42, 0), steel); g.add(rod); g.position.set(a, Y + 3.88, b); g.v = 7; hall.add(g); fans.push(g); }
+  // the clock
+  const face = document.createElement('canvas'); face.width = face.height = 256; { const g = face.getContext('2d'); g.fillStyle = '#fbf7ea'; g.beginPath(); g.arc(128, 128, 126, 0, 7); g.fill(); g.lineWidth = 9; g.strokeStyle = '#2b2f31'; g.stroke(); g.fillStyle = '#2b2f31'; g.font = '800 34px Tajawal, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; for (let i = 1; i <= 12; i++) g.fillText(String(i), 128 + Math.sin((i / 6) * Math.PI) * 97, 131 - Math.cos((i / 6) * Math.PI) * 97); }
+  const ft = new T.CanvasTexture(face); ft.colorSpace = T.SRGBColorSpace; const clock = new T.Group(), disc = new T.Mesh(new T.CircleGeometry(0.46, 36), new T.MeshBasicMaterial({ map: ft })), black = new T.MeshBasicMaterial({ color: '#1b1b1e' }), H = new T.Mesh(new T.PlaneGeometry(0.045, 0.24).translate(0, 0.1, 0), black), N = new T.Mesh(new T.PlaneGeometry(0.03, 0.36).translate(0, 0.15, 0), black); H.position.z = 0.01; N.position.z = 0.015; clock.add(disc, H, N); clock.position.set(-3.5, Y + 3.95, COUNTER + 0.46); hall.add(clock);
+  // the TV
+  const c = document.createElement('canvas'); c.width = 384; c.height = 216; const g = c.getContext('2d'), t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; const tv = new T.Group(), screen = new T.Mesh(new T.PlaneGeometry(1.7, 0.96), new T.MeshBasicMaterial({ map: t })), body = new T.Mesh(new T.BoxGeometry(1.84, 1.1, 0.1), new T.MeshStandardMaterial({ color: '#15181a', roughness: 0.4 })); body.position.z = -0.06; tv.add(body, screen); tv.position.set(4.2, Y + 3.98, COUNTER + 0.5); hall.add(tv);
+  const two = (ar, en, y = 150) => { g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '800 30px Tajawal, sans-serif'; g.fillText(ar, 192, y, 360); g.font = '700 19px Tajawal, sans-serif'; g.fillText(en, 192, y + 33, 360); };
+  const pages = [
+    (rain) => { const s = g.createLinearGradient(0, 0, 0, 216); s.addColorStop(0, rain ? '#56636e' : '#3f8fd0'); s.addColorStop(1, rain ? '#8c979e' : '#bfe0f2'); g.fillStyle = s; g.fillRect(0, 0, 384, 216); if (rain) { g.strokeStyle = '#dbe7ee'; g.lineWidth = 3; for (let i = 0; i < 26; i++) { const x = (i * 53) % 384, y = (i * 37) % 120; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 6, y + 17); g.stroke(); } } else { g.fillStyle = '#ffd34d'; g.beginPath(); g.arc(192, 66, 36, 0, 7); g.fill(); } g.fillStyle = '#fff'; two(rain ? 'عمّان: شتا وخير' : 'عمّان: شمس، وطابور', rain ? 'Amman: rain, thank God' : 'Amman: sun, and a line'); },
+    () => { g.fillStyle = '#1f6b4f'; g.fillRect(0, 0, 384, 216); g.fillStyle = '#fff'; g.fillRect(150, 26, 62, 80); g.fillStyle = '#dfe9dd'; g.fillRect(172, 38, 62, 80); g.fillStyle = '#fff'; two('نصيحة اليوم: صوّر الصورة', 'Tip of the day: copy your copy'); },
+    () => { g.fillStyle = '#5b2a16'; g.fillRect(0, 0, 384, 216); g.fillStyle = '#c9762f'; g.beginPath(); g.ellipse(192, 84, 92, 30, 0, 0, 7); g.fill(); g.fillStyle = '#e9a04a'; g.beginPath(); g.ellipse(192, 76, 88, 27, 0, 0, 7); g.fill(); g.fillStyle = '#7fae4f'; for (let i = 0; i < 24; i++) g.fillRect(124 + ((i * 47) % 136), 62 + ((i * 13) % 26), 5, 3); g.fillStyle = '#ffe9c4'; two('برنامج الطبخ: كنافة', 'Cooking show: knafeh'); },
+    () => { g.fillStyle = '#0c2a4a'; g.fillRect(0, 0, 384, 216); g.fillStyle = '#ffd34d'; g.fillRect(0, 176, 384, 40); g.fillStyle = '#fff'; two('عاجل: الموظف رجع من الفطور', 'Breaking: the clerk is back from breakfast', 84); g.fillStyle = '#0c2a4a'; g.font = '800 20px Tajawal, sans-serif'; g.fillText('... الدور ماشي ... الدور واقف ... الدور ماشي ...', 192, 198, 372); },
+  ];
+  let n = -1, wait = 0;
+  return { update(dt, { hour, rain, cut }) {
+    for (const f of fans) { f.v += ((cut ? 0 : 7) - f.v) * Math.min(1, dt * 0.6); f.rotation.y += f.v * dt; } H.rotation.z = (-hour / 6) * Math.PI; N.rotation.z = -(hour % 1) * Math.PI * 2; screen.visible = !cut; if ((wait -= dt) < 0) { wait = 7; n = (n + 1) % pages.length; pages[n](rain); t.needsUpdate = true; }
+  } };
+}

@@ -24,21 +24,40 @@ export const SOLID = [
   { ...MACHINE, w: 0.3, d: 0.26 }, { ...DESK, w: 1.7, d: 0.42 }, { a: GUARD.a + 0.9, b: GUARD.b, w: 0.5, d: 0.35 }, { a: -1.05, b: -2.3, w: 0.09, d: 0.3 }, { a: 1.05, b: -2.3, w: 0.09, d: 0.3 },
   { ...COPY, w: 0.4, d: 2.1 }, { a: PHOTO.a, b: PHOTO.b, w: 1.1, d: 0.95 }, { a: -18.9, b: -14, w: 0.3, d: 0.3 }, { a: 18.9, b: -20, w: 0.3, d: 0.3 },
 ];
+// the rooms behind the doors: the manager's office and the archive. They lie behind the counter; you come in and go out through a door that is dark for a moment
+// in: where you stand when you come in. solid: [a, b, half width, half depth, height]
+const SHELF = [-6.2, -3.4, -0.6, 2.2, 5, 7.8];
+export const ROOMS = {
+  manager: { a0: -18.6, a1: -9.4, b0: -39.8, b1: -32.2, h: 3.1, in: [-10.6, -33.3], solid: [[-14.4, -36.9, 1.25, 0.5, 1], [-12.9, -35.2, 0.3, 0.3, 0.9], [-15.9, -35.2, 0.3, 0.3, 0.9], [-18.05, -34.9, 0.5, 1.35, 0.8], [-14.4, -39.5, 2.2, 0.3, 2], [-9.9, -38.6, 0.4, 0.5, 1.4]] },
+  archive: { a0: -8.6, a1: 13.8, b0: -48.8, b1: -32.2, h: 3.3, in: [11.6, -33.3], solid: [...SHELF.flatMap((a) => [[a, -38.4, 0.42, 2.7, 2.5], [a, -45.2, 0.42, 2.7, 2.5]]), [11.4, -38.2, 1, 0.45, 1], [13.3, -42.6, 0.4, 1.3, 1.5]] },
+};
+export const SHELVES = SHELF, ABED = { a: 11.4, b: -39.1 }, BOSS = { a: -14.4, b: -37.9 };
+// the boxes with the name of your grandfather: on which shelf, at which side, and where
+export const BOXES = [{ n: 2, side: 1, b: -37.4, y: 1.28 }, { n: 5, side: -1, b: -44.3, y: 0.78 }, { n: 1, side: 1, b: -46.4, y: 1.28 }, { n: 4, side: 1, b: -39.6, y: 1.78 }].map((q) => ({ ...q, a: SHELF[q.n - 1] + q.side * 0.3, stand: [SHELF[q.n - 1] + q.side * 1, q.b] }));
+export const roomAt = (a, b, m = 0) => { for (const k in ROOMS) { const r = ROOMS[k]; if (a > r.a0 - m && a < r.a1 + m && b > r.b0 - m && b < r.b1 + m) return k; } return null; };
+// open from half past eight to half past three, closed on Friday, shorter in Ramadan
+export const OFFICE = (c) => (c.friday ? null : c.ramadan ? [10, 15] : [8.5, 15.5]);
+// how full it is, 0 to 1: a crowd in the morning, a quiet noon, a rush before closing
+const BUSY = [[0, 1], [0.12, 1], [0.35, 0.6], [0.55, 0.35], [0.75, 0.55], [0.9, 1], [1, 1]];
+export const busy = (c) => { const o = OFFICE(c); if (!o) return 0; const t = (c.hour - o[0]) / (o[1] - o[0]); if (t < 0 || t > 1) return 0; let i = 0; while (BUSY[i + 1][0] < t) i++; const [p, q] = BUSY[i], [x, y] = BUSY[i + 1]; return q + ((y - q) * (t - p)) / (x - p || 1); };
+// where people stand when the seats are full, and in front of the closed door before it opens
+export const STANDING = [[-13.4, -5.6, 2.4], [-12.6, -5.2, -2], [13.6, -12.9, -1.2], [13.2, -13.7, 2], [-13.3, -19.6, 1.3], [-12.6, -19.1, -1.9], [13.2, -18.8, -2.4], [-10.2, -23.6, 3.1], [9.4, -23.5, 3.1], [-7.2, -23.2, 3.3], [5.2, -23.4, 2.9], [11.9, -4.6, 3.9], [-14.4, -12.8, 1.8], [12.9, -21.4, -1.5]];
+export const QUEUE = [[-0.5, 1.5], [-0.75, 2.4], [-0.5, 3.35], [-1.3, 2.9], [-0.7, 4.2], [-1.5, 4.6], [0.35, 3.9], [-0.9, 5.3]];
 const people = []; // who stands in the hall: { a, b }
 export const stand = (p) => people.push(p);
 
 export class Civil {
   constructor(geo) { // the floor lies a little above the ground in front of the door
-    this.geo = geo; this.me = false; let y = -1e9; for (const a of [-1.8, 0, 1.8]) for (const b of [0.4, 1]) y = Math.max(y, geo.ground(...toWorld(a, b))); this.Y = y + 0.12; this.top = this.Y + 15.9;
+    this.geo = geo; this.me = false; this.room = null; let y = -1e9; for (const a of [-1.8, 0, 1.8]) for (const b of [0.4, 1]) y = Math.max(y, geo.ground(...toWorld(a, b))); this.Y = y + 0.12; this.top = this.Y + 15.9;
   }
   in(x, z, m = 0) { const [a, b] = toLocal(x, z); return Math.abs(a) < HALF + m && b < m && b > -DEEP - m; }
   // in the hall, where visitors may walk
   hall(x, z) { const [a, b] = toLocal(x, z); return Math.abs(a) < HALL.w && b < -0.1 && b > -HALL.d; }
   foot(x, z) { const [a, b] = toLocal(x, z); return (Math.abs(a) < HALF && b <= 0 && b > -DEEP) || (Math.abs(a) < GATE + 0.3 && b > 0 && b < 0.85) ? this.Y : null; }
-  step(x, y, z) { this.pb = toLocal(x, z)[1]; const was = this.me; this.me = this.hall(x, z) && Math.abs(y - this.Y) < 2.5; return was !== this.me; }
+  step(x, y, z) { const [a, b] = toLocal(x, z); this.pb = b; const was = this.me, near = Math.abs(y - this.Y) < 2.5; this.room = near ? roomAt(a, b) : null; this.me = !!this.room || (near && this.hall(x, z)); return was !== this.me; } // room: 'manager', 'archive' or null
   // keep a person in the hall and out of its furniture. null: not our business
   push(x, z, r) {
-    let [a, b] = toLocal(x, z); if (Math.abs(a) > HALL.w + 0.5 || b > r || b < -HALL.d - 0.6) return null; const q = Math.min(r, 0.34); if (this.shut && !this.me) return null; // at night the door is closed
+    let [a, b] = toLocal(x, z); { const k = this.room && roomAt(a, b, 1); if (k) return this.inRoom(ROOMS[k], a, b, Math.min(r, 0.32)); } if (Math.abs(a) > HALL.w + 0.5 || b > r || b < -HALL.d - 0.6) return null; const q = Math.min(r, 0.34); if (this.shut && !this.me) return null; // at night the door is closed
     if (b > -0.45 - q) { if (Math.abs(a) > GATE + 0.25) { if (b > -0.25) return null; b = -0.45 - q; } else { a = Math.max(-GATE + q, Math.min(GATE - q, a)); return toWorld(a, b); } } // in the door
     for (let k = 0; k < 3; k++) {
       for (const o of SOLID) { const dx = a - o.a, dz = b - o.b, ex = dx - Math.max(-o.w, Math.min(o.w, dx)), ez = dz - Math.max(-o.d, Math.min(o.d, dz)), e = Math.hypot(ex, ez); if (e >= q) continue;
@@ -48,8 +67,16 @@ export class Civil {
     }
     return toWorld(a, b);
   }
+  inRoom(R, a, b, q) {
+    for (let k = 0; k < 3; k++) {
+      for (const [oa, ob, w, d] of R.solid) { const dx = a - oa, dz = b - ob, ex = dx - Math.max(-w, Math.min(w, dx)), ez = dz - Math.max(-d, Math.min(d, dz)), e = Math.hypot(ex, ez); if (e >= q) continue; if (e > 1e-4) { a += (ex / e) * (q - e); b += (ez / e) * (q - e); } else { const px = w + q - Math.abs(dx), pz = d + q - Math.abs(dz); if (px < pz) a += Math.sign(dx || 1) * px; else b += Math.sign(dz || 1) * pz; } }
+      for (const p of people) { if (p.off) continue; const d = Math.hypot(a - p.a, b - p.b) || 0.01, m = 0.26 + q - d; if (m > 0) { a += ((a - p.a) / d) * m; b += ((b - p.b) / d) * m; } }
+      a = Math.max(R.a0 + q, Math.min(R.a1 - q, a)); b = Math.max(R.b0 + q, Math.min(R.b1 - q, b));
+    }
+    return toWorld(a, b);
+  }
   // may the camera be here, when the player is in the hall?
-  clear(x, y, z) { const [a, b] = toLocal(x, z), h = y - this.Y; if (Math.abs(a) < 1.6 && b > -2.8 && this.pb < -2.9) return false; /* not behind the guard's arch */ if (b > -0.6) return Math.abs(a) < GATE - 0.1 && h > 0.2 && h < 2.7 && b < 6; if (h < 0.2 || h > HALL.h - 0.25 || Math.abs(a) > HALL.w - 0.25 || b < -HALL.d + 0.2) return false; return !COLUMNS.some(([p, q]) => Math.abs(a - p) < 0.5 && Math.abs(b - q) < 0.5); }
+  clear(x, y, z) { const [a, b] = toLocal(x, z), h = y - this.Y; if (this.room) { const R = ROOMS[this.room]; return h > 0.2 && h < R.h - 0.2 && a > R.a0 + 0.2 && a < R.a1 - 0.2 && b > R.b0 + 0.2 && b < R.b1 - 0.2 && !R.solid.some(([p, q, w, d, t]) => h < t + 0.1 && Math.abs(a - p) < w + 0.12 && Math.abs(b - q) < d + 0.12); } if (Math.abs(a) < 1.6 && b > -2.8 && this.pb < -2.9) return false; /* not behind the guard's arch */ if (b > -0.6) return Math.abs(a) < GATE - 0.1 && h > 0.2 && h < 2.7 && b < 6; if (h < 0.2 || h > HALL.h - 0.25 || Math.abs(a) > HALL.w - 0.25 || b < -HALL.d + 0.2) return false; return !COLUMNS.some(([p, q]) => Math.abs(a - p) < 0.5 && Math.abs(b - q) < 0.5); }
 }
 // the way through the front door, for the yellow path: [in the hall, on the street side]
 export const DOOR = [toWorld(0, -3.6), toWorld(0, 1.5)];

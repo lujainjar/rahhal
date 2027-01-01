@@ -630,6 +630,111 @@
    "pitch": 1,
    "speed": 1.02,
    "stability": 0.45
+  },
+  "birthclerk": {
+   "voiceId": "adbALhARj5EJRv8vQPw1",
+   "sex": "female",
+   "age": "young",
+   "sound": "Window 2, births and marriages: kind, quick",
+   "find": [
+    "jordanian",
+    "palestinian",
+    "levantine",
+    "syrian"
+   ],
+   "pitch": 1,
+   "speed": 1,
+   "stability": 0.5
+  },
+  "passclerk": {
+   "voiceId": "dtZya8QgrkOnEbmiQOmI",
+   "sex": "male",
+   "age": "middle_aged",
+   "sound": "Window 6, passports: calm, a little proud",
+   "find": [
+    "jordanian",
+    "palestinian",
+    "levantine",
+    "syrian"
+   ],
+   "pitch": 1,
+   "speed": 1,
+   "stability": 0.5
+  },
+  "secretary": {
+   "voiceId": "0Pvzd85R50ZkRIxrIU5U",
+   "sex": "female",
+   "age": "middle_aged",
+   "sound": "Behind the manager's door: has said this a hundred times",
+   "find": [
+    "jordanian",
+    "palestinian",
+    "levantine",
+    "syrian"
+   ],
+   "pitch": 1,
+   "speed": 1,
+   "stability": 0.5
+  },
+  "accountant": {
+   "voiceId": "PLazKXHwzvmGjTjSOCTF",
+   "sex": "male",
+   "age": "middle_aged",
+   "sound": "Behind the accounts door: on a break",
+   "find": [
+    "jordanian",
+    "palestinian",
+    "levantine",
+    "syrian"
+   ],
+   "pitch": 1,
+   "speed": 1,
+   "stability": 0.5
+  },
+  "abu-abed": {
+   "voiceId": "vRVc2UEclSTO2Z2n6vY5",
+   "sex": "male",
+   "age": "old",
+   "sound": "The archive: retired, still comes every day, warm",
+   "find": [
+    "jordanian",
+    "palestinian",
+    "levantine",
+    "syrian"
+   ],
+   "pitch": 1,
+   "speed": 0.95,
+   "stability": 0.5
+  },
+  "crowd-man": {
+   "voiceId": "t4n4r9LO2NYMx9jakNvK",
+   "sex": "male",
+   "age": "young",
+   "sound": "A man in the line, in a hurry",
+   "find": [
+    "jordanian",
+    "palestinian",
+    "levantine",
+    "syrian"
+   ],
+   "pitch": 1,
+   "speed": 1.05,
+   "stability": 0.45
+  },
+  "crowd-mother": {
+   "voiceId": "2zZ1oe9n1ydzKsKbR0A5",
+   "sex": "female",
+   "age": "middle_aged",
+   "sound": "A mother in the line, sweet and cunning",
+   "find": [
+    "jordanian",
+    "palestinian",
+    "levantine",
+    "syrian"
+   ],
+   "pitch": 1,
+   "speed": 1,
+   "stability": 0.45
   }
  }
 }

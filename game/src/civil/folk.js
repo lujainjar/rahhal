@@ -27,7 +27,7 @@ export function makeFolk(w, cv, { low }) {
       root.updateMatrixWorld(true); const top = tall + (o.hat ? -0.1 : -0.075), m = new T.MeshStandardMaterial({ color: o.cap ?? o.hat, roughness: 0.8 }), h = new T.Group(); lampy(m, 0.8, 'hat'); if (o.hat) { h.add(new T.Mesh(new T.CylinderGeometry(0.2, 0.21, 0.015, 24), m), new T.Mesh(new T.SphereGeometry(0.112, 18, 10, 0, 7, 0, 1.6).scale(1, 0.95, 1.12), m)); } else { const t = new T.Mesh(new T.CylinderGeometry(0.146, 0.118, 0.1, 22).scale(1, 1, 1.1), m), v = new T.Mesh(new T.CylinderGeometry(0.1, 0.1, 0.012, 20, 1, false, -1.3, 2.6), new T.MeshStandardMaterial({ color: '#0b0d10', roughness: 0.4 })); t.position.y = 0.03; v.position.set(0, -0.016, 0.062); h.add(t, v); }
       h.position.set(0, top, 0.012); root.add(h); h.updateMatrixWorld(true); head.attach(h); }
     if (o.pack && p.bones?.Spine1) { const m = lampy(new T.MeshStandardMaterial({ color: o.pack, roughness: 0.9 }), 0.8, 'hat'), h = new T.Group(), q = new T.Mesh(new T.BoxGeometry(0.32, 0.46, 0.19), m), r = new T.Mesh(new T.CylinderGeometry(0.07, 0.07, 0.4, 12).rotateZ(Math.PI / 2), new T.MeshStandardMaterial({ color: '#3a5a86', roughness: 0.9 })); r.position.y = 0.29; h.add(q, r); root.updateMatrixWorld(true); h.position.set(0, tall * 0.68, -0.22); root.add(h); h.updateMatrixWorld(true); p.bones.Spine1.attach(h); }
-    if (o.seat) { p.seat = o.seat; p.yaw = Math.PI; free.delete(o.seat); o.seat.by = p; } play(p, 'idle'); mix.update(Math.random() * 5); cv.hall.add(root); list.push(p); if (!o.seat && !o.visitor) stand(p); set(p); return p;
+    if (o.seat) { p.seat = o.seat; p.yaw = Math.PI; free.delete(o.seat); o.seat.by = p; } play(p, 'idle'); mix.update(Math.random() * 5); (o.room ?? cv.hall).add(root); list.push(p); if (!o.seat && !o.visitor) stand(p); set(p); return p;
   }
   const play = (p, k) => { if (!p.c[k]) k = 'idle'; if (p.is === k || !p.c[k]) return; p.c[p.is]?.fadeOut(0.25); p.c[k].reset().setEffectiveWeight(1).fadeIn(p.is ? 0.25 : 0).play(); p.is = k; };
   const set = (p) => { const y = p.seat && !p.way.length ? Y() + p.seat.h + 0.1 - p.hip : p.b > 0.8 ? geo.foot(...toWorld(p.a, p.b)) : Y(); p.y = p.y === undefined || Math.abs(p.y - y) > 1 ? y : p.y + (y - p.y) * 0.2; p.root.position.set(p.a, p.seat && !p.way.length ? y : p.y, p.b); p.root.rotation.y = p.yaw; };
@@ -42,7 +42,9 @@ export function makeFolk(w, cv, { low }) {
     const [m, shirt, pants] = LOOKS[n++ % LOOKS.length], s = at === 'seat' ? pickSeat() : null; if (s) free.delete(s);
     const p = await add(m, { a: s ? s.a : IN[0][0], b: s ? s.b : IN[0][1], yaw: Math.PI, shirt, pants, seat: s, visitor: true, more: { does: s ? 'sit' : 'come', visitor: true } }); if (!s) p.way = IN.slice(1).map((q) => [...q]); else p.wait = Math.random() * 20; return p;
   }
+  let most = 99; // how many visitors walk in and out now
   const arrive = (p) => {
+    if (p.then) { const f = p.then; p.then = null; f(p); return; }
     if (p.does === 'come') { p.does = 'ticket'; p.wait = 2 + Math.random() * 2; p.want = Math.PI; fx.beep?.(p); }
     else if (p.does === 'toseat') { p.does = 'sit'; p.seat = p.next; p.next = null; p.yaw = p.want = Math.PI; p.wait = 8 + Math.random() * 15; }
     else if (p.does === 'towin') { p.does = 'talk'; p.want = Math.PI; p.wait = 7 + Math.random() * 9; }
@@ -61,12 +63,14 @@ export function makeFolk(w, cv, { low }) {
       p.wait -= dt;
       if (p.does === 'ticket' && p.wait < 0) { const s = pickSeat(); if (s) { free.delete(s); p.next = s; p.does = 'toseat'; p.way = [...way(p, [0.85, s.b - 0.9]), [s.a, s.b - 0.9], [s.a, s.b - 0.4]]; } }
       else if (p.does === 'talk' && p.wait < 0) { fx.stamp?.(p); p.way = [...way(p, [-0.85, -9.3]), ...OUT.map((q) => [...q])]; p.does = 'leave'; p.win.busy = null; p.win = null; }
-      else if (p.does === 'away' && p.wait < 0) { [p.a, p.b] = IN[0]; p.y = undefined; p.root.visible = true; p.way = IN.slice(1).map((q) => [...q]); p.does = 'come'; }
+      else if (p.does === 'away' && p.wait < 0 && list.filter((q) => q.visitor && q.does !== 'away').length < most) { [p.a, p.b] = IN[0]; p.y = undefined; p.root.visible = true; p.way = IN.slice(1).map((q) => [...q]); p.does = 'come'; }
     }
     if (!p.seat) { if (!p.visitor) { const d = Math.hypot(p.a - me[0], p.b - me[1]); p.want = d < 3.2 && !p.still ? Math.atan2(me[0] - p.a, me[1] - p.b) : p.home; } turn(p, dt, 4); play(p, p.says > 0 || p.does === 'talk' ? 'talk' : 'idle'); if (p.says > 0) p.says -= dt; }
   }
   return {
-    list, add, free, fx, go, visitor,
+    list, add, free, fx, go, visitor, way, set most(n) { most = n; },
+    // somebody for a scene walks there, and then f(p). to: [[a, b], ...]
+    send(p, to, f = null, home = null) { p.way = to.map((q) => [...q]); p.then = f; p.still = true; if (home !== null) p.home = home; },
     // somebody who waits goes to this window; gives back true when there was one
     call(q) { const l = list.filter((p) => p.does === 'sit'); if (!l.length || q.busy) return false; const p = l.sort((x, y) => x.wait - y.wait)[0]; p.win = q; q.busy = p; go(p, [q.a + (q.n % 2 ? 0.2 : -0.2), q.b + 0.25], 'towin'); return true; },
     update(dt, open) {
@@ -83,6 +87,9 @@ export function makeSounds(w) {
   const puff = (t, len, f, vol) => { const S = on(); if (!S) return; const C = S.context, b = C.createBuffer(1, C.sampleRate * len, C.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 2; const s = C.createBufferSource(), q = C.createBiquadFilter(), g = C.createGain(); s.buffer = b; q.type = 'lowpass'; q.frequency.value = f; g.gain.value = vol; s.connect(q).connect(g).connect(S.out ?? C.destination); s.start(C.currentTime + t); };
   let arab; const voice = () => { if (arab) return arab; try { arab = speechSynthesis.getVoices().find((v) => /^ar/i.test(v.lang)); } catch {} return arab; }; voice();
   return {
+    door() { puff(0, 0.3, 700, 0.35); note(150, 0.05, 0.18, 0.06, 'triangle'); puff(0.42, 0.14, 260, 0.7); }, down() { note(220, 0, 0.9, 0.08, 'sawtooth'); note(110, 0.25, 1.1, 0.08, 'sawtooth'); puff(0, 0.1, 300, 0.6); },
+    // the trill of a wedding
+    joy() { const S = on(); if (!S) return; const C = S.context, t = C.currentTime + 0.02; for (const [f, d] of [[1, 0], [1.12, 0.18]]) { const o = C.createOscillator(), l = C.createOscillator(), a = C.createGain(), g = C.createGain(), b = C.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.setValueAtTime(980 * f, t + d); o.frequency.linearRampToValueAtTime(1180 * f, t + d + 1.5); l.type = 'square'; l.frequency.value = 12.5; a.gain.value = 130; l.connect(a).connect(o.frequency); b.type = 'bandpass'; b.frequency.value = 2200; b.Q.value = 2.2; g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(0.055, t + d + 0.12); g.gain.setValueAtTime(0.055, t + d + 1.3); g.gain.linearRampToValueAtTime(0, t + d + 1.7); o.connect(b).connect(g).connect(S.out ?? C.destination); for (const q of [o, l]) { q.start(t + d); q.stop(t + d + 1.8); } } },
     chime(near = 1) { note(740, 0, 0.6, 0.05 * near); note(587, 0.22, 0.8, 0.05 * near); }, good() { note(784, 0, 0.18, 0.06, 'triangle'); note(1175, 0.1, 0.35, 0.06, 'triangle'); }, bad() { note(196, 0, 0.3, 0.07, 'triangle'); }, beep(near = 1) { note(1175, 0, 0.12, 0.03 * near); },
     stamp(near = 1) { puff(0, 0.09, 420, 0.9 * near); note(92, 0, 0.12, 0.25 * near); puff(0.02, 0.05, 2400, 0.12 * near); }, paper() { puff(0, 0.22, 5200, 0.16); puff(0.16, 0.2, 4200, 0.12); }, machine() { for (let i = 0; i < 3; i++) { puff(i * 0.5, 0.45, 900, 0.14); note(118, i * 0.5, 0.45, 0.03, 'sawtooth'); } }, flash() { puff(0, 0.12, 7000, 0.3); note(2600, 0.02, 0.5, 0.012); },
     ring() { for (const t of [0, 0.28]) { note(1318, t, 0.14, 0.06, 'triangle'); note(1568, t + 0.14, 0.2, 0.06, 'triangle'); } },
