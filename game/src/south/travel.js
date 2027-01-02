@@ -54,7 +54,7 @@ export function makeTravel(w, S) {
   let told = null, seen = null, look = 0; const tell = (k) => { told = k; if (k === 'petra') { const a = S.world(14, -8); hud.goal('Petra', 'Walk through the Siq to the Treasury', a); } else if (k) hud.goal((seen = S.spot) ?? NAME[k].en, 'Look around as long as you like'); else hud.goal('Rainbow Street', 'Pick a mission'); };
   hud.blip('south-bus', { x: STATION.x, z: STATION.z, color: '#ff9d5c', icon: 'bus' });
   const price = (k) => ({ ...NAME[k], jd: JD[k] });
-  const A = { go, buy, board, get ticket() { return ticket; }, get stop() { return S.name ? S.place?.stop : home; },
+  const A = { again() { const n = S.name; seen = null; tell(n); if (n === 'petra') { told = 'seen'; look = 0; } }, go, buy, board, get ticket() { return ticket; }, get stop() { return S.name ? S.place?.stop : home; },
     // the stop of Petra and of Wadi Rum: index.js asks for it when the place is built
     stopFor(P, x, z, yaw) { const s = makeStop({ x, z, yaw, foot: (a, b) => P.land.foot(a, b), title: P.name === 'petra' ? { ar: 'البتراء · مركز الزوار', en: 'Petra Visitor Centre' } : { ar: 'قرية رم', en: 'Rum Village' }, prices: [{ ...NAME.amman, jd: JD[P.name] }], load, model: 'salem' }); return s; } };
   w.tick.push((dt) => {

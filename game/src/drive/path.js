@@ -95,7 +95,7 @@ export function makePath(w) {
   // every picture. car: the car you drive, or null
   function update(dt, car) {
     const o = car ?? walker(), m = car ? CAR : FOOT; if (m !== M) { if (goal) forget(); M = m; }
-    const to = o && !w.flying && w.alt < 400 ? hud.heading : null, d = to ? Math.hypot(to[0] - o.x, to[1] - o.z) : 0; far = !!to && d > M.far; if (!to || d < M.near || d > M.far) { if (goal) forget(); return; }
+    const to = o && !w.flying && w.alt < 400 ? hud.heading : null, d = to ? Math.hypot(to[0] - o.x, to[1] - o.z) : 0; const most = w.far ? 20000 : M.far; /* outside the city there is one way, however long */ far = !!to && d > most; if (!to || d < M.near || d > most) { if (goal) forget(); return; }
     rest -= dt; map.offset.y = (map.offset.y - dt * 0.7) % 1;
     const moved = !goal || Math.hypot(goal[0] - to[0], goal[1] - to[1]); if (!goal || (moved > 6 && (rest < 1 || rest > 1e6 || moved > 60))) { find(o, to); return; } if (!way) { if (rest < 0) find(o, to); return; }
     let best = 1e9, n = at; for (let i = Math.max(0, at - 12); i < Math.min(way.length, at + 40); i++) { const d = Math.hypot(way[i][0] - o.x, way[i][1] - o.z); if (d < best) { best = d; n = i; } } at = n;

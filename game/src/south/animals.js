@@ -33,7 +33,7 @@ export async function makeAnimals(list, y, low, get) {
       o.setMatrixAt(i, M.compose(new T.Vector3(x, h - 0.01, z), Q.setFromAxisAngle(UP, yaw), new T.Vector3(s, s, s))); const k = (big ? [[-0.6, 0.62], [0, 0.66], [0.65, 0.6], [1.35, 0.35]] : kind === 'donkey' ? [[-0.3, 0.36], [0.25, 0.36], [0.75, 0.28]] : [[0, 0.3]]); for (const [a, r] of k) solid.push([x + a * s * c, z - a * s * d, r * s]); });
     o.castShadow = !low || /camel/.test(kind); o.receiveShadow = true; o.computeBoundingSphere(); o.boundingSphere.radius += 2; g.add(o); free.push(geo, m, o);
   }
-  return { group: g, beasts: list.filter((q) => q[0] !== 'donkey').map(([k, x, z]) => [k, x, y(x, z) + 1, z]), push(x, z, r) { for (const [a, b, q] of solid) { const u = x - a, v = z - b, d = Math.hypot(u, v) || 0.01, m = q + r - d; if (m > 0) { x += (u / d) * m; z += (v / d) * m; } } return [x, z]; }, update(dt) { U.t.value += dt; }, free() { for (const o of free) o.dispose(); } };
+  return { group: g, list, beasts: list.filter((q) => q[0] !== 'donkey').map(([k, x, z]) => [k, x, y(x, z) + 1, z]), push(x, z, r) { for (const [a, b, q] of solid) { const u = x - a, v = z - b, d = Math.hypot(u, v) || 0.01, m = q + r - d; if (m > 0) { x += (u / d) * m; z += (v / d) * m; } } return [x, z]; }, update(dt) { U.t.value += dt; }, free() { for (const o of free) o.dispose(); } };
 }
 
 // where they are: local metres

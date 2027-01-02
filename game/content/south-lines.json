@@ -948,5 +948,375 @@
   "ar": "بيجوا يصوّروا المريخ هون. حكيتلهم: المريخ ما فيه شاي. ضلّوا شهر.",
   "en": "They come here to film Mars. I told them: Mars has no tea. They stayed a month.",
   "checked": false
+ },
+ {
+  "id": "so-odeh-q-path",
+  "who": "so-odeh",
+  "use": [
+   "day"
+  ],
+  "ar": "في مكان فوق بالمدرّج، أكثر الناس بتمر من جنبه وما بتطلع. اقروا أول عن المي، وبعدين اطلعوا لآخر درجة. بتروحوا؟",
+  "en": "There is a place high up in the Theatre. Most people walk past and never climb. First read about the water, then climb to the last row. Will you go?",
+  "checked": false
+ },
+ {
+  "id": "so-odeh-q-path-done",
+  "who": "so-odeh",
+  "use": [
+   "day"
+  ],
+  "ar": "شفتوها من فوق؟ هلأ صرتوا مش بس زوّار.",
+  "en": "You saw it from up there? Now you are not only visitors.",
+  "checked": false
+ },
+ {
+  "id": "so-odeh-q-siq",
+  "who": "so-odeh",
+  "use": [
+   "day"
+  ],
+  "ar": "بنتي بالجامعة بدها صور للسيق: القناة، والممر الضيّق، وأول لمحة من الخزنة. بتصوّروا إلها؟",
+  "en": "My daughter at university needs pictures of the Siq: the channel, the narrow way, and the first glimpse of the Treasury. Will you take them for her?",
+  "checked": false
+ },
+ {
+  "id": "so-odeh-q-siq-done",
+  "who": "so-odeh",
+  "use": [
+   "day"
+  ],
+  "ar": "وصلوا الصور! بنتي بتقول إيدكم ثابتة.",
+  "en": "The pictures came! My daughter says you have a steady hand.",
+  "checked": false
+ },
+ {
+  "id": "so-sanad-q-ring",
+  "who": "so-sanad",
+  "use": [
+   "day"
+  ],
+  "ar": "يا حسرتي، ضاع كيس الخواتم! كنت أشرب شاي عند أبو نايف الصبح. بتشوفولي إياه؟",
+  "en": "Oh dear, I lost the bag of rings! I had tea at Abu Nayef's this morning. Will you look for it?",
+  "checked": false
+ },
+ {
+  "id": "so-sanad-q-ring-done",
+  "who": "so-sanad",
+  "use": [
+   "day"
+  ],
+  "ar": "لقيتوه! الله يرضى عليكم. خذوا، هاد مني، مش للبيع.",
+  "en": "You found it! God bless you. Take this one. It is from me, not for sale.",
+  "checked": false
+ },
+ {
+  "id": "so-nayef-q-ring-clue",
+  "who": "so-nayef",
+  "use": [
+   "day"
+  ],
+  "ar": "أم سند؟ كانت قاعدة هناك، جنب الحمير. دوّروا عالأرض، ويمكن الحمار بعرف أكثر مني.",
+  "en": "Um Sanad? She was sitting over there, by the donkeys. Look on the ground, and maybe the donkey knows more than I do.",
+  "checked": false
+ },
+ {
+  "id": "so-nayef-q-wall",
+  "who": "so-nayef",
+  "use": [
+   "day"
+  ],
+  "ar": "عندي حيط فاضي ورا الشاي. بدي عليه خمس صور: الواجهات، والمدرّج، وقبر الجرة، وشارع الأعمدة، وقصر البنت. بتزبط؟",
+  "en": "I have an empty wall behind the tea. I want five pictures on it: the Facades, the Theatre, the Urn Tomb, the street of columns, and Qasr al-Bint. Can you do it?",
+  "checked": false
+ },
+ {
+  "id": "so-nayef-q-wall-done",
+  "who": "so-nayef",
+  "use": [
+   "day"
+  ],
+  "ar": "يا سلام! هلأ الواحد بشرب شاي وبشوف بترا كلها.",
+  "en": "Wonderful! Now you can drink tea and see all of Petra.",
+  "checked": false
+ },
+ {
+  "id": "so-sultan-q-urn",
+  "who": "so-sultan",
+  "use": [
+   "day"
+  ],
+  "ar": "بتعرفوا ليش الجرة اللي فوق مضروبة؟ اقروا اللوحة، وصوّروها، وارجعوا احكولي.",
+  "en": "Do you know why the urn up there is damaged? Read the board, take a picture of it, and come back and tell me.",
+  "checked": false
+ },
+ {
+  "id": "so-sultan-q-urn-done",
+  "who": "so-sultan",
+  "use": [
+   "day"
+  ],
+  "ar": "صح! طخّوا على حجر وهم يدوّروا على ذهب. والكنز كان قدامهم، المكان كله.",
+  "en": "Right! They shot at stone, looking for gold. And the treasure was in front of them: the whole place.",
+  "checked": false
+ },
+ {
+  "id": "so-khalaf-q-lunch",
+  "who": "so-khalaf",
+  "use": [
+   "day"
+  ],
+  "ar": "أبو ثامر فوق عند الدير من الفجر وما أكل إشي. بتطلعوله الغدا؟ الدرج طويل، بس الريحة بتساعد.",
+  "en": "Abu Thamer has been up at the Monastery since dawn and has not eaten. Will you take him his lunch? The stairs are long, but the smell helps.",
+  "checked": false
+ },
+ {
+  "id": "so-thamer-q-lunch-done",
+  "who": "so-thamer",
+  "use": [
+   "day"
+  ],
+  "ar": "هاد من خلف؟ الله يسلّم إيديه. وإنتوا ارتاحوا، طلعتوا الدرج كله!",
+  "en": "Is this from Khalaf? Bless his hands. And you, rest. You climbed all the stairs!",
+  "checked": false
+ },
+ {
+  "id": "so-emma-q-marco",
+  "who": "so-emma",
+  "use": [
+   "day"
+  ],
+  "ar": "My friend Marco went up to the Monastery two hours ago, and his phone is off. Could you check on him?",
+  "en": "My friend Marco went up to the Monastery two hours ago, and his phone is off. Could you check on him?",
+  "checked": false
+ },
+ {
+  "id": "so-emma-q-marco-done",
+  "who": "so-emma",
+  "use": [
+   "day"
+  ],
+  "ar": "Tea? He is drinking tea? I am going to kill him. Thank you so much!",
+  "en": "Tea? He is drinking tea? I am going to kill him. Thank you so much!",
+  "checked": false
+ },
+ {
+  "id": "so-marco-q-marco-found",
+  "who": "so-marco",
+  "use": [
+   "day"
+  ],
+  "ar": "Emma sent you? Oh no. I stopped for tea, and then for more tea. Tell her I am alive!",
+  "en": "Emma sent you? Oh no. I stopped for tea, and then for more tea. Tell her I am alive!",
+  "checked": false
+ },
+ {
+  "id": "so-hala-q-write",
+  "who": "so-hala",
+  "use": [
+   "day"
+  ],
+  "ar": "بدوّر على كتابات قديمة عند القبور، كثير منها ممحي. لاقوا ثلاث حجار، صوّروهم وما تلمسوهم. ماشي؟",
+  "en": "I am looking for old writing near the tombs. Much of it is worn away. Find three stones, take their picture, and do not touch them. All right?",
+  "checked": false
+ },
+ {
+  "id": "so-hala-q-write-done",
+  "who": "so-hala",
+  "use": [
+   "day"
+  ],
+  "ar": "هاد اللي بدي ياه! لسّا ما بعرف شو مكتوب، وهاي أحلى شغلة بشغلي.",
+  "en": "This is what I wanted! I do not know yet what it says, and that is the best part of my work.",
+  "checked": false
+ },
+ {
+  "id": "so-zayed-q-trip",
+  "who": "so-zayed",
+  "use": [
+   "day"
+  ],
+  "ar": "اللي بدّه يعرف رم، يبدا بالمي، وبعدين بالرسم، وبعدين بالحجر. ثلاث أماكن، والجيب جاهز. يلا؟",
+  "en": "Whoever wants to know Rum begins with the water, then the drawings, then the stone. Three places, and the jeep is ready. Shall we?",
+  "checked": false
+ },
+ {
+  "id": "so-zayed-q-trip-done",
+  "who": "so-zayed",
+  "use": [
+   "day"
+  ],
+  "ar": "هيك! هلأ بتقدروا تقولوا شفنا رم، مش بس مرّينا.",
+  "en": "That is it! Now you can say you saw Rum, not only passed through.",
+  "checked": false
+ },
+ {
+  "id": "so-zayed-q-drive",
+  "who": "so-zayed",
+  "use": [
+   "day"
+  ],
+  "ar": "بدي أوصّل الجيب لمخيم القبب، وراسي بوجعني. بتسوقوا إنتوا؟ وعلى الرمل لا توقّفوا.",
+  "en": "I have to bring the jeep to the dome camp, and my head hurts. Will you drive? And on the sand, do not stop.",
+  "checked": false
+ },
+ {
+  "id": "so-zayed-q-drive-done",
+  "who": "so-zayed",
+  "use": [
+   "day"
+  ],
+  "ar": "وصل الجيب؟ بدواليبه الأربعة؟ والله إنكم سوّاقين.",
+  "en": "The jeep arrived? With all four wheels? You really can drive.",
+  "checked": false
+ },
+ {
+  "id": "so-lamees-q-guests",
+  "who": "so-lamees",
+  "use": [
+   "day"
+  ],
+  "ar": "جايين ضيوف بعد ساعة وأنا لحالي! بدنا نار، وفرشات، وشاي. بتساعدوني؟",
+  "en": "Guests are coming in an hour and I am alone! We need a fire, cushions and tea. Will you help me?",
+  "checked": false
+ },
+ {
+  "id": "so-lamees-q-guests-done",
+  "who": "so-lamees",
+  "use": [
+   "day"
+  ],
+  "ar": "صار المخيم بيضوّي! لولاكم كنت لسّا بدوّر عالكبريت.",
+  "en": "The camp is shining! Without you I would still be looking for matches.",
+  "checked": false
+ },
+ {
+  "id": "so-lamees-q-night",
+  "who": "so-lamees",
+  "use": [
+   "day"
+  ],
+  "ar": "اللي شاف رم بس بالنهار، ما شافها. ناموا الليلة هون، عليّ أنا. وبكير اطلعوا عالرمل وشوفوا الشمس.",
+  "en": "If you have seen Rum only by day, you have not seen it. Sleep here tonight, it is on me. And early, go out on the sand and watch the sun.",
+  "checked": false
+ },
+ {
+  "id": "so-lamees-q-night-done",
+  "who": "so-lamees",
+  "use": [
+   "day"
+  ],
+  "ar": "صباح الخير! شفتوا كيف الجبال بتصحى، وحدة وحدة؟",
+  "en": "Good morning! Did you see how the mountains wake up, one by one?",
+  "checked": false
+ },
+ {
+  "id": "so-rashid-q-riddle",
+  "who": "so-rashid",
+  "use": [
+   "day"
+  ],
+  "ar": "اسمعوا هاللغز: جسر ما عليه طريق، ولا تحته مي. مش العالي، ولا اللي بنص الوادي. الصغير. لاقوه بلا خريطة.",
+  "en": "Listen to this riddle: a bridge with no road on it and no water under it. Not the high one, and not the one in the middle of the valley. The small one. Find it without a map.",
+  "checked": false
+ },
+ {
+  "id": "so-rashid-q-riddle-done",
+  "who": "so-rashid",
+  "use": [
+   "day"
+  ],
+  "ar": "لقيتوه! هيك بندلّ بعض هون: بالحكي، مش بالخريطة.",
+  "en": "You found it! That is how we show each other the way here: with words, not with a map.",
+  "checked": false
+ },
+ {
+  "id": "so-rashid-q-draw",
+  "who": "so-rashid",
+  "use": [
+   "day"
+  ],
+  "ar": "جوا الوادي ثلاث صخور عليها رسم. شوفوهم كلهم، بالعين بس. الإيد بتمحي.",
+  "en": "Inside the canyon are three rocks with drawings. See them all, only with your eyes. Hands wipe them away.",
+  "checked": false
+ },
+ {
+  "id": "so-rashid-q-draw-done",
+  "who": "so-rashid",
+  "use": [
+   "day"
+  ],
+  "ar": "ثلاثة! ناس مرّوا من هون قبلنا، وسلّموا علينا بطريقتهم.",
+  "en": "Three! People passed here before us, and greeted us in their own way.",
+  "checked": false
+ },
+ {
+  "id": "so-jack-q-mum",
+  "who": "so-jack",
+  "use": [
+   "day"
+  ],
+  "ar": "I promised my mum three photos: Um Fruth, the Little Bridge and the Burdah arch. My legs say no. Yours look newer.",
+  "en": "I promised my mum three photos: Um Fruth, the Little Bridge and the Burdah arch. My legs say no. Yours look newer.",
+  "checked": false
+ },
+ {
+  "id": "so-jack-q-mum-done",
+  "who": "so-jack",
+  "use": [
+   "day"
+  ],
+  "ar": "These are brilliant! I am telling her I took them. Do not say a word.",
+  "en": "These are brilliant! I am telling her I took them. Do not say a word.",
+  "checked": false
+ },
+ {
+  "id": "so-mutlaq-q-water",
+  "who": "so-mutlaq",
+  "use": [
+   "day"
+  ],
+  "ar": "الجمال عطشانة وظهري بوجعني. عبّوا السطل من العين واسقوهم. بتعملوا معي معروف.",
+  "en": "The camels are thirsty and my back hurts. Fill the bucket at the spring and give them water. You would do me a favour.",
+  "checked": false
+ },
+ {
+  "id": "so-mutlaq-q-water-done",
+  "who": "so-mutlaq",
+  "use": [
+   "day"
+  ],
+  "ar": "يعطيكم العافية. الجمل ما بنسى اللي سقاه، ولا أنا.",
+  "en": "God give you strength. A camel does not forget who gave it water, and neither do I.",
+  "checked": false
+ },
+ {
+  "id": "so-awwad-q-pour",
+  "who": "so-awwad",
+  "use": [
+   "day"
+  ],
+  "ar": "اليوم إنتوا بتصبّوا القهوة. هاتوا الدلّة من عند النار، وبشوف شو تعلّمتوا.",
+  "en": "Today you pour the coffee. Bring the pot from the fire, and I will see what you have learned.",
+  "checked": false
+ },
+ {
+  "id": "so-awwad-q-pour-no",
+  "who": "so-awwad",
+  "use": [
+   "day"
+  ],
+  "ar": "لا لا، مش هيك. مش عيب، الكل بتعلّم. كمان مرة.",
+  "en": "No, no, not like that. No shame in it, everybody learns. Once more.",
+  "checked": false
+ },
+ {
+  "id": "so-awwad-q-pour-done",
+  "who": "so-awwad",
+  "use": [
+   "day"
+  ],
+  "ar": "صبّيتوها زي أهل البيت. والبيت بيتكم.",
+  "en": "You poured it like people of the house. And this house is yours.",
+  "checked": false
  }
 ]

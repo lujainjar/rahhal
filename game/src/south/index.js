@@ -13,6 +13,7 @@ import * as petra from './petra.js';
 import * as rum from './rum.js';
 import { hud } from '../ui/hud.js';
 import { makeAnimals, herd } from './animals.js';
+import { makeQuests, listQuests } from './quests.js';
 import { spotsOf } from './spots.js';
 import { makeTravel } from './travel.js';
 
@@ -59,7 +60,7 @@ export function makeSouth(w) {
       return [a + now.at.x, b + now.at.z];
     };
     P.undo = () => { if (ownHill) geo.hill = hill; else delete geo.hill; geo.raised = raised; if (own) geo.push = push; else delete geo.push; };
-    if (!w.southTest?.empty) { const folk = (P.folk = makeFolk(w, S, P, low)); P.parts.push(folk); P.solid.push(folk.solid); makeAnimals(herd(P), (x, z) => foot(x + P.at.x, z + P.at.z), low, file).then((a) => { P.animals = a; if (now !== P) return a.free(); P.group.add(a.group); P.solid.push(a.push); P.parts.push({ update: (x, z, dt = 0) => a.update(dt), free: a.free }); }).catch((e) => console.warn('animals', e)); }
+    if (!w.southTest?.empty) { const folk = (P.folk = makeFolk(w, S, P, low)); P.parts.push(folk); P.solid.push(folk.solid); P.parts.push((P.quests = makeQuests(w, S, P, folk))); makeAnimals(herd(P), (x, z) => foot(x + P.at.x, z + P.at.z), low, file).then((a) => { P.animals = a; if (now !== P) return a.free(); P.group.add(a.group); P.solid.push(a.push); P.parts.push({ update: (x, z, dt = 0) => a.update(dt), free: a.free }); }).catch((e) => console.warn('animals', e)); }
     w.far = { near: P.at.fog[0] * (low ? 0.8 : 1), far: P.at.fog[1] * (low ? 0.8 : 1), hill: (x, z) => foot(x, z), ground: (x, z) => (now?.decks?.some((f) => f(x - now.at.x, z - now.at.z) !== null) ? 'stone' : 'earth'), inside: (x, z) => mine(x, z), leave, route: (a, b) => way(a, b) };
     // the small map: the paths and the sights
     P.spots = spotsOf(P); const line = (L, wide) => ({ pts: L.map(([x, z]) => [x + P.at.x, z + P.at.z]), wide }); P.lines = [...(P.gorge ? [line(P.gorge.line, 5)] : []), ...P.land.trails.map((t) => line(t.P, t.wide * 2)), ...(P.sites?.tracks ?? []).map((t) => line(t.P, 6))]; if (P.name === 'rum') P.lines.push(line(P.sites.khazali.line, 3));
@@ -90,5 +91,5 @@ export function makeSouth(w) {
   };
   w.tick.push((dt) => { if (!now) return; const dark = Math.min(1, Math.max(0, (2 - w.sun.intensity) / 1.1)), fire = now.candles?.update(w.pos.x - now.at.x, w.pos.z - now.at.z, dark, dt) ?? 0; now.mats.forEach((m, i) => { m.userData.U.moon.value = 1 + (i ? 0.5 : 1.9) * dark; m.userData.U.fire.value = fire; }); const o = w.flying ? w.fp : w.pos, a = o.x - now.at.x, b = o.z - now.at.z; now.ground.update(a, b); if (w.sound) { const q = (w.sound.wild ??= { beasts: [] }), deep = now.gorge?.near(a, b) ? 1 : 0; q.deep = (q.deep ?? 0) + (deep - (q.deep ?? 0)) * Math.min(1, dt); q.sand = now.name === 'rum' ? 1 : 0; if (now.animals && q.of !== now.animals) { q.of = now.animals; q.beasts = now.animals.beasts.map(([k, x, h, z]) => [k, x + now.at.x, h, z + now.at.z]); } } for (const p of now.parts) p.update?.(a, b, dt, dark); });
   w.tick.push(() => { const c = now && w.ride ? w.drive?.car : null; if (!c) return; const a = c.x - now.at.x, b = c.z - now.at.z; let [x, z] = [a, b]; for (const f of now.solid ?? []) [x, z] = f(x, z, 1.1); const d = Math.hypot(x - a, z - b); if (d > 0.01) { c.x = x + now.at.x; c.z = z + now.at.z; const n = [(x - a) / d, (z - b) / d], v = c.vx * n[0] + c.vz * n[1]; if (v < 0) { c.vx -= v * n[0] * 1.2; c.vz -= v * n[1] * 1.2; } } });
-  S.travel = makeTravel(w, S); return S;
+  S.travel = makeTravel(w, S); listQuests(S, w); return S;
 }
