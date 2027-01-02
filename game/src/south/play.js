@@ -7,6 +7,7 @@ import { bones, sit, reach, hipOf } from '../shops/body.js';
 import { makeWalker } from './animals.js';
 import { seaPlays } from './play-sea.js';
 import { aqabaPlays } from './play-aqaba.js';
+import { jerashPlays } from './play-jerash.js';
 
 const clamp = T.MathUtils.clamp, wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), t = (en, ar) => { lang.learn(en, ar); return lang.ar ? lang.tr(en) : en; };
 
@@ -126,7 +127,7 @@ export function makePlays(w, S, P, { folk, low, get }) {
     };
   }
 
-  const ALL = P.name === 'aqaba' ? aqabaPlays({ w, S, P, folk, g, t, mat, mesh, foot }) : P.name === 'sea' ? seaPlays({ w, S, P, folk, g, t, mat, mesh, foot }) : { camel, race, zarb, donkey, tray }; let run = 0, busy = null;
+  const ALL = P.name === 'jerash' ? jerashPlays({ w, S, P, folk, g, t, mat, mesh, foot }) : P.name === 'aqaba' ? aqabaPlays({ w, S, P, folk, g, t, mat, mesh, foot }) : P.name === 'sea' ? seaPlays({ w, S, P, folk, g, t, mat, mesh, foot }) : { camel, race, zarb, donkey, tray }; let run = 0, busy = null;
   const api = {
     get on() { return now || busy; }, get game() { return now; },
     async start(id, { done, lost }) {

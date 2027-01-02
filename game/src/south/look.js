@@ -44,7 +44,7 @@ const SALT = `vec3 slt=vec3(0.);{float u=p.y-sea;if(u<7.&&u>-9.){float w=n3(vec3
 const OWN = new Set(['sea', 'aqaba', 'jerash', 'ajloun']);
 // grass and herbs between the stones, darker where it is thick, dry and yellow where it is thin; red earth under the trees of Ajloun
 const grass = (fresh, dry, earth, path) => `{float gk=mk.b*(1.-r),a1=n3(vec3(p.xz*.33,1.))*.5+n3(vec3(p.xz*1.3,3.))*.3+n3(vec3(p.xz*5.,7.))*.2,th=smoothstep(.16,.52,gk*.8+(a1-.5)*.75);vec3 gr=mix(${dry},${fresh},smoothstep(.3,.75,n3(vec3(p.xz*.045,5.))*.6+a1*.5));gr*=mix(1.,.55+.9*n3(vec3(p.xz*vec2(17.,14.),2.)),near);vec3 er=${earth}*(.7+.6*a1);diffuseColor.rgb=mix(mix(er,gr,th)*sg,diffuseColor.rgb,r);${path}}`;
-const GREEN = { jerash: grass('vec3(.135,.215,.048)', 'vec3(.34,.315,.13)', 'vec3(.36,.29,.19)', ''), ajloun: grass('vec3(.085,.175,.035)', 'vec3(.225,.245,.075)', 'vec3(.285,.135,.075)', '') };
+const GREEN = { jerash: grass('vec3(.118,.158,.045)', 'vec3(.30,.275,.135)', 'vec3(.36,.29,.19)', ''), ajloun: grass('vec3(.085,.175,.035)', 'vec3(.225,.245,.075)', 'vec3(.285,.135,.075)', '') };
 
 // one shader for everything of stone or sand. what: 'land' (colours from the satellite picture), 'wall' (the gorge), 'floor' (its ground), 'cut' (what people carved)
 export function earthen(name, what, tex, low) {

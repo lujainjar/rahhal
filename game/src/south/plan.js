@@ -8,7 +8,7 @@ export const PLACES = {
   rum: { x: 19600, z: 0, fog: [1400, 15000], stop: [0, 260, 0.4, 15] },
   sea: { x: -24000, z: 2000, fog: [1100, 13000], stop: [92, 34, -1.57, 16] },
   aqaba: { x: -24000, z: 34000, fog: [1500, 12000], stop: [150, 30, -1.57, 17] },
-  jerash: { x: 24000, z: 30000, fog: [900, 6500], stop: [150, 330, 3.14, 17] },
+  jerash: { x: 24000, z: 30000, fog: [900, 6500], stop: [104, 326, 3.14, 17] },
   ajloun: { x: 46000, z: 16000, fog: [900, 7000], stop: [232, 150, 2.4, 17] },
 };
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v), smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -76,15 +76,15 @@ export class Land {
     for (const c of this.cuts) { const u = x - c.x, v = z - c.z; if (u * u + v * v > c.far) continue; const a = Math.abs(u * c.nz - v * c.nx), b = u * c.nx + v * c.nz; if (a > c.half + c.side || b > c.apron + 16 || b < -c.deep) continue;
       if (b > -c.back - fine) { const k = (1 - smooth(c.half, c.half + c.side, a)) * (1 - smooth(c.apron, c.apron + 16, b)); const y = c.y - Math.max(0, b - (c.level ?? 12)) * (c.fall ?? 0); h += (y - h) * (t && b > 3 ? k * (1 - t.k) : k); }
       else { const k = (1 - smooth(c.half + 3, c.half + c.side, a)) * (1 - smooth(c.deep * 0.5, c.deep, -b)); const up = smooth(0, 15, -c.back - b); h = Math.max(h, h + (c.y + (c.high + 3 - b * 0.3) * up - h) * k); } }
-    for (const c of this.bowls) { const u = x - c.x, v = z - c.z, r = Math.hypot(u, v); if (r > c.r1 + 40) continue; const b = u * c.nx + v * c.nz, a = Math.abs(u * c.nz - v * c.nx); if (b < 2) { if (r < c.r1 + 2.5 + fine) h = c.y - 0.7 * smooth(c.r0 - 1.2, c.r0 + 0.6, r) + Math.max(0, r - c.r0 - 1) * c.rise; else h = Math.max(h, h + (c.y + (c.r1 - c.r0) * c.rise + 13 + (r - c.r1) * 0.3 - h) * smooth(c.r1 + 1, c.r1 + 8, r) * smooth(0, -14, b) * (1 - smooth(c.r1 + 12, c.r1 + 40, r))); } else if (b < 34) h += (c.y - h) * (1 - smooth(30, 46, a)) * (1 - smooth(16, 34, b)); }
+    for (const c of this.bowls) { const u = x - c.x, v = z - c.z, r = Math.hypot(u, v); if (r > c.r1 + 40) continue; const b = u * c.nx + v * c.nz, a = Math.abs(u * c.nz - v * c.nx); if (b < 2) { if (r < c.r1 + 2.5 + fine) h = c.y - 0.7 * smooth(c.r0 - 1.2, c.r0 + 0.6, r) + Math.max(0, r - c.r0 - 1) * c.rise; else h = Math.max(h, h + (c.y + (c.r1 - c.r0) * c.rise + (c.lip ?? 13) + (r - c.r1) * 0.3 - h) * smooth(c.r1 + 1, c.r1 + 8, r) * smooth(0, -14, b) * (1 - smooth(c.r1 + 12, c.r1 + 40, r))); } else if (b < 34) h += (c.y - h) * (1 - smooth(30, 46, a)) * (1 - smooth(16, 34, b)); }
     return h;
   }
   // a path: points [x, z], flat across, not steeper than `steep`. wide: half the width
-  trail(name, P, { wide = 2, soft = 4, steep = 0.5, ends = [] } = {}) {
+  trail(name, P, { wide = 2, soft = 4, steep = 0.5, ends = [], real = false } = {}) {
     let L = [P[0]]; for (let i = 1; i < P.length; i++) { const [a, b] = P[i - 1], [c, d] = P[i], n = Math.max(1, Math.round(Math.hypot(c - a, d - b) / 2)); for (let k = 1; k <= n; k++) L.push([a + ((c - a) * k) / n, b + ((d - b) * k) / n]); }
     for (let q = 0; q < 6; q++) L = L.map((p, i) => (i && i < L.length - 1 ? [(L[i - 1][0] + 2 * p[0] + L[i + 1][0]) / 4, (L[i - 1][1] + 2 * p[1] + L[i + 1][1]) / 4] : p));
-    let Y = L.map(([x, z]) => this.bare(x, z)); if (ends[0] !== undefined) Y[0] = ends[0]; if (ends[1] !== undefined) Y[Y.length - 1] = ends[1];
-    for (let q = 0; q < 30; q++) Y = Y.map((y, i) => (i && i < Y.length - 1 ? (Y[i - 1] + 2 * y + Y[i + 1]) / 4 : y)); const d = (i) => Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1]) * steep;
+    let Y = L.map(([x, z]) => (real ? this.height(x, z, 7) : this.bare(x, z))); const pin = real ? L.map(([x, z], i) => (this.flat.some((c) => Math.hypot(x - c.x, z - c.z) < c.r) ? Y[i] : null)) : []; if (ends[0] !== undefined) Y[0] = ends[0]; if (ends[1] !== undefined) Y[Y.length - 1] = ends[1];
+    for (let q = 0; q < 30; q++) Y = Y.map((y, i) => (i && i < Y.length - 1 ? (Y[i - 1] + 2 * y + Y[i + 1]) / 4 : y)).map((y, i) => pin[i] ?? y); const d = (i) => Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1]) * steep;
     for (let q = 0; q < 3; q++) { for (let i = 1; i < Y.length; i++) Y[i] = clamp(Y[i], Y[i - 1] - d(i), Y[i - 1] + d(i)); if (ends[1] !== undefined) Y[Y.length - 1] = ends[1]; for (let i = Y.length - 2; i >= 0; i--) Y[i] = clamp(Y[i], Y[i + 1] - d(i + 1), Y[i + 1] + d(i + 1)); if (ends[0] !== undefined) Y[0] = ends[0]; }
     const t = { name, P: L.map(([x, z], i) => [x, z, Y[i]]), wide, soft }; this.trails.push(t); t.P.forEach((p) => { const r = Math.ceil((wide + soft) / 16), i = Math.floor(p[0] / 16), j = Math.floor(p[1] / 16); for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) { const k = (i + a) * 8192 + j + b; if (!this.bins.has(k)) this.bins.set(k, new Set()); this.bins.get(k).add([p, t]); } }); return t;
   }

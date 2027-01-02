@@ -2228,5 +2228,485 @@
   "ar": "المرجان بكبر شوي شوي. يعني لو كسرت غصن، بتستنّاه حفيدتك.",
   "en": "Coral grows very slowly. Break one branch, and your granddaughter will still be waiting for it.",
   "checked": false
+ },
+ {
+  "id": "so-samar-hi",
+  "who": "so-samar",
+  "use": [
+   "day"
+  ],
+  "ar": "أهلين، أنا الدكتورة سمر، عالمة آثار. انتبهوا وين بتدعسوا، كل حجر إله رقم.",
+  "en": "Hello, I am Doctor Samar, an archaeologist. Mind your feet, every stone here has a number.",
+  "checked": false
+ },
+ {
+  "id": "so-samar-again",
+  "who": "so-samar",
+  "use": [
+   "day"
+  ],
+  "ar": "لسا بنجمّع. بازل من ألفين سنة، وبدون صورة عالعلبة.",
+  "en": "We are still putting it together. A puzzle of two thousand years, with no picture on the box.",
+  "checked": false
+ },
+ {
+  "id": "so-samar-find",
+  "who": "so-samar",
+  "use": [
+   "day"
+  ],
+  "ar": "لقيت مبارح زر. كل الناس بدها ذهب، وأنا فرحت بالزر.",
+  "en": "Yesterday I found a button. Everybody wants gold, and I was happy with a button.",
+  "checked": false
+ },
+ {
+  "id": "so-samar-q-raise",
+  "who": "so-samar",
+  "use": [
+   "day"
+  ],
+  "ar": "عنا عامود نايم من ألف ومية سنة. الونش جاهز، بس إيدي بترجف. بتساعدوني نوقّفه؟",
+  "en": "We have a column that has been lying down for more than a thousand years. The crane is ready, but my hand shakes. Will you help me stand it up?",
+  "checked": false
+ },
+ {
+  "id": "so-samar-q-raise-done",
+  "who": "so-samar",
+  "use": [
+   "day"
+  ],
+  "ar": "وقف! شايفين؟ صار عمره ألفين سنة ويوم.",
+  "en": "It stands! You see? Now it is two thousand years and one day old.",
+  "checked": false
+ },
+ {
+  "id": "so-samar-q-raise-no",
+  "who": "so-samar",
+  "use": [
+   "day"
+  ],
+  "ar": "ولا يهمكم. وقع قبل هيك بزلزال، بتحمّل.",
+  "en": "Never mind. It fell in an earthquake before, it can take it.",
+  "checked": false
+ },
+ {
+  "id": "so-haitham-hi",
+  "who": "so-haitham",
+  "use": [
+   "day"
+  ],
+  "ar": "أنا هيثم. بعزف قربة بمسرح روماني بالأردن. لا تسألوني كيف، اسمعوا بس.",
+  "en": "I am Haitham. I play the bagpipes in a Roman theatre in Jordan. Do not ask me how, just listen.",
+  "checked": false
+ },
+ {
+  "id": "so-haitham-again",
+  "who": "so-haitham",
+  "use": [
+   "day"
+  ],
+  "ar": "اوقفوا على هالحجر واحكوا كلمة. المسرح كله بسمعكم.",
+  "en": "Stand on this stone and say one word. The whole theatre will hear you.",
+  "checked": false
+ },
+ {
+  "id": "so-haitham-q-pipes",
+  "who": "so-haitham",
+  "use": [
+   "day"
+  ],
+  "ar": "السيّاح وصلوا، وأنا نفسي خلص من الصبح! خذوا القربة، واعزفوا عنّي.",
+  "en": "The tourists are here, and I have had no breath left since the morning! Take the pipes and play for me.",
+  "checked": false
+ },
+ {
+  "id": "so-haitham-q-pipes-done",
+  "who": "so-haitham",
+  "use": [
+   "day"
+  ],
+  "ar": "شو هالعزف! في ناس بالصف الأخير بكوا.",
+  "en": "What a tune! Some people in the last row cried.",
+  "checked": false
+ },
+ {
+  "id": "so-haitham-q-pipes-no",
+  "who": "so-haitham",
+  "use": [
+   "day"
+  ],
+  "ar": "القطط هربت من المسرح. كمان مرة؟",
+  "en": "The cats ran out of the theatre. Once more?",
+  "checked": false
+ },
+ {
+  "id": "so-marwan-hi",
+  "who": "so-marwan",
+  "use": [
+   "day"
+  ],
+  "ar": "سلام يا روماني! أنا مروان. الصبح معلّم رياضة، والعصر سائق عرباية.",
+  "en": "Hail, Roman! I am Marwan. Sports teacher in the morning, chariot driver in the afternoon.",
+  "checked": false
+ },
+ {
+  "id": "so-marwan-again",
+  "who": "so-marwan",
+  "use": [
+   "day"
+  ],
+  "ar": "الخيل اليوم معنوياتها عالية.",
+  "en": "The horses are in high spirits today.",
+  "checked": false
+ },
+ {
+  "id": "so-marwan-horse",
+  "who": "so-marwan",
+  "use": [
+   "day"
+  ],
+  "ar": "هاد اسمه قيصر. بوكل تفاح، وبسمع الكلام لما بده.",
+  "en": "This one is called Caesar. He eats apples, and he listens when he wants to.",
+  "checked": false
+ },
+ {
+  "id": "so-marwan-q-chariot",
+  "who": "so-marwan",
+  "use": [
+   "day"
+  ],
+  "ar": "ناقصنا سائق للسباق! ثلاث لفّات. الأخير بنظّف الإسطبل.",
+  "en": "We are one driver short for the race! Three rounds. The last one cleans the stable.",
+  "checked": false
+ },
+ {
+  "id": "so-marwan-q-chariot-done",
+  "who": "so-marwan",
+  "use": [
+   "day"
+  ],
+  "ar": "يا سلام! لو هادريان هون كان صفّقلكم.",
+  "en": "Wonderful! If Hadrian were here, he would clap for you.",
+  "checked": false
+ },
+ {
+  "id": "so-marwan-q-chariot-no",
+  "who": "so-marwan",
+  "use": [
+   "day"
+  ],
+  "ar": "المكنسة ورا الباب. ولا بدكم سباق ثاني؟",
+  "en": "The broom is behind the door. Or do you want another race?",
+  "checked": false
+ },
+ {
+  "id": "so-yusra-hi",
+  "who": "so-yusra",
+  "use": [
+   "day"
+  ],
+  "ar": "شششش... لقيتوا الكنيسة المخبّاية! قليل اللي بيجي لهون.",
+  "en": "Shhh... you found the hidden church! Few people come here.",
+  "checked": false
+ },
+ {
+  "id": "so-yusra-again",
+  "who": "so-yusra",
+  "use": [
+   "day"
+  ],
+  "ar": "الفسيفساء بتعلّم الصبر. حجر، وحجر، وحجر.",
+  "en": "Mosaics teach you patience. One stone, and one stone, and one stone.",
+  "checked": false
+ },
+ {
+  "id": "so-yusra-how",
+  "who": "so-yusra",
+  "use": [
+   "day"
+  ],
+  "ar": "كل صورة فيها آلاف الحجار الصغيرة. وكلهم من ألوان الجبال حوالينا.",
+  "en": "Every picture has thousands of little stones. And all of them have the colours of the mountains around us.",
+  "checked": false
+ },
+ {
+  "id": "so-yusra-q-mosaic",
+  "who": "so-yusra",
+  "use": [
+   "day"
+  ],
+  "ar": "رتّبنا الأرضية، وإجا الهوا وخربطها. بتلفّوا المربعات لتطلع الصورة؟",
+  "en": "We laid out the floor, and the wind mixed it all up. Will you turn the squares until the picture is right?",
+  "checked": false
+ },
+ {
+  "id": "so-yusra-q-mosaic-done",
+  "who": "so-yusra",
+  "use": [
+   "day"
+  ],
+  "ar": "شجرة رمّان وطيرين. من زمان ما شافتهم الشمس.",
+  "en": "A pomegranate tree and two birds. The sun has not seen them for a long time.",
+  "checked": false
+ },
+ {
+  "id": "so-yusra-q-mosaic-no",
+  "who": "so-yusra",
+  "use": [
+   "day"
+  ],
+  "ar": "على مهلكم. الصورة استنّت كثير، بتستنّى كمان.",
+  "en": "Take your time. The picture has waited long, it can wait more.",
+  "checked": false
+ },
+ {
+  "id": "so-fayez-hi",
+  "who": "so-fayez",
+  "use": [
+   "day"
+  ],
+  "ar": "تفضلوا! كله شغل إيد. إلا الشمسية، هاي من الصين.",
+  "en": "Come in! All made by hand. Except the umbrella, that is from China.",
+  "checked": false
+ },
+ {
+  "id": "so-fayez-again",
+  "who": "so-fayez",
+  "use": [
+   "day"
+  ],
+  "ar": "رجعتوا؟ قلت لمرتي رح يرجعوا.",
+  "en": "You are back? I told my wife you would be.",
+  "checked": false
+ },
+ {
+  "id": "so-fayez-make",
+  "who": "so-fayez",
+  "use": [
+   "day"
+  ],
+  "ar": "هالإبريق من طين الوادي. جدّي كان يعمل زيّه، والرومان كمان.",
+  "en": "This jug is made of clay from the valley. My grandfather made the same, and so did the Romans.",
+  "checked": false
+ },
+ {
+  "id": "so-fayez-sold",
+  "who": "so-fayez",
+  "use": [
+   "day"
+  ],
+  "ar": "بالهنا! لفّيته بجريدة قديمة، بس مش قد الإبريق.",
+  "en": "Enjoy! I wrapped it in an old newspaper, but not as old as the jug.",
+  "checked": false
+ },
+ {
+  "id": "so-fayez-less",
+  "who": "so-fayez",
+  "use": [
+   "day"
+  ],
+  "ar": "ماشي، عشانكم. مرتي رح تزعل.",
+  "en": "All right, for you. My wife will be upset.",
+  "checked": false
+ },
+ {
+  "id": "so-fayez-no",
+  "who": "so-fayez",
+  "use": [
+   "day"
+  ],
+  "ar": "ولا يهمكم. التصوير كمان ببلاش.",
+  "en": "No problem. Taking pictures is free too.",
+  "checked": false
+ },
+ {
+  "id": "so-ingrid-hi",
+  "who": "so-ingrid",
+  "use": [
+   "day"
+  ],
+  "ar": "مرحبا، أنا إنغريد من النرويج. عندنا ثلج، وعندكم عواميد. بدكم نبدّل؟",
+  "en": "Hello, I am Ingrid from Norway. We have snow, and you have columns. Shall we swap?",
+  "checked": false
+ },
+ {
+  "id": "so-ingrid-again",
+  "who": "so-ingrid",
+  "use": [
+   "day"
+  ],
+  "ar": "عدّيت العواميد مرتين. كل مرة رقم!",
+  "en": "I counted the columns twice. A new number every time!",
+  "checked": false
+ },
+ {
+  "id": "so-ingrid-q-quiz",
+  "who": "so-ingrid",
+  "use": [
+   "day"
+  ],
+  "ar": "ضيّعت الدليل تبعي، وراسي مليان أسئلة! اقرؤوا اللوحات، وتعالوا جاوبوني.",
+  "en": "I lost my guide, and my head is full of questions! Read the boards, then come and answer me.",
+  "checked": false
+ },
+ {
+  "id": "so-ingrid-q-quiz-done",
+  "who": "so-ingrid",
+  "use": [
+   "day"
+  ],
+  "ar": "أنتو أحسن من الكتاب! والكتاب ما بضحك.",
+  "en": "You are better than my book! And the book never laughs.",
+  "checked": false
+ },
+ {
+  "id": "so-ingrid-q-quiz-no",
+  "who": "so-ingrid",
+  "use": [
+   "day"
+  ],
+  "ar": "همم... خلينا نقرأ اللوحات كمان مرة.",
+  "en": "Hmm... let us read the boards once more.",
+  "checked": false
+ },
+ {
+  "id": "so-omsalim-hi",
+  "who": "so-omsalim",
+  "use": [
+   "day"
+  ],
+  "ar": "أهلين حبايبي! رمّان جرش، الحبة بتحكي عن حالها.",
+  "en": "Welcome, my dears! Jerash pomegranates, every one speaks for itself.",
+  "checked": false
+ },
+ {
+  "id": "so-omsalim-again",
+  "who": "so-omsalim",
+  "use": [
+   "day"
+  ],
+  "ar": "اشربوا، اشربوا. لونكم صار أحلى.",
+  "en": "Drink, drink. Your faces look better already.",
+  "checked": false
+ },
+ {
+  "id": "so-omsalim-drink",
+  "who": "so-omsalim",
+  "use": [
+   "day"
+  ],
+  "ar": "صحة وعافية! وديروا بالكم، ما بطلع عن القميص.",
+  "en": "To your health! And careful, it never comes off a shirt.",
+  "checked": false
+ },
+ {
+  "id": "so-omsalim-town",
+  "who": "so-omsalim",
+  "use": [
+   "day"
+  ],
+  "ar": "هناك الحجر القديم، وهون إحنا. بيناتنا جسر، وكاسة عصير.",
+  "en": "Over there are the old stones, and here are we. Between us is a bridge, and a glass of juice.",
+  "checked": false
+ },
+ {
+  "id": "so-ticket-jerash-hi",
+  "who": "so-ticket",
+  "use": [
+   "day"
+  ],
+  "ar": "أهلين. شفتوا الرومان؟ راجعين على عمّان؟",
+  "en": "Hello. Did you see the Romans? Going back to Amman?",
+  "checked": false
+ },
+ {
+  "id": "so-ticket-jerash-pay",
+  "who": "so-ticket",
+  "use": [
+   "day"
+  ],
+  "ar": "تفضلوا. الباص أسرع من العرباية بشوي.",
+  "en": "Here you are. The bus is a little faster than the chariot.",
+  "checked": false
+ },
+ {
+  "id": "so-ticket-jerash-has",
+  "who": "so-ticket",
+  "use": [
+   "day"
+  ],
+  "ar": "التذكرة معكم. لا تحطّوها بين العواميد.",
+  "en": "You have the ticket. Do not leave it between the columns.",
+  "checked": false
+ },
+ {
+  "id": "so-fact-jerash-arch",
+  "who": "so-fayez",
+  "use": [
+   "day"
+  ],
+  "ar": "بنوا كل هاد عشان ضيف واحد. وإحنا بنعمل قهوة وبنخلص.",
+  "en": "They built all this for one guest. We make coffee, and that is that.",
+  "checked": false
+ },
+ {
+  "id": "so-fact-jerash-hippo",
+  "who": "so-marwan",
+  "use": [
+   "day"
+  ],
+  "ar": "أصغر ميدان، بس أكبر صوت. اسألوا الجيران.",
+  "en": "The smallest track, but the biggest noise. Ask the neighbours.",
+  "checked": false
+ },
+ {
+  "id": "so-fact-jerash-plaza",
+  "who": "so-ingrid",
+  "use": [
+   "day"
+  ],
+  "ar": "ستة وخمسين! يعني أنا كنت غلطانة بالمرتين.",
+  "en": "Fifty-six! So I was wrong both times.",
+  "checked": false
+ },
+ {
+  "id": "so-fact-jerash-theatre",
+  "who": "so-haitham",
+  "use": [
+   "day"
+  ],
+  "ar": "ثلاث آلاف كرسي حجر. فجيبوا معكم مخدة.",
+  "en": "Three thousand seats of stone. So bring a cushion.",
+  "checked": false
+ },
+ {
+  "id": "so-fact-jerash-cardo",
+  "who": "so-samar",
+  "use": [
+   "day"
+  ],
+  "ar": "الحجار محطوطة بالمايل، عشان العجلات ما تعلق. مهندسين!",
+  "en": "The stones lie at a slant, so the wheels do not get stuck. Engineers!",
+  "checked": false
+ },
+ {
+  "id": "so-fact-jerash-artemis",
+  "who": "so-samar",
+  "use": [
+   "day"
+  ],
+  "ar": "بترقص شوي مع الهوا. عشان هيك ما وقعت.",
+  "en": "They dance a little in the wind. That is why they did not fall.",
+  "checked": false
+ },
+ {
+  "id": "so-fact-jerash-quake",
+  "who": "so-yusra",
+  "use": [
+   "day"
+  ],
+  "ar": "نامت ألف سنة. وأنا بصحى تعبانة من ثماني ساعات.",
+  "en": "She slept for a thousand years. I wake up tired after eight hours.",
+  "checked": false
  }
 ]

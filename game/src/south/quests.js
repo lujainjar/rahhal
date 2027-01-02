@@ -45,6 +45,11 @@ export const QUESTS = [
   { id: 'snap', place: 'aqaba', by: 'tala', from: 'beach', line: 'snap', name: ['Four pictures under water', 'أربع صور تحت المي'], note: ['Aqaba. Tala, the diver on the beach', 'العقبة. تالا، الغوّاصة عالشاطئ'], end: 'phone', jd: 35 },
   { id: 'tank', place: 'aqaba', by: 'tala', from: 'beach', line: 'tank', name: ['The sleeping tank', 'الدبابة النايمة'], note: ['Aqaba. Tala, the diver on the beach', 'العقبة. تالا، الغوّاصة عالشاطئ'], end: 'phone', jd: 40 },
   { id: 'spice', place: 'aqaba', by: 'karam', from: 'corniche', line: 'spice', name: ['The rice is on the fire', 'الرز عالنار'], note: ["Aqaba. Karam, at The Fisherman's Table", 'العقبة. كرم، بمطعم الصيّاد'], end: 'near', jd: 30 },
+  { id: 'chariot', place: 'jerash', by: 'marwan', from: 'arch', line: 'chariot', name: ['Three rounds', 'ثلاث لفّات'], note: ['Jerash. Marwan, at the hippodrome', 'جرش. مروان، بميدان السباق'], end: 'near', jd: 40 },
+  { id: 'quiz', place: 'jerash', by: 'ingrid', from: 'plaza', line: 'quiz', name: ['Ingrid has questions', 'إنغريد عندها أسئلة'], note: ['Jerash. Ingrid, on the Oval Plaza', 'جرش. إنغريد، بالساحة البيضاوية'], end: 'near', jd: 30 },
+  { id: 'pipes', place: 'jerash', by: 'haitham', from: 'theatre', line: 'pipes', name: ['Bagpipes in a Roman theatre', 'قربة بالمسرح الروماني'], note: ['Jerash. Haitham, in the South Theatre', 'جرش. هيثم، بالمسرح الجنوبي'], end: 'near', jd: 30 },
+  { id: 'raise', place: 'jerash', by: 'samar', from: 'cardo', line: 'raise', name: ['Stand up, column!', 'قوم يا عامود!'], note: ['Jerash. Dr. Samar, on the street of columns', 'جرش. د. سمر، بشارع الأعمدة'], end: 'near', jd: 35 },
+  { id: 'mosaic', place: 'jerash', by: 'yusra', from: 'cardo', line: 'mosaic', name: ['The hidden floor', 'الأرضية المخبّاية'], note: ['Jerash. Yusra, in the hidden church', 'جرش. يسرى، بالكنيسة المخبّاية'], end: 'near', jd: 35 },
 ];
 const COFFEE = [
   { q: ['Which hand gives the cup?', 'بأي إيد بتعطي الفنجان؟'], a: [[['The right', 'اليمين'], 1], [['The left', 'الشمال'], 0]] },
@@ -71,7 +76,11 @@ export function makeQuests(w, S, P, folk, get) {
   const plays = makePlays(w, S, P, { folk, low: w.low, get }), game = (id) => ({ k: 'play', id });
 
   /* ---------- what there is to do ---------- */
-  const MAKE = P.name === 'aqaba' ? {
+  const MAKE = P.name === 'jerash' ? {
+    chariot: () => [act([st.hippo.x + 9.5, st.hippo.z + 56], ['Climb on the chariot', 'اركب العرباية'], ['Go in through the gates to the chariots', 'ادخل{|ي} من البوّابات عند العربايات'], { r: 5 }), game('chariot')], pipes: () => [act([st.echo.x, st.echo.z], ['Take the pipes', 'خذ القربة'], ['Stand on the round stone', 'اوقف{|ي} عالحجر المدوّر'], { r: 2.6 }), game('pipes')],
+    raise: () => [act(st.cardo(212, -10.5).slice(0, 2), ['Start the crane', 'شغّل الونش'], ['Go to the crane', 'روح عند الونش'], { r: 3 }), game('raise')], mosaic: () => [go([st.floor.x, st.floor.z + 2], 6, ['Stand on the floor', 'اوقف{|ي} عالأرضية']), game('mosaic')],
+    quiz: () => [read('jerash-plaza', ['Read the board on the plaza', 'اقرأ لوحة الساحة']), read('jerash-arch', ["Read the board at Hadrian's Arch", 'اقرأ لوحة قوس هادريان']), read('jerash-quake', ['Read the board on the street of columns', 'اقرأ لوحة شارع الأعمدة']), game('quiz')],
+  } : P.name === 'aqaba' ? {
     boat: () => [act([st.tour.x, st.tour.z], ['Get in the boat', 'اركب القارب'], ['Walk down the pier to the yellow boat', 'امش{|ي} عالرصيف للقارب الأصفر'], { r: 4 }), game('boat')], fish: () => [act([st.pier.x0 - 1.5, st.pier.z], ['Take the rod', 'خذ الصنارة'], ['Go to the end of the pier', 'روح لآخر الرصيف'], { r: 3.4 }), game('fish')],
     snap: () => [go([st.edge(-400) - 4, -400], 10, ['Go into the water', 'انزل{|ي} عالمي']), game('snap')], tank: () => [go([st.edge(-430) - 4, -430], 12, ['Go into the water', 'انزل{|ي} عالمي']), game('tank')], spice: () => [game('spice')],
   } : P.name === 'sea' ? {

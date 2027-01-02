@@ -1105,6 +1105,86 @@
    "pitch": 1,
    "speed": 1.0,
    "stability": 0.5
+  },
+  "so-labib": {
+   "voiceId": "HTa3O9G0JFDrJougVHOv",
+   "sex": "male",
+   "age": "middle_aged",
+   "sound": "the guide, the same voice in every place",
+   "find": [],
+   "pitch": 1,
+   "speed": 1.0,
+   "stability": 0.5
+  },
+  "so-samar": {
+   "voiceId": "s7VusoUfleDWGRQNqsF6",
+   "sex": "female",
+   "age": "middle_aged",
+   "sound": "jerash",
+   "find": [],
+   "pitch": 1,
+   "speed": 1.0,
+   "stability": 0.5
+  },
+  "so-haitham": {
+   "voiceId": "qOmEDyGk7RLau20WAQyt",
+   "sex": "male",
+   "age": "middle_aged",
+   "sound": "jerash",
+   "find": [],
+   "pitch": 1,
+   "speed": 1.0,
+   "stability": 0.5
+  },
+  "so-marwan": {
+   "voiceId": "MjDXUiAjxyAeISiFSsev",
+   "sex": "male",
+   "age": "middle_aged",
+   "sound": "jerash",
+   "find": [],
+   "pitch": 1,
+   "speed": 1.0,
+   "stability": 0.5
+  },
+  "so-yusra": {
+   "voiceId": "2RafFuS0Cw1Tg2XUL2au",
+   "sex": "female",
+   "age": "middle_aged",
+   "sound": "jerash",
+   "find": [],
+   "pitch": 1,
+   "speed": 1.0,
+   "stability": 0.5
+  },
+  "so-fayez": {
+   "voiceId": "HHqFol5XDXIv6VsJiEGS",
+   "sex": "male",
+   "age": "middle_aged",
+   "sound": "jerash",
+   "find": [],
+   "pitch": 1,
+   "speed": 1.0,
+   "stability": 0.5
+  },
+  "so-ingrid": {
+   "voiceId": "2YA2Voh17n8BjKM2Lnw6",
+   "sex": "female",
+   "age": "middle_aged",
+   "sound": "jerash",
+   "find": [],
+   "pitch": 1,
+   "speed": 1.0,
+   "stability": 0.5
+  },
+  "so-omsalim": {
+   "voiceId": "KtHC522NQs3BSaoerGyP",
+   "sex": "female",
+   "age": "middle_aged",
+   "sound": "jerash",
+   "find": [],
+   "pitch": 1,
+   "speed": 1.0,
+   "stability": 0.5
   }
  }
 }

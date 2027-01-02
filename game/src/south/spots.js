@@ -1,6 +1,7 @@
 // The names of what you stand at, for the goal and the small map: [x, z, how near, english, color]
 export function spotsOf(P) {
   const p = P.D.points, S = P.sites, g = P.gorge, f = (c, b) => [c.x + c.nx * b, c.z + c.nz * b];
+  if (S?.spots) return [...S.spots, [P.stop.out[0], P.stop.out[1], 30, 'Bus stop']];
   if (P.name === 'rum') { const A = S.arches, K = S.khazali.line; return [[p.centre[0], p.centre[1] + 260, 260, 'Rum Village'], [S.spring.x, S.spring.z, 60, "Lawrence's Spring"], [...K[0], 60, 'Khazali Canyon'], [...K[Math.floor(K.length / 2)], 75, 'Khazali Canyon', 0], [A.little.x, A.little.z, 80, 'The Little Bridge'], [A.fruth.x, A.fruth.z, 100, 'Um Fruth Bridge'], [A.burdah.x, A.burdah.z, 130, 'Burdah Arch'], [S.tents.x, S.tents.z, 70, 'The tent camp'], [S.domes.x, S.domes.z, 80, 'The dome camp']]; }
   if (P.name === 'aqaba') return [[S.flag.x, S.flag.z, 45, 'The big flag'], [S.fort.x, S.fort.z, 32, 'Aqaba Fort'], [150, -154, 95, 'The market street'], [84, 330, 110, 'The marina'], [-60, -248, 50, 'The fishing pier'], [S.edge(-440) + 10, -440, 110, 'The beach'], [-60, -470, 90, 'The reef', 0], [S.table.x, S.table.z, 24, "The Fisherman's Table"], [150, 30, 30, 'Bus stop']];
   if (P.name === 'sea') return [[18, 6, 46, 'The beach'], [S.mud.x, S.mud.z, 22, 'The mud pool'], [S.pier.x0, S.pier.z, 22, 'The pier'], [S.island.x, S.island.z, 24, 'The salt island'], [S.shore(-165), -165, 85, 'The salt shore'], [S.poles[0].x, S.poles[0].z, 60, 'Where the sea was'], [P.stop.out[0], P.stop.out[1], 30, 'Bus stop']];

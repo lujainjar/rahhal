@@ -13,7 +13,7 @@ import lines from '../../content/south-lines.json';
 
 export const STATION = { x: 248, z: 3624, yaw: 1.96 }; // the real South Bus Station of Amman (OpenStreetMap node 2101413958)
 const NAME = { amman: { en: 'Amman', ar: 'عمّان' }, petra: { en: 'Petra', ar: 'البتراء' }, rum: { en: 'Wadi Rum', ar: 'وادي رم' }, sea: { en: 'The Dead Sea', ar: 'البحر الميت' }, aqaba: { en: 'Aqaba', ar: 'العقبة' }, jerash: { en: 'Jerash', ar: 'جرش' }, ajloun: { en: 'Ajloun', ar: 'عجلون' } }, JD = { petra: 11, rum: 12, sea: 5, aqaba: 12, jerash: 4, ajloun: 5 }, HOURS = { petra: 3, rum: 4, sea: 1, aqaba: 4, jerash: 1, ajloun: 2 };
-const ROUTES = ['petra', 'rum', 'sea', 'aqaba'], KEY = 'ammanTicket', MAN = 'The ticket man';
+const ROUTES = ['petra', 'rum', 'sea', 'aqaba', 'jerash'], KEY = 'ammanTicket', MAN = 'The ticket man';
 export function makeTravel(w, S) {
   const el = document.createElement('div'); el.id = 'trip'; el.dataset.asis = ''; el.hidden = true; el.innerHTML = '<div><h2 dir="auto"></h2><p></p><p class="too"></p><div class="band"></div><i></i></div>'; document.body.append(el);
   let on = false, last = -1, home = null, ticket = null, shown = ''; try { ticket = localStorage[KEY] || null; } catch {}

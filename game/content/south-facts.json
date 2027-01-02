@@ -551,5 +551,145 @@
    "https://divemagazine.com/scuba-diving-travel/aqabas-underwater-military-museum"
   ],
   "by": "so-tala"
+ },
+ {
+  "id": "jerash-arch",
+  "where": "jerash",
+  "title": {
+   "en": "Hadrian's Arch",
+   "ar": "قوس هادريان"
+  },
+  "sign": {
+   "en": "The Roman emperor Hadrian spent the winter of 129 to 130 here. The city built this arch for his visit.",
+   "ar": "أمضى الإمبراطور الروماني هادريان شتاء عام 129-130 هنا، وبنت المدينة هذا القوس من أجل زيارته."
+  },
+  "told": {
+   "en": "They built all this for one guest. We make coffee, and that is that.",
+   "ar": "بنوا كل هاد عشان ضيف واحد. وإحنا بنعمل قهوة وبنخلص."
+  },
+  "sources": [
+   "https://www.lonelyplanet.com/jordan/jerash-and-the-north/jerash"
+  ],
+  "by": "so-fayez"
+ },
+ {
+  "id": "jerash-hippo",
+  "where": "jerash",
+  "title": {
+   "en": "The Hippodrome",
+   "ar": "ميدان السباق"
+  },
+  "sign": {
+   "en": "About 15,000 people could sit here and watch the chariots. It is one of the smallest Roman race tracks that we know.",
+   "ar": "كان يتسع لنحو 15 ألف متفرج يشاهدون سباق العربات، وهو من أصغر ميادين السباق الرومانية المعروفة."
+  },
+  "told": {
+   "en": "The smallest track, but the biggest noise. Ask the neighbours.",
+   "ar": "أصغر ميدان، بس أكبر صوت. اسألوا الجيران."
+  },
+  "sources": [
+   "https://www.worldhistory.org/image/19042/jerash-hippodrome/"
+  ],
+  "by": "so-marwan"
+ },
+ {
+  "id": "jerash-plaza",
+  "where": "jerash",
+  "title": {
+   "en": "The Oval Plaza",
+   "ar": "الساحة البيضاوية"
+  },
+  "sign": {
+   "en": "56 columns stand around this plaza. A plaza with the shape of an egg is very rare in the Roman world.",
+   "ar": "يحيط بالساحة 56 عامودًا. والساحات البيضاوية نادرة جدًا في العالم الروماني."
+  },
+  "told": {
+   "en": "Fifty-six! So I was wrong both times.",
+   "ar": "ستة وخمسين! يعني أنا كنت غلطانة بالمرتين."
+  },
+  "sources": [
+   "https://www.lonelyplanet.com/jordan/jerash-and-the-north/jerash"
+  ],
+  "by": "so-ingrid"
+ },
+ {
+  "id": "jerash-theatre",
+  "where": "jerash",
+  "title": {
+   "en": "The South Theatre",
+   "ar": "المسرح الجنوبي"
+  },
+  "sign": {
+   "en": "The theatre was begun around the year 90. More than 3,000 people could sit here, and the Jerash Festival still uses it.",
+   "ar": "بدأ بناء المسرح نحو عام 90 للميلاد، ويتسع لأكثر من 3000 شخص، وما زال مهرجان جرش يُقام فيه."
+  },
+  "told": {
+   "en": "Three thousand seats of stone. So bring a cushion.",
+   "ar": "ثلاث آلاف كرسي حجر. فجيبوا معكم مخدة."
+  },
+  "sources": [
+   "https://news.artnet.com/art-world/huge-jerash-jordan-pompeii-middle-easy-2708480"
+  ],
+  "by": "so-haitham"
+ },
+ {
+  "id": "jerash-cardo",
+  "where": "jerash",
+  "title": {
+   "en": "The street of columns",
+   "ar": "شارع الأعمدة"
+  },
+  "sign": {
+   "en": "This was the main street of the city. In the big stones you can still see the tracks of the wheels.",
+   "ar": "كان هذا الشارع الرئيسي للمدينة، وما زالت آثار العجلات ظاهرة على حجارته الكبيرة."
+  },
+  "told": {
+   "en": "The stones lie at a slant, so the wheels do not get stuck. Engineers!",
+   "ar": "الحجار محطوطة بالمايل، عشان العجلات ما تعلق. مهندسين!"
+  },
+  "sources": [
+   "https://www.lonelyplanet.com/jordan/jerash-and-the-north/jerash"
+  ],
+  "by": "so-samar"
+ },
+ {
+  "id": "jerash-artemis",
+  "where": "jerash",
+  "title": {
+   "en": "The Temple of Artemis",
+   "ar": "معبد أرتميس"
+  },
+  "sign": {
+   "en": "Eleven columns of the front are still standing, each about 13 metres high. They move a little in the wind.",
+   "ar": "ما زال أحد عشر عامودًا من الواجهة قائمًا، ارتفاع كل منها نحو 13 مترًا، وهي تتحرك قليلًا مع الريح."
+  },
+  "told": {
+   "en": "They dance a little in the wind. That is why they did not fall.",
+   "ar": "بترقص شوي مع الهوا. عشان هيك ما وقعت."
+  },
+  "sources": [
+   "https://en.wikipedia.org/wiki/Temple_of_Artemis,_Jerash"
+  ],
+  "by": "so-samar"
+ },
+ {
+  "id": "jerash-quake",
+  "where": "jerash",
+  "title": {
+   "en": "The city that slept",
+   "ar": "المدينة النائمة"
+  },
+  "sign": {
+   "en": "A big earthquake in 749 broke the city. In 1806 a traveller, Seetzen, found the ruins under the sand.",
+   "ar": "دمّر زلزال كبير المدينة عام 749، وفي عام 1806 عثر الرحّالة زيتسن على آثارها تحت الرمال."
+  },
+  "told": {
+   "en": "She slept for a thousand years. I wake up tired after eight hours.",
+   "ar": "نامت ألف سنة. وأنا بصحى تعبانة من ثماني ساعات."
+  },
+  "sources": [
+   "https://www.nationalgeographic.com/history/history-magazine/article/roman-ruins-jerash-jordan"
+  ],
+  "by": "so-yusra"
  }
 ]

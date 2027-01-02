@@ -1098,5 +1098,245 @@
   "ar": "The desert teaches you patience. Aqaba... teaches you why.",
   "lang": "en",
   "checked": true
+ },
+ {
+  "id": "so-labib-hi",
+  "who": "so-labib",
+  "use": [
+   "film"
+  ],
+  "ar": "أهلين بجرش. بخمس دنانير، بخلّي العواميد تحكي.",
+  "en": "Welcome to Jerash. Five dinars, and I make the columns talk.",
+  "checked": false
+ },
+ {
+  "id": "so-labib-hi-en",
+  "who": "so-labib",
+  "use": [
+   "film"
+  ],
+  "ar": "Welcome to Jerash. Five dinars, and I make the columns talk.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-labib-no",
+  "who": "so-labib",
+  "use": [
+   "film"
+  ],
+  "ar": "على مهلكم. إلها ألفين سنة بتستنّى.",
+  "en": "No rush. She has been waiting two thousand years.",
+  "checked": false
+ },
+ {
+  "id": "so-labib-no-en",
+  "who": "so-labib",
+  "use": [
+   "film"
+  ],
+  "ar": "No rush. She has been waiting two thousand years.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-labib-poor",
+  "who": "so-labib",
+  "use": [
+   "film"
+  ],
+  "ar": "ولا يهمكم. الحجر بحكي ببلاش.",
+  "en": "No problem. The stones talk for free.",
+  "checked": false
+ },
+ {
+  "id": "so-labib-poor-en",
+  "who": "so-labib",
+  "use": [
+   "film"
+  ],
+  "ar": "No problem. The stones talk for free.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-labib-back",
+  "who": "so-labib",
+  "use": [
+   "film"
+  ],
+  "ar": "سمعتوهم؟ هلأ امشوا بينهم.",
+  "en": "Did you hear them? Now go and walk among them.",
+  "checked": false
+ },
+ {
+  "id": "so-labib-back-en",
+  "who": "so-labib",
+  "use": [
+   "film"
+  ],
+  "ar": "Did you hear them? Now go and walk among them.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-labib-f1",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "مدينة نامت... وعواميدها ضلّت واقفة.",
+  "en": "A city fell asleep... and its columns stayed standing.",
+  "checked": false
+ },
+ {
+  "id": "so-labib-f1-en",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "A city fell asleep... and its columns stayed standing.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-labib-f2",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "القيصر هادريان إجا ضيف. فبنوله باب.",
+  "en": "Emperor Hadrian came as a guest. So they built him a door.",
+  "checked": false
+ },
+ {
+  "id": "so-labib-f2-en",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "Emperor Hadrian came as a guest. So they built him a door.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-labib-f3",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "ست وخمسين عامود، ماسكين إيدين بعض.",
+  "en": "Fifty-six columns, holding hands.",
+  "checked": false
+ },
+ {
+  "id": "so-labib-f3-en",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "Fifty-six columns, holding hands.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-labib-f4",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "هون مشيت العربايات. وآثارها لسا بالحجر.",
+  "en": "Chariots drove here. Their tracks are still in the stone.",
+  "checked": false
+ },
+ {
+  "id": "so-labib-f4-en",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "Chariots drove here. Their tracks are still in the stone.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-labib-f5",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "وهون، الهمسة بتوصل لآخر صف.",
+  "en": "And here, a whisper reaches the last row.",
+  "checked": false
+ },
+ {
+  "id": "so-labib-f5-en",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "And here, a whisper reaches the last row.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-labib-f6",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "هزّتها الأرض. وانحنت، وما وقعت.",
+  "en": "The earth shook them. They bent, and did not fall.",
+  "checked": false
+ },
+ {
+  "id": "so-labib-f6-en",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "The earth shook them. They bent, and did not fall.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-labib-f7",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "والنهر بينهم. مدينة بتتذكّر، ومدينة بتخبز.",
+  "en": "A river between them. One city remembers, one bakes bread.",
+  "checked": false
+ },
+ {
+  "id": "so-labib-f7-en",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "A river between them. One city remembers, one bakes bread.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-labib-f8",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "روما راحت. وجرش ضلّت... تستقبل الضيوف.",
+  "en": "Rome is gone. Jerash still... welcomes her guests.",
+  "checked": false
+ },
+ {
+  "id": "so-labib-f8-en",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "Rome is gone. Jerash still... welcomes her guests.",
+  "lang": "en",
+  "checked": true
  }
 ]
