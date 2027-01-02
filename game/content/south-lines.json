@@ -1318,5 +1318,145 @@
   "ar": "صبّيتوها زي أهل البيت. والبيت بيتكم.",
   "en": "You poured it like people of the house. And this house is yours.",
   "checked": false
+ },
+ {
+  "id": "so-mutlaq-q-camel",
+  "who": "so-mutlaq",
+  "use": [
+   "day"
+  ],
+  "ar": "عنّا سباق جمال لعند آخر الأعلام! والجمل إذا حبّكم، بطير. بتركبوا؟",
+  "en": "We have a camel race to the last flags! And if a camel likes you, it flies. Will you ride?",
+  "checked": false
+ },
+ {
+  "id": "so-mutlaq-q-camel-done",
+  "who": "so-mutlaq",
+  "use": [
+   "day"
+  ],
+  "ar": "سبقتوهم! هالجمل من اليوم صاحبكم.",
+  "en": "You beat them! From today this camel is your friend.",
+  "checked": false
+ },
+ {
+  "id": "so-mutlaq-q-camel-no",
+  "who": "so-mutlaq",
+  "use": [
+   "day"
+  ],
+  "ar": "خسرتوا، بس الجمل مبسوط. كمان مرة؟",
+  "en": "You lost, but the camel is happy. Once more?",
+  "checked": false
+ },
+ {
+  "id": "so-zayed-q-race",
+  "who": "so-zayed",
+  "use": [
+   "day"
+  ],
+  "ar": "ابن عمي صقر بقول إنه أسرع سوّاق برم. بدي أشوف وجهه لما يخسر. بتسابقوه؟",
+  "en": "My cousin Saqr says he is the fastest driver in Rum. I want to see his face when he loses. Will you race him?",
+  "checked": false
+ },
+ {
+  "id": "so-zayed-q-race-done",
+  "who": "so-zayed",
+  "use": [
+   "day"
+  ],
+  "ar": "سمعتوا؟ صقر بقول الجيب خربان. كل مرة نفس الحكي!",
+  "en": "Did you hear? Saqr says his jeep is broken. Every time the same story!",
+  "checked": false
+ },
+ {
+  "id": "so-zayed-q-race-no",
+  "who": "so-zayed",
+  "use": [
+   "day"
+  ],
+  "ar": "صقر وصل، وشرب الشاي وهو يستنّى فيكم. كمان مرة!",
+  "en": "Saqr arrived, and drank his tea waiting for you. Once more!",
+  "checked": false
+ },
+ {
+  "id": "so-hamad-q-zarb",
+  "who": "so-hamad",
+  "use": [
+   "day"
+  ],
+  "ar": "إيدي محروقة والضيوف جايين. بتطبخوا الزرب إنتوا، وأنا بحكيلكم شو تعملوا؟",
+  "en": "My hand is burnt and the guests are coming. Will you cook the zarb, and I tell you what to do?",
+  "checked": false
+ },
+ {
+  "id": "so-hamad-q-zarb-done",
+  "who": "so-hamad",
+  "use": [
+   "day"
+  ],
+  "ar": "الله! طري، وريحته واصلة للعقبة. هاد أكل شيوخ.",
+  "en": "Wow! So soft, and they can smell it in Aqaba. This is food for sheikhs.",
+  "checked": false
+ },
+ {
+  "id": "so-hamad-q-zarb-no",
+  "who": "so-hamad",
+  "use": [
+   "day"
+  ],
+  "ar": "احترق! خلص، بنحكي للضيوف إنه مدخّن عن قصد. كمان مرة.",
+  "en": "It burnt! Fine, we tell the guests it is smoked on purpose. Once more.",
+  "checked": false
+ },
+ {
+  "id": "so-khalaf-q-donkey",
+  "who": "so-khalaf",
+  "use": [
+   "day"
+  ],
+  "ar": "الحمار هرب! اسمه سريع، وهو مش سريع، بس عنيد. بتمسكولي إياه؟",
+  "en": "The donkey ran away! His name is Saree', it means fast. He is not fast, but he is stubborn. Will you catch him for me?",
+  "checked": false
+ },
+ {
+  "id": "so-khalaf-q-donkey-done",
+  "who": "so-khalaf",
+  "use": [
+   "day"
+  ],
+  "ar": "رجع! شايفين وجهه؟ ولا كأنه عمل إشي.",
+  "en": "He is back! Do you see his face? As if he did nothing.",
+  "checked": false
+ },
+ {
+  "id": "so-nayef-q-tray",
+  "who": "so-nayef",
+  "use": [
+   "day"
+  ],
+  "ar": "خمس كاسات شاي لهالة، عند القبور. لا تركضوا، ولا تخبطوا بحدا. الشاي بزعل.",
+  "en": "Five glasses of tea for Hala, at the tombs. Do not run, and do not bump into anybody. The tea gets upset.",
+  "checked": false
+ },
+ {
+  "id": "so-nayef-q-tray-no",
+  "who": "so-nayef",
+  "use": [
+   "day"
+  ],
+  "ar": "الشاي راح عالأرض. الأرض شبعت، وهالة لسّا عطشانة. كمان مرة.",
+  "en": "The tea went on the ground. The ground is full, and Hala is still thirsty. Once more.",
+  "checked": false
+ },
+ {
+  "id": "so-hala-q-tray-done",
+  "who": "so-hala",
+  "use": [
+   "day"
+  ],
+  "ar": "شاي! ووصل سخن! أبو نايف بيعرف مين يبعث.",
+  "en": "Tea! And it is still hot! Abu Nayef knows whom to send.",
+  "checked": false
  }
 ]

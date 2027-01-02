@@ -42,7 +42,7 @@ export function makeLife({ scene, city, low, loadModel }) {
   const { geo, K } = city, people = [], cars = [], others = [], // others: big things on the road that are not ours (buses)
     kinds = {}, a = {}, b = {};
   const mood = { people: 1, cars: 1, hurry: 1, who: null }; // how busy the city is now, set by src/alive
-  const MAXP = low ? 20 : 64, MAXC = low ? 9 : 26, RP = low ? 55 : 95, RC = low ? 130 : 240;
+  const MAXP = low ? 20 : 64, MAXC = low ? 14 : 40, RP = low ? 55 : 95, RC = low ? 110 : 190;
 
   /* ---------- choosing the way ---------- */
   // move m along its street; at a crossing maybe take another one. false: dead end

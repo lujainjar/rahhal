@@ -3,6 +3,7 @@
 //   shops.get(id)                 { door, owner, floor, room } in world metres, see src/city/rooms.js
 //   shops.carry('togo', '#24120a') / shops.carry(null)   something in the player's hand while walking
 //   shops.on((what, id, data) => ...)   'in', 'out', 'sit', 'stand', 'order', 'served', 'finished'
+import { has } from '../city/moonlit.js';
 import { closeUp } from '../missions/people.js';
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -47,9 +48,9 @@ export function makeShops(w, { quest = () => false } = {}) {
   // the light on the player: that of the room they are in
   const mine = lights(), dressed = new WeakMap();
   // lamp light on top of what the material already does (the painted skin and clothes of src/characters/body.js). New clothes come later: look again
-  const dress = (root, U) => root.traverse((m) => { if (m.isMesh) for (const q of [m.material].flat()) if (dressed.get(q) !== q.onBeforeCompile) {
+  const dress = (root, U) => root.traverse((m) => { if (m.isMesh) for (const q of [m.material].flat()) if (!has(q.onBeforeCompile, dressed.get(q))) {
     const a = q.onBeforeCompile, key = q.customProgramCacheKey() + '|room'; lit(q, U, 0.5); const b = q.onBeforeCompile, both = (s, r) => { a.call(q, s, r); b.call(q, s, r); };
-    q.onBeforeCompile = both; q.customProgramCacheKey = () => key; dressed.set(q, both); q.needsUpdate = true; } });
+    both.inner = a; q.onBeforeCompile = both; q.customProgramCacheKey = () => key; dressed.set(q, both); q.needsUpdate = true; } });
 
   /* ---------- people ---------- */
   async function person(s, who, x, z, yaw, near = !low) { // near: with the clothes for close by (the seller always)
