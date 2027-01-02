@@ -7,6 +7,9 @@ export const PLACES = {
   petra: { x: -7000, z: 17000, fog: [500, 7500], stop: [1540, -190, 2.6, 15] },
   rum: { x: 19600, z: 0, fog: [1400, 15000], stop: [0, 260, 0.4, 15] },
   sea: { x: -24000, z: 2000, fog: [1100, 13000], stop: [92, 34, -1.57, 16] },
+  aqaba: { x: -24000, z: 34000, fog: [1500, 12000], stop: [150, 30, -1.57, 17] },
+  jerash: { x: 24000, z: 30000, fog: [900, 6500], stop: [150, 330, 3.14, 17] },
+  ajloun: { x: 46000, z: 16000, fog: [900, 7000], stop: [232, 150, 2.4, 17] },
 };
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v), smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const hash = (i, j) => { let h = Math.imul(i, 374761393) + Math.imul(j, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
@@ -26,6 +29,13 @@ export function unpack(buf, D) {
   return out;
 }
 
+// the small shapes of Aqaba, Jerash and Ajloun. r: how much is rock, quiet: 0 where the ground was made level
+const KIND = {
+  aqaba(L, x, z, h, r, quiet, fine) { const up = h - L.D.sea; if (up < -0.3) { const reef = smooth(-690, -610, z) * (1 - smooth(-330, -260, z)) * smooth(-9, -5, up); return reef && fine < 7 ? h + reef * quiet * (Math.max(0, noise(x / 9, z / 9)) * 1.5 + Math.max(0, noise(x / 3.7, z / 3.7)) * 0.7 - 0.25) : h + quiet * noise(x / 20, z / 20) * 0.18; }
+    if (r > 0.01) { const c = 1 - Math.abs(noise(x / 60, z / 48)), d = 1 - Math.abs(noise(x / 22 + 5, z / 20)); h -= r * (c ** 5 * 17 + (fine < 13 ? d ** 4 * 6 : 2) - 7); L.deep = r * Math.min(1, c ** 5 * 0.75 + d ** 4 * 0.3); } return h + quiet * (1 - r) * smooth(0.6, 3, up) * (noise(x / 24, z / 24) * 0.22 + (fine < 7 ? noise(x / 6, z / 6) * 0.05 : 0)); },
+  jerash(L, x, z, h, r, quiet, fine) { if (r > 0.01 && fine < 7) { const t = (h + noise(x / 40, z / 40) * 3) / 2.2, q = t - Math.floor(t); h += r * 1.2 * (smooth(0.3, 0.7, q) - q); } return h + quiet * (noise(x / 34, z / 34) * 0.55 + (fine < 7 ? noise(x / 9, z / 9) * 0.16 : 0)); },
+  ajloun(L, x, z, h, r, quiet, fine) { if (r > 0.01 && fine < 7) { const t = (h + noise(x / 30, z / 30) * 4) / 2.8, q = t - Math.floor(t); h += r * 1.6 * (smooth(0.25, 0.75, q) - q); } return h + quiet * (noise(x / 40, z / 40) * 0.9 + (fine < 7 ? noise(x / 11, z / 11) * 0.28 : 0)); },
+};
 export class Land {
   constructor(name, D, H) { this.name = name; this.D = D; this.H = H; this.at = PLACES[name]; this.gx = this.gz = 0; this.flat = []; this.cuts = []; this.trails = []; this.bowls = []; this.bins = new Map(); }
   inside(x, z, m = 0) { const { x0, z0, step, nx, nz } = this.D; return x > x0 + m && z > z0 + m && x < x0 + (nx - 1) * step - m && z < z0 + (nz - 1) * step - m; }
@@ -42,6 +52,7 @@ export class Land {
   height(x, z, fine = 1) {
     this.deep = 0; let h = this.bare(x, z); const s = Math.hypot(this.gx, this.gz), rum = this.name === 'rum'; let r = smooth(0.34, 0.72, s), quiet = 1;
     for (const f of this.flat) { const d = Math.hypot(x - f.x, z - f.z); if (d < f.r + f.soft) { const k = 1 - smooth(f.r, f.r + f.soft, d); h += (f.y - h) * k; quiet = Math.min(quiet, 1 - k); } } r *= quiet;
+    if (KIND[this.name]) return this.works(x, z, KIND[this.name](this, x, z, h, r, quiet, fine, s), fine);
     if (this.D.sea !== undefined) { const end = smooth(4250, 8200, Math.abs(z)); if (end > 0) h += (this.D.sea - 60 - h) * end; // to the south and the north the sea goes on. The Dead Sea: gullies washed out of soft layers, and a shore in lobes
       const up = h - this.D.sea, near = smooth(-7, -2.5, up) * (1 - smooth(1.6, 4, up)), c = 1 - Math.abs(noise(x / 44, z / 30)), d = 1 - Math.abs(noise(x / 19 + 5, z / 14)); if (r > 0.01) { h -= r * (c * c * c * c * 8 + (fine < 13 ? d * d * d * 3 : 1.2) - 4); this.deep = r * Math.min(1, c * c * c * c * 0.7 + d * d * d * 0.25); if (fine < 7) { const t = (h + noise(x / 50, z / 50) * 4) / 4.2, q = t - Math.floor(t); h += r * 2.4 * (smooth(0.25, 0.75, q) - q); } }
       h += quiet * (near * (noise(x / 23, z / 19) * 0.46 + noise(x / 7.5, z / 7.5) * 0.13) + (1 - near) * (1 - r) * (up > 0 ? noise(x / 26, z / 26) * 0.5 + (fine < 7 ? noise(x / 7, z / 7) * 0.12 : 0) : 0)); return this.works(x, z, h, fine);

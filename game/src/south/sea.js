@@ -4,6 +4,7 @@ import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { many } from './carve.js';
 import { noise } from './plan.js';
+import { makeWater } from './water.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, rand = (s) => () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
 const hash = (i, j) => { const v = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return v - Math.floor(v); };
@@ -65,26 +66,7 @@ export function build({ S, land, low, w, D, place }) {
 
   /* ---------- the water ---------- */
   const bottom = (x, z) => { let h = land.height(x, z, 3); for (const q of pans) { const d = (x - q.x) ** 2 + (z - q.z) ** 2; if (d < (q.R * 2.3) ** 2) h = Math.max(h, q.h(x, z) ?? -1e9); } return h; }; S.bottom = (x, z) => { let h = land.foot(x, z); for (const q of pans) { const d = (x - q.x) ** 2 + (z - q.z) ** 2; if (d < (q.R * 2.3) ** 2) h = Math.max(h, q.h(x, z) ?? -1e9); } return h; };
-  const pack = (n, m, f) => { const a = new Uint8Array(n * m * 4); for (let j = 0, k = 0; j < m; j++) for (let i = 0; i < n; i++, k += 4) { const d = Math.sqrt(clamp(f(i, j) + 1, 0, 64) / 64) * 255; a[k] = Math.floor(d); a[k + 1] = (d % 1) * 255; a[k + 3] = 255; } const t = new T.DataTexture(a, n, m); t.needsUpdate = true; return t; };
-  // how deep it is, fine near the beach and coarse everywhere. Half floats, so the edge of the water is a clean line
-  const deep = (n, m, f) => { const a = new Uint16Array(n * m); for (let j = 0, k = 0; j < m; j++) for (let i = 0; i < n; i++, k++) a[k] = T.DataUtils.toHalfFloat(clamp(f(i, j), -60, 60)); const t = new T.DataTexture(a, n, m, T.RedFormat, T.HalfFloatType); t.magFilter = t.minFilter = T.LinearFilter; t.needsUpdate = true; return t; }; void pack;
-  const Q = low ? 2.4 : 1.6, BX = [-130, -300, 200, 620], nx = Math.round(BX[2] / Q), nz = Math.round(BX[3] / Q), fine = deep(nx, nz, (i, j) => sea - bottom(BX[0] + (i + 0.5) * Q, BX[1] + (j + 0.5) * Q)), wideT = deep(D.nx >> 1, D.nz >> 1, (i, j) => sea - land.H[j * 2 * D.nx + i * 2]);
-  const U = { tF: { value: fine }, tW: { value: wideT }, bF: { value: new T.Vector4(BX[0], BX[1], 1 / (nx * Q), 1 / (nz * Q)) }, bW: { value: new T.Vector4(D.x0, D.z0, 1 / (D.nx * D.step), 1 / (D.nz * D.step)) }, time: { value: 0 }, rise: { value: 0 }, dark: { value: 0 } };
-  const water = new T.MeshStandardMaterial({ color: '#ffffff', roughness: 0.15, metalness: 0, transparent: true, depthWrite: false, envMapIntensity: 0.55 });
-  water.onBeforeCompile = (s) => { Object.assign(s.uniforms, U); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vQ;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvQ=position;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vQ;uniform sampler2D tF,tW;uniform vec4 bF,bW;uniform float time,rise,dark;vec3 wn_;
-float hw(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}vec3 nw(vec2 x){vec2 i=floor(x),f=fract(x),u=f*f*(3.-2.*f),du=6.*f*(1.-f);float a=hw(i),b=hw(i+vec2(1,0)),c=hw(i+vec2(0,1)),d=hw(i+vec2(1,1));return vec3(a+(b-a)*u.x+(c-a)*u.y+(a-b-c+d)*u.x*u.y,du*(vec2(b-a,c-a)+(a-b-c+d)*u.yx));}`)
-      .replace('#include <map_fragment>', `{vec2 p=vQ.xz;float far=length(vViewPosition);vec2 uf=(p-bF.xy)*bF.zw,uw=(p-bW.xy)*bW.zw;float d=texture2D(tW,uw).r;vec2 e=min(uf,1.-uf);float k=smoothstep(0.,.03,min(e.x,e.y));if(k>0.)d=mix(d,texture2D(tF,uf).r,k);d+=rise;
- vec2 t=vec2(time*.5,time*.22);vec3 a=nw(p*.11+t*.35),b=nw(p*.42-t.yx*.9),c=nw(p*1.7+t*1.4),q=nw(p*5.1-t*1.7);float f1=1.-smoothstep(60.,420.,far),f2=1.-smoothstep(14.,90.,far),calm=mix(.3,1.,smoothstep(.0,1.6,d));
- vec2 gr=(a.yz*.035+b.yz*.075*mix(.35,1.,f1)+c.yz*.085*f1+q.yz*.055*f2)*calm;wn_=normalize(vec3(-gr.x,1.,-gr.y));
- float dd=max(0.,d+(b.x-.5)*.16);vec3 pale=vec3(.20,.52,.48),turq=vec3(.030,.30,.315),teal=vec3(.010,.155,.215),blue=vec3(.005,.050,.135);
- vec3 w=mix(pale,turq,smoothstep(.1,1.5,dd));w=mix(w,teal,smoothstep(1.5,4.6,dd));w=mix(w,blue,smoothstep(3.6,13.,dd)*.8+smoothstep(120.,900.,far)*.2);w*=.90+.2*a.x;
- float swell=sin(d*9.-time*1.1+a.x*5.)*.5+.5,foam=smoothstep(.10,.0,d-.05*swell)*smoothstep(.25,.7,c.x*.6+q.x*.5)+smoothstep(.06,.0,abs(d-.22-.12*b.x))*smoothstep(.55,.85,c.x)*.5*f1;
- float al=1.-exp(-dd*1.35);al=max(al*.97,.10+.25*smoothstep(0.,.3,d));al=mix(al,1.,smoothstep(.9,.985,1.-abs(dot(normalize(vViewPosition),normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz))))*smoothstep(.1,.8,d));
- float ca=pow(1.-abs(nw(p*1.25+t*.8).x-nw(p*1.33-t*.7).x),9.);w+=vec3(.22,.24,.18)*ca*exp(-dd*.9)*f2*(1.-dark);
- diffuseColor=vec4(mix(w,vec3(.93,.95,.93),clamp(foam,0.,.85)),max(al,clamp(foam,0.,.85))*smoothstep(-.03,.02,d));if(diffuseColor.a<.004)discard;}`)
-      .replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(wn_,0.)).xyz);'); };
-  water.customProgramCacheKey = () => 'deadsea-water'; const sheet = new T.Mesh(new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), water); { const x0 = -26000, x1 = 200, z0 = -30000, z1 = 30000, p = sheet.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) > 0 ? x1 : x0, 0, p.getZ(i) > 0 ? z1 : z0); } sheet.position.y = sea; sheet.frustumCulled = false; sheet.receiveShadow = true; sheet.renderOrder = 2; keep(sheet);
+  const { sheet, U, water, free: dry } = makeWater({ land, D, sea, low, bottom, box: [-130, -300, 200, 620], size: [-26000, 200, -30000, 30000], colours: [[0.20, 0.52, 0.48], [0.030, 0.30, 0.315], [0.010, 0.155, 0.215], [0.005, 0.050, 0.135]], clear: 1.35 }); g.add(sheet);
   // for a moment the water stands where it stood in another year
   S.level = (h) => { flood = null; U.rise.value = h; sheet.position.y = sea + h; }; let flood = null; S.flood = (h) => { flood = { h, t: 0 }; };
 
@@ -123,7 +105,7 @@ float hw(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}vec3 nw
     const A = F(c); solid.push((x, z, q_) => { const u = x - c.x, v = z - c.z, s = Math.sin(c.yaw), e = Math.cos(c.yaw); let a = u * e - v * s, b = u * s + v * e; const a0 = -W - 2, a1 = W + 2, b0 = -Dp - 2, b1 = Dp + 9; if (a <= a0 - q_ || a >= a1 + q_ || b <= b0 - q_ || b >= b1 + q_) return [x, z]; const d = [a - a0 + q_, a1 + q_ - a, b - b0 + q_, b1 + q_ - b], m = Math.min(...d); if (m === d[0]) a = a0 - q_; else if (m === d[1]) a = a1 + q_; else if (m === d[2]) b = b0 - q_; else b = b1 + q_; return A(a, b); }); }
   // small lamps along the path
   { const list = []; for (const z of [-60, -44, -28, -12, 2, 16, 30, 44, 60, 76]) list.push([28.6, foot(28.6, z), z, 0, 1]); for (const [x, z] of [[40, 8], [56, 12], [72, 19], [84, 29]]) list.push([x, foot(x, z), z, 0, 1]); sets(mergeGeometries([cyl(0.035, 0.05, 1.7, 7, 0, 0, 0, dark)]), list); sets(new T.SphereGeometry(0.085, 12, 9).translate(0, 1.75, 0), list, lamp, false); free.push({ geometry: lamp }, { geometry: glow }); }
-  for (const m of [plain, salt, water, mudM, fine, wideT]) free.push({ geometry: m });
+  for (const m of [plain, salt, mudM]) free.push({ geometry: m });
 
   /* ---------- the water carries you: nobody stands deeper than his chest ---------- */
   decks.push((x, z) => { if (x > 30) return null; const y = land.foot(x, z); return y < sea - 1.05 ? sea - 1.05 : null; });
@@ -131,6 +113,6 @@ float hw(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}vec3 nw
   let t = 0;
   return { group: g, solid, decks, water: sheet,
     update(x, z, dt = 0, night = 0) { t += dt; U.time.value = t; U.dark.value = night; water.envMapIntensity = 0.55 - 0.1 * night; glow.emissiveIntensity = night * 0.9; lamp.emissiveIntensity = night * 3.2; if (flood) { flood.t += dt; const k = smooth(0, 1.6, flood.t) * (1 - smooth(4.6, 6.4, flood.t)); U.rise.value = flood.h * k; sheet.position.y = sea + flood.h * k; if (flood.t > 6.4) flood = null; } },
-    free() { for (const o of free) { o.geometry?.dispose(); o.dispose?.(); } } };
+    free() { dry(); for (const o of free) { o.geometry?.dispose(); o.dispose?.(); } } };
   void place;
 }

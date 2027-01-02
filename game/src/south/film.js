@@ -1,6 +1,6 @@
 // The films of Petra, Wadi Rum and the Dead Sea: you pay a man at the entrance, and somebody tells while the camera flies: the man himself, or at the Dead Sea a narrator (so-rawi), with music (public/sfx/sea-film.mp3).
 // Words: content/south-films.json, ids so-fawwaz-f1 ... and so-dahham-f1 ...
-// He speaks the language of the game; the words below are always in both.
+// One language, the one picked at the start of the game: voice, words, names and title change together (RAH-200).
 //   const F = makeFilms(w, S, P, { folk, get });  await F.play();  F.on;  F.stop()
 // A shot: { l: line, sky, pre: seconds before he speaks, after: seconds of quiet at the end, cuts: [[from which part of the shot, camera], ...], run: things that move }
 // A camera: { at: [points it flies through], to: [points it looks at], f: angle of the lens }. Points are [x, height, z], in the metres of the place.
@@ -11,6 +11,7 @@ import { lang } from '../ui/lang.js';
 import { voice } from '../game/voice.js';
 import { desk } from '../game/desk.js';
 import { makeWalker } from './animals.js';
+import { shots } from './film-places.js';
 
 export const FILM = new Map(lines.map((l) => [l.id, l]));
 // what you hear: the recording in the language of the game
@@ -21,9 +22,10 @@ const sentences = (t) => (t.match(/[^.؟?!]+[.؟?!…]*\s*/g) ?? [t]).map((q) =>
 const parts = (ar, en) => { const A = sentences(ar), E = sentences(en); if (Math.max(ar.length, en.length) < 72 || A.length !== E.length || A.length < 2) return [[ar], [en]]; let k = 1, m = 1e9; for (let i = 1; i < E.length; i++) { const d = Math.abs(E.slice(0, i).join(' ').length - en.length / 2); if (d < m) { m = d; k = i; } } const two = (l) => [l.slice(0, k).join(' '), l.slice(k).join(' ')]; return [two(A), two(E)]; };
 
 // the music under a film: quiet, quieter while somebody talks, and it goes out softly. Nothing at all when the sound is off
-function music(w, talking) {
+const SONG = { sea: 'sea-film', aqaba: 'aqaba-film', jerash: 'jerash-film', ajloun: 'ajloun-film' };
+function music(w, name, talking) {
   const S = w.sound, C = S?.context; if (!C || !S.on) return null; const g = C.createGain(); g.gain.value = 0; g.connect(S.out); let src = null, over = false;
-  fetch(`${w.base}sfx/sea-film.mp3`).then((r) => r.arrayBuffer()).then((b) => C.decodeAudioData(b)).then((b) => { if (over) return; src = C.createBufferSource(); src.buffer = b; src.loop = true; src.connect(g); src.start(); }).catch((e) => console.warn('music', e));
+  fetch(`${w.base}sfx/${name}.mp3`).then((r) => r.arrayBuffer()).then((b) => C.decodeAudioData(b)).then((b) => { if (over) return; src = C.createBufferSource(); src.buffer = b; src.loop = true; src.connect(g); src.start(); }).catch((e) => console.warn('music', e));
   const f = () => g.gain.setTargetAtTime(talking() ? 0.17 : 0.36, C.currentTime, 0.45); w.tick.push(f);
   return { stop() { if (over) return; over = true; const i = w.tick.indexOf(f); if (i >= 0) w.tick.splice(i, 1); g.gain.setTargetAtTime(0, C.currentTime, 0.7); setTimeout(() => { try { src?.stop(); } catch {} g.disconnect(); }, 3500); } };
 }
@@ -36,6 +38,7 @@ export function makeFilms(w, S, P, { folk, get }) {
   const track = (n) => st.tracks.find((q) => q.name === n).P, sun = () => { const d = w.sun.position.clone().sub(w.sun.target.position); return d.normalize(); };
 
   function script() {
+    const more = shots(P, { y, sun, ease, clamp }); if (more) return more;
     if (P.name === 'petra') {
       const wall = g.walls[1], ch = (s, out, h) => { const q = wall.reduce((a, b) => (Math.abs(b.s - s) < Math.abs(a.s - s) ? b : a)); return [q.x + q.nx * out, g.y(q.s) + h, q.z + q.nz * out]; }, T_ = { x: -3.07, z: 0, nx: 0.9346, nz: -0.3558 }, by = g.plaza, e = g.exit, tr = (a, b, h) => fr(T_, a, b, h, by), th = st.theatre, dy = st.deir.y, d = (a, b, h) => fr(st.deir, a, b, h, dy), S0 = D.street0, S1 = D.street1, way = (k, o, h) => { const x = S0[0] + (S1[0] - S0[0]) * k, z = S0[1] + (S1[1] - S0[1]) * k, l = Math.hypot(S1[0] - S0[0], S1[1] - S0[1]), a = (S1[0] - S0[0]) / l, b = (S1[1] - S0[1]) / l; return up([x - b * o, z + a * o], h); };
       return [
@@ -106,8 +109,8 @@ export function makeFilms(w, S, P, { folk, get }) {
       if (h >= 0) { const j = s.N > 1 && h / s.say > s.cut ? 1 : 0; const over_ = h > s.say + 0.5 ? -2 : j; if (over_ !== s.shown) { s.shown = over_; if (over_ < 0) hud.quiet(); else words(s, j); } }
       if (s.t >= s.len || me.skip) { const f2 = done; done = null; f2?.(); }
     };
-    const words = (s, j) => { const A = s.A[j], E = s.E[j]; const who_ = s.line.who === `so-${who.id}` ? name : ['Narrator', 'الراوي']; hud.say({ name: lang.ar ? who_[1] : who_[0], ar: A, text: E }); if (lang.ar) { const p = document.createElement('p'); p.textContent = E; p.dir = 'ltr'; p.dataset.asis = ''; document.querySelector('#say > div > ol')?.before(p); } };
-    const song = P.name === 'sea' ? music(w, () => shot?.told && shot.t - shot.pre < shot.say + 0.2) : null; movers.push(() => song?.stop());
+    const words = (s, j) => { const A = s.A[j], E = s.E[j]; const who_ = s.line.who === `so-${who.id}` ? name : ['Narrator', 'الراوي']; hud.say({ name: lang.ar ? who_[1] : who_[0], ar: lang.ar ? A : null, text: E }); };
+    const song = SONG[P.name] ? music(w, SONG[P.name], () => shot?.told && shot.t - shot.pre < shot.say + 0.2) : null; movers.push(() => song?.stop());
     const RUN = {
       async leave(s) { movers.push(() => st.level(0)); st.level(40); return () => { const k = clamp((s.t / s.len - 0.1) / 0.72, 0, 1); st.level(40 * (1 - ease(k))); }; },
       async camels() { const [x0, z0] = D.dune, L_ = []; for (let i = 0; i < (w.low ? 3 : 5); i++) { const a = await makeWalker('camel', get, { shade: [1, 0.86, 1.1, 0.93, 1.04][i] }); P.group.add(a.mesh); movers.push(() => { a.free(); a.mesh.removeFromParent(); }); L_.push({ a, x: x0 - 16 - i * 5.2, t: i * 1.7 }); } return (dt) => { for (const c of L_) { c.x += 1.15 * dt; const z = z0 + 0.5 * Math.sin(c.x / 9), b = c.a.step(dt, 1.15); c.a.mesh.position.set(c.x, y(c.x, z) + b, z); c.a.mesh.rotation.set(0, 0, Math.atan2(y(c.x + 0.8, z) - y(c.x - 0.8, z), 1.6)); } }; },
@@ -119,7 +122,7 @@ export function makeFilms(w, S, P, { folk, get }) {
     };
     try {
       hud.quiet(); body.add('film'); addEventListener('keydown', swallow, true); addEventListener('keyup', swallow, true); document.body.append(button); for (const q in w.key) w.key[q] = 0; w.lock = () => true;
-      black(true, { petra: 'Petra · البتراء', rum: 'Wadi Rum · وادي رم', sea: 'The Dead Sea · البحر الميت' }[P.name]); await sleep(0.5); w.hold = hold; w.fly(true); w.calm = true; w.pose.push(view); w.time.mix('dawn', 'dawn', 0, 0); await sleep(1.5);
+      black(true, { petra: 'Petra · البتراء', rum: 'Wadi Rum · وادي رم', sea: 'The Dead Sea · البحر الميت', aqaba: 'Aqaba · العقبة', jerash: 'Jerash · جرش', ajloun: 'Ajloun · عجلون' }[P.name].split(' · ')[lang.ar ? 1 : 0]); await sleep(0.5); w.hold = hold; w.fly(true); w.calm = true; w.pose.push(view); w.time.mix('dawn', 'dawn', 0, 0); await sleep(1.5);
       const all = script(); w.far.far = fog * 1.25;
       for (const q of all) {
         if (me.skip || run !== me) break; const line = FILM.get(id + q.l), [A, E] = parts(line.ar, line.en), cut = E.length > 1 ? E[0].length / line.en.length : 1, say = Math.max(3, line.en.length / 15), pre = q.pre ?? 0.5, after = q.after ?? 0.7;

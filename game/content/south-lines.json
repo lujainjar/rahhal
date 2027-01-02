@@ -1818,5 +1818,415 @@
   "ar": "زمان كان البحر يرمي قار أسود، ويبيعوه لمصر عشان المومياوات. يعني جدودي كانوا يصدّروا قبل التلفون!",
   "en": "Long ago the sea threw up black tar, and they sold it to Egypt for the mummies. So my grandfathers were exporters before the telephone!",
   "checked": false
+ },
+ {
+  "id": "so-majed-hi",
+  "who": "so-majed",
+  "use": [
+   "day"
+  ],
+  "ar": "أهلين! أنا الكابتن ماجد. قاربي أصفر عشان الدلافين تشوفه.",
+  "en": "Hello! I am Captain Majed. My boat is yellow, so the dolphins can see it.",
+  "checked": false
+ },
+ {
+  "id": "so-majed-again",
+  "who": "so-majed",
+  "use": [
+   "day"
+  ],
+  "ar": "رجعتوا للبحر؟ كنت عارف.",
+  "en": "Back to the sea? I knew it.",
+  "checked": false
+ },
+ {
+  "id": "so-majed-far",
+  "who": "so-majed",
+  "use": [
+   "day"
+  ],
+  "ar": "هديك الضفة الثانية قريبة بالعين، وبعيدة بالورق.",
+  "en": "That other shore is close for the eye, and far on paper.",
+  "checked": false
+ },
+ {
+  "id": "so-majed-q-boat",
+  "who": "so-majed",
+  "use": [
+   "day"
+  ],
+  "ar": "ظهري بوجعني، وعندي ضيوف بدهم يشوفوا المرجان. بتسوقوا القارب عنّي؟",
+  "en": "My back hurts, and I have guests who want to see the reef. Will you drive the boat for me?",
+  "checked": false
+ },
+ {
+  "id": "so-majed-q-boat-done",
+  "who": "so-majed",
+  "use": [
+   "day"
+  ],
+  "ar": "ولا خبطة! صرتوا كباتن.",
+  "en": "Not a scratch! You are captains now.",
+  "checked": false
+ },
+ {
+  "id": "so-majed-q-boat-no",
+  "who": "so-majed",
+  "use": [
+   "day"
+  ],
+  "ar": "الضيوف نزلوا يقبّلوا الأرض! كمان مرة، وعلى مهلكم.",
+  "en": "The guests got off and kissed the ground! Once more, and slowly.",
+  "checked": false
+ },
+ {
+  "id": "so-rashed-hi",
+  "who": "so-rashed",
+  "use": [
+   "day"
+  ],
+  "ar": "صباح الخير. السمك نايم، وأنا لأ.",
+  "en": "Good morning. The fish are asleep, and I am not.",
+  "checked": false
+ },
+ {
+  "id": "so-rashed-again",
+  "who": "so-rashed",
+  "use": [
+   "day"
+  ],
+  "ar": "اقعدوا. البحر بحب اللي بستنّى.",
+  "en": "Sit down. The sea likes those who wait.",
+  "checked": false
+ },
+ {
+  "id": "so-rashed-nets",
+  "who": "so-rashed",
+  "use": [
+   "day"
+  ],
+  "ar": "هالشبك خيّطه أبوي. كل عقدة فيه إلها قصة.",
+  "en": "My father sewed these nets. Every knot has a story.",
+  "checked": false
+ },
+ {
+  "id": "so-rashed-q-fish",
+  "who": "so-rashed",
+  "use": [
+   "day"
+  ],
+  "ar": "إيدي تعبت. في سمكة كبيرة بتتمسخر عليّ من الصبح. جيبولي إياها!",
+  "en": "My hands are tired. There is a big fish that has been laughing at me all morning. Get it for me!",
+  "checked": false
+ },
+ {
+  "id": "so-rashed-q-fish-done",
+  "who": "so-rashed",
+  "use": [
+   "day"
+  ],
+  "ar": "هاي هي! هلأ أنا بضحك عليها.",
+  "en": "That is the one! Now I am laughing at her.",
+  "checked": false
+ },
+ {
+  "id": "so-rashed-q-fish-no",
+  "who": "so-rashed",
+  "use": [
+   "day"
+  ],
+  "ar": "قطعت الخيط! لا تزعلوا، بتصير معي كل يوم.",
+  "en": "She broke the line! Do not be sad, it happens to me every day.",
+  "checked": false
+ },
+ {
+  "id": "so-karam-hi",
+  "who": "so-karam",
+  "use": [
+   "day"
+  ],
+  "ar": "تفضلوا! عندنا الصيادية بتخلّي الواحد ينسى اسمه.",
+  "en": "Come in! Our sayadieh makes people forget their own name.",
+  "checked": false
+ },
+ {
+  "id": "so-karam-again",
+  "who": "so-karam",
+  "use": [
+   "day"
+  ],
+  "ar": "الطاولة عالبحر إلكم.",
+  "en": "The table by the sea is yours.",
+  "checked": false
+ },
+ {
+  "id": "so-karam-eat",
+  "who": "so-karam",
+  "use": [
+   "day"
+  ],
+  "ar": "صحتين! لا تستعجلوا. السمك ما بهرب بعد هلأ.",
+  "en": "Enjoy! Take your time. The fish cannot run away any more.",
+  "checked": false
+ },
+ {
+  "id": "so-karam-q-spice",
+  "who": "so-karam",
+  "use": [
+   "day"
+  ],
+  "ar": "مصيبة! الرز عالنار، وخلصت البهارات. اركضوا عالسوق: كمّون وكركم ولومي!",
+  "en": "Disaster! The rice is on the fire and I have no spices. Run to the market: cumin, turmeric and dried lemon!",
+  "checked": false
+ },
+ {
+  "id": "so-karam-q-spice-done",
+  "who": "so-karam",
+  "use": [
+   "day"
+  ],
+  "ar": "شمّوا! أنقذتوا الصيادية، وأنقذتوا سمعتي.",
+  "en": "Smell that! You saved the sayadieh, and my good name.",
+  "checked": false
+ },
+ {
+  "id": "so-karam-q-spice-no",
+  "who": "so-karam",
+  "use": [
+   "day"
+  ],
+  "ar": "احترق الرز... اليوم كل الزباين بياكلوا سلطة. كمان مرة؟",
+  "en": "The rice burned... today everybody eats salad. Once more?",
+  "checked": false
+ },
+ {
+  "id": "so-hanaa-hi",
+  "who": "so-hanaa",
+  "use": [
+   "day"
+  ],
+  "ar": "قرّبوا، شمّوا! البهار ما بنشاف، بنشمّ.",
+  "en": "Come closer and smell! You do not look at a spice, you smell it.",
+  "checked": false
+ },
+ {
+  "id": "so-hanaa-again",
+  "who": "so-hanaa",
+  "use": [
+   "day"
+  ],
+  "ar": "رجعتوا؟ أنفكم دلّكم.",
+  "en": "You are back? Your nose showed you the way.",
+  "checked": false
+ },
+ {
+  "id": "so-hanaa-how",
+  "who": "so-hanaa",
+  "use": [
+   "day"
+  ],
+  "ar": "قليل بالأكل، وكثير بالقلب.",
+  "en": "A little in the food, and a lot in the heart.",
+  "checked": false
+ },
+ {
+  "id": "so-hanaa-sold",
+  "who": "so-hanaa",
+  "use": [
+   "day"
+  ],
+  "ar": "بالهنا! بيتكم رح يصير ريحته عقبة.",
+  "en": "Enjoy! Your home will smell like Aqaba.",
+  "checked": false
+ },
+ {
+  "id": "so-hanaa-less",
+  "who": "so-hanaa",
+  "use": [
+   "day"
+  ],
+  "ar": "عشان ضحكتكم بس. هاد آخر سعر.",
+  "en": "Only because of your smile. That is my last price.",
+  "checked": false
+ },
+ {
+  "id": "so-hanaa-no",
+  "who": "so-hanaa",
+  "use": [
+   "day"
+  ],
+  "ar": "ولا يهمكم. الشمّ ببلاش.",
+  "en": "No problem. Smelling is free.",
+  "checked": false
+ },
+ {
+  "id": "so-tala-hi",
+  "who": "so-tala",
+  "use": [
+   "day"
+  ],
+  "ar": "بتعرفوا تسبحوا؟ منيح. لأنه أحلى شي بالعقبة ما بتشوفوه من فوق.",
+  "en": "Can you swim? Good. Because the best of Aqaba cannot be seen from above.",
+  "checked": false
+ },
+ {
+  "id": "so-tala-again",
+  "who": "so-tala",
+  "use": [
+   "day"
+  ],
+  "ar": "جاهزين للغطسة الثانية؟",
+  "en": "Ready for the second dive?",
+  "checked": false
+ },
+ {
+  "id": "so-tala-rule",
+  "who": "so-tala",
+  "use": [
+   "day"
+  ],
+  "ar": "قاعدة وحدة: منتفرّج، وما منلمس. المرجان حيوان، مش حجر.",
+  "en": "One rule: we look, we do not touch. Coral is an animal, not a stone.",
+  "checked": false
+ },
+ {
+  "id": "so-tala-q-snap",
+  "who": "so-tala",
+  "use": [
+   "day"
+  ],
+  "ar": "ناقصني أربع صور لكتاب المدرسة: المهرّج، والأسد، والببغاء، والسلحفاة.",
+  "en": "I need four pictures for a school book: a clownfish, a lionfish, a parrotfish and a turtle.",
+  "checked": false
+ },
+ {
+  "id": "so-tala-q-snap-done",
+  "who": "so-tala",
+  "use": [
+   "day"
+  ],
+  "ar": "شو هالصور! الأولاد رح يحلموا بالبحر.",
+  "en": "What pictures! The children will dream of the sea.",
+  "checked": false
+ },
+ {
+  "id": "so-tala-q-tank",
+  "who": "so-tala",
+  "use": [
+   "day"
+  ],
+  "ar": "في إشي ما بقوله لكل الناس. في دبابة نايمة بالبحر. بتلاقوها؟",
+  "en": "There is something I do not tell everyone. A tank is sleeping in the sea. Can you find it?",
+  "checked": false
+ },
+ {
+  "id": "so-tala-q-tank-done",
+  "who": "so-tala",
+  "use": [
+   "day"
+  ],
+  "ar": "لقيتوها! صارت بيت للسمك. هيك لازم كل الدبابات.",
+  "en": "You found it! It became a home for fish. All tanks should.",
+  "checked": false
+ },
+ {
+  "id": "so-lucas-hi",
+  "who": "so-lucas",
+  "use": [
+   "day"
+  ],
+  "ar": "أنا لوكاس من البرازيل. فكّرت الأردن بس صحرا! وين كنتوا مخبّيين هالبحر؟",
+  "en": "I am Lucas from Brazil. I thought Jordan was only desert! Where were you hiding this sea?",
+  "checked": false
+ },
+ {
+  "id": "so-lucas-two",
+  "who": "so-lucas",
+  "use": [
+   "day"
+  ],
+  "ar": "احترقت من الشمس، وأكلت ست وجبات. أحلى إجازة بحياتي.",
+  "en": "I am sunburnt and I ate six meals. Best holiday of my life.",
+  "checked": false
+ },
+ {
+  "id": "so-ticket-aqaba-hi",
+  "who": "so-ticket",
+  "use": [
+   "day"
+  ],
+  "ar": "أهلين بالعقبة. راجعين على عمّان؟ والبحر لمين بدكم تتركوه؟",
+  "en": "Welcome to Aqaba. Going back to Amman? And who will look after the sea?",
+  "checked": false
+ },
+ {
+  "id": "so-ticket-aqaba-pay",
+  "who": "so-ticket",
+  "use": [
+   "day"
+  ],
+  "ar": "تفضلوا. أربع ساعات طريق، ناموا وخلّوا الباقي عليّ.",
+  "en": "Here you are. Four hours on the road. Sleep, and leave the rest to me.",
+  "checked": false
+ },
+ {
+  "id": "so-ticket-aqaba-has",
+  "who": "so-ticket",
+  "use": [
+   "day"
+  ],
+  "ar": "التذكرة معكم. بس انفضوا الرمل عن رجليكم.",
+  "en": "You have the ticket. Just shake the sand off your feet.",
+  "checked": false
+ },
+ {
+  "id": "so-fact-aqaba-flag",
+  "who": "so-majed",
+  "use": [
+   "day"
+  ],
+  "ar": "لما بضيع بالبحر، بدوّر عالعلم. بعمري ما ضعت.",
+  "en": "When I get lost at sea, I look for the flag. I have never been lost.",
+  "checked": false
+ },
+ {
+  "id": "so-fact-aqaba-fort",
+  "who": "so-majed",
+  "use": [
+   "day"
+  ],
+  "ar": "زمان كانت فندق. بس بلا فطور مجاني.",
+  "en": "In the old days it was a hotel. But breakfast was not free.",
+  "checked": false
+ },
+ {
+  "id": "so-fact-aqaba-coast",
+  "who": "so-karam",
+  "use": [
+   "day"
+  ],
+  "ar": "عنّا بس سبعة وعشرين كيلو بحر. عشان هيك منحبهم واحد واحد.",
+  "en": "We have only twenty-seven kilometres of sea. So we love them one by one.",
+  "checked": false
+ },
+ {
+  "id": "so-fact-aqaba-tank",
+  "who": "so-tala",
+  "use": [
+   "day"
+  ],
+  "ar": "كانت دبابة، وهلأ عمارة سمك. بلا إيجار.",
+  "en": "It was a tank, and now it is a block of flats for fish. No rent.",
+  "checked": false
+ },
+ {
+  "id": "so-fact-aqaba-reef",
+  "who": "so-tala",
+  "use": [
+   "day"
+  ],
+  "ar": "المرجان بكبر شوي شوي. يعني لو كسرت غصن، بتستنّاه حفيدتك.",
+  "en": "Coral grows very slowly. Break one branch, and your granddaughter will still be waiting for it.",
+  "checked": false
  }
 ]

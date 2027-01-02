@@ -1035,6 +1035,76 @@
    "pitch": 1,
    "speed": 1.0,
    "stability": 0.5
+  },
+  "so-bahri": {
+   "voiceId": "HTa3O9G0JFDrJougVHOv",
+   "sex": "male",
+   "age": "middle_aged",
+   "sound": "the guide, the same voice in every place",
+   "find": [],
+   "pitch": 1,
+   "speed": 1.0,
+   "stability": 0.5
+  },
+  "so-majed": {
+   "voiceId": "dc55SsYt12SBe3maBdll",
+   "sex": "male",
+   "age": "middle_aged",
+   "sound": "aqaba",
+   "find": [],
+   "pitch": 1,
+   "speed": 1.0,
+   "stability": 0.5
+  },
+  "so-rashed": {
+   "voiceId": "8T8FEpYLZ3BszjXeQQLY",
+   "sex": "male",
+   "age": "middle_aged",
+   "sound": "aqaba",
+   "find": [],
+   "pitch": 1,
+   "speed": 1.0,
+   "stability": 0.5
+  },
+  "so-karam": {
+   "voiceId": "B70WQGGDZ4kBeOHIQffo",
+   "sex": "male",
+   "age": "middle_aged",
+   "sound": "aqaba",
+   "find": [],
+   "pitch": 1,
+   "speed": 1.0,
+   "stability": 0.5
+  },
+  "so-hanaa": {
+   "voiceId": "XqBsupHsDWDlQoYIcsuE",
+   "sex": "female",
+   "age": "middle_aged",
+   "sound": "aqaba",
+   "find": [],
+   "pitch": 1,
+   "speed": 1.0,
+   "stability": 0.5
+  },
+  "so-tala": {
+   "voiceId": "uuOZnHuMhFqb1pTfe3gY",
+   "sex": "female",
+   "age": "middle_aged",
+   "sound": "aqaba",
+   "find": [],
+   "pitch": 1,
+   "speed": 1.0,
+   "stability": 0.5
+  },
+  "so-lucas": {
+   "voiceId": "mkZkfEyCWWOXUMPEZUcH",
+   "sex": "male",
+   "age": "middle_aged",
+   "sound": "aqaba",
+   "find": [],
+   "pitch": 1,
+   "speed": 1.0,
+   "stability": 0.5
   }
  }
 }

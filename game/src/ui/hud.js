@@ -11,7 +11,7 @@ const $ = (i) => document.getElementById(i), body = document.body.classList;
 const el = (tag, parent, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; if (text) e.dir = 'auto'; parent.append(e); return e; };
 const STAR = '<svg viewBox="0 0 24 24"><path d="M12 2.500l2.900 6.100 6.600.8-4.900 4.600 1.300 6.600L12 17.300l-5.900 3.300 1.300-6.600L2.500 9.400l6.600-.8z"/></svg>';
 const blips = new Map(), actions = new Map();
-const HEADS = { local: 'Live like a local', south: 'Petra, Wadi Rum and the Dead Sea', gang: "The Five O'Clock Gang" }, lists = {};
+const HEADS = { local: 'Live like a local', south: 'Places outside Amman', gang: "The Five O'Clock Gang" }, lists = {};
 let resting = null, suggest = null, said = [], w = null, target = null, follow = null, answers = null, wasta = null, wantRange = null, top = 180;
 
 export const hud = {

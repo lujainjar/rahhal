@@ -451,5 +451,105 @@
    "https://en.wikipedia.org/wiki/Dead_Sea"
   ],
   "by": "so-nidal"
+ },
+ {
+  "id": "aqaba-flag",
+  "where": "aqaba",
+  "title": {
+   "en": "The big flag",
+   "ar": "العلم الكبير"
+  },
+  "sign": {
+   "en": "The pole is 130 metres tall. It carries the flag of the Arab Revolt, in memory of the battle of Aqaba in 1917.",
+   "ar": "السارية ارتفاعها 130 مترًا، وترفع علم الثورة العربية الكبرى تخليدًا لمعركة العقبة عام 1917."
+  },
+  "told": {
+   "en": "When I get lost at sea, I look for the flag. I have never been lost.",
+   "ar": "لما بضيع بالبحر، بدوّر عالعلم. بعمري ما ضعت."
+  },
+  "sources": [
+   "https://en.wikipedia.org/wiki/Aqaba_Flagpole"
+  ],
+  "by": "so-majed"
+ },
+ {
+  "id": "aqaba-fort",
+  "where": "aqaba",
+  "title": {
+   "en": "The fort of the pilgrims",
+   "ar": "قلعة الحجّاج"
+  },
+  "sign": {
+   "en": "The fort was built in the 16th century, in the time of the Mamluks. Pilgrims on the road to Mecca slept here.",
+   "ar": "بُنيت القلعة في القرن السادس عشر في زمن المماليك، وكان الحجّاج في طريقهم إلى مكة ينامون فيها."
+  },
+  "told": {
+   "en": "In the old days it was a hotel. But breakfast was not free.",
+   "ar": "زمان كانت فندق. بس بلا فطور مجاني."
+  },
+  "sources": [
+   "https://en.wikipedia.org/wiki/Aqaba_Fortress"
+  ],
+  "by": "so-majed"
+ },
+ {
+  "id": "aqaba-coast",
+  "where": "aqaba",
+  "title": {
+   "en": "The only coast",
+   "ar": "الساحل الوحيد"
+  },
+  "sign": {
+   "en": "Jordan has only about 27 kilometres of sea coast, and all of it is here.",
+   "ar": "للأردن نحو 27 كيلومترًا فقط من الساحل البحري، وكلها هنا."
+  },
+  "told": {
+   "en": "We have only twenty-seven kilometres of sea. So we love them one by one.",
+   "ar": "عنّا بس سبعة وعشرين كيلو بحر. عشان هيك منحبهم واحد واحد."
+  },
+  "sources": [
+   "https://divernet.com/scuba-diving/scuba-diving-in-jordan-and-aqaba-wrecks/"
+  ],
+  "by": "so-karam"
+ },
+ {
+  "id": "aqaba-tank",
+  "where": "aqaba",
+  "title": {
+   "en": "The tank in the sea",
+   "ar": "الدبابة في البحر"
+  },
+  "sign": {
+   "en": "In 1999 an old army tank, an M42, was put on the sea floor, about 5 or 6 metres deep. Now fish and corals live on it.",
+   "ar": "في عام 1999 أُنزلت دبابة قديمة للجيش من طراز M42 إلى قاع البحر على عمق نحو 5 أو 6 أمتار، واليوم تعيش عليها الأسماك والمرجان."
+  },
+  "told": {
+   "en": "It was a tank, and now it is a block of flats for fish. No rent.",
+   "ar": "كانت دبابة، وهلأ عمارة سمك. بلا إيجار."
+  },
+  "sources": [
+   "https://ermakvagus.com/Asia/Jordan/Aqaba/new-canyon.html"
+  ],
+  "by": "so-tala"
+ },
+ {
+  "id": "aqaba-reef",
+  "where": "aqaba",
+  "title": {
+   "en": "The reef",
+   "ar": "الشعاب المرجانية"
+  },
+  "sign": {
+   "en": "A large part of the sea floor is protected. The marine reserve is about 7 kilometres long.",
+   "ar": "جزء كبير من قاع البحر محمي، ويمتد المتنزه البحري نحو 7 كيلومترات."
+  },
+  "told": {
+   "en": "Coral grows very slowly. Break one branch, and your granddaughter will still be waiting for it.",
+   "ar": "المرجان بكبر شوي شوي. يعني لو كسرت غصن، بتستنّاه حفيدتك."
+  },
+  "sources": [
+   "https://divemagazine.com/scuba-diving-travel/aqabas-underwater-military-museum"
+  ],
+  "by": "so-tala"
  }
 ]

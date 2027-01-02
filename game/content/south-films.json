@@ -838,5 +838,265 @@
   "ar": "They called it dead. And no place makes you feel more alive.",
   "lang": "en",
   "checked": true
+ },
+ {
+  "id": "so-bahri-hi",
+  "who": "so-bahri",
+  "use": [
+   "film"
+  ],
+  "ar": "أهلين بالبحر! بخمس دنانير، بفرجيكم العقبة زي ما بشوفها النورس.",
+  "en": "Welcome to the sea! Five dinars, and I show you Aqaba the way a seagull sees it.",
+  "checked": false
+ },
+ {
+  "id": "so-bahri-hi-en",
+  "who": "so-bahri",
+  "use": [
+   "film"
+  ],
+  "ar": "Welcome to the sea! Five dinars, and I show you Aqaba the way a seagull sees it.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-bahri-no",
+  "who": "so-bahri",
+  "use": [
+   "film"
+  ],
+  "ar": "على راحتكم. الموج ما بستعجل.",
+  "en": "Take your time. The waves are never in a hurry.",
+  "checked": false
+ },
+ {
+  "id": "so-bahri-no-en",
+  "who": "so-bahri",
+  "use": [
+   "film"
+  ],
+  "ar": "Take your time. The waves are never in a hurry.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-bahri-poor",
+  "who": "so-bahri",
+  "use": [
+   "film"
+  ],
+  "ar": "ولا يهمكم. البحر ما عليه تذاكر.",
+  "en": "No problem. There is no ticket for the sea.",
+  "checked": false
+ },
+ {
+  "id": "so-bahri-poor-en",
+  "who": "so-bahri",
+  "use": [
+   "film"
+  ],
+  "ar": "No problem. There is no ticket for the sea.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-bahri-back",
+  "who": "so-bahri",
+  "use": [
+   "film"
+  ],
+  "ar": "هلأ عرفتوا؟ يلا، المي بتستنّى.",
+  "en": "Now you know. Go on, the water is waiting.",
+  "checked": false
+ },
+ {
+  "id": "so-bahri-back-en",
+  "who": "so-bahri",
+  "use": [
+   "film"
+  ],
+  "ar": "Now you know. Go on, the water is waiting.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-bahri-f1",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "بعد كل هالصحرا... فجأة، أزرق.",
+  "en": "After all that desert... suddenly, blue.",
+  "checked": false
+ },
+ {
+  "id": "so-bahri-f1-en",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "After all that desert... suddenly, blue.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-bahri-f2",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "العقبة. شبّاك الأردن الوحيد عالبحر.",
+  "en": "Aqaba. Jordan's only window on the sea.",
+  "checked": false
+ },
+ {
+  "id": "so-bahri-f2-en",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "Aqaba. Jordan's only window on the sea.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-bahri-f3",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "الجبال واقفة وراها زي السور. وقدامها، المي بتلعب.",
+  "en": "The mountains stand behind her like a wall. And in front, the water plays.",
+  "checked": false
+ },
+ {
+  "id": "so-bahri-f3-en",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "The mountains stand behind her like a wall. And in front, the water plays.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-bahri-f4",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "بسنة السبعتعش دخلوا من الصحرا، مش من البحر. وما حدا كان مستنّيهم.",
+  "en": "In nineteen seventeen they came from the desert, not from the sea. Nobody was waiting for them there.",
+  "checked": false
+ },
+ {
+  "id": "so-bahri-f4-en",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "In nineteen seventeen they came from the desert, not from the sea. Nobody was waiting for them there.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-bahri-f5",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "والصيّاد بصحى قبل الشمس. زي أبوه، وزي جدّه.",
+  "en": "The fisherman wakes before the sun. Like his father, and his grandfather.",
+  "checked": false
+ },
+ {
+  "id": "so-bahri-f5-en",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "The fisherman wakes before the sun. Like his father, and his grandfather.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-bahri-f6",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "وتحت، في مدينة ثانية. ألوانها ما إلها أسماء.",
+  "en": "And below, there is another city. Its colours have no names.",
+  "checked": false
+ },
+ {
+  "id": "so-bahri-f6-en",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "And below, there is another city. Its colours have no names.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-bahri-f7",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "وبالسوق، ريحة البهارات بتمشي قبلكم.",
+  "en": "In the market, the smell of spices walks ahead of you.",
+  "checked": false
+ },
+ {
+  "id": "so-bahri-f7-en",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "In the market, the smell of spices walks ahead of you.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-bahri-f8",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "وبالليل، كل قارب بصير نجمة.",
+  "en": "And at night, every boat becomes a star.",
+  "checked": false
+ },
+ {
+  "id": "so-bahri-f8-en",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "And at night, every boat becomes a star.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-bahri-f9",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "الصحرا بتعلّمكم الصبر. والعقبة... بتعلّمكم ليش.",
+  "en": "The desert teaches you patience. Aqaba... teaches you why.",
+  "checked": false
+ },
+ {
+  "id": "so-bahri-f9-en",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "The desert teaches you patience. Aqaba... teaches you why.",
+  "lang": "en",
+  "checked": true
  }
 ]

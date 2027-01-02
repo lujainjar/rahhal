@@ -40,6 +40,11 @@ export const QUESTS = [
   { id: 'read', place: 'sea', by: 'nora', from: 'beach', line: 'read', name: ['The newspaper picture', 'صورة الجريدة'], note: ['The Dead Sea. Nora, on the beach', 'البحر الميت. نورا، عالشاطئ'], end: 'near', jd: 30 },
   { id: 'salt', place: 'sea', by: 'nidal', from: 'salt', line: 'salt', name: ['Six crystals of salt', 'ست كريستالات ملح'], note: ['The Dead Sea. Nidal, the salt seller', 'البحر الميت. نضال، بياع الملح'], end: 'near', jd: 25 },
   { id: 'poles', place: 'sea', by: 'rania', from: 'poles', line: 'poles', name: ['The sea that walked away', 'البحر اللي مشي'], note: ['The Dead Sea. Rania, who measures the sea', 'البحر الميت. رانيا، اللي بتقيس البحر'], jd: 35 },
+  { id: 'boat', place: 'aqaba', by: 'majed', from: 'marina', line: 'boat', name: ['The yellow boat', 'القارب الأصفر'], note: ['Aqaba. Captain Majed, at the marina', 'العقبة. الكابتن ماجد، بالمينا'], end: 'near', jd: 35 },
+  { id: 'fish', place: 'aqaba', by: 'rashed', from: 'pier', line: 'fish', name: ['The fish that laughs', 'السمكة اللي بتضحك'], note: ['Aqaba. Abu Rashed, on the fishing pier', 'العقبة. أبو راشد، عالرصيف'], end: 'near', jd: 25 },
+  { id: 'snap', place: 'aqaba', by: 'tala', from: 'beach', line: 'snap', name: ['Four pictures under water', 'أربع صور تحت المي'], note: ['Aqaba. Tala, the diver on the beach', 'العقبة. تالا، الغوّاصة عالشاطئ'], end: 'phone', jd: 35 },
+  { id: 'tank', place: 'aqaba', by: 'tala', from: 'beach', line: 'tank', name: ['The sleeping tank', 'الدبابة النايمة'], note: ['Aqaba. Tala, the diver on the beach', 'العقبة. تالا، الغوّاصة عالشاطئ'], end: 'phone', jd: 40 },
+  { id: 'spice', place: 'aqaba', by: 'karam', from: 'corniche', line: 'spice', name: ['The rice is on the fire', 'الرز عالنار'], note: ["Aqaba. Karam, at The Fisherman's Table", 'العقبة. كرم، بمطعم الصيّاد'], end: 'near', jd: 30 },
 ];
 const COFFEE = [
   { q: ['Which hand gives the cup?', 'بأي إيد بتعطي الفنجان؟'], a: [[['The right', 'اليمين'], 1], [['The left', 'الشمال'], 0]] },
@@ -66,7 +71,10 @@ export function makeQuests(w, S, P, folk, get) {
   const plays = makePlays(w, S, P, { folk, low: w.low, get }), game = (id) => ({ k: 'play', id });
 
   /* ---------- what there is to do ---------- */
-  const MAKE = P.name === 'sea' ? {
+  const MAKE = P.name === 'aqaba' ? {
+    boat: () => [act([st.tour.x, st.tour.z], ['Get in the boat', 'اركب القارب'], ['Walk down the pier to the yellow boat', 'امش{|ي} عالرصيف للقارب الأصفر'], { r: 4 }), game('boat')], fish: () => [act([st.pier.x0 - 1.5, st.pier.z], ['Take the rod', 'خذ الصنارة'], ['Go to the end of the pier', 'روح لآخر الرصيف'], { r: 3.4 }), game('fish')],
+    snap: () => [go([st.edge(-400) - 4, -400], 10, ['Go into the water', 'انزل{|ي} عالمي']), game('snap')], tank: () => [go([st.edge(-430) - 4, -430], 12, ['Go into the water', 'انزل{|ي} عالمي']), game('tank')], spice: () => [game('spice')],
+  } : P.name === 'sea' ? {
     sleep: () => [go([-4, 14], 9, ['Go down to the water', 'انزل{|ي} عالمي']), game('sleep')], mud: () => [act([st.mud.x + 2, st.mud.z + 0.9], ['Start', 'ابدأ'], ['Go to the mud pool', 'روح عند بركة الطين'], { r: 3 }), game('mud')], read: () => [go([3, -12], 8, ['Take the newspaper to the water', 'خذ الجريدة عالمي']), game('read')],
     salt: () => [go([21, -92], 9, ['Go to the salt shore', 'روح عند شط الملح']), game('salt')],
     poles: () => [...st.poles.map((p, i) => act([p.x - 1.1, p.z + 0.9], ['See how high the sea was', 'شوف{|ي} وين كان البحر'], [`Find the pole of ${p.year}`, `لاقِ{|ي} عامود ${p.year}`], { r: 2.6, f: () => { st.flood(p.h); const [x, z] = S.world(-60, p.z), a = Math.atan2(x - w.pos.x, z - w.pos.z); w.look(a, 0.2, 4.5); hud.toast(both(`${p.year}: the water stood here, about ${p.h} metres higher than now`, `${p.year}: المي كانت هون، أعلى من هلأ بحوالي ${p.h} متر`), 'good'); void i; } })), talk('rania', ['Go back to Rania', 'ارجع{|ي} لرانيا'], ['All of this was sea?', 'كل هاد كان بحر؟'])],
