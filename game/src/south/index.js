@@ -20,6 +20,11 @@ import { makeTravel } from './travel.js';
 const bytes = async (r) => new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 const rest = () => new Promise((r) => setTimeout(r, 0));
 
+// the water channel of the Nabataeans along one wall of the Siq: a trough cut in the rock, at the height of a child, with a little water in it
+function channel(G, stone) {
+  const q = G.walls[1].filter((p) => p.s > 84 && p.s < 300), g = new T.Group(), strip = (prof) => { const P = [], C = [], I = [], n = prof.length; q.forEach((p, i) => { const y = G.y(p.s), e = 0.03 * Math.sin(p.s * 1.7) + 0.02 * Math.sin(p.s * 4.3); for (const [o, h] of prof) { P.push(p.x + p.nx * (o + (o > 0.2 ? e : 0)), y + h + (h > 0.1 && o > 0.2 ? e * 0.6 : 0), p.z + p.nz * (o + (o > 0.2 ? e : 0))); C.push(0.5, 0.48, 0.47); } if (i) for (let k = 0; k + 1 < n; k++) { const a = (i - 1) * n + k, b = a + n; I.push(a, b, a + 1, a + 1, b, b + 1); } }); const b = new T.BufferGeometry(); b.setAttribute('position', new T.Float32BufferAttribute(P, 3)); b.setAttribute('color', new T.Float32BufferAttribute(C, 3)); b.setIndex(I); b.computeVertexNormals(); return b; };
+  const both = (m) => { const c = m; c.side = T.DoubleSide; return c; }, rock = new T.Mesh(strip([[-0.6, 0.66], [0.06, 0.66], [0.27, 0.66], [0.3, 0.78], [0.4, 0.8], [0.45, 0.72], [0.47, 0.3], [0.54, -0.2]]), both(stone)), water = new T.Mesh(strip([[-0.3, 0.73], [0.3, 0.73]]), new T.MeshStandardMaterial({ color: '#16302f', roughness: 0.42, metalness: 0, side: T.DoubleSide })); rock.castShadow = rock.receiveShadow = water.receiveShadow = true; g.add(rock, water); return g;
+}
 export function makeSouth(w) {
   const { scene, geo, low } = w, base = `${w.base}south/`; let now = null, busy = false;
   const file = async (f) => { const r = await fetch(base + f); if (!r.ok) throw new Error(`${f} ${r.status}`); return r; };
@@ -34,7 +39,7 @@ export function makeSouth(w) {
     const mat = (what) => { const m = earthen(name, what, tex, low); mats.push(m); return m; };
     const ground = makeGround({ land, gorge, mat: mat('land'), low }); g.add(ground.group); await rest(); tell(0.65);
     const P = { name, mats, D, land, gorge, group: g, at, ground, tex, mat, parts: [], free() { for (const p of P.parts) p.free?.(); ground.free(); for (const m of mats) m.dispose(); for (const t of Object.values(tex)) t.dispose?.(); g.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); g.removeFromParent(); } };
-    if (name === 'petra') { const candles = (P.candles = makeCandles({ gorge, low })); g.add(candles.group); P.parts.push({ free: candles.free }); const siq = makeSiq({ gorge, glow: candles.glow, wall: mat('wall'), floor: mat('floor'), low }); g.add(siq.group); P.parts.push(siq); await rest(); tell(0.85); const t = makeTreasury({ mat: mat('cut'), y: gorge.plaza, low }); g.add(t); }
+    if (name === 'petra') { const candles = (P.candles = makeCandles({ gorge, low })); g.add(candles.group); P.parts.push({ free: candles.free }); const siq = makeSiq({ gorge, glow: candles.glow, wall: mat('wall'), floor: mat('floor'), low }); g.add(siq.group); P.parts.push(siq); g.add(channel(gorge, mat('cut'))); await rest(); tell(0.85); const t = makeTreasury({ mat: mat('cut'), y: gorge.plaza, low }); g.add(t); }
     let more = null; if (M) { more = M.build({ S: shaped, land, gorge, mat, low, w, D, place: P }); g.add(more.group); P.parts.push(more); P.sites = shaped; P.decks = more.decks; await rest(); }
     const [sx, sz, sy, r] = at.stop; P.stop = S.travel.stopFor(P, sx, sz, sy); g.add(P.stop.group); P.solid = [P.stop.push, ...(more?.solid ?? [])]; void r; P.parts.push({ free: () => P.stop.free() });
     tell(0.9); return P;
@@ -54,13 +59,13 @@ export function makeSouth(w) {
     geo.hill = (x, z) => (mine(x, z) ? now.land.bare(x - now.at.x, z - now.at.z) : hill.call(geo, x, z));
     geo.raised = (x, z) => (mine(x, z) ? foot(x, z) : raised?.(x, z) ?? null);
     geo.push = (x, z, r, solid) => {
-      if (!mine(x, z)) return push.call(geo, x, z, r, solid); let a = x - now.at.x, b = z - now.at.z; if (now.gorge) [a, b] = now.gorge.push(a, b, r);
+      if (!mine(x, z)) return push.call(geo, x, z, r, solid); let a = x - now.at.x, b = z - now.at.z; if (now.gorge) { [a, b] = now.gorge.push(a, b, r); const o = now.name === 'petra' ? now.gorge.near(a, b) : null; if (o && o.side === 1 && o.p.s > 84 && o.p.s < 300 && o.d < 0.5 + r) { const k = 0.5 + r - o.d; a += o.p.nx * k; b += o.p.nz * k; } } // not through the water channel
       for (const q of now.solid ?? []) [a, b] = q(a, b, r);
       if (!now.gorge?.near(a, b) && !now.land.trailAt(a, b) && !now.decks?.some((f) => f(a, b) !== null)) { const [u, v] = now.land.steep(a, b), s = Math.hypot(u, v), k = Math.min(0.14, Math.max(0, s - 0.95) * 0.12); if (k > 0) { a -= (u / s) * k; b -= (v / s) * k; } } // too steep to stand on: you slide down again
       return [a + now.at.x, b + now.at.z];
     };
     P.undo = () => { if (ownHill) geo.hill = hill; else delete geo.hill; geo.raised = raised; if (own) geo.push = push; else delete geo.push; };
-    if (!w.southTest?.empty) { const folk = (P.folk = makeFolk(w, S, P, low)); P.parts.push(folk); P.solid.push(folk.solid); P.parts.push((P.quests = makeQuests(w, S, P, folk, file))); makeAnimals(herd(P), (x, z) => foot(x + P.at.x, z + P.at.z), low, file).then((a) => { P.animals = a; if (now !== P) return a.free(); P.group.add(a.group); P.solid.push(a.push); P.parts.push({ update: (x, z, dt = 0) => a.update(dt), free: a.free }); }).catch((e) => console.warn('animals', e)); }
+    if (!w.southTest?.empty) { const folk = (P.folk = makeFolk(w, S, P, low, file)); P.parts.push(folk); P.solid.push(folk.solid); P.parts.push((P.quests = makeQuests(w, S, P, folk, file))); makeAnimals(herd(P), (x, z) => foot(x + P.at.x, z + P.at.z), low, file).then((a) => { P.animals = a; if (now !== P) return a.free(); P.group.add(a.group); P.solid.push(a.push); P.parts.push({ update: (x, z, dt = 0) => a.update(dt), free: a.free }); }).catch((e) => console.warn('animals', e)); }
     w.far = { near: P.at.fog[0] * (low ? 0.8 : 1), far: P.at.fog[1] * (low ? 0.8 : 1), hill: (x, z) => foot(x, z), ground: (x, z) => (now?.decks?.some((f) => f(x - now.at.x, z - now.at.z) !== null) ? 'stone' : 'earth'), inside: (x, z) => mine(x, z), leave, route: (a, b) => way(a, b) };
     // the small map: the paths and the sights
     P.spots = spotsOf(P); const line = (L, wide) => ({ pts: L.map(([x, z]) => [x + P.at.x, z + P.at.z]), wide }); P.lines = [...(P.gorge ? [line(P.gorge.line, 5)] : []), ...P.land.trails.map((t) => line(t.P, t.wide * 2)), ...(P.sites?.tracks ?? []).map((t) => line(t.P, 6))]; if (P.name === 'rum') P.lines.push(line(P.sites.khazali.line, 3));

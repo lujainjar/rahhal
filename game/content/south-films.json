@@ -1,0 +1,542 @@
+[
+ {
+  "id": "so-fawwaz-hi",
+  "who": "so-fawwaz",
+  "use": [
+   "film"
+  ],
+  "ar": "بتقدروا تمشوا بالبترا. أو بخمس دنانير، بفرجيكم إياها زي الطير، وزي الملك.",
+  "en": "You can walk through Petra. Or for five dinars, I can show it to you like a bird, and like a king.",
+  "checked": false
+ },
+ {
+  "id": "so-fawwaz-hi-en",
+  "who": "so-fawwaz",
+  "use": [
+   "film"
+  ],
+  "ar": "You can walk through Petra. Or for five dinars, I can show it to you like a bird, and like a king.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-fawwaz-poor",
+  "who": "so-fawwaz",
+  "use": [
+   "film"
+  ],
+  "ar": "خلّوا مصاريكم معكم. البترا استنّت ألفين سنة، بتستنّاكم كمان.",
+  "en": "Keep your money. Petra waited two thousand years, it can wait for you too.",
+  "checked": false
+ },
+ {
+  "id": "so-fawwaz-poor-en",
+  "who": "so-fawwaz",
+  "use": [
+   "film"
+  ],
+  "ar": "Keep your money. Petra waited two thousand years, it can wait for you too.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-fawwaz-f1",
+  "who": "so-fawwaz",
+  "use": [
+   "film"
+  ],
+  "ar": "من فوق، ما بتشوفوا إشي. بس جبال. وهاي كانت الفكرة كلها.",
+  "en": "From above, you see nothing. Only mountains. That was the whole idea.",
+  "checked": false
+ },
+ {
+  "id": "so-fawwaz-f1-en",
+  "who": "so-fawwaz",
+  "use": [
+   "film"
+  ],
+  "ar": "From above, you see nothing. Only mountains. That was the whole idea.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-fawwaz-f2",
+  "who": "so-fawwaz",
+  "use": [
+   "film"
+  ],
+  "ar": "في باب واحد، وما عمله بني آدم. الجبل انشق لحاله.",
+  "en": "There is one door, and no man made it. The mountain split by itself.",
+  "checked": false
+ },
+ {
+  "id": "so-fawwaz-f2-en",
+  "who": "so-fawwaz",
+  "use": [
+   "film"
+  ],
+  "ar": "There is one door, and no man made it. The mountain split by itself.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-fawwaz-f3",
+  "who": "so-fawwaz",
+  "use": [
+   "film"
+  ],
+  "ar": "امشوا. بضيق الطريق. وبهدا الصوت. وبعدين...",
+  "en": "Walk. It gets narrow. It gets quiet. And then...",
+  "checked": false
+ },
+ {
+  "id": "so-fawwaz-f3-en",
+  "who": "so-fawwaz",
+  "use": [
+   "film"
+  ],
+  "ar": "Walk. It gets narrow. It gets quiet. And then...",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-fawwaz-f4",
+  "who": "so-fawwaz",
+  "use": [
+   "film"
+  ],
+  "ar": "الخزنة. تقريباً أربعين متر، ومنحوتة بقلب الجبل.",
+  "en": "The Treasury. Almost forty metres high, and carved into the mountain itself.",
+  "checked": false
+ },
+ {
+  "id": "so-fawwaz-f4-en",
+  "who": "so-fawwaz",
+  "use": [
+   "film"
+  ],
+  "ar": "The Treasury. Almost forty metres high, and carved into the mountain itself.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-fawwaz-f5",
+  "who": "so-fawwaz",
+  "use": [
+   "film"
+  ],
+  "ar": "عمره ما كان جوّاها كنز. هاد قبر، والأغلب لملك. وما في كتابة بتحكي اسمه.",
+  "en": "There was never treasure inside. It is a tomb, probably for a king. No writing says his name.",
+  "checked": false
+ },
+ {
+  "id": "so-fawwaz-f5-en",
+  "who": "so-fawwaz",
+  "use": [
+   "film"
+  ],
+  "ar": "There was never treasure inside. It is a tomb, probably for a king. No writing says his name.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-fawwaz-f6",
+  "who": "so-fawwaz",
+  "use": [
+   "film"
+  ],
+  "ar": "هاي بناها الأنباط. عرب، وتجّار، وشاطرين كتير بالمي.",
+  "en": "The Nabataeans built this. They were Arabs, traders, and very clever with water.",
+  "checked": false
+ },
+ {
+  "id": "so-fawwaz-f6-en",
+  "who": "so-fawwaz",
+  "use": [
+   "film"
+  ],
+  "ar": "The Nabataeans built this. They were Arabs, traders, and very clever with water.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-fawwaz-f7",
+  "who": "so-fawwaz",
+  "use": [
+   "film"
+  ],
+  "ar": "لمّوا مطر الشتا، وسقوا فيه مدينة كاملة، بنص أرض ناشفة.",
+  "en": "They caught the winter rain and gave it to a whole city, in the middle of a dry land.",
+  "checked": false
+ },
+ {
+  "id": "so-fawwaz-f7-en",
+  "who": "so-fawwaz",
+  "use": [
+   "film"
+  ],
+  "ar": "They caught the winter rain and gave it to a whole city, in the middle of a dry land.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-fawwaz-f8",
+  "who": "so-fawwaz",
+  "use": [
+   "film"
+  ],
+  "ar": "بخور من الجزيرة، وحرير من الصين، وبهارات من الهند. كله مرق من هون.",
+  "en": "Incense from Arabia, silk from China, spices from India. It all came past here.",
+  "checked": false
+ },
+ {
+  "id": "so-fawwaz-f8-en",
+  "who": "so-fawwaz",
+  "use": [
+   "film"
+  ],
+  "ar": "Incense from Arabia, silk from China, spices from India. It all came past here.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-fawwaz-f9",
+  "who": "so-fawwaz",
+  "use": [
+   "film"
+  ],
+  "ar": "وبعدين راحت التجارة عالبحر، وإجا زلزال خرّب المي. وسكتت المدينة.",
+  "en": "Then the trade went to the sea, and an earthquake broke the water. The city went quiet.",
+  "checked": false
+ },
+ {
+  "id": "so-fawwaz-f9-en",
+  "who": "so-fawwaz",
+  "use": [
+   "film"
+  ],
+  "ar": "Then the trade went to the sea, and an earthquake broke the water. The city went quiet.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-fawwaz-f10",
+  "who": "so-fawwaz",
+  "use": [
+   "film"
+  ],
+  "ar": "بحكوا إنها ضاعت. ضاعت؟ أهلنا كانوا هون طول الوقت.",
+  "en": "They say Petra was lost. Lost? Our people were here the whole time.",
+  "checked": false
+ },
+ {
+  "id": "so-fawwaz-f10-en",
+  "who": "so-fawwaz",
+  "use": [
+   "film"
+  ],
+  "ar": "They say Petra was lost. Lost? Our people were here the whole time.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-fawwaz-f11",
+  "who": "so-fawwaz",
+  "use": [
+   "film"
+  ],
+  "ar": "تراث عالمي من سنة الخمسة وثمانين. ومن عجائب الدنيا السبع الجديدة من الألفين وسبعة. الناس بتقطع العالم عشان توقف هون.",
+  "en": "World heritage since 1985. One of the New Seven Wonders since 2007. People cross the world to stand here.",
+  "checked": false
+ },
+ {
+  "id": "so-fawwaz-f11-en",
+  "who": "so-fawwaz",
+  "use": [
+   "film"
+  ],
+  "ar": "World heritage since nineteen eighty-five. One of the New Seven Wonders since two thousand and seven. People cross the world to stand here.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-fawwaz-f12",
+  "who": "so-fawwaz",
+  "use": [
+   "film"
+  ],
+  "ar": "ليش بيجوا؟ لأن الصورة بتفرجيكم البترا. بس هون، هي اللي بتتطلّع عليكم.",
+  "en": "Why do they come? Because a picture shows you Petra. But only here, it looks back at you.",
+  "checked": false
+ },
+ {
+  "id": "so-fawwaz-f12-en",
+  "who": "so-fawwaz",
+  "use": [
+   "film"
+  ],
+  "ar": "Why do they come? Because a picture shows you Petra. But only here, it looks back at you.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-dahham-hi",
+  "who": "so-dahham",
+  "use": [
+   "film"
+  ],
+  "ar": "الكل بيجي يتفرّج عالرمل. بخمس دنانير، بفرجيكم شو شاف الرمل.",
+  "en": "Everybody comes to look at the sand. Five dinars, and I show you what the sand saw.",
+  "checked": false
+ },
+ {
+  "id": "so-dahham-hi-en",
+  "who": "so-dahham",
+  "use": [
+   "film"
+  ],
+  "ar": "Everybody comes to look at the sand. Five dinars, and I show you what the sand saw.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-dahham-poor",
+  "who": "so-dahham",
+  "use": [
+   "film"
+  ],
+  "ar": "ولا يهمكم. النجوم ببلاش. ارجعوا الليلة.",
+  "en": "No problem. The stars are free. Come back tonight.",
+  "checked": false
+ },
+ {
+  "id": "so-dahham-poor-en",
+  "who": "so-dahham",
+  "use": [
+   "film"
+  ],
+  "ar": "No problem. The stars are free. Come back tonight.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-dahham-f1",
+  "who": "so-dahham",
+  "use": [
+   "film"
+  ],
+  "ar": "اسمعوا. سامعين؟ ولا إشي. هاد اللي الناس بتيجي عشانه.",
+  "en": "Listen. Hear that? Nothing. That is what people come here for.",
+  "checked": false
+ },
+ {
+  "id": "so-dahham-f1-en",
+  "who": "so-dahham",
+  "use": [
+   "film"
+  ],
+  "ar": "Listen. Hear that? Nothing. That is what people come here for.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-dahham-f2",
+  "who": "so-dahham",
+  "use": [
+   "film"
+  ],
+  "ar": "وادي رم. في ناس بسمّوه وادي القمر.",
+  "en": "Wadi Rum. Some call it the Valley of the Moon.",
+  "checked": false
+ },
+ {
+  "id": "so-dahham-f2-en",
+  "who": "so-dahham",
+  "use": [
+   "film"
+  ],
+  "ar": "Wadi Rum. Some call it the Valley of the Moon.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-dahham-f3",
+  "who": "so-dahham",
+  "use": [
+   "film"
+  ],
+  "ar": "هالأحمر حديد. الجبل عم بصدّي، وكل سنة بحلى أكثر.",
+  "en": "The red is iron. The mountain is rusting, and it gets more beautiful every year.",
+  "checked": false
+ },
+ {
+  "id": "so-dahham-f3-en",
+  "who": "so-dahham",
+  "use": [
+   "film"
+  ],
+  "ar": "The red is iron. The mountain is rusting, and it gets more beautiful every year.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-dahham-f4",
+  "who": "so-dahham",
+  "use": [
+   "film"
+  ],
+  "ar": "هالجسر ما بناه حدا. الهوا والمي عملوه، وما كانوا مستعجلين.",
+  "en": "Nobody built this bridge. Wind and water did, and they were not in a hurry.",
+  "checked": false
+ },
+ {
+  "id": "so-dahham-f4-en",
+  "who": "so-dahham",
+  "use": [
+   "film"
+  ],
+  "ar": "Nobody built this bridge. Wind and water did, and they were not in a hurry.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-dahham-f5",
+  "who": "so-dahham",
+  "use": [
+   "film"
+  ],
+  "ar": "الناس هون من طنعش ألف سنة. وتركولنا رسايل.",
+  "en": "People have been here for twelve thousand years. And they left us messages.",
+  "checked": false
+ },
+ {
+  "id": "so-dahham-f5-en",
+  "who": "so-dahham",
+  "use": [
+   "film"
+  ],
+  "ar": "People have been here for twelve thousand years. And they left us messages.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-dahham-f6",
+  "who": "so-dahham",
+  "use": [
+   "film"
+  ],
+  "ar": "خمسة وعشرين ألف رسمة. وكلها بتحكي نفس الإشي: أنا كنت هون.",
+  "en": "Twenty-five thousand drawings. Every one of them says the same thing: I was here.",
+  "checked": false
+ },
+ {
+  "id": "so-dahham-f6-en",
+  "who": "so-dahham",
+  "use": [
+   "film"
+  ],
+  "ar": "Twenty-five thousand drawings. Every one of them says the same thing: I was here.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-dahham-f7",
+  "who": "so-dahham",
+  "use": [
+   "film"
+  ],
+  "ar": "البدو بيقرو هالرمل زي ما إنتو بتقروا تلفوناتكم. مين مرق، وإيمتى، وإذا الجمل تعبان.",
+  "en": "The Bedouin read this sand like you read your phone. Who passed, when, and if the camel was tired.",
+  "checked": false
+ },
+ {
+  "id": "so-dahham-f7-en",
+  "who": "so-dahham",
+  "use": [
+   "film"
+  ],
+  "ar": "The Bedouin read this sand like you read your phone. Who passed, when, and if the camel was tired.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-dahham-f8",
+  "who": "so-dahham",
+  "use": [
+   "film"
+  ],
+  "ar": "بسنة السبعتعش مرق لورنس من عند هالمي وكتب عنها. وغنمنا لليوم بتشرب منها.",
+  "en": "In 1917 Lawrence passed by this water and wrote about it. Our goats still drink here.",
+  "checked": false
+ },
+ {
+  "id": "so-dahham-f8-en",
+  "who": "so-dahham",
+  "use": [
+   "film"
+  ],
+  "ar": "In nineteen seventeen Lawrence passed by this water and wrote about it. Our goats still drink here.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-dahham-f9",
+  "who": "so-dahham",
+  "use": [
+   "film"
+  ],
+  "ar": "وبعدين إجت السينما. لما بدهم كوكب المريخ، بيجوا عالأردن.",
+  "en": "Then the cinema came. When they need the planet Mars, they come to Jordan.",
+  "checked": false
+ },
+ {
+  "id": "so-dahham-f9-en",
+  "who": "so-dahham",
+  "use": [
+   "film"
+  ],
+  "ar": "Then the cinema came. When they need the planet Mars, they come to Jordan.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-dahham-f10",
+  "who": "so-dahham",
+  "use": [
+   "film"
+  ],
+  "ar": "تراث عالمي من الألفين وحداشر. بس إلنا كان دايماً أبسط من هيك. هاد البيت.",
+  "en": "World heritage since 2011. But for us it was always simpler than that. It is home.",
+  "checked": false
+ },
+ {
+  "id": "so-dahham-f10-en",
+  "who": "so-dahham",
+  "use": [
+   "film"
+  ],
+  "ar": "World heritage since twenty eleven. But for us it was always simpler than that. It is home.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-dahham-f11",
+  "who": "so-dahham",
+  "use": [
+   "film"
+  ],
+  "ar": "ليش بيجوا؟ بالمدينة بتتطلّعوا لتحت، عالتلفون. هون، بتتطلّعوا لفوق.",
+  "en": "Why do they come? In the city you look down, at your phone. Here, you look up.",
+  "checked": false
+ },
+ {
+  "id": "so-dahham-f11-en",
+  "who": "so-dahham",
+  "use": [
+   "film"
+  ],
+  "ar": "Why do they come? In the city you look down, at your phone. Here, you look up.",
+  "lang": "en",
+  "checked": true
+ }
+]

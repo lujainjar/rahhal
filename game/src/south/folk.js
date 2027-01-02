@@ -11,6 +11,8 @@ import { voice } from '../game/voice.js';
 import { wallet } from '../game/wallet.js';
 import { bag } from '../game/bag.js';
 import { desk } from '../game/desk.js';
+import { FILM, spoken, makeFilms } from './film.js';
+import { dress } from './teller.js';
 
 const L = new Map(lines.map((l) => [l.id, l])), F = new Map(facts.map((f) => [f.id, f]));
 const store = (k, d) => { try { return JSON.parse(localStorage[k]) ?? d; } catch { return d; } }, keep = (k, v) => { try { localStorage[k] = JSON.stringify(v); } catch {} };
@@ -39,6 +41,7 @@ function wear(root, tall, { hat, pack }) { // a straw hat or a rucksack
 
 /* ---------- who they are ---------- */
 const P_ = { petra: {
+  fawwaz: { model: 'salem', look: { robe: '#3a2420', head: '#e9dfc8' }, name: ['Fawwaz, storyteller', 'فوّاز، حكواتي'], film: 'petra' },
   odeh: { model: 'main-man', look: { robe: '#d9c7a2' }, name: ['Odeh, guide', 'عودة، دليل'], talk: [ask('How was this way made?', 'كيف صار هالطريق؟', { fact: 'siq' }), ask('What is this channel in the wall?', 'شو هالقناة بالحيط؟', { fact: 'water' }), ask('How far is it?', 'قدّيش الطريق؟', { say: 'way' }), ask('And at night?', 'وبالليل؟', { say: 'night' })], bye: 'bye' },
   sultan: { model: 'salem', look: { robe: '#7f8a92', head: '#2b2b2e' }, name: ['Sultan', 'سلطان'], talk: [ask('Was there treasure in it?', 'كان فيها كنز؟', { fact: 'treasury' }), ask('What is that up there?', 'شو هاي اللي فوق؟', { say: 'urn' }), ask('Where do I take a picture?', 'وين بتصوّر؟', { say: 'photo' })] },
   sanad: { model: 'um-khaled', look: {}, name: ['Um Sanad', 'أم سند'], shop: ['sand', 'ring', 'pot', 'treasury'], talk: [ask('How do you do the sand?', 'كيف بتعملي الرمل؟', { say: 'sand' })] },
@@ -49,6 +52,7 @@ const P_ = { petra: {
   emma: { model: 'dana', look: { robe: '#5f7d6a', pants: '#8a7a5e' }, wear: { hat: '#e2cf9a', pack: '#7a3b2e' }, name: ['Emma', 'إيما'], chat: ['hi', 'two'] },
   marco: { model: 'hamzeh', look: { robe: '#b06a3a', pants: '#5b5f52' }, wear: { pack: '#2f4a5f' }, name: ['Marco', 'ماركو'], chat: ['hi', 'two'] },
 }, rum: {
+  dahham: { model: 'main-man', look: { robe: '#1f4f9e', head: '#f4f1ea' }, name: ['Dahham, storyteller', 'دهّام، حكواتي'], film: 'rum' },
   zayed: { model: 'salem', look: { robe: '#dcd6c6' }, name: ['Zayed, driver', 'زايد، سوّاق'], rides: true, talk: [ask('Take me somewhere, 5 JD', 'وصّلني، 5 دنانير', { ride: true }), ask('Can I drive myself?', 'بقدر أسوق لحالي؟', { say: 'own' }), ask('Why the Valley of the Moon?', 'ليش وادي القمر؟', { fact: 'rum' }), ask('Where are the seven pillars?', 'وين الأعمدة السبعة؟', { fact: 'pillars' })] },
   ayed: { model: 'main-woman', look: {}, name: ['Um Ayed', 'أم عايد'], shop: ['sadu', 'camel', 'shemagh', 'sage'], talk: [ask('What is this weaving?', 'شو هالنسيج؟', { say: 'sadu' })] },
   awwad: { model: 'main-man', look: { robe: '#3d3a3a', head: '#a8201f' }, name: ['Sheikh Awwad', 'الشيخ عواد'], talk: [ask('Coffee, with pleasure', 'قهوة، بكل سرور', { coffee: true }), ask('What is the tent made of?', 'من شو هالبيت؟', { say: 'tent' }), ask('How did people live here?', 'كيف كانوا يعيشوا هون؟', { fact: 'bedu' })] },
@@ -65,15 +69,15 @@ function spots(P) {
   const S = P.sites, face = (x, z, a, b) => Math.atan2(a - x, b - z);
   if (P.name === 'petra') {
     const g = P.gorge, on = (s, d) => { const i = g.S.findIndex((v) => v >= s), [x, z] = g.line[i], [a, b] = g.dir[i]; return [x + b * d, z - a * d, Math.atan2(-a, -b)]; }, fr = (c, a, b, turn = 0) => [c.x + c.nz * a + c.nx * b, c.z - c.nx * a + c.nz * b, Math.atan2(c.nx, c.nz) + turn], T_ = { x: -3.07, z: 0, nx: 0.9346, nz: -0.3558 }, st = P.D.points;
-    return { who: { odeh: on(16, 2.2), sultan: fr(T_, 12, 25, -0.7), sanad: fr(T_, -13.5, 20, 0.9), nayef: on(g.exit + 250, 5), hala: fr(S.corinth, 6, 20, 0.2), khalaf: [st.qasr[0] + 34, st.qasr[1] - 32, 2.2], thamer: fr(S.deir, -19, 34, 0.5), emma: on(g.exit + 150, -4), marco: fr(S.deir, 14, 46, 2.6), ticket: null },
+    const near = (a, b) => { const [x, z, f] = P.stop.out, s = Math.sin(f), c = Math.cos(f), u = x + s * b + c * a, v = z + c * b - s * a; return [u, v, Math.atan2(x - u, z - v)]; }; return { who: { fawwaz: near(1.7, 4.6), odeh: on(16, 2.2), sultan: fr(T_, 12, 25, -0.7), sanad: fr(T_, -13.5, 20, 0.9), nayef: on(g.exit + 250, 5), hala: fr(S.corinth, 6, 20, 0.2), khalaf: [st.qasr[0] + 34, st.qasr[1] - 32, 2.2], thamer: fr(S.deir, -19, 34, 0.5), emma: on(g.exit + 150, -4), marco: fr(S.deir, 14, 46, 2.6), ticket: null },
       boards: { siq: on(24, -2.4), water: on(178, -1.3), treasury: fr(T_, 13.5, 17, -0.6), facades: on(g.exit + 124, 6), theatre: fr(S.theatre, -17, 22), urn: fr(S.urn, -19, 30), street: [st.street0[0] + 6, st.street0[1] + 9, -0.2], qasr: fr(S.qasr, 13, 24), monastery: fr(S.deir, 20, 26, -0.3), end: fr(S.deir, 3, 62, 0) } };
   }
   const at = (c, a, b, turn = 0) => [c.x + Math.cos(c.yaw) * a + Math.sin(c.yaw) * b, c.z - Math.sin(c.yaw) * a + Math.cos(c.yaw) * b, c.yaw + turn], A = S.arches, k = S.khazali, K = k.line[0];
-  return { who: { zayed: [9, 268, 0.3], ayed: [-16, 272, 1.1], awwad: at(S.tents, 0, -6.2), hamad: at(S.tents, 12, 6, -0.6), lamees: at(S.domes, 6, 7.6), rashid: [K[0] + 6, K[1] - 9, Math.PI], mutlaq: at(S.spring, 3.6, 1.6, 0.2), jack: [...A.fruth.view, A.fruth.yaw] },
+  const near = (a, b) => { const [x, z, f] = P.stop.out, s = Math.sin(f), c = Math.cos(f), u = x + s * b + c * a, v = z + c * b - s * a; return [u, v, Math.atan2(x - u, z - v)]; }; return { who: { dahham: near(1.9, 5), zayed: [9, 268, 0.3], ayed: [-16, 272, 1.1], awwad: at(S.tents, 0, -6.2), hamad: at(S.tents, 12, 6, -0.6), lamees: at(S.domes, 6, 7.6), rashid: [K[0] + 6, K[1] - 9, Math.PI], mutlaq: at(S.spring, 3.6, 1.6, 0.2), jack: [...A.fruth.view, A.fruth.yaw] },
     boards: { rum: [-9, 276, 0.3], pillars: [22, 282, -0.3], khazali: [K[0] - 6, K[1] - 8, Math.PI], spring: at(S.spring, -3.6, 1.4), stone: [A.little.view[0], A.little.view[1], A.little.yaw], bedu: at(S.tents, -8, 9), films: at(S.domes, -7, 7.6) } };
 }
 
-export function makeFolk(w, S, P, low) {
+export function makeFolk(w, S, P, low, get) {
   const defs = P_[P.name], { who, boards } = spots(P), g = new T.Group(), met = store('ammanMet', {}), known = new Set(store('ammanFacts', [])), y = (x, z) => S.foot(x + P.at.x, z + P.at.z) ?? P.land.foot(x, z), people = [], free = []; P.group.add(g); let near = null, busy = false, gone = false;
   const count = () => facts.filter((f) => known.has(f.id)).length;
   function learn(id) { if (known.has(id)) return; known.add(id); keep('ammanFacts', [...known]); const n = count(); hud.toast(both(`Fact ${n} of ${facts.length}`, `معلومة ${n} من ${facts.length}`), 'good'); if (n === facts.length) { w.honour?.(5); hud.banner(both('You know the south', 'صرت تعرف الجنوب'), [both('All 17 stories of Petra and Wadi Rum', 'كل قصص البتراء ووادي رم، 17 قصة')]); } }
@@ -81,7 +85,7 @@ export function makeFolk(w, S, P, low) {
   /* ---------- talking ---------- */
   const line = (p, id) => L.get(`so-${p.id}-${id}`), name = (p) => both(...p.def.name);
   // both languages: for facts, whatever the language of the game is
-  function show(title, l, answers, two = false) { hud.say({ name: title, ar: l.ar === l.en ? null : l.ar, text: l.en, answers: answers.map((a) => [a.en, a.f]) }); if (two && lang.ar) { const e = document.createElement('p'); e.textContent = l.en; e.dir = 'ltr'; document.querySelector('#say > div > ol')?.before(e); } }
+  function show(title, l, answers, two = false) { hud.say({ name: title, ar: l.ar === l.en ? null : l.ar, text: l.en, answers: answers.map((a) => [a.en, a.f]) }); if (two && lang.ar) { const e = document.createElement('p'); e.textContent = l.en; e.dir = 'ltr'; e.dataset.asis = ''; document.querySelector('#say > div > ol')?.before(e); } }
   const turnTo = (p) => { const [x, z] = S.world(p.x, p.z), f = Math.atan2(x - w.pos.x, z - w.pos.z), d = Math.hypot(x - w.pos.x, z - w.pos.z); if (p.reach) { const a = p.home, [u, v] = S.world(p.x + Math.sin(a) * 2.15, p.z + Math.cos(a) * 2.15); w.place(u, v, a + Math.PI); w.look(a + Math.PI + 0.5, w.cam.aspect < 1 ? 0.36 : 0.3, 3); return; } if (d > 2.6 || d < 0.9) { const q = 1.6 / (d || 1), a = x - (x - w.pos.x) * q, b = z - (z - w.pos.z) * q; w.place(a, b, f); } else w.place(w.pos.x, w.pos.z, f); w.look(f + (w.cam.aspect < 1 ? 0.55 : 0.75), w.cam.aspect < 1 ? 0.36 : 0.3, w.cam.aspect < 1 ? 3.1 : 3); p.face = f + Math.PI; };
   function speak(p, l, answers, two) { p.says = Math.max(2, (l.ar.length / 12)); voice.stop(); if (!l.silent) voice.line(l, l.who); show(name(p), l, answers, two); }
   const end = (p, l) => { voice.stop(); hud.quiet(); busy = false; if (l) { voice.line(l, l.who); hud.toast(both(`${name(p)}: ${l.en}`, `${name(p)}: ${l.ar}`)); } };
@@ -104,7 +108,14 @@ export function makeFolk(w, S, P, low) {
   function shop(p) { const list = p.def.shop.map((id) => { const o = SOUVENIRS[id]; return say(p, `${o.en}, ${o.price} JD`, `${o.ar}، ${o.price} دينار`, () => offer(p, id, o.price, false)); }); list.push(say(p, 'Maybe later', 'يمكن بعدين', () => menu(p, line(p, 'no')))); show(name(p), { ar: 'شو عجبكم؟', en: 'What do you like?' }, list); }
   function offer(p, id, price, asked) { const o = SOUVENIRS[id], list = [say(p, `Buy it, ${price} JD`, `بشتريها، ${price} دينار`, () => { if (!wallet.pay(price, 'Souvenir')) { menu(p, null); return; } bag.add(`so-${id}`); const n = Object.keys(SOUVENIRS).filter((k) => bag.count(`so-${k}`)).length; hud.toast(both(`${o.en}: in your bag. Souvenirs: ${n} of ${Object.keys(SOUVENIRS).length}`, `${o.ar}: بشنطتك. تذكارات: ${n} من ${Object.keys(SOUVENIRS).length}`), 'good'); menu(p, line(p, 'sold')); })]; if (!asked) list.push(say(p, 'Too much!', 'غالي!', () => { const q = Math.max(1, Math.round(price * 0.75)); voice.stop(); const l = line(p, 'less'); p.says = 4; voice.line(l, l.who); offer(p, id, q, true); show(name(p), l, [...lastList]); })); list.push(say(p, 'No, thank you', 'لا، شكراً', () => menu(p, line(p, 'no')))); lastList = list; show(name(p), { ar: `${o.ar}. ${price} دينار.`, en: `${o.en}. ${price} JD.` }, list); }
   let lastList = [];
+  // the man at the entrance: for 5 JD he shows you the place in a film (film.js). Paid once, seen as often as you like
+  const seen = () => store('ammanFilms', {});
+  function teller(p, poor = false) {
+    const l = FILM.get(`so-${p.id}-${poor ? 'poor' : 'hi'}`), paid = !!seen()[p.def.film], go = () => { const o = seen(); o[p.def.film] = 1; keep('ammanFilms', o); end(p); films.play(p); };
+    p.says = 6; voice.stop(); voice.line(spoken(l), l.who); show(name(p), l, [...(poor ? [] : [paid ? say(p, 'Show me again', 'فرجيني كمان مرة', go) : say(p, 'Show me (5 JD)', 'فرجيني (5 دنانير)', () => (wallet.jd < 5 ? teller(p, true) : wallet.pay(5, P.name === 'petra' ? 'Film about Petra' : 'Film about Wadi Rum') && go()))]), say(p, poor ? 'Thank you' : 'Not now', poor ? 'شكراً' : 'مش هلأ', () => end(p))], true);
+  }
   function open(p) {
+    if (p.def.film) { if (films.on) return; busy = true; turnTo(p); teller(p); return; }
     busy = true; turnTo(p); const first = !met[p.id]; met[p.id] = (met[p.id] ?? 0) + 1; keep('ammanMet', met);
     if (p.def.chat) { const l = line(p, p.def.chat[(met[p.id] - 1) % p.def.chat.length]); speak(p, l, [...(P.quests?.answers(p, { say, speak, menu, end }) ?? []), say(p, 'Have a nice day!', 'نهاركم سعيد!', () => end(p))]); return; }
     menu(p, line(p, first ? 'hi' : 'again'));
@@ -150,12 +161,13 @@ export function makeFolk(w, S, P, low) {
   const read = (b) => { busy = true; learn(b.id); P.quests?.saw(b.id); show(both(b.f.title.en, b.f.title.ar), b.f.sign, [{ en: both('Done', 'تمام'), f: () => { hud.quiet(); busy = false; } }], true); };
 
   let shown = ''; const solid = (x, z, r) => { for (const [a, b, q] of tables) { const u = x - a, v = z - b, d = Math.hypot(u, v) || 0.01, m = q + r - d; if (m > 0) { x += (u / d) * m; z += (v / d) * m; } } for (const p of [...people, ...plates]) { const u = x - p.x, v = z - p.z, d = Math.hypot(u, v) || 0.01, m = (p.def ? 0.3 : 0.55) + r - d; if (m > 0) { x += (u / d) * m; z += (v / d) * m; } } return [x, z]; };
-  return { group: g, solid, body, line: (who, id) => L.get(`so-${who}-${id}`), people, plates, walkers, known, open, read, count, get busy() { return busy; },
+  const films = makeFilms(w, S, P, { get });
+  return { group: g, solid, body, films, line: (who, id) => L.get(`so-${who}-${id}`), people, plates, walkers, known, open, read, count, get busy() { return busy; },
     update(x, z, dt) {
-      let best = null; for (const p of people) { const d = Math.hypot(p.x - x, p.z - z); if (d < 130 && !p.root && !p.loading) { p.loading = true; body(p, p.def.model, p.def.look, p.def.wear).then((r) => { if (r) { r.position.set(p.x, y(p.x, p.z), p.z); r.rotation.y = p.yaw; } }); } if (!p.root) continue; p.root.visible = d < 150; if (d > 150) continue; const want = d < 5 ? Math.atan2(x - p.x, z - p.z) : p.home; p.yaw += ((((want - p.yaw + Math.PI) % 6.28319) + 6.28319) % 6.28319 - Math.PI) * Math.min(1, dt * 3); p.root.rotation.y = p.yaw; p.says -= dt; play(p, p.says > 0 ? 'talk' : 'idle'); if (d < 70) p.mix.update(dt); if (d < (p.reach ?? 2.3) && (!best || d < best.d)) best = { d, label: both(`Talk to ${p.def.name[0].split(',')[0]}`, `احكي مع ${p.def.name[1].split('،')[0]}`), press: () => open(p) }; }
+      let best = null; for (const p of people) { const d = Math.hypot(p.x - x, p.z - z); if (d < 130 && !p.root && !p.loading) { p.loading = true; body(p, p.def.model, p.def.look, p.def.wear).then((r) => { if (r) { r.position.set(p.x, y(p.x, p.z), p.z); r.rotation.y = p.yaw; if (p.def.film) { p.extra = dress(r, p.def.film, { x: p.x, z: p.z, yaw: p.home, y, low }); g.add(p.extra.group); } } }); } if (!p.root) continue; p.root.visible = d < 150; if (d > 150) continue; const want = d < 5 ? Math.atan2(x - p.x, z - p.z) : p.home; p.yaw += ((((want - p.yaw + Math.PI) % 6.28319) + 6.28319) % 6.28319 - Math.PI) * Math.min(1, dt * 3); p.root.rotation.y = p.yaw; p.says -= dt; play(p, p.says > 0 ? 'talk' : 'idle'); if (d < 70) p.mix.update(dt); p.extra?.update(dt, !seen()[p.def.film]); if (d < (p.reach ?? 2.3) && (!best || d < best.d)) best = { d, label: both(`Talk to ${p.def.name[0].split(',')[0]}`, `احكي مع ${p.def.name[1].split('،')[0]}`), press: () => open(p) }; }
       for (const b of plates) { const d = Math.hypot(b.x - x, b.z - z); if (d < 1.9 && (!best || d < best.d)) best = { d, label: both('Read the board', 'اقرأ اللوحة'), press: () => read(b) }; }
       best = P.quests?.near(x, z) ?? best; for (const o of walkers) stroll(o, dt, x, z);
-      const can = best && !best.none && !busy && !w.ride && !w.flying && !document.body.classList.contains('talking') && !document.body.classList.contains('away'), key = can ? best.label : ''; if (key !== shown) { shown = key; hud.action('southfolk', can ? { label: key, key: 'KeyE', press: best.press } : null); }
+      const can = best && !films.on && !best.none && !busy && !w.ride && !w.flying && !document.body.classList.contains('talking') && !document.body.classList.contains('away'), key = can ? best.label : ''; if (key !== shown) { shown = key; hud.action('southfolk', can ? { label: key, key: 'KeyE', press: best.press } : null); }
     },
-    free() { gone = true; hud.action('southfolk', null); if (busy) { voice.stop(); hud.quiet(); } for (const o of [...people, ...walkers]) { o.mix?.stopAllAction(); for (const m of o.mats ?? []) m.dispose(); } for (const o of free) o.dispose(); g.removeFromParent(); } };
+    free() { gone = true; films.free(); for (const p of people) p.extra?.free(); hud.action('southfolk', null); if (busy) { voice.stop(); hud.quiet(); } for (const o of [...people, ...walkers]) { o.mix?.stopAllAction(); for (const m of o.mats ?? []) m.dispose(); } for (const o of free) o.dispose(); g.removeFromParent(); } };
 }
