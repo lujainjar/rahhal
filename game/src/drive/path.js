@@ -73,6 +73,27 @@ export function makePath(w) {
     if (way && way.length < 3) way = null; at = 0; drawn = -1; lead = way ? Math.hypot(way[0][0] - o.x, way[0][1] - o.z) : 0; if (!way) { mesh.visible = false; return; }
     way[0][3] = mine.foot ? geo.foot(way[0][0], way[0][1], o.y) : geo.ride(way[0][0], way[0][1], way[1][0] - way[0][0], way[1][1] - way[0][1], o.y);
   }
+  // thin walls (the glass of a bus station, a railing) are only known when you are near. The way walks itself 30 m ahead of you; where it cannot go on, it gets a new piece round the thing
+  let mending = false, nextMend = 0;
+  const free_ = (x, z, r = 0.34) => { let [a, b] = geo.push(x, z, r) ?? [x, z]; [a, b] = w.city.push(a, b, r); for (const o of [w.abdali, w.taj, w.civil]) { const e = o?.push?.(a, b, r); if (e) [a, b] = e; } return [a, b, Math.hypot(a - x, b - z)]; };
+  async function mend() {
+    if (mending || !way || !M.foot || w.far || performance.now() < nextMend) return; nextMend = performance.now() + 1500; const l = way, from = Math.max(at, l.sure ?? 0), to = Math.min(l.length - 2, at + 26); if (to - from < 4 || w.rooms?.at(l[from][0], l[from][1])) return; mending = true; // again and again: a station is only built when you are near
+    try {
+      let k = from, [x, z] = free_(l[k][0], l[k][1]), best = k, still = 0; // a walker who looks two rows ahead, as you do
+      for (let n = 0; n < 800 && k < to; n++) { const t = l[Math.min(l.length - 1, k + 2)], d = Math.hypot(t[0] - x, t[1] - z) || 1; [x, z] = free_(x + ((t[0] - x) / d) * 0.2, z + ((t[1] - z) / d) * 0.2); while (k < to && Math.hypot(l[k + 1][0] - x, l[k + 1][1] - z) < 1.15) k++; if (k > best) { best = k; still = 0; } else if (++still > 40) break; }
+      if (k >= to) return;
+      k = Math.max(from, k - 1); const S = 0.7, sx = x, sz = z, y0 = geo.foot(x, z, l[k][3]), key = (i, j) => (i + 500) * 1000 + j, seen = new Map([[key(0, 0), { i: 0, j: 0, y: y0, g: 0, from: null }]]), rings = [[seen.get(key(0, 0))]], goals = new Map(); let end = null, total = 1e9, n = 0, slice = performance.now();
+      for (let q = k + 4; q < Math.min(l.length, k + 70); q++) if (free_(l[q][0], l[q][1])[2] < 0.1) goals.set(key(Math.round((l[q][0] - sx) / S), Math.round((l[q][1] - sz) / S)), q);
+      const least = (l.length - Math.min(l.length, k + 70)) * M.step; for (let r = 0; r < rings.length && n < 24000 && (r / 2) * S + least < total; r++) for (const c of rings[r] ?? []) { if (c.done) continue; c.done = true; if (++n % 12 === 0 && performance.now() - slice > 4) { await new Promise((q) => setTimeout(q, 2)); if (way !== l) return; slice = performance.now(); }
+        const q = goals.get(key(c.i, c.j)); if (q !== undefined && c.g * S + (l.length - q) * M.step < total) { total = c.g * S + (l.length - q) * M.step; end = { c, q }; } if (Math.hypot(c.i, c.j) * S > 90) continue;
+        for (const [u, v] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const e = key(c.i + u, c.j + v), g = c.g + Math.hypot(u, v) * S, o = seen.get(e); if (o && (o.done || o.g <= g)) continue; let h = c.y; for (const m of [0.5, 1]) { const X = sx + (c.i + u * m) * S, Z = sz + (c.j + v * m) * S; h = h === null || free_(X, Z, 0.45)[2] > 0.06 ? null : tread(X, Z, h); } if (h === null) continue; const t = { i: c.i + u, j: c.j + v, y: h, g, from: c }; seen.set(e, t); (rings[Math.round(g * 2)] ??= []).push(t); } }
+      if (way !== l) return; if (!end) { l.sure = to; return; }
+      let pts = []; for (let c = end.c; c; c = c.from) pts.push([sx + c.i * S, sz + c.j * S]); pts.reverse(); // straighten what can be straight
+      const clear = (p, q) => { const d = Math.hypot(q[0] - p[0], q[1] - p[1]), m = Math.ceil(d / 0.3); let h = geo.foot(p[0], p[1]); for (let i = 1; i <= m; i++) { const X = p[0] + ((q[0] - p[0]) * i) / m, Z = p[1] + ((q[1] - p[1]) * i) / m; if (free_(X, Z, 0.6)[2] > 0.06) return false; h = tread(X, Z, h); if (h === null) return false; } return true; };
+      const short = [pts[0]]; for (let i = 0; i < pts.length - 1; ) { let j = Math.min(pts.length - 1, i + 60); while (j > i + 1 && !clear(pts[i], pts[j])) j = i + 1 + ((j - i - 1) >> 1); short.push(pts[j]); i = j; }
+      const piece = []; for (let i = 1; i < short.length; i++) { const [p, q] = [short[i - 1], short[i]], d = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, m = Math.max(1, Math.round(d / M.step)); for (let e = 1; e <= m; e++) piece.push([p[0] + ((q[0] - p[0]) * e) / m, p[1] + ((q[1] - p[1]) * e) / m, 0, undefined, 0, (q[0] - p[0]) / d, (q[1] - p[1]) / d]); } const nw = [...l.slice(0, k + 1), ...piece, ...l.slice(end.q)]; for (let i = k + 1; i < nw.length; i++) nw[i][3] = undefined; nw.sure = at; way = nw; drawn = -1; nextMend = 0;
+    } finally { mending = false; }
+  }
   // how high the street is there. Asked once for each row, one after the other, so the path stays on its bridge or below it
   const high = (i) => { const p = way[i]; if (p[3] !== undefined) return p[3]; const q = way[Math.min(way.length - 1, i + 1)], r = way[i - 1], tx = q[0] - r[0], tz = q[1] - r[1], d = Math.hypot(tx, tz) || 1; if (M.foot) {
       const y = high(i - 1); let h = geo.foot(p[0], p[1], y);
@@ -102,7 +123,9 @@ export function makePath(w) {
     // off the path, or the other way: look for a new one
     const a = way[Math.max(0, at - 1)], b = way[Math.min(way.length - 1, at + 1)], back = !M.foot && o.v > 3 && (b[0] - a[0]) * Math.sin(o.yaw) + (b[1] - a[1]) * Math.cos(o.yaw) < -1; wrong = best > M.off + lead || back ? wrong + dt : 0;
     if (wrong > 1.2 && rest < 0) { find(o, to); return; }
+    if (M.foot && rest < 0 && at > way.length - 6 && Math.hypot(way.at(-1)[0] - to[0], way.at(-1)[1] - to[1]) > 5) { find(o, to); return; } // it ended too early: from here the last piece can be seen
     if (at !== drawn) draw(o);
+    if (M.foot) mend();
   }
   return { get step() { return M.step; }, get onFoot() { return !!M.foot; }, get tooFar() { return far; }, update, mesh, measure() { if (way) for (let i = 1; i < way.length; i++) high(i); }, // measure: for tests, the height of every row
     get way() { return way; }, get at() { return at; }, get left() { return way ? (way.length - 1 - at) * M.step : null; } };
