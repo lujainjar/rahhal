@@ -56,7 +56,7 @@ export function makeJail(w, people, fight) {
   function reset() { dug = 0; wantOpen = open = 0; b.gate.position.x = 0; shut('gate', true); shut('plug', true); b.plug.visible = true; b.plug.children.forEach((m) => (m.visible = true)); shut('cell30', true); door(0); for (const k in done) delete done[k]; }
   const door = (k) => { const d = b.doors.find((q) => q.i === 3 && !q.back); d.g.position.x = d.x + k * 1.25; };
   function release(why) { if (!state) return; state = null; store(); stopWork(); w.lock = null; document.body.classList.remove('jailed'); hud.clock(null); hud.quiet(); wantOpen = 1; freeT = 90; bag.take('spoon', bag.count('spoon')); shut('gate', false); fight.noise.clank(); hud.banner('You are free', [why, 'The gate is open.']); hud.goal('Free again', 'Walk out of the gate', out(0, D + 5)); }
-  function escaped() { state = null; store(); w.lock = null; document.body.classList.remove('jailed'); hud.clock(null); bag.take('spoon', bag.count('spoon')); hud.goal('Rainbow Street', 'Pick a mission'); hud.banner('You escaped', ['The whole jail is looking for you.'], [], true); w.police.set(3); }
+  function escaped() { state = null; store(); w.lock = null; document.body.classList.remove('jailed'); hud.clock(null); bag.take('spoon', bag.count('spoon')); hud.idle(); hud.banner('You escaped', ['The whole jail is looking for you.'], [], true); w.police.set(3); }
   const more = (n, why) => { state.left += n; hud.toast(`${why} ${n} seconds more`, 'bad'); store(); };
 
   /* ---------- work, digging, bail ---------- */
@@ -82,7 +82,7 @@ export function makeJail(w, people, fight) {
     } else if (freeT > 0 && z > D + 1 && z < D + 16 && Math.abs(x) < 12 && !w.police?.stars && !w.ride) return { label: wallet.jd >= 3 ? 'Taxi to Rainbow Street, 3 JD' : 'Taxi to Rainbow Street. The driver feels sorry for you', press: taxi };
     return null;
   }
-  async function taxi() { if (moving) return; moving = true; if (wallet.jd >= 3) wallet.pay(3, 'Taxi'); freeT = 0; const d = document.getElementById('dark'); d.className = 'on'; try { await new Promise((r) => setTimeout(r, 900)); await w.go(-96, 62, 1.3); w.look(1.3, 0.1, 3.6); hud.goal('Rainbow Street', 'Pick a mission'); } finally { d.className = ''; moving = false; } }
+  async function taxi() { if (moving) return; moving = true; if (wallet.jd >= 3) wallet.pay(3, 'Taxi'); freeT = 0; const d = document.getElementById('dark'); d.className = 'on'; try { await new Promise((r) => setTimeout(r, 900)); await w.go(-96, 62, 1.3); w.look(1.3, 0.1, 3.6); hud.idle(); } finally { d.className = ''; moving = false; } }
 
   /* ---------- every picture ---------- */
   let mb = null, mo = null; const V = new T.Vector3();

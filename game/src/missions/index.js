@@ -80,7 +80,7 @@ async function start(w) {
     const now = kit.now?.m; hud.missions([...(now ? [{ title: 'Stop this job', note: now.title, start: () => { kit.stop(); idle(); } }] : []),
       ...JOBS.map((m) => ({ title: m.title, note: open(m) ? m.note : m.id === 'last' ? 'Locked. Do five other jobs first' : 'Locked. Do the first job first', result: best(m) || (m.id in save.done ? 'Done' : open(m) ? `${m.pay} JD` : ''), start: () => (open(m) ? begin(m) : hud.toast('Not yet', 'bad')) }))], 'gang');
   }
-  function idle() { desk.free('gang'); list(); if (!desk.who) hud.goal('Rainbow Street', 'Pick a mission'); }
+  function idle() { desk.free('gang'); list(); if (!desk.who) hud.idle(); }
   async function begin(m, from = 0) {
     if (w.jail?.inside) { hud.toast('Not from jail. Get out first', 'bad'); return; }
     hud.unbanner(); desk.take('gang', () => { kit.stop(); list(); }); if (fight.hp <= 0) fight.hp = 100; step({ job: { id: m.id, from, title: m.title } }); const p = kit.run(m, from, (n) => step({ job: { id: m.id, from: n, title: m.title } })); list();

@@ -1,14 +1,14 @@
 import { hud } from '../ui/hud.js';
 import { wallet } from './wallet.js';
-import { payday, jobPay, orderPay } from './pay.js';
+import { payday, shiftPay, orderPay } from './pay.js';
 import { desk } from './desk.js';
 
 const jobs = [
   { id: 'coffee-order', title: 'Deliver the café order', from: 'coffee', to: 'bakery', note: 'VLK Coffee to Rima’s Bakery', reward: orderPay },
   { id: 'market-order', title: 'Deliver the flour order', from: 'market', to: 'bakery', note: 'Mini-market to Rima’s Bakery', reward: orderPay },
   { id: 'produce-order', title: 'Deliver the vegetable order', from: 'veg', to: 'falafel', note: 'Produce stand to the falafel shop', reward: orderPay },
-  // a work shift: some orders in a row, then a real month's pay. It can be done again and again
-  { id: 'rider', shift: 4, title: 'Delivery shift', note: '4 orders on Rainbow Street. Pays one month', reward: jobPay('rider') },
+  // a work shift: some orders in a row, then a week's pay. It can be done again and again
+  { id: 'rider', shift: 4, title: 'Delivery shift', note: '4 orders on Rainbow Street. Pays one week', reward: shiftPay('rider') },
 ];
 const storageKey = 'ammanJobs';
 

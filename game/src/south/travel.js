@@ -51,7 +51,7 @@ export function makeTravel(w, S) {
   const push = w.geo.push, own = Object.hasOwn(w.geo, 'push'); w.geo.push = function (x, z, r, solid) { [x, z] = (own ? push : Object.getPrototypeOf(w.geo).push).call(w.geo, x, z, r, solid); return home && !S.name ? home.push(x, z, r) : [x, z]; };
   const inside = w.geo.inside, mineToo = Object.hasOwn(w.geo, 'inside'); w.geo.inside = function (x, z, skip) { const o = S.name ? S.place.at : null, b = o ? S.place.stop.inside(x - o.x, z - o.z) : home?.inside(x, z); return b ?? (mineToo ? inside : Object.getPrototypeOf(w.geo).inside).call(w.geo, x, z, skip); };
   // what to do now, when no mission runs
-  let told = null, seen = null, look = 0; const tell = (k) => { told = k; if (k === 'petra') { const a = S.world(14, -8); hud.goal('Petra', 'Walk through the Siq to the Treasury', a); } else if (k) hud.goal((seen = S.spot) ?? NAME[k].en, 'Look around as long as you like'); else hud.goal('Rainbow Street', 'Pick a mission'); };
+  let told = null, seen = null, look = 0; const tell = (k) => { told = k; if (k === 'petra' && S.spot && S.spot !== 'Petra Visitor Centre') { told = 'seen'; seen = 1; hud.idle(); } else if (k === 'petra') { const a = S.world(14, -8); hud.goal('Petra', 'Walk through the Siq to the Treasury', a); } else hud.idle(); };
   hud.blip('south-bus', { x: STATION.x, z: STATION.z, color: '#ff9d5c', icon: 'bus' });
   const price = (k) => ({ ...NAME[k], jd: JD[k] });
   const A = { again() { const n = S.name; seen = null; tell(n); if (n === 'petra') { told = 'seen'; look = 0; } }, go, buy, board, get ticket() { return ticket; }, get stop() { return S.name ? S.place?.stop : home; },
@@ -60,7 +60,7 @@ export function makeTravel(w, S) {
   w.tick.push((dt) => {
     const d = Math.hypot(w.pos.x - STATION.x, w.pos.z - STATION.z); if (!S.name && d < 260 && !home && w.gang) { home = makeStop({ ...STATION, foot: (a, b) => w.geo.floor(a, b), title: { ar: 'باصات الجنوب', en: 'Buses to the south' }, prices: [price('petra'), price('rum')], load }); w.scene.add(home.group); } else if (home && (S.name || d > 420)) { home.free(); home = null; }
     if (!desk.who && !on && (S.name ?? '') !== (told ? told.replace('seen', 'petra') : '')) tell(S.name); if (told === 'petra' && !desk.who) { const [a, b] = S.local(w.pos.x, w.pos.z); if (Math.hypot(a - 14, b + 8) < 16) { told = 'seen'; seen = null; } }
-    if ((told === 'seen' || told === 'rum') && !desk.who && !w.mission && (look -= dt) < 0) { look = 0.5; const s = S.spot ?? NAME[S.name]?.en; if (s && s !== seen && (!hud.heading || told === 'seen' && !seen)) { seen = s; hud.goal(s, 'Look around as long as you like'); } }
+    if ((told === 'seen' || told === 'rum') && !desk.who && !w.mission && (look -= dt) < 0) { look = 0.5; if (!hud.resting && (!hud.heading || (told === 'seen' && !seen))) { seen = 1; hud.idle(); } }
     const s = A.stop; s?.update(dt); let what = null;
     if (s && free()) { const o = S.name ? S.world(0, 0) : [0, 0], x = w.pos.x - o[0], z = w.pos.z - o[1], near = (p, r) => Math.hypot(p[0] - x, p[1] - z) < r; if (ticket && ((here() === 'amman') !== (ticket === 'amman')) && near(s.door, 1.7)) what = { label: ticket === 'amman' ? 'Get on: Amman' : ticket === 'petra' ? 'Get on: Petra' : 'Get on: Wadi Rum', key: 'KeyE', press: board }; else if (near(s.desk, 1.5)) what = { label: 'Buy a bus ticket', key: 'KeyE', press: buy }; }
     if ((what?.label ?? '') !== shown) { shown = what?.label ?? ''; hud.action('south', what); }

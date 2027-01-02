@@ -330,3 +330,10 @@ body:is(.menu,.design) #dark{visibility:hidden}
 #trip>div{max-width:620px;width:100%}#trip h2{margin:0;font:700 clamp(54px,10vw,104px)/1.15 "Aref Ruqaa",serif}#trip p{margin:6px 0 0;font-size:clamp(18px,2.4vw,23px);line-height:1.45;max-width:34em;text-wrap:pretty}
 #trip .band{height:14px;margin:20px 0 0;background:var(--shemagh) 0 0/16px;animation:band 1s linear infinite}#trip i{display:block;height:4px;background:#ffc91f;transition:width .3s}
 #trip p.too{font-size:clamp(15px,1.9vw,18px);opacity:.82;margin-top:10px}
+
+/* dark glass behind the words, so they can be read on bright walls and sky too */
+#goal{width:fit-content;padding:8px 14px 9px;background:var(--glass);border-radius:10px;text-shadow:none}#goal.none{background:none;padding:0}#goal i:empty{display:none}
+#goal.rest span{font-size:18px;font-weight:700}#goal.rest i{font-size:14px;color:var(--go)}#goal.rest:hover{background:#101416ee}
+#wasta{padding:4px 12px;background:var(--glass);border-radius:10px;text-shadow:none;min-height:44px;align-items:center}#clock{padding:3px 10px;background:var(--glass);border-radius:8px;text-shadow:none}
+#keys>*{text-shadow:0 1px 2px #000,0 0 6px #000c}
+@media(max-width:600px){#wasta{display:grid;justify-items:end;gap:0;padding:6px 10px}#wasta #jd{position:static;margin:0}#wasta b{font-size:24px}#goal{padding:7px 11px 8px}#goal.rest span{font-size:16px}#goal.rest i{font-size:13px}#tl{width:calc(100vw - 190px)}}

@@ -1,9 +1,9 @@
-// The job market: real jobs, experience, fame. Each finished shift pays one month (payday) and nothing else.
+// The job market: real jobs, experience, fame. Each finished shift pays one week (payday) and nothing else.
 // Harder jobs open with experience; the older ones stay open.
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { hud } from '../ui/hud.js';
-import { payday, jobPay, onPay } from '../game/pay.js';
+import { payday, shiftPay, onPay } from '../game/pay.js';
 import { desk } from '../game/desk.js';
 import { garage } from '../game/garage.js';
 import { QUIZ, tourQ } from './quiz.js';
@@ -38,8 +38,8 @@ const BOSS = { cashier: 'Faris', barista: 'Yazan', rider: 'Rima', shop: 'Abu Mah
 onPay.push((id) => {
   const j = JOBS.find((j) => j.id === id); if (!j) return;
   const before = state.xp; state.xp += j.gives; state.followers += j.gives * 2; state.done[id] = (state.done[id] ?? 0) + 1;
-  message(BOSS[id], `Good work. ${jobPay(id)} JD is in your wallet.`);
-  for (const n of JOBS) if (n.xp > before && n.xp <= state.xp) { message('Shughl', `You can now apply: ${jobName(n.id)}, ${jobPay(n.id)} JD a month.`); hud.toast(`New job open: ${jobName(n.id)}`, 'good'); }
+  message(BOSS[id], `Good work. ${shiftPay(id)} JD is in your wallet.`);
+  for (const n of JOBS) if (n.xp > before && n.xp <= state.xp) { message('Shughl', `You can now apply: ${jobName(n.id)}, ${shiftPay(n.id)} JD a shift.`); hud.toast(`New job open: ${jobName(n.id)}`, 'good'); }
   if (state.done[id] === 1) post('You', `First shift as ${jobName(id).toLowerCase()} done. الحمد لله`);
   changed();
 });
@@ -121,7 +121,7 @@ function leg() {
 }
 const sidewalk = ([x, z]) => w.city.push(x + 3.5, z + 1.5, 0.4);
 function end() {
-  if (!cur) return; const c = cur; cur = null; drop(c.person); bag.visible = false; mark(null); hud.blip('work-car', null); hud.action('shift', null); hud.goal('Rainbow Street', ''); ui?.close(); desk.free('job'); changed();
+  if (!cur) return; const c = cur; cur = null; drop(c.person); bag.visible = false; mark(null); hud.blip('work-car', null); hud.action('shift', null); hud.idle(); ui?.close(); desk.free('job'); changed();
 }
 function fail(why) { const c = cur; if (!c) return; end(); message(BOSS[c.job.id], `${why}. No pay this time.`); hud.banner('Shift failed', [why], [], true); }
 export const resume = () => cur?.job.type === 'desk' && quiz();

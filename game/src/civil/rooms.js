@@ -15,7 +15,7 @@ export function makeRooms(X) {
     const q = (who[id] = await X.folk.add(m, { ...o, a: p.a, b: p.b, seat: { a: p.a, b: p.b, h: 0.46 }, room })); q.yaw = 0; stand(q);
   }
   const enter = (id) => door(async () => { from = [w.pos.x, w.pos.z]; await people(id); const [a, b] = ROOMS[id].in, [x, z] = toWorld(a, b); w.place(x, z, YAW + Math.PI); w.look(YAW + Math.PI + (id === 'archive' ? 0.25 : 0.55), 0.16, 2.8); X.geo.civil.step(x, X.geo.civil.Y, z); if (id === 'archive') goal(); });
-  const leave = () => door(async () => { const [x, z] = from ?? toWorld(-17.6, -16.5); w.place(x, z, YAW + Math.PI / 2); w.look(YAW + Math.PI / 2, 0.12, 3.2); X.geo.civil.step(x, X.geo.civil.Y, z); if (!X.ticket) hud.goal('Rainbow Street', 'Pick a mission'); });
+  const leave = () => door(async () => { const [x, z] = from ?? toWorld(-17.6, -16.5); w.place(x, z, YAW + Math.PI / 2); w.look(YAW + Math.PI / 2, 0.12, 3.2); X.geo.civil.step(x, X.geo.civil.Y, z); if (!X.ticket) hud.idle(); });
   const goal = () => { const n = found(), next = BOXES.findIndex((_, i) => !file()[i + 1]); hud.goal('The archive', next < 0 ? 'You found everything about your grandfather' : `${n}/4 boxes of Abu Saleem. The next one: shelf ${BOXES[next].n}, ${BOXES[next].b < -41.8 ? 'at the back' : 'at the front'}`); };
 
   /* ---------- the manager ---------- */

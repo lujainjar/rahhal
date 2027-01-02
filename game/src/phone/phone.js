@@ -2,7 +2,7 @@
 import './phone.css';
 import { hud } from '../ui/hud.js';
 import { wallet } from '../game/wallet.js';
-import { jobPay, owed } from '../game/pay.js';
+import { shiftPay, owed, untilDue } from '../game/pay.js';
 import { garage } from '../game/garage.js';
 import * as C from '../jobs/career.js';
 import { inbox } from '../story/inbox.js';
@@ -53,7 +53,7 @@ function start(w) {
       el('h3', screen, 'Jobs');
       for (const j of C.JOBS) {
         const locked = C.state.xp < j.xp, b = btn(screen, undefined, () => { const why = C.refuse(j); if (why) return hud.toast(why, 'bad'); ui.close(); C.start(j.id); }, locked ? 'job locked' : 'job');
-        el('span', b, (locked ? '🔒 ' : '') + C.jobName(j.id)); el('em', b, `${jobPay(j.id)} JD/month`);
+        el('span', b, (locked ? '🔒 ' : '') + C.jobName(j.id)); el('em', b, `${shiftPay(j.id)} JD a shift`);
         el('small', b, locked ? `Needs ${j.xp} experience` : `${j.what} · +${j.gives} exp${C.state.done[j.id] ? ` · done ${C.state.done[j.id]}×` : ''}`);
       }
       el('h3', screen, 'Feed');
@@ -90,7 +90,7 @@ function start(w) {
     },
     masari() {
       card('Balance', `${wallet.jd} JD`);
-      if (owed()) card('Car instalments', `${owed()} JD taken at each finished shift`);
+      if (owed()) card('Car instalments', `${owed()} JD every 4 shifts. Shifts until then: ${untilDue()}`);
       card('My cars', String(garage.cars.length));
       el('h3', screen, 'Last moves');
       for (const [n] of C.state.log) el('p', screen, `${n > 0 ? '+' : ''}${n} JD`, n > 0 ? 'good' : 'bad');

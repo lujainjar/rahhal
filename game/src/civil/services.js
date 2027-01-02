@@ -44,7 +44,7 @@ export function makeServices(X) {
     // every moment: what is next, on the screen and as the yellow path
     tick(dt) {
       if ((t -= dt) > 0 || X.geo.civil.room) return; t = 0.4; const T = X.ticket, on = T && free(); if (on && !X.free()) return; /* in the photo booth, or between two doors */
-      if (!on) { if (shown) { shown = false; hud.bar('errand', null); if (!desk.who) hud.goal('Rainbow Street', 'Pick a mission'); } if (!T) E = null; return; }
+      if (!on) { if (shown) { shown = false; hud.bar('errand', null); if (!desk.who) hud.idle(); } if (!T) E = null; return; }
       shown = true; const what = T.what, need = NEED[what], asked = E?.asked, l = lacks(what), n = need.length - l.length, win = X.at(WINDOWS[T.win - 1]);
       hud.bar('errand', asked ? need.map((k) => `${have[k] ? '✓' : '✗'} ${tr(PIECE[k])}`).join('  ') : null, asked ? (n / need.length) * 100 : null, '#57d08b');
       if (!T.called) return hud.goal(NAME[what], T.before > 0 ? `Wait for your number. ${T.before + 1} before you` : 'You are next');
