@@ -2,7 +2,7 @@
 import * as T from 'three';
 
 export function rough(g, size) {
-  const P = g.attributes.position, part = g.attributes.part, an = g.attributes.an, uv = an && g.attributes.uv, I = g.index, at = new Map(), to = new Uint32Array(P.count), keep = [];
+  const P = g.attributes.position, part = g.attributes.part, an = g.attributes.an, uv = an && g.attributes.uv, I = g.index ?? { count: P.count, getX: (i) => i }, at = new Map(), to = new Uint32Array(P.count), keep = [];
   for (let i = 0; i < P.count; i++) {
     const k = [P.getX(i), P.getY(i) * 1.25, P.getZ(i)].map((v) => Math.round(v / size)).join() + ':' + (part ? part.getX(i) : 0) + (an ? [an.getX(i), an.getY(i), an.getZ(i), Math.round(uv.getX(i))].map((v) => Math.round(v * 20)).join() : ''); // an: the corner a point holds on to when a door or a window is stretched
     if (!at.has(k)) { at.set(k, keep.length); keep.push([]); }

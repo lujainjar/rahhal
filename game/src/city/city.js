@@ -39,8 +39,8 @@ function tiles(ge, S, box) {
     return g;
   }).filter(Boolean);
 }
-export async function makeCity({ scene, renderer, cam, base, tex, low, near = low ? 240 : 620, far = low ? 1000 : 3600 }) {
-  const old = oldLook;
+export async function makeCity({ shadows, scene, renderer, cam, base, tex, low, near = low ? 240 : 620, far = low ? 1000 : 3600 }) {
+  const old = oldLook, FAR = far, NEAR = near; let reach = 1;
   const [geo, carShapes, P0] = await Promise.all([new Geo(base).open(), loadCars(base), old ? null : loadParts(base)]),
     S = geo.meta.cell,
     mats = { wall: facadeMaterial(tex, low), ...surfaceMaterials(tex), extra: extraMat(tex), rail: railing(), wire: new T.LineBasicMaterial({ color: '#17181a', transparent: true, opacity: 0.8 }) },
@@ -49,7 +49,7 @@ export async function makeCity({ scene, renderer, cam, base, tex, low, near = lo
     cells = new Map(),
     root = new T.Group(),
     stats = { made: 0, ms: 0, busy: 0 };
-  scene.add(root); Object.assign(K, kit); const pool = P0 && useParts({ K, P: P0, fine: kit.fine, low, tex, scene }); delete K.fine; if (!old) lightKinds(K, low);
+  scene.add(root); shadows?.still(root); Object.assign(K, kit); const pool = P0 && useParts({ K, P: P0, fine: kit.fine, low, tex, scene, still: (o) => shadows?.front(shadows.still(o)) ?? o, gone: shadows?.gone }); delete K.fine; if (!old) lightKinds(K, low);
   const flat = makeImpostors({ K, low }), occ = makeOcclusion({ renderer, cam }), TREE = low ? 70 : 150;
   flat.bake(renderer);
   // the builder of the streets runs beside the game. It leaves hundreds of MB of used-up lists behind, and a phone does not clean them up in time: there it is closed after some squares and a fresh one takes over
@@ -126,7 +126,7 @@ export async function makeCity({ scene, renderer, cam, base, tex, low, near = lo
     } else {
       const sh = K[kind].shadow ?? kind !== 'dish', hi = g.userData.detail && K[kind].hi; // hi: close by, the full shape is drawn by the pool in parts.js and this simple one steps aside
       const light = g.userData.detail && !hi ? K[kind].light : null, cut = light?.at ?? K[kind].plain?.[1]; // plain, light: a lighter shape from that distance on
-      if (light) for (const [ge, mt] of light.parts) add(ge, mt, cut, K[kind].far, sh); else if (cut) add(K[kind].plain[0], K[kind].parts[0][1], cut, K[kind].far, sh);
+      if (light) for (const [ge, mt] of light.parts) add(ge, mt, cut, K[kind].far, sh); else if (cut) add(K[kind].plain[0], K[kind].parts[0][1], cut, K[kind].far, sh && !(hi && kit[kind]));
       for (const [ge, mt] of K[kind].parts) add(ge, hi ? pool.far(mt) : mt, 0, cut ?? K[kind].far, sh && !(hi && kit[kind] && kind !== 'cornice'), true, !!cut); // the shadow of a window frame is only seen close by
       if (hi) keep(g, kind, list, set);
     }
@@ -221,16 +221,16 @@ export async function makeCity({ scene, renderer, cam, base, tex, low, near = lo
     }
     for (const p of c.parts) if (p) p.it = occ.add(p.box.translate(g.position));
     if (!o.detail && c.parts[9]) for (const m of g.children) if (m.userData.tile === undefined) m.userData.tile = 9; // far away the ground hides with the houses
-    c.is = o.detail ? 2 : 1;
+    c.is = o.detail ? 2 : 1; c.y0 = geo.hill((o.i + 0.5) * S, (o.j + 0.5) * S);
     root.add(g);
     root.updateMatrixWorld(true);
     api.changed = true;
   };
   // the few cars next to you: full shape drawn over the simple one
   let recount = false, seenAt = [1e9, 0];
-  const HERO = low ? 6 : 16, shown = new Set(), hero = Object.fromEntries(KINDS.map((k) => {
+  const HERO = low ? 6 : 12, shown = new Set(), hero = Object.fromEntries(KINDS.map((k) => {
     const m = new T.InstancedMesh(K[k].parts[0][0], K[k].parts[0][1], HERO);
-    m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.count = 0; scene.add(shadowShape(m, K[k].lod?.[0]));
+    m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.count = 0; scene.add(shadowShape(m, K[k].lod?.[0])); shadows?.front(m);
     return [k, m];
   }));
   // hide or show the simple car, so two shapes never stand in one place
@@ -243,7 +243,7 @@ export async function makeCity({ scene, renderer, cam, base, tex, low, near = lo
     if (Math.hypot(x - heroAt[0], z - heroAt[1]) < 2 && !api.changed) return;
     heroAt = [x, z];
     const l = [];
-    for (const c of cells.values()) if (c.is === 2 && c.cars && c.d < 60) for (const q of c.cars) { const d = Math.hypot(q.x - x, q.z - z); if (d < 55) l.push([d, q]); }
+    for (const c of cells.values()) if (c.is === 2 && c.cars && c.d < 60) for (const q of c.cars) { const d = Math.hypot(q.x - x, q.z - z); if (d < 44) l.push([d, q]); }
     l.sort((a, b) => a[0] - b[0]);
     for (const k in hero) hero[k].count = 0;
     const now = new Set(l.slice(0, HERO).map((a) => a[1]));
@@ -281,7 +281,7 @@ export async function makeCity({ scene, renderer, cam, base, tex, low, near = lo
   };
   // draw only the ones that are near enough: their numbers are packed to the front of the list, and the rest is not sent to be drawn
   function thin(m, gx, gz) {
-    const u = m.userData, A = u.all, C = u.tint, B = m.instanceMatrix.array, D = m.instanceColor?.array, lo = u.a ? u.a * u.a : -1, hi = u.end ** 2;
+    const u = m.userData, A = u.all, C = u.tint, B = m.instanceMatrix.array, D = m.instanceColor?.array, lo = u.a ? (u.a * reach) ** 2 : -1, hi = (u.end * reach) ** 2;
     let n = 0;
     for (let i = 0, e = 0; e < A.length; i++, e += 16) {
       const d = (A[e + 12] + gx) ** 2 + (A[e + 14] + gz) ** 2;
@@ -305,7 +305,11 @@ export async function makeCity({ scene, renderer, cam, base, tex, low, near = lo
     fineCars: carShapes.later,
     occ, pool: { made: 0, again: 0 },
     geo, K, mats, root, stats, cells, changed: false,
-    far, bins,
+    get far() { return far; }, bins,
+    // how far everything is drawn, 1 is all of it: small things, the whole city, houses with details (quality.js)
+    draws(view = 1, whole = 1, fine = 1) { if (reach === view && far === FAR * whole && near === NEAR * fine) return; reach = view; far = FAR * whole; near = NEAR * fine; seenAt = [1e9, 0]; for (const c of cells.values()) if (c.g) for (const m of c.g.children) if (m.userData.all) m.userData.at = null; api.changed = true; },
+    // you went somewhere else: what waits on the shelf for new squares is thrown away
+    tidy() { for (const l of shelf.values()) while (l.length > 2) { const m = l.pop(); noShadowShape(m); m.dispose(); } },
     lamps: lampU, carM, siren, bk,
     // parked cars near a place, and driving one of them away
     parkedNear(x, z, r) { const l = []; for (const c of cells.values()) if (c.is === 2 && c.cars && x > c.i * S - r && x < (c.i + 1) * S + r && z > c.j * S - r && z < (c.j + 1) * S + r) for (const q of c.cars) if (Math.abs(q.x - x) < r && Math.abs(q.z - z) < r) l.push(q); return l; },
@@ -357,7 +361,7 @@ export async function makeCity({ scene, renderer, cam, base, tex, low, near = lo
           if (c.is !== want && !(c.asked === want)) {
             left++;
             // what is close and in view comes first; far pieces wait until the near ones are there
-            const p = d + (want === 1 && c.is === 0 ? 150 : 0);
+            const p = want === 1 && c.is === 2 && d > near * 1.3 ? 120 : d + (want === 1 && c.is === 0 ? 150 : 0); // a place you left with all its details is the heaviest thing there is: it goes early
             if (p < bd) { bd = p; best = [c, want]; }
           }
         }
@@ -389,11 +393,12 @@ export async function makeCity({ scene, renderer, cam, base, tex, low, near = lo
           if (b) {
             const d = Math.sqrt((gx + b.center.x) ** 2 + (gz + b.center.z) ** 2) - b.radius;
             if (u.all) {
-              v = d < u.end + STEP;
+              v = d < u.end * reach + STEP;
               if (v && (u.at !== here || (recount && u.src))) { thin(m, c.i * S - qx, c.j * S - qz); u.at = here; }
-              v &&= m.count > 0; m.castShadow = u.sh && d < u.cast;
-            } else v = (!u.a || d >= u.a) && d < u.b * (low && !u.a && u.b !== TREE && c.is === 2 && u.b < 700 ? 0.55 : 1);
+              v &&= m.count > 0; m.castShadow = u.sh && d < u.cast * reach;
+            } else v = (!u.a || d >= u.a * reach) && d < u.b * (u.b < 1e4 ? reach : 1) * (low && !u.a && u.b !== TREE && c.is === 2 && u.b < 700 ? 0.55 : 1);
           }
+          if (c.is === 1 && m.material === mats.road && cam.position.y - c.y0 < 60 && d > 1400 * reach) v = false; // from the street nobody sees the roads of a far hill
           u.near = v;
         }
       }

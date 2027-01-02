@@ -26,7 +26,7 @@ import { makeMirror } from './mirror.js';
 import { hud as onScreen } from '../ui/hud.js';
 import { lightPicture } from './lightpicture.js';
 import { low, phone, makeQuality } from './quality.js';
-import { smallPictures, lightShadows, picture, makeSweeper } from './lighter.js';
+import { smallPictures, lightShadows, picture, makeSweeper, makeTidy } from './lighter.js';
 import { safe } from '../game/safe.js';
 import { story as saved, where } from '../story/state.js';
 import { groundAt } from './underfoot.js';
@@ -46,11 +46,12 @@ safe.watch(renderer);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.autoUpdate = false;
 renderer.shadowMap.type = low ? T.PCFShadowMap : T.PCFSoftShadowMap;
-lightShadows(renderer); if (low) smallPictures(1024);
+if (low) smallPictures(1024); else smallPictures(Infinity); // computers: only remembers the models, for makeSweeper
 renderer.toneMapping = T.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.92;
 document.body.prepend(renderer.domElement);
 const scene = new T.Scene(), cam = new T.PerspectiveCamera(55, 1, 0.12, 9000);
+const shadows = lightShadows(renderer, scene);
 scene.fog = new T.Fog('#c9d3dc', 250, low ? 1050 : 3900);
 const tex = (f, srgb) => {
   const t = picture(`${base}tex/${f}.webp`, low ? (f === 'shops' ? 1024 : 512) : 0);
@@ -67,7 +68,7 @@ await Promise.all([document.fonts.load('800 80px Tajawal', 'مخبز')]).catch((
 const [hdr, girl, city] = await Promise.all([
   new HDRLoader().loadAsync(base + 'tex/sky.hdr'),
   loadHero(hero.now),
-  makeCity({ scene, renderer, cam, base, tex, low, ...(safe.light ? { near: 200, far: 700 } : {}) }),
+  makeCity({ shadows, scene, renderer, cam, base, tex, low, ...(safe.light ? { near: 200, far: 700 } : {}) }),
 ]);
 hdr.mapping = T.EquirectangularReflectionMapping;
 let skyRot = 0;
@@ -98,7 +99,7 @@ makeLandmarks({ scene, geo: city.geo, tex, extra: city.mats.extra, base, low });
 const abdali = makeAbdali({ scene, city, tex, low, renderer });
 const taj = makeTaj({ scene, city, tex, low, abdali }); // Taj Mall
 const civil = makeCivil({ scene, city, low }); // the Civil Status office in Tabarbour
-const life = makeLife({ scene, city, low, loadModel: (w) => begun.then(() => new GLTFLoader().loadAsync(`${base}people/${w}.glb`)) });
+const life = makeLife({ shadows, scene, city, low, loadModel: (w) => begun.then(() => new GLTFLoader().loadAsync(`${base}people/${w}.glb`)) });
 
 const lights = makeLightPosts({ scene, geo: city.geo, low });
 const buses = await makeBuses({ scene, city, life, low, base, begun });
@@ -140,6 +141,7 @@ async function go(x, z, y = null) {
   world_.hold?.off?.();
   await geo.need(x - 80, z - 80, x + 80, z + 80);
   [x, z] = city.push(x, z, 0.4);
+  if (Math.hypot(x - pos.x, z - pos.z) > 600) city.tidy();
   pos.set(x, geo.foot(x, z), z);
   if (y !== null) yaw = face = y;
   city.changed = true;
@@ -318,15 +320,16 @@ function step(dt) {
   // the shadow box grows as we rise, so the whole view keeps its shadows
   const box = clamp(alt * 1.5, SR, low ? 500 : 1500), fw = flying ? 0 : 0.55 * (1 - ease(20, 200, alt)), sx = at_.x + Math.sin(yaw) * box * fw, sz = at_.z + Math.cos(yaw) * box * fw, grew = Math.abs(box / boxed - 1) > 0.08;
   if (grew) { boxed = box; Object.assign(sun.shadow.camera, { left: -box, right: box, top: box, bottom: -box, far: 220 + box * 2 }); sun.shadow.camera.updateProjectionMatrix(); sun.shadow.normalBias = 0.06 * Math.max(1, box / SR); }
-  const calm = alt < 60;
-  if (alt < 6000 && (city.changed || grew || (calm && tick++ % (oldLook ? 1 : quality.step.shade) === 0) || Math.hypot(sx - sun.target.position.x, sz - sun.target.position.z) > Math.max(4, box * 0.05))) {
+  // the still shadows stay until you are some metres further, the sun has moved or something changed. What moves gets its shadow more often
+  const calm = alt < 60, moved = Math.hypot(sx - sun.target.position.x, sz - sun.target.position.z) > Math.max(6, box * 0.06), turned = sunWas.distanceToSquared(sunDir) > 2e-6;
+  if (alt < 6000 && (city.changed || grew || moved || turned)) {
     sun.target.position.set(sx, geo.hill(sx, sz), sz);
-    sun.position.copy(sun.target.position).addScaledVector(sunDir, 110 + boxed);
-    renderer.shadowMap.needsUpdate = true;
+    sun.position.copy(sun.target.position).addScaledVector(sunDir, 110 + boxed); sunWas.copy(sunDir);
+    shadows.again(); renderer.shadowMap.needsUpdate = true;
     city.changed = false;
-  }
+  } else if (alt < 6000 && calm && tick++ % (oldLook ? 1 : quality.step.shade) === 0) renderer.shadowMap.needsUpdate = true;
 }
-let boxed = SR;
+let boxed = SR; const sunWas = new T.Vector3();
 const roofOf = (b) => (b.h > 4 ? b.h : (b.floors || 4) * 3.3 + 0.9) + 1.5, topOf = (b, x, z) => (b.id === undefined ? geo.foot(x, z) + roofOf(b) : geo.floorOf(b).top + 1.5); // the roof, as an absolute height
 // fog, near and far, and how much of the satellite picture shows, all from the height
 let mix = 0, all = 0;
@@ -334,7 +337,7 @@ function rise() {
   if (world_.far) { mix = all = 0; scene.fog.near = world_.far.near; scene.fog.far = world_.far.far; const n = clamp(alt * 0.03, 0.12, 2); if (Math.abs(n / cam.near - 1) > 0.05 || cam.far !== 22000) { cam.near = n; cam.far = 22000; cam.updateProjectionMatrix(); } ao.configuration.aoRadius = clamp(alt / 45, 1.8, 14); return; } // Petra, Wadi Rum: src/south
   mix = earth.ready ? ease(35, 170, alt) : 0;
   all = earth.ready ? ease(low ? 900 : 2600, low ? 1900 : 5200, alt) : 0;
-  scene.fog.near = FOG.near + alt * 5 * mix; scene.fog.far = FOG.far + alt * 30 * mix;
+  scene.fog.near = FOG.near + alt * 5 * mix; scene.fog.far = FOG.far * (quality.step.far ?? 1) + alt * 30 * mix;
   const n = clamp(alt * 0.03, 0.12, 60), fa = Math.max(9000, alt * 4);
   if (Math.abs(n / cam.near - 1) > 0.05 || cam.far !== fa) { cam.near = n; cam.far = fa; cam.updateProjectionMatrix(); }
   city.mats.wire.visible = alt < 90;
@@ -370,7 +373,7 @@ function paint(t) {
   if (mirror && (quality.step.mirror || lit !== time.name) && alt < 60 && !busy_()) { if (lit !== time.name) { lit = time.name; mirror.again(); } const o = air2 ? fp : pos; mirror.step(o.x, (air2 ? geo.foot(o.x, o.z) : pos.y) + 2.4, o.z, Math.min(0.1, Math.max(0, t - seen_))); } seen_ = t;
   city.occ.on = !NOCC && alt < 45 && all === 0;
   city.cull();
-  comp.render();
+  shadows.aim(cam); try { comp.render(); } finally { shadows.rest(); }
   city.occ.ask(ao.beautyRenderTarget, shot++);
 }
 let shot = 0, lit = '', seen_ = 0;
@@ -423,11 +426,11 @@ function sunRays() {
 }
 if (!lite) for (const p of [new UnrealBloomPass(new T.Vector2(4, 4), 0.16, 0.6, 1.05), new OutputPass(), new SMAAPass(4, 4)]) comp.addPass(p);
 let pr = Math.min(devicePixelRatio, safe.light ? 1 : low ? 1.25 : 1.5);
-const quality = makeQuality((s) => { pr = Math.min(devicePixelRatio, safe.light ? 1 : s.sharp); if (s.ao) ao.setQualityMode(s.ao); size(); }, () => onScreen.toast('The game is slow here. In Settings, set Picture to Light', 'bad'));
+const quality = makeQuality((s) => { pr = Math.min(devicePixelRatio, safe.light ? 1 : s.sharp); if (s.ao) ao.setQualityMode(s.ao); city.draws(s.view, s.far, s.near); if (s.map && sun.shadow.mapSize.x !== s.map) { sun.shadow.mapSize.setScalar(s.map); shadows.again(); renderer.shadowMap.needsUpdate = true; } size(); }, () => onScreen.toast('The game is slow here. In Settings, set Picture to Light', 'bad'));
 { const a = $('picture'), b = $('showSpeed'), draw = () => { a.textContent = { auto: 'Automatic', best: 'Always best', light: 'Light' }[quality.pick]; b.textContent = quality.shows ? 'Hide' : 'Show'; }; if (phone) a.parentElement.hidden = true; a.onclick = () => { quality.next(); draw(); }; b.onclick = () => { quality.show(!quality.shows); draw(); }; draw(); }
 const size = () => { renderer.setPixelRatio(pr); comp.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight); comp.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < 1 ? 68 : 55; cam.updateProjectionMatrix(); earth.size(innerWidth * pr, innerHeight * pr); glowMat.uniforms.px.value = innerHeight * pr; };
 addEventListener('resize', size);
-size();
+size(); quality.begin();
 const at = q.get('at')?.split(',').map(Number) ?? [places[0].x, places[0].z, places[0].yaw];
 await go(at[0], at[1], at[2] ?? 0);
 let hud = 0;
@@ -463,6 +466,6 @@ document.body.classList.add('ready');
 if (!low) setTimeout(() => earth.load(), lands ? 60000 : 6000); // on a phone they come when you fly or zoom out
 setTimeout(() => document.body.classList.add('quiet'), 25000);
 { const lift = moonlit(() => me, () => Math.min(1, Math.max(0, (1.9 - sun.intensity) / 0.9)) * (window.indoors ? 0.4 : 1)); each.push(lift); } // the player at night: src/city/moonlit.js
-if (low) world_.tick.push(makeSweeper(scene)); // phones: what is no longer in the game leaves the graphics memory
-window.world = { get far() { return world_.far; }, set far(v) { world_.far = v; if (!v) { scene.fog.near = FOG.near; scene.fog.far = FOG.far; } }, mirror, abdali, taj, civil, designHero, get hold() { return world_.hold; }, set hold(v) { world_.hold = v; }, pose: world_.pose, tick: world_.tick, get lock() { return world_.lock; }, set lock(v) { world_.lock = v; if (v) distT = Math.min(distT, 3.6); }, get slow() { return world_.slow; }, set slow(v) { world_.slow = v; }, speedOf: () => speed, stick: st, get move() { return move; }, get pace() { return world_.pace; }, set pace(v) { world_.pace = v; }, shift(dx, dz, f) { if (dx || dz) { const [x, z] = city.push(pos.x + dx, pos.z + dz, 0.36), g = geo.foot(x, z, pos.y); if (Math.abs(g - pos.y) < 0.55) { pos.x = x; pos.z = z; } } if (f !== undefined) face = f; }, lights, buses, busUI, each, get me() { return me; }, get act() { return act; }, base, low, setRide(v, d) { ride = v; seen = 9; if (d) distT = d; if (v) pitch = 0.16; }, get ride() { return ride; }, place(x, z, f) { pos.set(x, geo.foot(x, z), z); face = f; speed = 0; }, get dist() { return distT; }, get yaw() { return yaw; }, get face() { return face; }, get flying() { return air2; }, sound, hear, setTime, time, T, life, scene, cam, renderer, comp, sunRays, city, geo, pos, step, go, label, key, sun, fps: () => quality.fps, quality, look(y, p, d) { yaw = y; pitch = p; dist = distT = d ?? dist; }, earth, tags, paint, setFly, fp, get intro() { return intro; }, set intro(v) { intro = v; }, zoomTo(d) { dist = distT = d; }, get alt() { return alt; }, fly(v) { flying = v; me.visible = !v; } };
+world_.tick.push(makeSweeper(scene)); if (!low) world_.tick.push(makeTidy(scene, () => [abdali.group, taj.hall, civil.group].filter(Boolean))); // phones: what is no longer in the game leaves the graphics memory
+window.world = { shadows, get far() { return world_.far; }, set far(v) { world_.far = v; if (!v) { scene.fog.near = FOG.near; scene.fog.far = FOG.far; } }, mirror, abdali, taj, civil, designHero, get hold() { return world_.hold; }, set hold(v) { world_.hold = v; }, pose: world_.pose, tick: world_.tick, get lock() { return world_.lock; }, set lock(v) { world_.lock = v; if (v) distT = Math.min(distT, 3.6); }, get slow() { return world_.slow; }, set slow(v) { world_.slow = v; }, speedOf: () => speed, stick: st, get move() { return move; }, get pace() { return world_.pace; }, set pace(v) { world_.pace = v; }, shift(dx, dz, f) { if (dx || dz) { const [x, z] = city.push(pos.x + dx, pos.z + dz, 0.36), g = geo.foot(x, z, pos.y); if (Math.abs(g - pos.y) < 0.55) { pos.x = x; pos.z = z; } } if (f !== undefined) face = f; }, lights, buses, busUI, each, get me() { return me; }, get act() { return act; }, base, low, setRide(v, d) { ride = v; seen = 9; if (d) distT = d; if (v) pitch = 0.16; }, get ride() { return ride; }, place(x, z, f) { pos.set(x, geo.foot(x, z), z); face = f; speed = 0; }, get dist() { return distT; }, get yaw() { return yaw; }, get face() { return face; }, get flying() { return air2; }, sound, hear, setTime, time, T, life, scene, cam, renderer, comp, sunRays, city, geo, pos, step, go, label, key, sun, fps: () => quality.fps, quality, look(y, p, d) { yaw = y; pitch = p; dist = distT = d ?? dist; }, earth, tags, paint, setFly, fp, get intro() { return intro; }, set intro(v) { intro = v; }, zoomTo(d) { dist = distT = d; }, get alt() { return alt; }, fly(v) { flying = v; me.visible = !v; } };
 if (!window.stopLoop) requestAnimationFrame(frame);

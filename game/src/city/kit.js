@@ -143,6 +143,7 @@ function shapes(low) {
     for (let i = 0; i < 4; i++) { const w = i % 2 ? 0.27 : 0.42, x = [[0, -0.05 * g], [0, w * g]].sort((a, b) => a[1] - b[1]), c = i % 2 ? 0.93 : 1; s.box(x[0], x[1], [0, i * 0.425 + 0.012], [0, i * 0.425 + 0.413], 0, 0.05, [c, c, c]); }
     { const x = [[0, -0.045 * g], [0, 0.2 * g]].sort((a, b) => a[1] - b[1]); s.box(x[0], x[1], [0, 0], [0, 1.7], 0, 0.042, [0.8, 0.8, 0.8], 'btd'); }
     o[k] = s;
+    { const f = S(); for (let i = 0; i < 4; i++) { const w = i % 2 ? 0.27 : 0.42, x = [[0, -0.05 * g], [0, w * g]].sort((a, b) => a[1] - b[1]), c = i % 2 ? 0.93 : 1; f.box(x[0], x[1], [0, i * 0.425 + 0.005], [0, i * 0.425 + 0.42], 0, 0.05, [c, c, c], g > 0 ? 'btdr' : 'btdl'); } o[k + 'far'] = f; } // from further away: only the sides you see
   }
   { const s = S(); s.box([-1, 0], [1, 0], [-1, 0.3], [1, -0.26], 0, 0.085, undefined, 'btd'); s.box([-1, -0.05], [1, 0.05], [-1, 0], [-1, 0.3], 0, 0.12); s.box([-1, -0.045], [1, 0.045], [1, -0.26], [1, 0], 0, 0.13); o.pila = s; }
   { const s = S(), g = [0.3, 0.32, 0.34]; for (const q of [-1, 1]) { const x = (a, b) => [[q * a, 0], [q * b, 0]].sort((m, n) => m[0] - n[0]); s.box(...x(0.02, 0.98), [-1, 0], [1, 0], 0, 0.03); s.box(...x(0.18, 0.8), [-0.1, 0], [0.86, 0], 0.03, 0.036, g); } o.fdoor = s; }
@@ -182,6 +183,7 @@ vec3 g=texture2D(sG,vec2(kP.x+kP.z,kP.y)/1.3).rgb;float d=mix(.78,1.06,smoothste
 diffuseColor.rgb=sgn;`).replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=sgn*face*(vColor.g*.1+night*(.25+.55*vColor.g));'), { signT: U.signT, sG: { value: tex('plaster_d', 1) }, night: U.night }, 'sign');
   const K = {};
   for (const [k, m, f] of [['wflat', stone, 1], ['wtall', stone, 1], ['warch', stone, 1], ['wdoor', stone, 1], ['cornice', stone, 2.6], ['band', stone, 1], ['coping', stone, 2], ['nose', stone, 1], ['baluster', stone, 0.7], ...(simple ? [['quoinl', stone, 2], ['quoinr', stone, 2], ['pila', stone, 2.4], ['fdoor', metal, 1.4]] : []), ['shutter', metal, 1.1], ['grille', metal, 0.6], ['juliet', metal, 0.8], ['rainpipe', metal, 1], ['cooler', metal, 0.9], ['shopfront', metal, 0.9], ['sign', sign, 1.3]]) K[k] = { parts: [[G[k], m]], far: far * f, shadow: !low && /wflat|wtall|warch|wdoor|cornice|nose|baluster|cooler|sign|shutter/.test(k) || (low && k === 'cornice') };
+  if (simple) for (const k of ['quoinl', 'quoinr']) K[k].plain = [G[k + 'far'], 62];
   K.fine = simple ? shapes(low) : null;
   return K;
 }

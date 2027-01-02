@@ -23,7 +23,7 @@ export async function loadParts(base, tex) {
 
 const fract = (v) => v - Math.floor(v), dice = (x, z, k) => fract(Math.sin(x * 12.9898 + z * 78.233 + k * 37.719) * 43758.5453);
 // Close by, the full shapes; further away, the simple ones. Both look at the same circles round the player, so a thing is never drawn twice.
-function makePool({ K, scene, low }) {
+function makePool({ K, scene, low, still, gone }) {
   const at = { value: new T.Vector2(1e9, 1e9) }, made = new Map(), pools = {}, V = new T.Vector3(), M = new T.Matrix4();
   const HIDE = (r) => `#include <project_vertex>\n#ifdef USE_INSTANCING\nif(distance((modelMatrix*vec4(instanceMatrix[3].xyz,1.)).xz,poolAt)<${r.toFixed(1)})gl_Position=vec4(0.,0.,2.,0.);\n#endif`;
   const patch = (m, r) => {
@@ -59,8 +59,8 @@ function makePool({ K, scene, low }) {
             l = pools[k] = hi.parts.map(([g, m], j) => {
               const q = new T.InstancedMesh(g, m, cap); q.frustumCulled = false; q.castShadow = K[k].shadow ?? true; q.receiveShadow = true; if (m.userData.depth) q.customDepthMaterial = m.userData.depth;
               if (o.c) q.instanceColor = new T.InstancedBufferAttribute(new Float32Array(cap * 3), 3);
-              if (was) { q.instanceMatrix.array.set(was[j].instanceMatrix.array); if (o.c) q.instanceColor.array.set(was[j].instanceColor.array); scene.remove(was[j]); was[j].dispose(); }
-              scene.add(q); return q;
+              if (was) { gone(was[j]); q.instanceMatrix.array.set(was[j].instanceMatrix.array); if (o.c) q.instanceColor.array.set(was[j].instanceColor.array); scene.remove(was[j]); was[j].dispose(); }
+              scene.add(still(q)); return q;
             });
           }
           M.fromArray(o.m, e); M.elements[12] += ox; M.elements[14] += oz;
@@ -72,10 +72,10 @@ function makePool({ K, scene, low }) {
   };
 }
 // changes the shapes in K (what the city draws) to the Blender ones
-export function useParts({ K, P, fine, low, tex, scene }) {
-  const near = low ? 14 : 34, grime = { sG: { value: tex('plaster_d', 1) } }, pool = makePool({ K, scene, low });
+export function useParts({ K, P, fine, low, tex, scene, still = (o) => o, gone = () => {} }) {
+  const near = low ? 14 : 34, grime = { sG: { value: tex('plaster_d', 1) } }, pool = makePool({ K, scene, low, still, gone });
   const hi = (k, r, geo) => { K[k].hi = { r, parts: geo ? [[geo, K[k].parts[0][1]]] : K[k].parts }; };
-  for (const k in fine) hi(k, near, P[k] ?? fine[k]);
+  for (const k in fine) if (K[k]) hi(k, near, P[k] ?? fine[k]);
   // painted iron: uv.x = 2 is brass
   const iron = stretch(new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.2 }), '', (f) => f.replace('#include <common>', '#include <common>\nuniform sampler2D sG;').replace('#include <map_fragment>', `
 {vec3 g=texture2D(sG,vec2(kP.x+kP.z,kP.y)/1.1).rgb;diffuseColor.rgb*=mix(.7,1.15,smoothstep(.03,.3,dot(g,vec3(.33))));}`).replace('#include <color_fragment>', '#include <color_fragment>\nif(kU.x>1.5)diffuseColor.rgb=vec3(.42,.27,.09);'), grime, 'leaf');

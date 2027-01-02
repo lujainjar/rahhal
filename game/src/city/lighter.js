@@ -59,6 +59,8 @@ function cards(g, n, grow) {
 // K[kind].light: what is drawn from `at` metres on. Also joins pieces that have the same material, so they cost one draw call instead of two
 export function lightKinds(K, low) {
   const at = low ? 11 : 24;
+  // stone round windows, corners and dishes: fewer corners from `far` metres on, where you cannot tell
+  if (!low) for (const [k, size, far] of [['quoinl', 0.1, 62], ['quoinr', 0.1, 62], ['warch', 0.11, 62], ['wflat', 0.09, 62], ['wtall', 0.09, 62], ['dish', 0.2, 95], ['solar', 0.25, 95], ['shutter', 0.06, 62], ['pila', 0.1, 80]]) if (K[k] && !K[k].plain) { const g = K[k].parts[0][0], r = rough(g, size), n = (q) => q.index?.count ?? q.attributes.position.count; if (K[k].parts.length === 1 && n(r) < n(g) * 0.7) K[k].plain = [r, far]; }
   for (const k of ['boug', 'shrub', 'vine', 'trough', 'bed']) {
     if (!K[k]) continue; const p = K[k].parts, leaf = p.at(-1), wood = p.slice(0, -1), one = wood.length > 1 ? mergeGeometries(wood.map((q) => q[0])) : wood[0][0];
     one.computeBoundingSphere(); one.computeBoundingBox();
@@ -72,11 +74,50 @@ export function lightKinds(K, low) {
 const simple = new Map();
 export const shadowShape = (mesh, g) => { if (g && g !== mesh.geometry) simple.set(mesh, g); return mesh; };
 export const noShadowShape = (mesh) => simple.delete(mesh);
-export function lightShadows(renderer) {
-  const s = renderer.shadowMap, draw = s.render, was = new Map();
-  s.render = (...a) => {
-    if (!s.enabled || (!s.autoUpdate && !s.needsUpdate)) return draw.apply(s, a);
-    for (const [m, g] of simple) { was.set(m, m.geometry); m.geometry = g; }
-    try { draw.apply(s, a); } finally { for (const [m, g] of was) m.geometry = g; was.clear(); }
+// The shadows of what never moves (houses, trees, parked cars) are kept in a picture of their own. In between only what moves is drawn on top of a copy of it.
+//   S.still(object)   this never moves (or says so itself with city.changed)      S.again()   draw the still ones again: the sun or the box has moved, or something was built
+export function lightShadows(renderer, scene) {
+  const s = renderer.shadowMap, draw = s.render, was = new Map(), still = new Set(), hid = [], fronts = new Set(), full = new Map(), F = new T.Vector3(); let fresh = true, keep = null, off = false;
+  const S = { still(o) { still.add(o); fresh = true; return o; }, again() { fresh = true; }, gone(o) { still.delete(o); fronts.delete(o); },
+    // lists of things all around you: the ones you can see go to the front of the list, and the picture takes only those. Shadows still take all of them
+    front(m) { fronts.add(m); return m; },
+    aim(cam) {
+      cam.getWorldDirection(F); const steep = Math.abs(F.y) > 0.5, l = Math.hypot(F.x, F.z) || 1, fx = F.x / l, fz = F.z / l, half = Math.atan(Math.tan((cam.fov * Math.PI) / 360) * cam.aspect) + 0.12 + Math.abs(F.y) * 0.5, lim = Math.cos(Math.min(3.1, half)), cx = cam.position.x, cz = cam.position.z;
+      for (const m of fronts) {
+        const all = m.count; if (!all || !m.visible || steep) continue; const A = m.instanceMatrix.array, C = m.instanceColor?.array, see = (i) => { const x = A[i * 16 + 12] - cx, z = A[i * 16 + 14] - cz, d = Math.hypot(x, z); return d < 9 || x * fx + z * fz > d * lim - 3; };
+        let a = 0, b = all - 1, moved = false; for (;;) { while (a <= b && see(a)) a++; while (a <= b && !see(b)) b--; if (a >= b) break; for (let k = 0; k < 16; k++) { const t = A[a * 16 + k]; A[a * 16 + k] = A[b * 16 + k]; A[b * 16 + k] = t; } if (C) for (let k = 0; k < 3; k++) { const t = C[a * 3 + k]; C[a * 3 + k] = C[b * 3 + k]; C[b * 3 + k] = t; } moved = true; }
+        if (moved) { m.instanceMatrix.needsUpdate = true; if (C) m.instanceColor.needsUpdate = true; } full.set(m, all); m.count = a;
+      }
+    },
+    rest() { for (const [m, n] of full) m.count = n; full.clear(); }, get count() { return S.n; }, n: [0, 0], free() { keep?.dispose(); keep = null; fresh = true; } };
+  const away = (o) => { if (o.visible) { o.visible = false; hid.push(o); } }, back = () => { for (const o of hid) o.visible = true; hid.length = 0; };
+  const onlyStill = () => { const path = new Set(); for (const o of still) for (let q = o; q; q = q.parent) path.add(q); const go = (o) => { for (const c of o.children) { if (still.has(c)) continue; if (path.has(c)) go(c); else away(c); } }; go(scene); };
+  const copy = (from, to) => { const gl = renderer.getContext(), P = renderer.properties, a = P.get(from).__webglFramebuffer, b = P.get(to).__webglFramebuffer, w = from.width, h = from.height; renderer.state.bindFramebuffer(gl.READ_FRAMEBUFFER, a); renderer.state.bindFramebuffer(gl.DRAW_FRAMEBUFFER, b); gl.disable(gl.SCISSOR_TEST); gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT, gl.NEAREST); renderer.state.bindFramebuffer(gl.READ_FRAMEBUFFER, null); };
+  s.render = (lights, sc, cam) => {
+    if (!s.enabled || (!s.autoUpdate && !s.needsUpdate)) return draw.call(s, lights, sc, cam);
+    for (const [m, g] of simple) { was.set(m, m.geometry); m.geometry = g; } const part = [...full.keys()].map((m) => [m, m.count]); for (const [m, n] of full) m.count = n;
+    try {
+      const l = lights.length === 1 && lights[0].isDirectionalLight && sc === scene && !off ? lights[0].shadow : null, had = l?.map;
+      if (!l || !had) { fresh = true; return draw.call(s, lights, sc, cam); }
+      if (had.width !== l.mapSize.x) { had.dispose(); l.map = null; fresh = true; return draw.call(s, lights, sc, cam); }
+      const one = s.needsUpdate, auto = s.autoUpdate;
+      if (fresh || !keep || keep.width !== had.width) {
+        if (keep?.width !== had.width) { keep?.dispose(); keep = new T.WebGLRenderTarget(had.width, had.height, { minFilter: T.NearestFilter, magFilter: T.NearestFilter }); renderer.initRenderTarget(keep); }
+        onlyStill(); try { draw.call(s, lights, sc, cam); } finally { back(); } copy(had, keep); s.needsUpdate = one; s.autoUpdate = auto; fresh = false; S.n[0]++;
+      }
+      const clear = renderer.clear; renderer.clear = () => { copy(keep, had); }; for (const o of still) away(o); S.n[1]++;
+      try { draw.call(s, lights, sc, cam); } finally { renderer.clear = clear; back(); }
+    } finally { for (const [m, g] of was) m.geometry = g; was.clear(); for (const [m, n] of part) m.count = n; }
+  };
+  S.off = (v) => { off = v; fresh = true; }; return S;
+}
+// computers: a place you left (Abdali Mall, Taj Mall, the office) stays ready, but its shapes and pictures leave the graphics card. They go back there by themselves when you return
+export function makeTidy(scene, places) {
+  let t = 0; const out = new Map();
+  return (dt) => {
+    if ((t += dt) < 5) return; t = 0; const used = new Set(), idle = new Set(), pics = (o, f) => { for (const m of [o.material].flat()) if (m) { for (const k in m) if (m[k]?.isTexture) f(m[k]); for (const k in m.userData?.U ?? {}) { const v = m.userData.U[k]?.value; if (v?.isTexture) f(v); } } };
+    const all = (o) => { if (o.geometry) used.add(o.geometry); pics(o, (q) => used.add(q)); for (const c of o.children) if (!places().includes(c)) all(c); }, rest = (o, hidden) => { hidden ||= !o.visible; if (o.geometry) (hidden ? idle : used).add(o.geometry); pics(o, (q) => (hidden ? idle : used).add(q)); for (const c of o.children) rest(c, hidden); };
+    all(scene); for (const g of places()) rest(g, false);
+    for (const q of idle) { if (used.has(q)) { out.delete(q); continue; } const n = (out.get(q) ?? 0) + 1; out.set(q, n); if (n === 4) q.dispose(); } for (const q of out.keys()) if (!idle.has(q)) out.delete(q);
   };
 }

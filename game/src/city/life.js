@@ -37,7 +37,7 @@ function spot(r, s, d, off, o) {
   return o;
 }
 
-export function makeLife({ scene, city, low, loadModel }) {
+export function makeLife({ shadows, scene, city, low, loadModel }) {
   use(city); // the real surface under every shoe
   const { geo, K } = city, people = [], cars = [], others = [], // others: big things on the road that are not ours (buses)
     kinds = {}, a = {}, b = {};
@@ -205,7 +205,7 @@ export function makeLife({ scene, city, low, loadModel }) {
   const NEAR = low ? 4 : 10, shape = {};
   const room = low ? 16 : 44; // moving cars, and the ones that were stolen, hit or belong to the police
   for (const k of KINDS) {
-    const mk = (g, n) => { const m = new T.InstancedMesh(g, K[k].parts[0][1], n); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.count = 0; m.setColorAt(0, new T.Color(1, 1, 1)); scene.add(m); return m; };
+    const mk = (g, n) => { const m = new T.InstancedMesh(g, K[k].parts[0][1], n); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.count = 0; m.setColorAt(0, new T.Color(1, 1, 1)); scene.add(m); return shadows?.front(m) ?? m; };
     shape[k] = [shadowShape(mk(K[k].parts[0][0], NEAR), K[k].lod[0]), mk(K[k].lod[0], room)];
   }
   const drivable = (r, d = 1) => !!SPEED[r.c] && !r.walk && !r.works /* dug up: src/opening/drive.js */ && r.w >= 4.5 && !(r.one && d < 0) && !(r.w < 7.6 && !r.one && cars.some((c) => c.r === r && c.d !== d));
