@@ -1015,6 +1015,26 @@
    "pitch": 1,
    "speed": 1.0,
    "stability": 0.5
+  },
+  "so-hatem": {
+   "voiceId": "HTa3O9G0JFDrJougVHOv",
+   "sex": "male",
+   "age": "middle_aged",
+   "sound": "Dead Sea: the same voice as the men who offer the other films",
+   "find": [],
+   "pitch": 1,
+   "speed": 1.0,
+   "stability": 0.5
+  },
+  "so-rawi": {
+   "voiceId": "jwt5xPZ5yCO91NfG7XaW",
+   "sex": "male",
+   "age": "middle_aged",
+   "sound": "Dead Sea: the narrator of the film",
+   "find": [],
+   "pitch": 1,
+   "speed": 1.0,
+   "stability": 0.5
   }
  }
 }

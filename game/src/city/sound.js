@@ -72,6 +72,7 @@ export function makeSound({ on = true } = {}) {
   let tWild = 3, tBeast = 5;
   // small waves on a shore of salt: soft noise that comes and goes. k: how near the water is, 0..1
   let surf = null; function waves(k, t) { if (k < 0.01 && !surf) return; if (!surf) { const n = C.sampleRate * 4, d = C.createBuffer(1, n, C.sampleRate), a = d.getChannelData(0); let v = 0; for (let i = 0; i < n; i++) { v = v * 0.94 + (Math.random() * 2 - 1) * 0.06; a[i] = v * 5; } const s = C.createBufferSource(); s.buffer = d; s.loop = true; const f = node('BiquadFilter', { type: 'lowpass', frequency: 900 }), g = node('Gain', { gain: 0 }, out); s.connect(f); f.connect(g); s.start(); surf = { f, g }; } const q = 0.5 + 0.5 * Math.sin(t * 1.25 + 0.8 * Math.sin(t * 0.31)); surf.g.gain.setTargetAtTime(k * k * (0.035 + 0.11 * q * q), t, 0.18); surf.f.frequency.setTargetAtTime(500 + 1500 * q, t, 0.2); }
+  let tBeach = 3;
   const api = {
     get on() { return want; }, get context() { return C; }, get out() { return out; },
     // another part of the game can name the place the player is in, such as sound.place = 'mall'
@@ -91,6 +92,7 @@ export function makeSound({ on = true } = {}) {
       const W = api.wild;
       waves(W?.sea ?? 0, t);
       if (W) { const gust = 0.5 + 0.5 * Math.sin(t * 0.19 + 1.3 * Math.sin(t * 0.071)) * Math.sin(t * 0.43); bed('hum', 0); bed('far', 0.01 * gust * W.sand * low); bed('night', s.night ? 0.004 * low * (1 - 0.6 * W.sand) : 0); bed('wind', 0.025 + (0.03 + 0.05 * W.sand) * gust * (1 - 0.55 * W.deep) + 0.12 * high); beds.wind.b.frequency.setTargetAtTime((W.deep > 0.5 ? 230 : 330) + 190 * gust + s.fly * 1.5, t, 0.8); beds.wind.b.Q.setTargetAtTime(W.deep > 0.5 ? 3.2 : 1, t, 0.8);
+        if (W.beach > 0.1 && !api.hush && (tBeach -= dt) < 0) { tBeach = rnd(1.6, 4.5) * (s.night ? 4 : 1); const a = rnd(0, 6.28), d = rnd(9, 17) / W.beach; talk(P.x + Math.sin(a) * d, P.y, P.z + Math.cos(a) * d); } // people on the beach, far enough not to understand them
         if (low > 0.2 && !api.hush) { if ((tWild -= dt) < 0) { tWild = rnd(6, 20) * (1 + W.sand) * (s.night ? 6 : 1); wild('bird', P.x + rnd(-45, 45), P.y + rnd(10, 30), P.z + rnd(-45, 45), W.deep); } if ((tBeast -= dt) < 0) { tBeast = rnd(5, 14); const l = W.beasts.filter((q) => Math.hypot(q[1] - P.x, q[3] - P.z) < 38); if (l.length) { const q = l[Math.floor(Math.random() * l.length)]; wild(/goat/.test(q[0]) ? 'goat' : 'camel', q[1], q[2], q[3], W.deep * 0.6); } } } } else beds.wind.b.Q.setTargetAtTime(1.1, t, 0.8);
       const near = low > 0 ? s.cars.map((c) => [Math.hypot(c.x - P.x, c.z - P.z), c]).filter((q) => q[0] < 90).sort((a, b) => a[0] - b[0]) : [];
       cars.forEach((v, i) => { const q = near[i]?.[1], sp = q ? Math.abs(q.v) : 0; v.g.gain.setTargetAtTime(q ? (0.13 + sp * 0.01) * quiet : 0, t, 0.15); v.tg.gain.setTargetAtTime(q ? Math.min(0.16, sp * 0.013) * quiet : 0, t, 0.15); if (q) { const h = 34 + ((sp * 7) % 42) + sp * 1.5; v.a.frequency.setTargetAtTime(h, t, 0.12); v.b.frequency.setTargetAtTime(h * 0.503, t, 0.12); v.lp.frequency.setTargetAtTime(190 + sp * 38, t, 0.2); place(v.p, q.x, q.y + 0.5, q.z); } });

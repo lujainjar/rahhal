@@ -54,7 +54,7 @@ export function earthen(name, what, tex, low) {
    ${name === 'rum' ? 'float rp=sin((p.x*.78+p.z*.42+n3(vec3(p.xz*.11,1.))*5.)*9.);float rw=near*near*smoothstep(.45,.7,n3(vec3(p.xz*.03,7.)))*(1.-smoothstep(12.,42.,far));snd*=1.+rp*.045*rw;' : ''}
    diffuseColor.rgb=mix(snd,rk*mix(1.,${name === 'rum' ? '.6+a.b*.78' : '.42+a.b*1.16'},near),r);open_=mix(.4,1.,mk.g)*(1.-.5*vD*r);
    float mid=smoothstep(${low ? '30.,90.' : '40.,150.'},far);if(mid>0.&&r>.02){vec3 b9;vec4 m1=tri(tRock,p+vec3(13.,5.,7.),g,${name === 'rum' ? '.0125' : '.02'},b9);vec3 b8;vec4 m2=tri(tRock,p,g,${name === 'rum' ? '.0041' : '.006'},b8);float m=m1.b*.55+m2.b*.55;diffuseColor.rgb*=mix(1.,.38+m*1.2,r*mid);far_=(b9*.75+b8*.55)*mid*r;}
-   ${name === 'sea' ? SALT : ''}
+   ${name === 'sea' ? 'diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.3,.55,.15)))*vec3(1.08,1.,.90),diffuseColor.rgb,.66);' + SALT : ''}
    vec2 sb=(sd.rg*2.-1.)*.65+(s2.rg*2.-1.)*.5;vec3 nb=mix(vec3(sb.x,0.,-sb.y)*${S.sandy.toFixed(2)},b*${S.bump.toFixed(2)},r)*near;${name === 'rum' ? 'nb+=vec3(.78,0.,.42)*cos((p.x*.78+p.z*.42+n3(vec3(p.xz*.11,1.))*5.)*9.)*.16*rw*(1.-r);' : ''}
    ${name === 'sea' ? 'nb+=slt;' : ''}bump_=normalize(g+nb+far_);`
     : what === 'floor' ? `

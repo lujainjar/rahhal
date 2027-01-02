@@ -1,4 +1,5 @@
-// The two films of Petra and Wadi Rum: you pay a man at the entrance, and he tells while the camera flies. Words: content/south-films.json, ids so-fawwaz-f1 ... and so-dahham-f1 ...
+// The films of Petra, Wadi Rum and the Dead Sea: you pay a man at the entrance, and somebody tells while the camera flies: the man himself, or at the Dead Sea a narrator (so-rawi), with music (public/sfx/sea-film.mp3).
+// Words: content/south-films.json, ids so-fawwaz-f1 ... and so-dahham-f1 ...
 // He speaks the language of the game; the words below are always in both.
 //   const F = makeFilms(w, S, P, { folk, get });  await F.play();  F.on;  F.stop()
 // A shot: { l: line, sky, pre: seconds before he speaks, after: seconds of quiet at the end, cuts: [[from which part of the shot, camera], ...], run: things that move }
@@ -18,6 +19,14 @@ const clamp = T.MathUtils.clamp, ease = (k) => k * k * (3 - 2 * k), V = new T.Ve
 const sentences = (t) => (t.match(/[^.؟?!]+[.؟?!…]*\s*/g) ?? [t]).map((q) => q.trim()).filter(Boolean);
 // long lines come in two parts. Both languages are cut at the same sentence, so they always say the same
 const parts = (ar, en) => { const A = sentences(ar), E = sentences(en); if (Math.max(ar.length, en.length) < 72 || A.length !== E.length || A.length < 2) return [[ar], [en]]; let k = 1, m = 1e9; for (let i = 1; i < E.length; i++) { const d = Math.abs(E.slice(0, i).join(' ').length - en.length / 2); if (d < m) { m = d; k = i; } } const two = (l) => [l.slice(0, k).join(' '), l.slice(k).join(' ')]; return [two(A), two(E)]; };
+
+// the music under a film: quiet, quieter while somebody talks, and it goes out softly. Nothing at all when the sound is off
+function music(w, talking) {
+  const S = w.sound, C = S?.context; if (!C || !S.on) return null; const g = C.createGain(); g.gain.value = 0; g.connect(S.out); let src = null, over = false;
+  fetch(`${w.base}sfx/sea-film.mp3`).then((r) => r.arrayBuffer()).then((b) => C.decodeAudioData(b)).then((b) => { if (over) return; src = C.createBufferSource(); src.buffer = b; src.loop = true; src.connect(g); src.start(); }).catch((e) => console.warn('music', e));
+  const f = () => g.gain.setTargetAtTime(talking() ? 0.17 : 0.36, C.currentTime, 0.45); w.tick.push(f);
+  return { stop() { if (over) return; over = true; const i = w.tick.indexOf(f); if (i >= 0) w.tick.splice(i, 1); g.gain.setTargetAtTime(0, C.currentTime, 0.7); setTimeout(() => { try { src?.stop(); } catch {} g.disconnect(); }, 3500); } };
+}
 
 export function makeFilms(w, S, P, { folk, get }) {
   const st = P.sites, g = P.gorge, D = P.D.points; let run = null;
@@ -42,6 +51,22 @@ export function makeFilms(w, S, P, { folk, get }) {
         { l: 'f10', sky: ['gold'], cuts: [[0, { at: [fr(st.urn, -34, 74, 14), fr(st.corinth, -10, 76, 16)], to: [fr(st.silk, 0, 0, 14), fr(st.palace, 0, 0, 16)], f: 56 }]] },
         { l: 'f11', sky: ['gold'], cuts: [[0, { at: [d(-62, 78, 12), d(-34, 62, 16), d(6, 56, 22), d(44, 60, 30)], to: [d(0, 0, 19), d(0, 0, 20), d(0, 0, 21), d(0, 0, 20)], f: 54 }]] },
         { l: 'f12', sky: ['night'], pre: 1.2, after: 2.4, cuts: [[0, { at: [tr(-7, 33, 1.1), tr(-2, 37, 1.6), tr(0, 42, 2.4)], to: [tr(0, 0, 11), tr(0, 0, 13), tr(0, 0, 15)], f: 58 }]] },
+      ];
+    }
+    if (P.name === 'sea') {
+      const e = st.sea, A = (x, h, z) => [x, e + h, z], G = (x, z, h) => [x, y(x, z) + h, z], sh = st.shore, p = st.poles, m = st.mud, low = sun0(), look = (x, z, d, h) => [x + low[0] * d, e + h, z + low[1] * d];
+      return [
+        { l: 'f1', sky: ['dawn'], pre: 2.4, cuts: [[0, { at: [over(1250, -620, 150), over(960, -470, 135), over(700, -330, 120)], to: [A(-500, 60, 150), A(-500, 20, 120), A(-500, 0, 80)], f: 50 }]] },
+        { l: 'f2', sky: ['day'], after: 1, cuts: [[0, { at: [A(-150, 30, -190), A(-128, 21, -105), A(-104, 13, -30)], to: [A(20, 8, -70), A(40, 10, -20), A(60, 12, 10)], f: 52 }]] },
+        { l: 'f3', sky: ['gold'], cuts: [[0, { at: [over(330, 420, 46), over(300, 320, 40), over(262, 220, 34)], to: [over(520, 120, 20), over(560, 0, 30), over(600, -160, 40)], f: 50 }], [0.58, { at: [A(-210, 24, 250), A(-196, 20, 210)], to: [over(420, 60, 10), over(420, 20, 10)], f: 36 }]] },
+        { l: 'f4', sky: ['day'], after: 0.5, cuts: [[0, { at: [G(sh(-196) + 1.6, -196, 0.75), G(sh(-180) + 1.4, -180, 0.7), G(sh(-166) + 1.5, -166, 0.8)], to: [G(sh(-188) + 0.6, -188, 0.1), G(sh(-172) + 0.4, -172, 0.1), G(sh(-157) + 0.4, -157, 0.15)], f: 52 }], [0.56, { at: [A(-22, 1.5, -212), A(-27, 1.9, -190)], to: [A(-36, 0.4, -176), A(-40, 0.5, -150)], f: 46 }]] },
+        { l: 'f5', sky: ['gold'], pre: 1, after: 1.2, cuts: [[0, { at: [A(-91, 3.2, -68), A(-84, 2.4, -56), A(-77, 2.2, -47)], to: [A(-60, 2, -38), A(-58, 2, -40), A(-56.5, 2.2, -41)], f: 44 }]] },
+        { l: 'f6', sky: ['day'], after: 0.6, cuts: [[0, { at: [A(-10.8, 1.1, -22.5), A(-11.6, 1, -20.2)], to: [A(-15, 0.35, -19), A(-15, 0.35, -19)], f: 42 }], [0.55, { at: [A(-31, 7, 30), A(-28, 11, 25)], to: [A(-22, 0, 20), A(-22, 0, 20)], f: 46 }]] },
+        { l: 'f7', sky: ['day'], cuts: [[0, { at: [G(17.4, 46.6, 1.65), G(16.9, 47.6, 1.6)], to: [G(14.2, 50.2, 1.15), G(14.2, 50.2, 1.2)], f: 44 }], [0.52, { at: [G(23.8, 59.6, 1.6), G(22.2, 60.6, 1.55)], to: [G(18.4, 55.6, 1.1), G(18, 55.8, 1.1)], f: 48 }]] },
+        { l: 'f8', sky: ['gold'], cuts: [[0, { at: [A(-112, 26, 108), A(-104, 20, 142), A(-96, 15, 176)], to: [A(-46, 0, 148), A(-50, 0, 168), A(-56, 0, 194)], f: 50 }]] },
+        { l: 'f9', sky: ['day', 0.6], run: 'leave', pre: 1, after: 1.2, cuts: [[0, { at: [[p[3].x + 9, p[3].y + 5.5, p[3].z + 9], [p[3].x + 5, p[3].y + 4.6, p[3].z + 7]], to: [[p[1].x, p[1].y + 2, p[1].z - 4], [p[0].x, p[0].y, p[0].z - 8]], f: 56 }]] },
+        { l: 'f10', sky: ['dusk'], pre: 0.8, after: 0.8, cuts: [[0, { at: [A(3, 2.3, 7.4), A(-4, 2.2, 6.6), A(-11, 2.1, 6.1)], to: [look(-10, 6, 400, 34), look(-16, 6, 400, 30), look(-22, 6, 400, 26)], f: 48 }]] },
+        { l: 'f11', sky: ['dusk'], pre: 1, after: 3.4, cuts: [[0, { at: [A(-40, 2.2, -6), A(-74, 11, -18), A(-132, 34, -44)], to: [A(14, 4, 4), A(20, 6, 0), A(40, 10, -14)], f: 54 }]] },
       ];
     }
     const A = st.arches.fruth, ar = (a, b, h) => fr(A, a, b, h, A.y), K = st.khazali, k = (s, h) => along(K, s, 0, h), south = track('south'), te = (a, b, h) => fr(st.tents, a, b, h, st.tents.y), sp = (a, b, h) => fr(st.spring, a, b, h), low = sun0(), D2 = D.dune;
@@ -81,8 +106,10 @@ export function makeFilms(w, S, P, { folk, get }) {
       if (h >= 0) { const j = s.N > 1 && h / s.say > s.cut ? 1 : 0; const over_ = h > s.say + 0.5 ? -2 : j; if (over_ !== s.shown) { s.shown = over_; if (over_ < 0) hud.quiet(); else words(s, j); } }
       if (s.t >= s.len || me.skip) { const f2 = done; done = null; f2?.(); }
     };
-    const words = (s, j) => { const A = s.A[j], E = s.E[j]; hud.say({ name: lang.ar ? name[1] : name[0], ar: A, text: E }); if (lang.ar) { const p = document.createElement('p'); p.textContent = E; p.dir = 'ltr'; p.dataset.asis = ''; document.querySelector('#say > div > ol')?.before(p); } };
+    const words = (s, j) => { const A = s.A[j], E = s.E[j]; const who_ = s.line.who === `so-${who.id}` ? name : ['Narrator', 'الراوي']; hud.say({ name: lang.ar ? who_[1] : who_[0], ar: A, text: E }); if (lang.ar) { const p = document.createElement('p'); p.textContent = E; p.dir = 'ltr'; p.dataset.asis = ''; document.querySelector('#say > div > ol')?.before(p); } };
+    const song = P.name === 'sea' ? music(w, () => shot?.told && shot.t - shot.pre < shot.say + 0.2) : null; movers.push(() => song?.stop());
     const RUN = {
+      async leave(s) { movers.push(() => st.level(0)); st.level(40); return () => { const k = clamp((s.t / s.len - 0.1) / 0.72, 0, 1); st.level(40 * (1 - ease(k))); }; },
       async camels() { const [x0, z0] = D.dune, L_ = []; for (let i = 0; i < (w.low ? 3 : 5); i++) { const a = await makeWalker('camel', get, { shade: [1, 0.86, 1.1, 0.93, 1.04][i] }); P.group.add(a.mesh); movers.push(() => { a.free(); a.mesh.removeFromParent(); }); L_.push({ a, x: x0 - 16 - i * 5.2, t: i * 1.7 }); } return (dt) => { for (const c of L_) { c.x += 1.15 * dt; const z = z0 + 0.5 * Math.sin(c.x / 9), b = c.a.step(dt, 1.15); c.a.mesh.position.set(c.x, y(c.x, z) + b, z); c.a.mesh.rotation.set(0, 0, Math.atan2(y(c.x + 0.8, z) - y(c.x - 0.8, z), 1.6)); } }; },
       async jeep(s) {
         const T_ = track('south'), way = []; for (let i = 1, m = 0; i < T_.length && m < 1100; i++) { const [a, b] = T_[i - 1], [c, d] = T_[i], l = Math.hypot(c - a, d - b); if (m + l > 620) way.push([c, d]); m += l; }
@@ -92,7 +119,7 @@ export function makeFilms(w, S, P, { folk, get }) {
     };
     try {
       hud.quiet(); body.add('film'); addEventListener('keydown', swallow, true); addEventListener('keyup', swallow, true); document.body.append(button); for (const q in w.key) w.key[q] = 0; w.lock = () => true;
-      black(true, P.name === 'petra' ? 'Petra · البتراء' : 'Wadi Rum · وادي رم'); await sleep(0.5); w.hold = hold; w.fly(true); w.calm = true; w.pose.push(view); w.time.mix('dawn', 'dawn', 0, 0); await sleep(1.5);
+      black(true, { petra: 'Petra · البتراء', rum: 'Wadi Rum · وادي رم', sea: 'The Dead Sea · البحر الميت' }[P.name]); await sleep(0.5); w.hold = hold; w.fly(true); w.calm = true; w.pose.push(view); w.time.mix('dawn', 'dawn', 0, 0); await sleep(1.5);
       const all = script(); w.far.far = fog * 1.25;
       for (const q of all) {
         if (me.skip || run !== me) break; const line = FILM.get(id + q.l), [A, E] = parts(line.ar, line.en), cut = E.length > 1 ? E[0].length / line.en.length : 1, say = Math.max(3, line.en.length / 15), pre = q.pre ?? 0.5, after = q.after ?? 0.7;

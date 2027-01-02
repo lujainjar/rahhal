@@ -538,5 +538,305 @@
   "ar": "Why do they come? In the city you look down, at your phone. Here, you look up.",
   "lang": "en",
   "checked": true
+ },
+ {
+  "id": "so-hatem-hi",
+  "who": "so-hatem",
+  "use": [
+   "film"
+  ],
+  "ar": "وقفوا ثانية. باين عليكم أول مرة هون. بخمس دنانير، بفرجيكم البحر اللي السيّاح ما بشوفوه.",
+  "en": "Hold on a second. I can tell, it is your first time here. Five dinars, and I show you the sea that tourists never see.",
+  "checked": false
+ },
+ {
+  "id": "so-hatem-hi-en",
+  "who": "so-hatem",
+  "use": [
+   "film"
+  ],
+  "ar": "Hold on a second. I can tell, it is your first time here. Five dinars, and I show you the sea that tourists never see.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-hatem-no",
+  "who": "so-hatem",
+  "use": [
+   "film"
+  ],
+  "ar": "براحتكم. البحر مش رايح لمكان... يعني، شوي شوي رايح.",
+  "en": "As you like. The sea is not going anywhere... well, slowly, it is.",
+  "checked": false
+ },
+ {
+  "id": "so-hatem-no-en",
+  "who": "so-hatem",
+  "use": [
+   "film"
+  ],
+  "ar": "As you like. The sea is not going anywhere... well, slowly, it is.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-hatem-poor",
+  "who": "so-hatem",
+  "use": [
+   "film"
+  ],
+  "ar": "ولا يهمكم. اقعدوا عالشط. هاد ببلاش.",
+  "en": "Do not worry. Sit by the water. That part is free.",
+  "checked": false
+ },
+ {
+  "id": "so-hatem-poor-en",
+  "who": "so-hatem",
+  "use": [
+   "film"
+  ],
+  "ar": "Do not worry. Sit by the water. That part is free.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-hatem-back",
+  "who": "so-hatem",
+  "use": [
+   "film"
+  ],
+  "ar": "شفتوا؟ هلأ انزلوا عالمي، والبحر بكمّل الحكي.",
+  "en": "You see? Now go down to the water, and the sea will tell you the rest.",
+  "checked": false
+ },
+ {
+  "id": "so-hatem-back-en",
+  "who": "so-hatem",
+  "use": [
+   "film"
+  ],
+  "ar": "You see? Now go down to the water, and the sea will tell you the rest.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-hatem-f1",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "انزلوا معي. تحت مستوى البحر... وبعدها أوطى كمان.",
+  "en": "Come down with me. Below the level of the sea... and then lower still.",
+  "checked": false
+ },
+ {
+  "id": "so-hatem-f1-en",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "Come down with me. Below the level of the sea... and then lower still.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-hatem-f2",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "هون بتخلص الأرض من النزول. أخفض نقطة عالكوكب: البحر الميت.",
+  "en": "This is where the land stops falling. The lowest point on the planet: the Dead Sea.",
+  "checked": false
+ },
+ {
+  "id": "so-hatem-f2-en",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "This is where the land stops falling. The lowest point on the planet: the Dead Sea.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-hatem-f3",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "من هالجبال لهون، الأرض بتنزل أكثر من ألف متر. دانيكم بتعرف قبل عيونكم.",
+  "en": "From these mountains to here, the land falls more than a thousand metres. Your ears know it before your eyes do.",
+  "checked": false
+ },
+ {
+  "id": "so-hatem-f3-en",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "From these mountains to here, the land falls more than a thousand metres. Your ears know it before your eyes do.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-hatem-f4",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "هاد مش ثلج. هاد ملح، بكبر حبّة فوق حبّة، وما حدا منتبه.",
+  "en": "This is not snow. It is salt, growing grain upon grain, while nobody is watching.",
+  "checked": false
+ },
+ {
+  "id": "so-hatem-f4-en",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "This is not snow. It is salt, growing grain upon grain, while nobody is watching.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-hatem-f5",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "لا سمك، ولا موج عالي. بس سكوت... إله صوت.",
+  "en": "No fish. No high waves. Only a silence... that has a voice.",
+  "checked": false
+ },
+ {
+  "id": "so-hatem-f5-en",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "No fish. No high waves. Only a silence... that has a voice.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-hatem-f6",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "وهون ما حدا بغرق. المي بتحملكم، كإنها بتحكيلكم: ارتاحوا.",
+  "en": "And nobody sinks here. The water holds you up, as if to say: rest.",
+  "checked": false
+ },
+ {
+  "id": "so-hatem-f6-en",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "And nobody sinks here. The water holds you up, as if to say: rest.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-hatem-f7",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "طينه أسود، والناس بتيجي من آخر الدنيا تدهن فيه وجهها. وبتضحك.",
+  "en": "Its mud is black, and people come from the end of the world to put it on their faces. And they laugh.",
+  "checked": false
+ },
+ {
+  "id": "so-hatem-f7-en",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "Its mud is black, and people come from the end of the world to put it on their faces. And they laugh.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-hatem-f8",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "مرق من هون تجّار، وملوك، وعشّاق. وكلهم وقفوا شوي.",
+  "en": "Traders came by here, and kings, and lovers. And all of them stopped for a while.",
+  "checked": false
+ },
+ {
+  "id": "so-hatem-f8-en",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "Traders came by here, and kings, and lovers. And all of them stopped for a while.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-hatem-f9",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "بس البحر عم يروح. كل سنة، أكثر من متر لتحت.",
+  "en": "But the sea is leaving. Every year, more than a metre down.",
+  "checked": false
+ },
+ {
+  "id": "so-hatem-f9-en",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "But the sea is leaving. Every year, more than a metre down.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-hatem-f10",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "فتعالوا هلأ. اقعدوا عند الغروب، وخلّوا التلفون بالشنطة.",
+  "en": "So come now. Sit down at sunset, and leave the phone in the bag.",
+  "checked": false
+ },
+ {
+  "id": "so-hatem-f10-en",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "So come now. Sit down at sunset, and leave the phone in the bag.",
+  "lang": "en",
+  "checked": true
+ },
+ {
+  "id": "so-hatem-f11",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "سمّوه ميت. وما في مكان بحسّسكم إنكم عايشين أكثر منه.",
+  "en": "They called it dead. And no place makes you feel more alive.",
+  "checked": false
+ },
+ {
+  "id": "so-hatem-f11-en",
+  "who": "so-rawi",
+  "use": [
+   "film"
+  ],
+  "ar": "They called it dead. And no place makes you feel more alive.",
+  "lang": "en",
+  "checked": true
  }
 ]
