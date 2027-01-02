@@ -69,3 +69,10 @@ His other photos show Amman, Jerash, the Dead Sea, a canyon with water, a castle
 3. The landmarks of Wadi Rum and the camps (RAH-176, 177)
 4. People, voices and missions (RAH-174, 175, 178, 179, 181), night, dust and stars (RAH-180)
 Each step is playable on a phone before the next one starts.
+
+## The Dead Sea (RAH-195)
+
+- Land: `tools/build-sea.py` makes `public/south/sea.*` from the real heights of `public/deadsea` (5 km of shore below the Panorama road). North, south and the far shore are made up and far away. Heights are lifted by 900 m, so the water is at 460. Zero point: the edge of the water on the beach.
+- `sea.js`: water, salt, white island, pans, pillars, pier, beach, mud pool, hotel (made up), poles with the old water levels. `float.js`: floating, mud on people, guests of the beach. `play-sea.js`: the missions you play.
+- Looks: after Mohammad's pictures (white lines of salt on brown sand, heads of salt, turquoise to dark blue, round pans, island with a dead tree, somebody who reads a newspaper on the water).
+- Water levels: Wikipedia, Dead Sea: 1980 −400, 1997 −411, 2010 −423, 2016 −430.5; today about −440.

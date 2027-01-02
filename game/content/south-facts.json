@@ -351,5 +351,105 @@
    "https://en.wikipedia.org/wiki/Wadi_Rum"
   ],
   "by": "so-lamees"
+ },
+ {
+  "id": "sea-low",
+  "where": "sea",
+  "title": {
+   "en": "The lowest place on Earth",
+   "ar": "أخفض مكان على الأرض"
+  },
+  "sign": {
+   "en": "The shore is about 440 metres below the level of the oceans. No dry land on Earth is lower.",
+   "ar": "يقع الشاطئ على عمق نحو 440 مترًا تحت مستوى المحيطات. ولا توجد يابسة أخفض منه على الأرض."
+  },
+  "told": {
+   "en": "There is nowhere lower than this. So from here on, everything goes up.",
+   "ar": "ما في أوطى من هون. يعني من هون وطالع، كل إشي بتحسّن."
+  },
+  "sources": [
+   "https://en.wikipedia.org/wiki/Dead_Sea"
+  ],
+  "by": "so-rania"
+ },
+ {
+  "id": "sea-float",
+  "where": "sea",
+  "title": {
+   "en": "Why you float",
+   "ar": "لماذا تطفو"
+  },
+  "sign": {
+   "en": "About a third of the water is salt, almost ten times as much as in the oceans. It is so heavy that it lifts you up.",
+   "ar": "نحو ثلث الماء ملح، أي ما يقارب عشرة أضعاف ملوحة المحيطات. وهو ثقيل لدرجة أنه يرفعك."
+  },
+  "told": {
+   "en": "A third of this water is salt. You try to dive, and the sea tells you: no.",
+   "ar": "المي تلتها ملح. بتحاولوا تغطسوا، والبحر بحكيلكم: لأ."
+  },
+  "sources": [
+   "https://en.wikipedia.org/wiki/Dead_Sea"
+  ],
+  "by": "so-sami"
+ },
+ {
+  "id": "sea-fish",
+  "where": "sea",
+  "title": {
+   "en": "Why it is called dead",
+   "ar": "لماذا سمّي ميتًا"
+  },
+  "sign": {
+   "en": "The water is too salty for fish and plants. Only tiny living things like bacteria can live in it.",
+   "ar": "الماء شديد الملوحة على الأسماك والنباتات. ولا تعيش فيه إلا كائنات دقيقة مثل البكتيريا."
+  },
+  "told": {
+   "en": "They say there is nothing but bacteria. So, do bacteria not eat bait?",
+   "ar": "بحكوا ما في غير بكتيريا. طيب، والبكتيريا ما بتاكل طُعم؟"
+  },
+  "sources": [
+   "https://en.wikipedia.org/wiki/Dead_Sea"
+  ],
+  "by": "so-tareq"
+ },
+ {
+  "id": "sea-shrink",
+  "where": "sea",
+  "title": {
+   "en": "The sea that walks away",
+   "ar": "البحر الذي يبتعد"
+  },
+  "sign": {
+   "en": "The level drops by more than a metre every year, because most of the river water that fed it is used before it arrives. In the early 1980s it was about 40 metres higher.",
+   "ar": "ينخفض المستوى أكثر من متر كل سنة، لأن معظم مياه النهر التي كانت تغذّيه تُستعمل قبل أن تصل. وفي أوائل الثمانينيات كان أعلى بنحو 40 مترًا."
+  },
+  "told": {
+   "en": "Every year the sea goes down a metre and more. When I was small, the waves came up to the road.",
+   "ar": "كل سنة البحر بنزل متر وأكثر. لما كنت صغيرة، كان الموج يوصل للشارع."
+  },
+  "sources": [
+   "https://jordantimes.com/news/local/experts-urge-immediate-intervention-save-drying-dead-sea"
+  ],
+  "by": "so-rania"
+ },
+ {
+  "id": "sea-tar",
+  "where": "sea",
+  "title": {
+   "en": "Black gold of the old days",
+   "ar": "ذهب أسود من زمان"
+  },
+  "sign": {
+   "en": "In ancient times, lumps of natural tar floated on this sea. It was sold to Egypt, where it was used for mummies.",
+   "ar": "في القديم كانت قطع من القار الطبيعي تطفو على هذا البحر. وكانت تُباع إلى مصر وتُستعمل في المومياوات."
+  },
+  "told": {
+   "en": "Long ago the sea threw up black tar, and they sold it to Egypt for the mummies. So my grandfathers were exporters before the telephone!",
+   "ar": "زمان كان البحر يرمي قار أسود، ويبيعوه لمصر عشان المومياوات. يعني جدودي كانوا يصدّروا قبل التلفون!"
+  },
+  "sources": [
+   "https://en.wikipedia.org/wiki/Dead_Sea"
+  ],
+  "by": "so-nidal"
  }
 ]

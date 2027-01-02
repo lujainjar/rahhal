@@ -1,4 +1,4 @@
-// The missions of Petra and Wadi Rum: ten and twelve. People offer them when you talk to them, and the menu lists them. One at a time, always with the yellow path
+// The missions of Petra (10), Wadi Rum (12) and the Dead Sea (5). People offer them when you talk to them, and the menu lists them. One at a time, always with the yellow path
 // (but not for the riddle: there you look for the place yourself). What is done is kept, and the people remember it. Words: content/south-lines.json, ids with -q-.
 import * as T from 'three';
 import { hud } from '../ui/hud.js';
@@ -35,6 +35,11 @@ export const QUESTS = [
   { id: 'guests', place: 'rum', by: 'lamees', from: 'domes', line: 'guests', name: ['Guests in an hour', 'ضيوف بعد ساعة'], note: ['Wadi Rum. Lamees, at the blue domes', 'وادي رم. لميس، عند القبب الزرقا'], jd: 25 },
   { id: 'night', place: 'rum', by: 'lamees', from: 'domes', line: 'night', name: ['A night under the stars', 'ليلة تحت النجوم'], note: ['Wadi Rum. Lamees, at the blue domes', 'وادي رم. لميس، عند القبب الزرقا'], end: 'phone', jd: 15 },
   { id: 'mum', place: 'rum', by: 'jack', from: 'fruth', line: 'mum', name: ["Jack's mum", 'أم جاك'], note: ['Wadi Rum. Jack, at Um Fruth', 'وادي رم. جاك، عند جسر أم فروث'], end: 'phone', jd: 35 },
+  { id: 'sleep', place: 'sea', by: 'sami', from: 'beach', line: 'sleep', name: ['Asleep on the water', 'نايم عالمي'], note: ['The Dead Sea. Sami, the lifeguard', 'البحر الميت. سامي، المنقذ'], end: 'near', jd: 30 },
+  { id: 'mud', place: 'sea', by: 'abeer', from: 'mud', line: 'mud', name: ['Mud from head to toe', 'طين من الراس للرجلين'], note: ['The Dead Sea. Abeer, at the mud pool', 'البحر الميت. عبير، عند بركة الطين'], end: 'near', jd: 25 },
+  { id: 'read', place: 'sea', by: 'nora', from: 'beach', line: 'read', name: ['The newspaper picture', 'صورة الجريدة'], note: ['The Dead Sea. Nora, on the beach', 'البحر الميت. نورا، عالشاطئ'], end: 'near', jd: 30 },
+  { id: 'salt', place: 'sea', by: 'nidal', from: 'salt', line: 'salt', name: ['Six crystals of salt', 'ست كريستالات ملح'], note: ['The Dead Sea. Nidal, the salt seller', 'البحر الميت. نضال، بياع الملح'], end: 'near', jd: 25 },
+  { id: 'poles', place: 'sea', by: 'rania', from: 'poles', line: 'poles', name: ['The sea that walked away', 'البحر اللي مشي'], note: ['The Dead Sea. Rania, who measures the sea', 'البحر الميت. رانيا، اللي بتقيس البحر'], jd: 35 },
 ];
 const COFFEE = [
   { q: ['Which hand gives the cup?', 'بأي إيد بتعطي الفنجان؟'], a: [[['The right', 'اليمين'], 1], [['The left', 'الشمال'], 0]] },
@@ -61,7 +66,11 @@ export function makeQuests(w, S, P, folk, get) {
   const plays = makePlays(w, S, P, { folk, low: w.low, get }), game = (id) => ({ k: 'play', id });
 
   /* ---------- what there is to do ---------- */
-  const MAKE = P.name === 'petra' ? {
+  const MAKE = P.name === 'sea' ? {
+    sleep: () => [go([-4, 14], 9, ['Go down to the water', 'انزل{|ي} عالمي']), game('sleep')], mud: () => [act([st.mud.x + 2, st.mud.z + 0.9], ['Start', 'ابدأ'], ['Go to the mud pool', 'روح عند بركة الطين'], { r: 3 }), game('mud')], read: () => [go([3, -12], 8, ['Take the newspaper to the water', 'خذ الجريدة عالمي']), game('read')],
+    salt: () => [go([21, -92], 9, ['Go to the salt shore', 'روح عند شط الملح']), game('salt')],
+    poles: () => [...st.poles.map((p, i) => act([p.x - 1.1, p.z + 0.9], ['See how high the sea was', 'شوف{|ي} وين كان البحر'], [`Find the pole of ${p.year}`, `لاقِ{|ي} عامود ${p.year}`], { r: 2.6, f: () => { st.flood(p.h); const [x, z] = S.world(-60, p.z), a = Math.atan2(x - w.pos.x, z - w.pos.z); w.look(a, 0.2, 4.5); hud.toast(both(`${p.year}: the water stood here, about ${p.h} metres higher than now`, `${p.year}: المي كانت هون، أعلى من هلأ بحوالي ${p.h} متر`), 'good'); void i; } })), talk('rania', ['Go back to Rania', 'ارجع{|ي} لرانيا'], ['All of this was sea?', 'كل هاد كان بحر؟'])],
+  } : P.name === 'petra' ? {
     path: () => [read('water', ['Read how the water came in', 'اقرأ كيف كانت المي تيجي']), go(fr(st.theatre, 0, 20), 8, ['Walk to the Theatre', 'امشِ{|ي} عالمدرّج']), go(fr(st.theatre, 0, -46), 4, ['Climb to the last row', 'اطلع{|ي} لآخر صف'])],
     siq: () => { const q = P.gorge, a = on(176); return [all(['Pictures of the Siq', 'صور السيق'], [pic(a, board('water'), ['the channel', 'القناة'], 7), pic(on(q.exit * 0.62), on(q.exit * 0.62 + 30), ['the narrow way', 'الممر الضيّق'], 7), pic(on(q.exit - 9), [-3, 0, 18], ['the first glimpse', 'أول لمحة'], 7)])]; },
     urn: () => [read('treasury', ['Read the board of the Treasury', 'اقرأ لوحة الخزنة']), pic(fr({ x: -3.07, z: 0, nx: 0.9346, nz: -0.3558 }, 0, 21), [-3, 0, 34], ['Take a picture of the urn on top', 'صوّر الجرة اللي فوق'], 6), talk('sultan', ['Tell Sultan why the urn is broken', 'احكِ لسلطان ليش الجرة مضروبة'], ['They were looking for gold', 'كانوا يدوّروا على ذهب'])],
@@ -110,7 +119,7 @@ export function makeQuests(w, S, P, folk, get) {
   function finish() {
     const q = now.q, first = !done[q.id]; for (const s of now.steps) for (const e of [s, ...(s.list ?? [])]) if (e.prop && q.id !== 'guests') e.prop.visible = false; now = null; aim = ''; done[q.id] = 1; try { localStorage.ammanSouth = JSON.stringify(done); } catch {} desk.free('south'); hud.action('southquest', null); S.travel.again();
     if (q.jd && first) wallet.earn(q.jd); if (first) w.honour?.(q.wasta ?? 2); if (q.gift && first) bag.add(q.gift); const n = QUESTS.filter((e) => done[e.id]).length;
-    hud.banner(both('Mission passed', 'نجحت بالمهمة'), [t(q.name), ...(first && q.jd ? [both(`+${q.jd} JD`, `+${q.jd} دينار`)] : []), ...(first && q.gift ? [both('A silver ring is in your bag', 'خاتم فضة بشنطتك')] : []), both(`Petra and Wadi Rum: ${n} of ${QUESTS.length}`, `البتراء ووادي رم: ${n} من ${QUESTS.length}`)]);
+    hud.banner(both('Mission passed', 'نجحت بالمهمة'), [t(q.name), ...(first && q.jd ? [both(`+${q.jd} JD`, `+${q.jd} دينار`)] : []), ...(first && q.gift ? [both('A silver ring is in your bag', 'خاتم فضة بشنطتك')] : []), both(`Outside Amman: ${n} of ${QUESTS.length}`, `خارج عمّان: ${n} من ${QUESTS.length}`)]);
     if (q.end) { const a = line(q.last ?? q.by, `${q.line}-done`); setTimeout(() => tell(a, q.end === 'phone'), 1200); } changed();
   }
 

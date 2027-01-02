@@ -16,7 +16,7 @@ export function makeNext(w, missions) {
   const { geo, pos } = w; let now = null, going = null;
   const d = (at) => Math.hypot(at[0] - pos.x, at[1] - pos.z), far = (m) => (m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1)} km`);
   function area() {
-    if (w.south?.name) return w.south.spot ?? (w.south.name === 'petra' ? 'Petra' : 'Wadi Rum');
+    if (w.south?.name) return w.south.spot ?? { petra: 'Petra', rum: 'Wadi Rum', sea: 'The Dead Sea' }[w.south.name];
     const p = places.map((q) => [d([q.x, q.z]), q]).sort((a, b) => a[0] - b[0])[0]; if (p[0] < 420) return p[1].en.split(/[:,]/)[0];
     const h = geo.meta.hoods.reduce((a, c) => { const e = d(c); return e < a[0] ? [e, c] : a; }, [1500, null])[1]; if (!h) return 'Amman'; if (h[3]) { lang.learn(h[3], h[2]); return h[3]; } return lang.ar ? h[2] : 'Amman';
   }

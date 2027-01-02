@@ -1,11 +1,12 @@
-// Petra and Wadi Rum: where they stand in our world, and how high the ground is. No pictures in here.
+// Petra, Wadi Rum and the Dead Sea: where they stand in our world, and how high the ground is. No pictures in here.
 // Both are made at their real size from real heights (tools/build-south.py). They stand outside the map of Amman:
-//   petra  the zero point is the front of the Treasury    rum  the zero point is the village of Rum
+//   petra  the zero point is the front of the Treasury    rum  the zero point is the village of Rum    sea  the zero point is the edge of the water on the beach; heights are lifted by 900 m (tools/build-sea.py)
 // stop: where the bus stands: x, z, the way the counter looks, and how far the ground is level there. fog: where the haze begins and ends
 // Local metres: x to the east, z to the south. In the world: x + P.x, z + P.z. Heights are metres above the sea.
 export const PLACES = {
   petra: { x: -7000, z: 17000, fog: [500, 7500], stop: [1540, -190, 2.6, 15] },
   rum: { x: 19600, z: 0, fog: [1400, 15000], stop: [0, 260, 0.4, 15] },
+  sea: { x: -24000, z: 2000, fog: [1100, 13000], stop: [92, 34, -1.57, 16] },
 };
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v), smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const hash = (i, j) => { let h = Math.imul(i, 374761393) + Math.imul(j, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
@@ -41,6 +42,10 @@ export class Land {
   height(x, z, fine = 1) {
     this.deep = 0; let h = this.bare(x, z); const s = Math.hypot(this.gx, this.gz), rum = this.name === 'rum'; let r = smooth(0.34, 0.72, s), quiet = 1;
     for (const f of this.flat) { const d = Math.hypot(x - f.x, z - f.z); if (d < f.r + f.soft) { const k = 1 - smooth(f.r, f.r + f.soft, d); h += (f.y - h) * k; quiet = Math.min(quiet, 1 - k); } } r *= quiet;
+    if (this.D.sea !== undefined) { const end = smooth(4250, 8200, Math.abs(z)); if (end > 0) h += (this.D.sea - 60 - h) * end; // to the south and the north the sea goes on. The Dead Sea: gullies washed out of soft layers, and a shore in lobes
+      const up = h - this.D.sea, near = smooth(-7, -2.5, up) * (1 - smooth(1.6, 4, up)), c = 1 - Math.abs(noise(x / 44, z / 30)), d = 1 - Math.abs(noise(x / 19 + 5, z / 14)); if (r > 0.01) { h -= r * (c * c * c * c * 8 + (fine < 13 ? d * d * d * 3 : 1.2) - 4); this.deep = r * Math.min(1, c * c * c * c * 0.7 + d * d * d * 0.25); if (fine < 7) { const t = (h + noise(x / 50, z / 50) * 4) / 4.2, q = t - Math.floor(t); h += r * 2.4 * (smooth(0.25, 0.75, q) - q); } }
+      h += quiet * (near * (noise(x / 23, z / 19) * 0.46 + noise(x / 7.5, z / 7.5) * 0.13) + (1 - near) * (1 - r) * (up > 0 ? noise(x / 26, z / 26) * 0.5 + (fine < 7 ? noise(x / 7, z / 7) * 0.12 : 0) : 0)); return this.works(x, z, h, fine);
+    }
     if (r > 0.01) {
       if (rum) { // upright cracks between round pillars, and thin level ledges
         const w = noise(x / 90, z / 90) * 16, c = 1 - Math.abs(noise((x + w) / 52, (z - w) / 52)), c2 = c * c, d = fine < 13 ? 1 - Math.abs(noise((x - w) / 21 + 9, (z + w) / 21)) : 0.5, d3 = d * d * d, e = fine < 7 ? 1 - Math.abs(noise((x - w) / 9 + 7, (z + w) / 9)) : 0.5;

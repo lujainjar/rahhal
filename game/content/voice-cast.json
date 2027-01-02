@@ -955,6 +955,66 @@
    "pitch": 1,
    "speed": 1.0,
    "stability": 0.5
+  },
+  "so-sami": {
+   "voiceId": "7mLtkQsi2wugYsAucgv1",
+   "sex": "male",
+   "age": "middle_aged",
+   "sound": "Dead Sea",
+   "find": [],
+   "pitch": 1,
+   "speed": 1.0,
+   "stability": 0.5
+  },
+  "so-abeer": {
+   "voiceId": "QvXRyTVruDk3WJIi0g4b",
+   "sex": "female",
+   "age": "middle_aged",
+   "sound": "Dead Sea",
+   "find": [],
+   "pitch": 1,
+   "speed": 1.0,
+   "stability": 0.5
+  },
+  "so-rania": {
+   "voiceId": "brtiSvnurnJNVsq4iW0N",
+   "sex": "female",
+   "age": "middle_aged",
+   "sound": "Dead Sea",
+   "find": [],
+   "pitch": 1,
+   "speed": 1.0,
+   "stability": 0.5
+  },
+  "so-nidal": {
+   "voiceId": "CCtl3rOjM7VPGkJovnGg",
+   "sex": "male",
+   "age": "middle_aged",
+   "sound": "Dead Sea",
+   "find": [],
+   "pitch": 1,
+   "speed": 1.0,
+   "stability": 0.5
+  },
+  "so-tareq": {
+   "voiceId": "XMcpmdPKURpwXwAUbmFH",
+   "sex": "male",
+   "age": "middle_aged",
+   "sound": "Dead Sea",
+   "find": [],
+   "pitch": 1,
+   "speed": 1.0,
+   "stability": 0.5
+  },
+  "so-nora": {
+   "voiceId": "AHbaqQt1RVWdzjGu18Q4",
+   "sex": "female",
+   "age": "middle_aged",
+   "sound": "Dead Sea",
+   "find": [],
+   "pitch": 1,
+   "speed": 1.0,
+   "stability": 0.5
   }
  }
 }

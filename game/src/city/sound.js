@@ -70,6 +70,8 @@ export function makeSound({ on = true } = {}) {
     o.start(t); l.start(t); l.stop(t + long + 0.05); end(o, p, t + long + 0.9);
   }
   let tWild = 3, tBeast = 5;
+  // small waves on a shore of salt: soft noise that comes and goes. k: how near the water is, 0..1
+  let surf = null; function waves(k, t) { if (k < 0.01 && !surf) return; if (!surf) { const n = C.sampleRate * 4, d = C.createBuffer(1, n, C.sampleRate), a = d.getChannelData(0); let v = 0; for (let i = 0; i < n; i++) { v = v * 0.94 + (Math.random() * 2 - 1) * 0.06; a[i] = v * 5; } const s = C.createBufferSource(); s.buffer = d; s.loop = true; const f = node('BiquadFilter', { type: 'lowpass', frequency: 900 }), g = node('Gain', { gain: 0 }, out); s.connect(f); f.connect(g); s.start(); surf = { f, g }; } const q = 0.5 + 0.5 * Math.sin(t * 1.25 + 0.8 * Math.sin(t * 0.31)); surf.g.gain.setTargetAtTime(k * k * (0.035 + 0.11 * q * q), t, 0.18); surf.f.frequency.setTargetAtTime(500 + 1500 * q, t, 0.2); }
   const api = {
     get on() { return want; }, get context() { return C; }, get out() { return out; },
     // another part of the game can name the place the player is in, such as sound.place = 'mall'
@@ -87,6 +89,7 @@ export function makeSound({ on = true } = {}) {
       bed('hum', (0.1 + 0.05 * low) * space * (s.night ? 0.6 : 1) * (s.alt > 3000 ? 0.4 : 1)); bed('far', 0.018 * low * (s.night ? 0.4 : 1)); bed('wind', (0.02 + 0.16 * high + Math.min(0.12, s.fly / 900)) * space * (0.8 + 0.2 * Math.sin(t * 0.7) * Math.sin(t * 0.23))); bed('night', s.night ? 0.006 * low : 0);
       beds.wind.b.frequency.setTargetAtTime(380 + 160 * Math.sin(t * 0.31) + s.fly * 1.5, t, 0.6);
       const W = api.wild;
+      waves(W?.sea ?? 0, t);
       if (W) { const gust = 0.5 + 0.5 * Math.sin(t * 0.19 + 1.3 * Math.sin(t * 0.071)) * Math.sin(t * 0.43); bed('hum', 0); bed('far', 0.01 * gust * W.sand * low); bed('night', s.night ? 0.004 * low * (1 - 0.6 * W.sand) : 0); bed('wind', 0.025 + (0.03 + 0.05 * W.sand) * gust * (1 - 0.55 * W.deep) + 0.12 * high); beds.wind.b.frequency.setTargetAtTime((W.deep > 0.5 ? 230 : 330) + 190 * gust + s.fly * 1.5, t, 0.8); beds.wind.b.Q.setTargetAtTime(W.deep > 0.5 ? 3.2 : 1, t, 0.8);
         if (low > 0.2 && !api.hush) { if ((tWild -= dt) < 0) { tWild = rnd(6, 20) * (1 + W.sand) * (s.night ? 6 : 1); wild('bird', P.x + rnd(-45, 45), P.y + rnd(10, 30), P.z + rnd(-45, 45), W.deep); } if ((tBeast -= dt) < 0) { tBeast = rnd(5, 14); const l = W.beasts.filter((q) => Math.hypot(q[1] - P.x, q[3] - P.z) < 38); if (l.length) { const q = l[Math.floor(Math.random() * l.length)]; wild(/goat/.test(q[0]) ? 'goat' : 'camel', q[1], q[2], q[3], W.deep * 0.6); } } } } else beds.wind.b.Q.setTargetAtTime(1.1, t, 0.8);
       const near = low > 0 ? s.cars.map((c) => [Math.hypot(c.x - P.x, c.z - P.z), c]).filter((q) => q[0] < 90).sort((a, b) => a[0] - b[0]) : [];

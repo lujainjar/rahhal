@@ -326,7 +326,7 @@ body:is(.menu,.design) #dark{visibility:hidden}
 /* the journey to Petra, Wadi Rum and back: src/south/travel.js */
 #trip{position:fixed;inset:0;z-index:29;display:flex;align-items:flex-end;padding:clamp(24px,6vw,72px);color:#fff;background:#2a1a12 center/cover;opacity:0;transition:opacity .4s}
 #trip[hidden]{display:none}#trip.on{opacity:1}
-#trip.petra{background-image:linear-gradient(#1a0e0833,#1a0e08e6 88%),url(../south/card-petra.webp)}#trip.rum{background-image:linear-gradient(#1a0e0822,#1a0e08e6 88%),url(../south/card-rum.webp)}#trip.amman{background-image:linear-gradient(#10141633,#101416e6 80%),url(./loading.webp)}
+#trip.petra{background-image:linear-gradient(#1a0e0833,#1a0e08e6 88%),url(../south/card-petra.webp)}#trip.rum{background-image:linear-gradient(#1a0e0822,#1a0e08e6 88%),url(../south/card-rum.webp)}#trip.sea{background-image:linear-gradient(#0a222c22,#0a222ce6 88%),url(../south/card-sea.webp)}#trip.amman{background-image:linear-gradient(#10141633,#101416e6 80%),url(./loading.webp)}
 #trip>div{max-width:620px;width:100%}#trip h2{margin:0;font:700 clamp(54px,10vw,104px)/1.15 "Aref Ruqaa",serif}#trip p{margin:6px 0 0;font-size:clamp(18px,2.4vw,23px);line-height:1.45;max-width:34em;text-wrap:pretty}
 #trip .band{height:14px;margin:20px 0 0;background:var(--shemagh) 0 0/16px;animation:band 1s linear infinite}#trip i{display:block;height:4px;background:#ffc91f;transition:width .3s}
 #trip p.too{font-size:clamp(15px,1.9vw,18px);opacity:.82;margin-top:10px}

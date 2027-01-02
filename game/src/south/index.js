@@ -1,5 +1,5 @@
-// Petra and Wadi Rum. world.south.go('petra' | 'rum' | 'amman', { at }) takes you there, with the loading screen. What is where: plan.js and docs/SOUTH.md
-// Nothing of this is loaded before somebody goes there, and only one of the two places is kept in memory.
+// Petra, Wadi Rum and the Dead Sea. world.south.travel.go('petra' | 'rum' | 'sea' | 'amman', { at }) takes you there, with the loading screen. What is where: plan.js and docs/SOUTH.md
+// Nothing of this is loaded before somebody goes there, and only one of the three places is kept in memory.
 import * as T from 'three';
 import { Land, PLACES, unpack } from './plan.js';
 import { Gorge } from './gorge.js';
@@ -11,6 +11,8 @@ import { makeCandles } from './candles.js';
 import { makeFolk } from './folk.js';
 import * as petra from './petra.js';
 import * as rum from './rum.js';
+import * as deadsea from './sea.js';
+import { makeFloat, makeBathers } from './float.js';
 import { hud } from '../ui/hud.js';
 import { makeAnimals, herd } from './animals.js';
 import { makeQuests, listQuests } from './quests.js';
@@ -34,11 +36,11 @@ export function makeSouth(w) {
   async function build(name, tell) {
     tell(0.05); const D = await (await file(`${name}.json`)).json(); tell(0.1);
     const [H, rock, sand, col, mask] = await Promise.all([file(`${name}.bin`).then(bytes), pic(`rock-${name}.webp`, false, true), pic(`sand-${name}.webp`, false, true), pic(`${name}.webp`, true), pic(`${name}-m.webp`, false)]); tell(0.45);
-    const land = new Land(name, D, unpack(H, D)), M = name === 'petra' ? petra : rum; { const [x, z, , r] = PLACES[name].stop; land.flat.push({ x, z, r, soft: 18, y: land.bare(x, z) }); } await rest(); let gorge = name === 'petra' ? new Gorge(D.siq, land) : null; const shaped = M.prepare(land, gorge, D); gorge ??= shaped.khazali; await rest(); tell(0.55);
-    const W = (D.px ?? D.nx) * 10, L = (D.pz ?? D.nz) * 10, tex = { rock, sand, col, mask, nor: slopes(land), box: new T.Vector4(D.x0, D.z0, 1 / W, 1 / L) }, g = new T.Group(), at = PLACES[name], mats = []; g.position.set(at.x, 0, at.z); g.updateMatrixWorld(true);
+    const land = new Land(name, D, unpack(H, D)), M = { petra, rum, sea: deadsea }[name]; { const [x, z, , r] = PLACES[name].stop; land.flat.push({ x, z, r, soft: 18, y: land.bare(x, z) }); } await rest(); let gorge = name === 'petra' ? new Gorge(D.siq, land) : null; const shaped = M.prepare(land, gorge, D); gorge ??= shaped.khazali ?? null; await rest(); tell(0.55);
+    const W = (D.px ?? D.nx) * 10, L = (D.pz ?? D.nz) * 10, tex = { sea: D.sea, rock, sand, col, mask, nor: slopes(land), box: new T.Vector4(D.x0, D.z0, 1 / W, 1 / L) }, g = new T.Group(), at = PLACES[name], mats = []; g.position.set(at.x, 0, at.z); g.updateMatrixWorld(true);
     const mat = (what) => { const m = earthen(name, what, tex, low); mats.push(m); return m; };
     const ground = makeGround({ land, gorge, mat: mat('land'), low }); g.add(ground.group); await rest(); tell(0.65);
-    const P = { name, mats, D, land, gorge, group: g, at, ground, tex, mat, parts: [], free() { for (const p of P.parts) p.free?.(); ground.free(); for (const m of mats) m.dispose(); for (const t of Object.values(tex)) t.dispose?.(); g.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); g.removeFromParent(); } };
+    const P = { name, mats, D, land, gorge, group: g, at, ground, tex, mat, parts: [], free() { for (const p of P.parts) p.free?.(); ground.free(); for (const m of mats) m.dispose(); for (const t of Object.values(tex)) t?.dispose?.(); g.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); g.removeFromParent(); } };
     if (name === 'petra') { const candles = (P.candles = makeCandles({ gorge, low })); g.add(candles.group); P.parts.push({ free: candles.free }); const siq = makeSiq({ gorge, glow: candles.glow, wall: mat('wall'), floor: mat('floor'), low }); g.add(siq.group); P.parts.push(siq); g.add(channel(gorge, mat('cut'))); await rest(); tell(0.85); const t = makeTreasury({ mat: mat('cut'), y: gorge.plaza, low }); g.add(t); }
     let more = null; if (M) { more = M.build({ S: shaped, land, gorge, mat, low, w, D, place: P }); g.add(more.group); P.parts.push(more); P.sites = shaped; P.decks = more.decks; await rest(); }
     const [sx, sz, sy, r] = at.stop; P.stop = S.travel.stopFor(P, sx, sz, sy); g.add(P.stop.group); P.solid = [P.stop.push, ...(more?.solid ?? [])]; void r; P.parts.push({ free: () => P.stop.free() });
@@ -52,7 +54,7 @@ export function makeSouth(w) {
     get name() { return now?.name ?? null; }, get place() { return now; }, get busy() { return busy; }, get spot() { if (!now?.spots) return null; const [a, b] = S.local(w.pos.x, w.pos.z); let s = null, m = 1; for (const q of now.spots) { const d = Math.hypot(q[0] - a, q[1] - b) / q[2]; if (d < m) { m = d; s = q[3]; } } return s; }, foot: (x, z) => (mine(x, z) ? foot(x, z) : null),
     local: (x, z) => [x - now.at.x, z - now.at.z], world: (x, z) => [x + now.at.x, z + now.at.z],
     // names of the places people can start at: local metres and the way you look
-    start(name, P = now) { const p = P.D.points, g = P.gorge; if (P.name === 'rum') return { stop: P.stop.out, centre: [p.centre[0], p.centre[1], Math.PI], khazali: [124, 5935, Math.PI * 1.02 - Math.PI], tents: [-15, 3111, -0.87 + Math.PI], domes: [1158, 5524, 0.55], spring: [-1030, 1676, -1.5], little: [...P.sites.arches.little.view, P.sites.arches.little.yaw + Math.PI], fruth: [...P.sites.arches.fruth.view, P.sites.arches.fruth.yaw + Math.PI], burdah: [6480, 11290, 0.9] }[name] ?? P.stop.out; const on = (s) => { const i = g.S.findIndex((v) => v >= s), [x, z] = g.line[i], [a, b] = g.dir[i]; return [x, z, Math.atan2(a, b)]; }; return { stop: P.stop.out, gate: on(4), siq: on(420), mouth: on(g.exit - 14), treasury: [22, -9, Math.atan2(-25, 9)], facades: on(g.exit + 190), qasr: [p.qasr[0] + 30, p.qasr[1] - 24, 2.2] }[name] ?? on(4); },
+    start(name, P = now) { const p = P.D.points, g = P.gorge; if (P.name === 'sea') { const o = P.sites; return { stop: P.stop.out, beach: [21, 3, -1.45], mud: [22.5, 50, -1.35], salt: [17, -84, -2.6], poles: [25, 92, 1.2], pier: [-20, 6, -1.57], hill: [o.poles[3].x - 4, o.poles[3].z + 2, -1.5] }[name] ?? P.stop.out; } if (P.name === 'rum') return { stop: P.stop.out, centre: [p.centre[0], p.centre[1], Math.PI], khazali: [124, 5935, Math.PI * 1.02 - Math.PI], tents: [-15, 3111, -0.87 + Math.PI], domes: [1158, 5524, 0.55], spring: [-1030, 1676, -1.5], little: [...P.sites.arches.little.view, P.sites.arches.little.yaw + Math.PI], fruth: [...P.sites.arches.fruth.view, P.sites.arches.fruth.yaw + Math.PI], burdah: [6480, 11290, 0.9] }[name] ?? P.stop.out; const on = (s) => { const i = g.S.findIndex((v) => v >= s), [x, z] = g.line[i], [a, b] = g.dir[i]; return [x, z, Math.atan2(a, b)]; }; return { stop: P.stop.out, gate: on(4), siq: on(420), mouth: on(g.exit - 14), treasury: [22, -9, Math.atan2(-25, 9)], facades: on(g.exit + 190), qasr: [p.qasr[0] + 30, p.qasr[1] - 24, 2.2] }[name] ?? on(4); },
   };
   function enter(P) {
     now = P; scene.add(P.group); const hill = geo.hill, raised = geo.raised, push = geo.push, own = Object.hasOwn(geo, 'push'), ownHill = Object.hasOwn(geo, 'hill');
@@ -65,7 +67,7 @@ export function makeSouth(w) {
       return [a + now.at.x, b + now.at.z];
     };
     P.undo = () => { if (ownHill) geo.hill = hill; else delete geo.hill; geo.raised = raised; if (own) geo.push = push; else delete geo.push; };
-    if (!w.southTest?.empty) { const folk = (P.folk = makeFolk(w, S, P, low, file)); P.parts.push(folk); P.solid.push(folk.solid); P.parts.push((P.quests = makeQuests(w, S, P, folk, file))); makeAnimals(herd(P), (x, z) => foot(x + P.at.x, z + P.at.z), low, file).then((a) => { P.animals = a; if (now !== P) return a.free(); P.group.add(a.group); P.solid.push(a.push); P.parts.push({ update: (x, z, dt = 0) => a.update(dt), free: a.free }); }).catch((e) => console.warn('animals', e)); }
+    if (!w.southTest?.empty) { const folk = (P.folk = makeFolk(w, S, P, low, file)); P.parts.push(folk); P.solid.push(folk.solid); if (P.name === 'sea') { const b = makeBathers(w, S, P, folk, low); P.bathers = b; P.parts.push((P.swim = makeFloat(w, S, P)), b); P.solid.push(b.solid); } P.parts.push((P.quests = makeQuests(w, S, P, folk, file))); makeAnimals(herd(P), (x, z) => foot(x + P.at.x, z + P.at.z), low, file).then((a) => { P.animals = a; if (now !== P) return a.free(); P.group.add(a.group); P.solid.push(a.push); P.parts.push({ update: (x, z, dt = 0) => a.update(dt), free: a.free }); }).catch((e) => console.warn('animals', e)); }
     w.far = { near: P.at.fog[0] * (low ? 0.8 : 1), far: P.at.fog[1] * (low ? 0.8 : 1), hill: (x, z) => foot(x, z), ground: (x, z) => (now?.decks?.some((f) => f(x - now.at.x, z - now.at.z) !== null) ? 'stone' : 'earth'), inside: (x, z) => mine(x, z), leave, route: (a, b) => way(a, b) };
     // the small map: the paths and the sights
     P.spots = spotsOf(P); const line = (L, wide) => ({ pts: L.map(([x, z]) => [x + P.at.x, z + P.at.z]), wide }); P.lines = [...(P.gorge ? [line(P.gorge.line, 5)] : []), ...P.land.trails.map((t) => line(t.P, t.wide * 2)), ...(P.sites?.tracks ?? []).map((t) => line(t.P, 6))]; if (P.name === 'rum') P.lines.push(line(P.sites.khazali.line, 3));
@@ -87,14 +89,14 @@ export function makeSouth(w) {
   }
   function leave() { if (!now) return; geo.lines = null; if (w.sound) w.sound.wild = null; now.spots.forEach((_, i) => hud.blip(`south-${i}`, null)); now.undo(); now.free(); now = null; w.far = null; document.body.classList.remove('south'); }
   S.to = async (name, start, tell = () => {}) => { // the journey itself, without the screen
-    if (busy) return false; busy = true;
+    if (busy) return false; busy = true; now?.swim?.stop();
     try {
       if (name === 'amman') { leave(); tell(0.6); const [x, z, f] = start; await w.go(x, z, f); tell(1); return true; }
       if (now?.name !== name) { const P = await build(name, tell); leave(); enter(P); }
       const [a, b, f] = Array.isArray(start) ? start : S.start(start); now.ground.update(a, b, true); tell(0.96); await w.go(a + now.at.x, b + now.at.z, f); w.look(f, 0.08, 3.6); w.city.changed = true; tell(1); return true;
     } finally { busy = false; }
   };
-  w.tick.push((dt) => { if (!now) return; const dark = Math.min(1, Math.max(0, (2 - w.sun.intensity) / 1.1)), fire = now.candles?.update(w.pos.x - now.at.x, w.pos.z - now.at.z, dark, dt) ?? 0; now.mats.forEach((m, i) => { m.userData.U.moon.value = 1 + (i ? 0.5 : 1.9) * dark; m.userData.U.fire.value = fire; }); const o = w.flying ? w.fp : w.pos, a = o.x - now.at.x, b = o.z - now.at.z; now.ground.update(a, b); if (w.sound) { const q = (w.sound.wild ??= { beasts: [] }), deep = now.gorge?.near(a, b) ? 1 : 0; q.deep = (q.deep ?? 0) + (deep - (q.deep ?? 0)) * Math.min(1, dt); q.sand = now.name === 'rum' ? 1 : 0; if (now.animals && q.of !== now.animals) { q.of = now.animals; q.beasts = now.animals.beasts.map(([k, x, h, z]) => [k, x + now.at.x, h, z + now.at.z]); } } for (const p of now.parts) p.update?.(a, b, dt, dark); });
+  w.tick.push((dt) => { if (!now) return; const dark = Math.min(1, Math.max(0, (2 - w.sun.intensity) / 1.1)), fire = now.candles?.update(w.pos.x - now.at.x, w.pos.z - now.at.z, dark, dt) ?? 0; now.mats.forEach((m, i) => { m.userData.U.moon.value = 1 + (i ? 0.5 : 1.9) * dark; m.userData.U.fire.value = fire; }); const o = w.flying ? w.fp : w.pos, a = o.x - now.at.x, b = o.z - now.at.z; now.ground.update(a, b); if (w.sound) { const q = (w.sound.wild ??= { beasts: [] }), deep = now.gorge?.near(a, b) ? 1 : 0; q.deep = (q.deep ?? 0) + (deep - (q.deep ?? 0)) * Math.min(1, dt); q.sand = now.name === 'rum' ? 1 : 0; q.sea = now.name === 'sea' ? Math.min(1, Math.max(0, 1 - (a - 4) / 75)) : 0; if (now.animals && q.of !== now.animals) { q.of = now.animals; q.beasts = now.animals.beasts.map(([k, x, h, z]) => [k, x + now.at.x, h, z + now.at.z]); } } for (const p of now.parts) p.update?.(a, b, dt, dark); });
   w.tick.push(() => { const c = now && w.ride ? w.drive?.car : null; if (!c) return; const a = c.x - now.at.x, b = c.z - now.at.z; let [x, z] = [a, b]; for (const f of now.solid ?? []) [x, z] = f(x, z, 1.1); const d = Math.hypot(x - a, z - b); if (d > 0.01) { c.x = x + now.at.x; c.z = z + now.at.z; const n = [(x - a) / d, (z - b) / d], v = c.vx * n[0] + c.vz * n[1]; if (v < 0) { c.vx -= v * n[0] * 1.2; c.vz -= v * n[1] * 1.2; } } });
   S.travel = makeTravel(w, S); listQuests(S, w); return S;
 }

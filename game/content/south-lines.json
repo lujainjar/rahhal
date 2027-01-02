@@ -1458,5 +1458,365 @@
   "ar": "شاي! ووصل سخن! أبو نايف بيعرف مين يبعث.",
   "en": "Tea! And it is still hot! Abu Nayef knows whom to send.",
   "checked": false
+ },
+ {
+  "id": "so-sami-hi",
+  "who": "so-sami",
+  "use": [
+   "day"
+  ],
+  "ar": "أهلين! القاعدة هون وحدة: اطفوا على ظهركم، ولا تدخّلوا المي بعيونكم.",
+  "en": "Welcome! There is one rule here: float on your back, and keep the water out of your eyes.",
+  "checked": false
+ },
+ {
+  "id": "so-sami-again",
+  "who": "so-sami",
+  "use": [
+   "day"
+  ],
+  "ar": "لسّا ناشفين؟ البحر ما بعض.",
+  "en": "Still dry? The sea does not bite.",
+  "checked": false
+ },
+ {
+  "id": "so-sami-job",
+  "who": "so-sami",
+  "use": [
+   "day"
+  ],
+  "ar": "أنا منقذ ببحر ما حدا بغرق فيه. أحلى شغل بالأردن.",
+  "en": "I am a lifeguard at a sea where nobody sinks. Best job in Jordan.",
+  "checked": false
+ },
+ {
+  "id": "so-sami-q-sleep",
+  "who": "so-sami",
+  "use": [
+   "day"
+  ],
+  "ar": "في زلمة نام وهو طايف، والهوا ماخده لجوّا. رجّعولي إياه قبل ما يصحى بنص البحر!",
+  "en": "A man fell asleep while floating, and the wind is taking him out. Bring him back before he wakes up in the middle of the sea!",
+  "checked": false
+ },
+ {
+  "id": "so-sami-q-sleep-done",
+  "who": "so-sami",
+  "use": [
+   "day"
+  ],
+  "ar": "رجع ولسّا نايم! لا تصحّوه، خلّيه يفكّر إنه حلم.",
+  "en": "He is back and still asleep! Do not wake him, let him think it was a dream.",
+  "checked": false
+ },
+ {
+  "id": "so-sami-q-sleep-no",
+  "who": "so-sami",
+  "use": [
+   "day"
+  ],
+  "ar": "راح بعيد. القارب جابه، بس زعلان. كمان مرة؟",
+  "en": "He went too far. The boat got him, but he is upset. Once more?",
+  "checked": false
+ },
+ {
+  "id": "so-abeer-hi",
+  "who": "so-abeer",
+  "use": [
+   "day"
+  ],
+  "ar": "تعالوا! هالطين ببلاش، والضحك عليه ببلاش كمان.",
+  "en": "Come! This mud is free, and laughing about it is free too.",
+  "checked": false
+ },
+ {
+  "id": "so-abeer-again",
+  "who": "so-abeer",
+  "use": [
+   "day"
+  ],
+  "ar": "رجعتوا؟ الطين اشتاقلكم.",
+  "en": "You are back? The mud missed you.",
+  "checked": false
+ },
+ {
+  "id": "so-abeer-how",
+  "who": "so-abeer",
+  "use": [
+   "day"
+  ],
+  "ar": "طبقة رقيقة، مش كعكة. وبتستنّوا لينشف، وبعدين عالبحر.",
+  "en": "A thin layer, not a cake. Wait until it dries, and then into the sea.",
+  "checked": false
+ },
+ {
+  "id": "so-abeer-q-mud",
+  "who": "so-abeer",
+  "use": [
+   "day"
+  ],
+  "ar": "وجوهكم تعبانة من عمّان! بدي أشوفكم طين من راسكم لرجليكم. جاهزين؟",
+  "en": "Your faces are tired from Amman! I want to see you in mud from head to toe. Ready?",
+  "checked": false
+ },
+ {
+  "id": "so-abeer-q-mud-done",
+  "who": "so-abeer",
+  "use": [
+   "day"
+  ],
+  "ar": "شوفوا هالنور! رجعتوا عشر سنين لورا.",
+  "en": "Look at that glow! You went back ten years.",
+  "checked": false
+ },
+ {
+  "id": "so-abeer-q-mud-no",
+  "who": "so-abeer",
+  "use": [
+   "day"
+  ],
+  "ar": "غسلتوه قبل ما ينشف! الصبر يا جماعة. كمان مرة.",
+  "en": "You washed it off before it dried! Patience, people. Once more.",
+  "checked": false
+ },
+ {
+  "id": "so-rania-hi",
+  "who": "so-rania",
+  "use": [
+   "day"
+  ],
+  "ar": "أهلاً. أنا بقيس البحر، والبحر كل سنة بصير أصغر.",
+  "en": "Hello. I measure the sea, and every year the sea gets smaller.",
+  "checked": false
+ },
+ {
+  "id": "so-rania-again",
+  "who": "so-rania",
+  "use": [
+   "day"
+  ],
+  "ar": "رجعتوا بوقتكم. البحر ما بستنّى حدا.",
+  "en": "You came back in time. The sea waits for nobody.",
+  "checked": false
+ },
+ {
+  "id": "so-rania-q-poles",
+  "who": "so-rania",
+  "use": [
+   "day"
+  ],
+  "ar": "حطّيت عواميد وين كانت المي زمان. امشوا من عامود لعامود، وبتفهموا ليش أنا قلقانة.",
+  "en": "I put poles where the water used to be. Walk from pole to pole, and you will understand why I worry.",
+  "checked": false
+ },
+ {
+  "id": "so-rania-q-poles-done",
+  "who": "so-rania",
+  "use": [
+   "day"
+  ],
+  "ar": "تعبتوا من الطلعة؟ كل هاد كان بحر. احكوا للناس.",
+  "en": "Did the climb make you tired? All of this was sea. Tell people.",
+  "checked": false
+ },
+ {
+  "id": "so-nidal-hi",
+  "who": "so-nidal",
+  "use": [
+   "day"
+  ],
+  "ar": "ملح؟ هون الملح بطلع لحاله، زي الورد.",
+  "en": "Salt? Here the salt grows by itself, like flowers.",
+  "checked": false
+ },
+ {
+  "id": "so-nidal-again",
+  "who": "so-nidal",
+  "use": [
+   "day"
+  ],
+  "ar": "أهلين بأهل الملح.",
+  "en": "Hello, salt people.",
+  "checked": false
+ },
+ {
+  "id": "so-nidal-q-salt",
+  "who": "so-nidal",
+  "use": [
+   "day"
+  ],
+  "ar": "بدي ست كريستالات للمحل، من طرف المي. الحلوة بتلمع. بس امشوا شوي شوي، الملح بزحلق!",
+  "en": "I need six crystals for the shop, from the edge of the water. The good ones shine. But walk slowly, salt is slippery!",
+  "checked": false
+ },
+ {
+  "id": "so-nidal-q-salt-done",
+  "who": "so-nidal",
+  "use": [
+   "day"
+  ],
+  "ar": "ما شاء الله، زي الألماس. بس أرخص.",
+  "en": "Wonderful, like diamonds. But cheaper.",
+  "checked": false
+ },
+ {
+  "id": "so-tareq-hi",
+  "who": "so-tareq",
+  "use": [
+   "day"
+  ],
+  "ar": "هسّ... لا تخوّفوا السمك.",
+  "en": "Shh... do not scare the fish.",
+  "checked": false
+ },
+ {
+  "id": "so-tareq-again",
+  "who": "so-tareq",
+  "use": [
+   "day"
+  ],
+  "ar": "ولا سمكة لسّا. بس اليوم حاسس.",
+  "en": "No fish yet. But today I have a feeling.",
+  "checked": false
+ },
+ {
+  "id": "so-tareq-fish",
+  "who": "so-tareq",
+  "use": [
+   "day"
+  ],
+  "ar": "صارلي عشرين سنة بصيد هون. قالولي ما في سمك. قلتلهم: يمكن خجلانين.",
+  "en": "I have been fishing here for twenty years. They told me there are no fish. I told them: maybe they are shy.",
+  "checked": false
+ },
+ {
+  "id": "so-nora-hi",
+  "who": "so-nora",
+  "use": [
+   "day"
+  ],
+  "ar": "مرحبا! أنا نورا من السويد. عندنا المي بتجمّدك، وهون بتحملك!",
+  "en": "Hello! I am Nora from Sweden. At home the water freezes you, here it carries you!",
+  "checked": false
+ },
+ {
+  "id": "so-nora-again",
+  "who": "so-nora",
+  "use": [
+   "day"
+  ],
+  "ar": "أنا ما بدي أرجع عالسويد.",
+  "en": "I do not want to go back to Sweden.",
+  "checked": false
+ },
+ {
+  "id": "so-nora-q-read",
+  "who": "so-nora",
+  "use": [
+   "day"
+  ],
+  "ar": "بدي الصورة المشهورة: حدا بقرا جريدة بالبحر! خذوا جريدتي، واقروا بهدوء. إذا تبلّلت، خلص الخبر.",
+  "en": "I want the famous picture: somebody reading a newspaper in the sea! Take my newspaper and read calmly. If it gets wet, the news is over.",
+  "checked": false
+ },
+ {
+  "id": "so-nora-q-read-done",
+  "who": "so-nora",
+  "use": [
+   "day"
+  ],
+  "ar": "يا سلام! هاي الصورة أحلى من الأخبار.",
+  "en": "Perfect! This picture is better than the news.",
+  "checked": false
+ },
+ {
+  "id": "so-nora-q-read-no",
+  "who": "so-nora",
+  "use": [
+   "day"
+  ],
+  "ar": "الجريدة شربت البحر! معي وحدة ثانية.",
+  "en": "The newspaper drank the sea! I have another one.",
+  "checked": false
+ },
+ {
+  "id": "so-ticket-sea-hi",
+  "who": "so-ticket",
+  "use": [
+   "day"
+  ],
+  "ar": "نوّرتوا أوطى مكان بالعالم. راجعين على عمّان؟",
+  "en": "Welcome to the lowest place in the world. Going back to Amman?",
+  "checked": false
+ },
+ {
+  "id": "so-ticket-sea-pay",
+  "who": "so-ticket",
+  "use": [
+   "day"
+  ],
+  "ar": "تفضلوا. ومن هون كل الطريق طلوع.",
+  "en": "Here you are. From here, the whole road goes up.",
+  "checked": false
+ },
+ {
+  "id": "so-ticket-sea-has",
+  "who": "so-ticket",
+  "use": [
+   "day"
+  ],
+  "ar": "التذكرة معكم. بس نشّفوا حالكم قبل ما تطلعوا!",
+  "en": "You have the ticket. But dry yourselves before you get on!",
+  "checked": false
+ },
+ {
+  "id": "so-fact-sea-low",
+  "who": "so-rania",
+  "use": [
+   "day"
+  ],
+  "ar": "ما في أوطى من هون. يعني من هون وطالع، كل إشي بتحسّن.",
+  "en": "There is nowhere lower than this. So from here on, everything goes up.",
+  "checked": false
+ },
+ {
+  "id": "so-fact-sea-float",
+  "who": "so-sami",
+  "use": [
+   "day"
+  ],
+  "ar": "المي تلتها ملح. بتحاولوا تغطسوا، والبحر بحكيلكم: لأ.",
+  "en": "A third of this water is salt. You try to dive, and the sea tells you: no.",
+  "checked": false
+ },
+ {
+  "id": "so-fact-sea-fish",
+  "who": "so-tareq",
+  "use": [
+   "day"
+  ],
+  "ar": "بحكوا ما في غير بكتيريا. طيب، والبكتيريا ما بتاكل طُعم؟",
+  "en": "They say there is nothing but bacteria. So, do bacteria not eat bait?",
+  "checked": false
+ },
+ {
+  "id": "so-fact-sea-shrink",
+  "who": "so-rania",
+  "use": [
+   "day"
+  ],
+  "ar": "كل سنة البحر بنزل متر وأكثر. لما كنت صغيرة، كان الموج يوصل للشارع.",
+  "en": "Every year the sea goes down a metre and more. When I was small, the waves came up to the road.",
+  "checked": false
+ },
+ {
+  "id": "so-fact-sea-tar",
+  "who": "so-nidal",
+  "use": [
+   "day"
+  ],
+  "ar": "زمان كان البحر يرمي قار أسود، ويبيعوه لمصر عشان المومياوات. يعني جدودي كانوا يصدّروا قبل التلفون!",
+  "en": "Long ago the sea threw up black tar, and they sold it to Egypt for the mummies. So my grandfathers were exporters before the telephone!",
+  "checked": false
  }
 ]
